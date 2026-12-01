@@ -1,4 +1,4 @@
-import AAMServices
+import AAJServices
 import AAMStorages
 import AANModels
 import Foundation
@@ -11,7 +11,7 @@ struct SynchronizeHealthMetric: Sendable {
     let reusableIDs: Set<UUID>
   }
 
-  let source: any AppleHealthReading
+  let source: AppleHealthClient
   let store: HealthHistoryStore
   let interval: DateInterval
 
@@ -65,8 +65,7 @@ struct SynchronizeHealthMetric: Sendable {
   ) async throws -> Date? {
     var cursor = query.anchor
     var deferredDate: Date?
-    while true {
-      try Task.checkCancellation()
+    while !Task.isCancelled {
       let batch = try await source.sampleChanges(
         for: metric,
         since: query.start,
@@ -91,5 +90,6 @@ struct SynchronizeHealthMetric: Sendable {
       }
       cursor = batch.anchor
     }
+    throw CancellationError()
   }
 }

@@ -1,4 +1,5 @@
-import AAMServices
+import AAJServices
+import AAKHealthKit
 import AANModels
 import Foundation
 
@@ -26,10 +27,10 @@ public struct RefreshTodayHealth: Sendable {
   }
 
   private let prepareRead: PrepareHealthHistoryRead
-  private let appleHealth: any AppleHealthReading
+  private let appleHealth: AppleHealthClient
   private let synchronizeHealthHistory: SynchronizeHealthHistory
 
-  public init(appleHealth: any AppleHealthReading, synchronizeHealthHistory: SynchronizeHealthHistory) {
+  public init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
     prepareRead = PrepareHealthHistoryRead(appleHealth: appleHealth, synchronizeHealthHistory: synchronizeHealthHistory)
     self.appleHealth = appleHealth
     self.synchronizeHealthHistory = synchronizeHealthHistory

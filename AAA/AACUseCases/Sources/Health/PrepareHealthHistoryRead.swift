@@ -1,4 +1,5 @@
-import AAMServices
+import AAJServices
+import AAKHealthKit
 
 struct PrepareHealthHistoryRead: Sendable {
   enum Status {
@@ -10,7 +11,7 @@ struct PrepareHealthHistoryRead: Sendable {
     case cancelled
   }
 
-  let appleHealth: any AppleHealthReading
+  let appleHealth: AppleHealthClient
   let synchronizeHealthHistory: SynchronizeHealthHistory
 
   func callAsFunction(requesting scope: AppleHealthReadScope?) async -> Status {

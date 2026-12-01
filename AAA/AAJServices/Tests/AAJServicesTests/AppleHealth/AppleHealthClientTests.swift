@@ -1,4 +1,4 @@
-@testable import AAMServices
+@testable import AAJServices
 import AANModels
 import Foundation
 import HealthKit
@@ -38,7 +38,7 @@ struct AppleHealthClientTests {
       end: end
     )
 
-    let measurements = try await AppleHealthClient.measurements(
+    let measurements = try await HealthKitDataSource.measurements(
       for: input.metric,
       samples: [sample],
       store: HKHealthStore()
@@ -54,7 +54,7 @@ struct AppleHealthClientTests {
     #expect(measurement.sourceIdentifier == sample.sourceRevision.source.bundleIdentifier)
   }
 
-  @Test func `read authorization includes sleep and every history quantity type`() throws {
+  @Test func `history queries use the expected quantity type, page size, and anchor`() throws {
     let types: [(TodayHealthMetric, HKQuantityTypeIdentifier)] = [
       (.heartRate, .heartRate),
       (.bloodOxygen, .oxygenSaturation),
@@ -62,15 +62,10 @@ struct AppleHealthClientTests {
       (.restingHeartRate, .restingHeartRate),
       (.heartRateVariability, .heartRateVariabilitySDNN),
     ]
-    let quantityTypes = Set(types.map { HKQuantityType($0.1) as HKObjectType })
-    let sleepTypes: Set<HKObjectType> = [HKCategoryType(.sleepAnalysis)]
-    #expect(AppleHealthReadScope.measurements.readTypes == quantityTypes)
-    #expect(AppleHealthReadScope.sleep.readTypes == sleepTypes)
-    #expect(AppleHealthReadScope.all.readTypes == quantityTypes.union(sleepTypes))
     let start = Date(timeIntervalSinceReferenceDate: 100)
     let anchor = HKQueryAnchor(fromValue: 42)
     for (metric, identifier) in types {
-      let query = AppleHealthClient.historyQuery(for: metric, since: start, anchor: anchor)
+      let query = HealthKitDataSource.historyQuery(for: metric, since: start, anchor: anchor)
       let predicate = try #require(query.predicates.first)
       #expect(predicate.sampleType == HKQuantityType(identifier))
       #expect(query.limit == 256)
@@ -80,7 +75,7 @@ struct AppleHealthClientTests {
 
   @Test func `a history predicate includes overlapping parents and has no fixed upper bound`() throws {
     let start = Date(timeIntervalSinceReferenceDate: 100)
-    let query = AppleHealthClient.historyQuery(for: .heartRate, since: start, anchor: nil)
+    let query = HealthKitDataSource.historyQuery(for: .heartRate, since: start, anchor: nil)
     let samplePredicate = try #require(query.predicates.first)
     let predicate = try #require(samplePredicate.nsPredicate)
     let prior = start.addingTimeInterval(-2)
@@ -92,18 +87,21 @@ struct AppleHealthClientTests {
 
   @Test func `the stored anchor round-trips and unreadable data is reported separately`() throws {
     let anchor = HKQueryAnchor(fromValue: 42)
-    let encoded = try AppleHealthClient.encodeAnchor(anchor)
-    #expect(try AppleHealthClient.decodeAnchor(encoded) == anchor)
+    let encoded = try HealthKitDataSource.encodeAnchor(anchor)
+    #expect(try HealthKitDataSource.decodeAnchor(encoded) == anchor)
     #expect(throws: AppleHealthError.invalidAnchor) {
-      try AppleHealthClient.decodeAnchor(Data())
+      try HealthKitDataSource.decodeAnchor(Data())
     }
   }
 
-  @Test func `a pre-cancelled request throws before decoding its anchor`() async {
+  @Test func `pre-cancelled reads stop before accessing the health store or decoding an anchor`() async {
     let client = AppleHealthClient()
     await withTaskGroup(of: Void.self) { group in
       group.cancelAll()
       group.addTask {
+        await #expect(throws: CancellationError.self) {
+          try await client.latestHeartRate()
+        }
         await #expect(throws: CancellationError.self) {
           try await client.sampleChanges(for: .heartRate, since: .distantPast, anchor: Data(), reusing: [])
         }

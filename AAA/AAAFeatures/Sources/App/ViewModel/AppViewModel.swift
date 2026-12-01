@@ -1,5 +1,5 @@
 import AACUseCases
-import AAMServices
+import AAJServices
 import Foundation
 import Observation
 
@@ -14,7 +14,7 @@ final class AppViewModel {
   let trends: TrendsViewModel
   private let synchronizeHealthHistory: SynchronizeHealthHistory
 
-  init(appleHealth: any AppleHealthReading, synchronizeHealthHistory: SynchronizeHealthHistory) {
+  init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
     self.synchronizeHealthHistory = synchronizeHealthHistory
     refreshTodayHealth = RefreshTodayHealth(
       appleHealth: appleHealth,

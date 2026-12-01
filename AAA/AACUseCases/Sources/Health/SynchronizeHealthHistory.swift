@@ -1,4 +1,5 @@
-import AAMServices
+import AAJServices
+import AAKHealthKit
 import AAMStorages
 import AANModels
 import Foundation
@@ -41,7 +42,7 @@ public actor SynchronizeHealthHistory {
 
   private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "BeatSense", category: "HealthHistory")
 
-  private let appleHealth: any AppleHealthReading
+  private let appleHealth: AppleHealthClient
   private let store: HealthHistoryStore
   private var retentionDays: Int
   private var calendarDay = CalendarDay()
@@ -55,7 +56,7 @@ public actor SynchronizeHealthHistory {
   private var verificationGeneration = UUID()
 
   public init(
-    appleHealth: any AppleHealthReading,
+    appleHealth: AppleHealthClient,
     store: HealthHistoryStore,
     retentionDays: Int = defaultRetentionDays
   ) {
@@ -144,6 +145,7 @@ public actor SynchronizeHealthHistory {
   }
 
   func invalidateAuthorization() async {
+    guard !Task.isCancelled else { return }
     let hadPublishedReadings = latestUpdates != nil || run?.updates.isEmpty == false
     await invalidate(notifyingAuthorizationChange: hadPublishedReadings)
   }
@@ -160,14 +162,12 @@ public actor SynchronizeHealthHistory {
     in interval: DateInterval,
     verification: UUID
   ) async throws -> [IntradayHealthPoint] {
-    try Task.checkCancellation()
     guard isCurrentVerification(verification) else { throw HealthHistoryStore.StoreError.unverified }
     let timeline = try await store.reduceReadings(
       for: metric, in: interval, into: IntradayHealthTimeline(interval: interval)
     ) { timeline, sample in
       timeline.add(sample)
     }
-    try Task.checkCancellation()
     guard isCurrentVerification(verification) else { throw HealthHistoryStore.StoreError.unverified }
     return timeline.points
   }
@@ -215,7 +215,7 @@ public actor SynchronizeHealthHistory {
   }
 
   func notifyVerifiedUpdate(_ generation: UUID) {
-    guard isCurrentVerification(generation) else { return }
+    guard !Task.isCancelled, isCurrentVerification(generation) else { return }
     notifyForegroundSubscribers(.updated)
   }
 
@@ -304,15 +304,12 @@ private extension SynchronizeHealthHistory {
 
   func synchronizeAndNotify() async {
     do {
-      try Task.checkCancellation()
       if try await appleHealth.needsAuthorizationRequest(for: .measurements) {
-        try Task.checkCancellation()
         await invalidateAuthorization()
         return
       }
       let (generation, stream) = await verifiedUpdates()
       for await _ in stream {}
-      guard !Task.isCancelled else { return }
       notifyVerifiedUpdate(generation)
     } catch is CancellationError {
       return
@@ -325,7 +322,7 @@ private extension SynchronizeHealthHistory {
 
 private extension SynchronizeHealthHistory {
   func loadUpdates(for id: UUID) async throws {
-    try Task.checkCancellation()
+    guard run?.id == id else { return }
     let now = Date.now
     let calendar = Calendar.current
     calendarDay = CalendarDay(now: now, calendar: calendar)
@@ -344,7 +341,7 @@ private extension SynchronizeHealthHistory {
       for metric in TodayHealthMetric.allCases {
         let authorizationStart = authorizationDates[metric]
         let deferredDate = deferredDates[metric]
-        group.addTask { [store] in
+        let added = group.addTaskUnlessCancelled { [store] in
           do {
             let nextDeferred = try await synchronizeMetric(
               metric,
@@ -361,6 +358,7 @@ private extension SynchronizeHealthHistory {
             return Update(metric: metric, reading: .failed)
           }
         }
+        guard added else { break }
       }
       for await update in group {
         guard run?.id == id, !Task.isCancelled else {

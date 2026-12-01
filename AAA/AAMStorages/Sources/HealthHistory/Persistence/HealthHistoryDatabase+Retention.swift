@@ -4,7 +4,6 @@ import SwiftData
 
 extension HealthHistoryDatabase {
   func prune(for metric: TodayHealthMetric, retainingIn interval: DateInterval, generation: UUID) throws {
-    try Task.checkCancellation()
     let state = try activeState(for: metric, generation: generation)
     guard isVerified(metric) else { throw HealthHistoryStore.StoreError.unverified }
     let expired = try expiredRows(for: metric, retainingIn: interval)
@@ -15,7 +14,6 @@ extension HealthHistoryDatabase {
 
   func pruneExpired(before cutoff: Date) throws {
     for metric in TodayHealthMetric.allCases {
-      try Task.checkCancellation()
       guard let state = try state(for: metric) else { continue }
       let metricCode = metric.rawValue
       let expired = try modelContext.fetch(FetchDescriptor<Measurement>(predicate: #Predicate {

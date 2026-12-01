@@ -21,11 +21,9 @@ extension HealthHistoryDatabase {
     into initial: Result,
     _ accumulate: @Sendable (inout Result, HealthMeasurement) throws -> Void
   ) throws -> Result {
-    try Task.checkCancellation()
     _ = try verifiedState(for: metric)
     var result = initial
     try modelContext.enumerate(readingsDescriptor(for: metric, in: interval), batchSize: 512) { stored in
-      try Task.checkCancellation()
       try accumulate(&result, stored.measurement(for: metric))
     }
     return result
@@ -68,7 +66,6 @@ extension HealthHistoryDatabase {
     expectedGeneration: UUID,
     expectedRevision: UUID
   ) throws -> Bool {
-    try Task.checkCancellation()
     guard isVerified(metric), let state = try state(for: metric),
           state.generation == expectedGeneration, state.inputRevision == expectedRevision
     else {

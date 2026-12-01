@@ -59,8 +59,9 @@ struct IntradayHealthTimelineTests {
     }
     let reader = MockAppleHealthReader(samples: samples)
     let store = HealthHistoryStore(inMemory: true)
-    let sync = SynchronizeHealthHistory(appleHealth: reader, store: store)
-    let refresh = RefreshTodayHealth(appleHealth: reader, synchronizeHealthHistory: sync)
+    let client = reader.client
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
+    let refresh = RefreshTodayHealth(appleHealth: client, synchronizeHealthHistory: sync)
     var verifications: [TodayHealthMetric: UUID] = [:]
     await refresh(isCurrent: { true }, onUpdate: { update in
       if case let .measurement(metric, _, verification) = update {
@@ -97,8 +98,9 @@ struct IntradayHealthTimelineTests {
       measurement(.heartRate, value: 80, date: day.start.addingTimeInterval(Double(minute * 60)))
     }
     let reader = MockAppleHealthReader(samples: samples)
-    let sync = SynchronizeHealthHistory(appleHealth: reader, store: HealthHistoryStore(inMemory: true))
-    let refresh = RefreshTodayHealth(appleHealth: reader, synchronizeHealthHistory: sync)
+    let client = reader.client
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: HealthHistoryStore(inMemory: true))
+    let refresh = RefreshTodayHealth(appleHealth: client, synchronizeHealthHistory: sync)
     var token: UUID?
     await refresh(isCurrent: { true }, onUpdate: { update in
       if case let .measurement(.heartRate, _, verification) = update {

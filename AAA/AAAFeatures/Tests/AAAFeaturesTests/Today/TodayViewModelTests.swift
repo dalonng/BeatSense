@@ -1,6 +1,6 @@
 @testable import AAAFeatures
 import AACUseCases
-import AAMServices
+import AAKHealthKit
 import AAMStorages
 import AANModels
 import Foundation
@@ -9,22 +9,27 @@ import Testing
 
 @MainActor
 struct TodayViewModelTests {
-  @Test func `initial load offers connection without requesting authorization`() async {
+  @Test(arguments: [false, true]) func `initial load offers connection without requesting authorization`(
+    previouslyRequestedHeartRate: Bool
+  ) async throws {
     let reader = MockAppleHealthReader(needsAuthorizationRequest: true)
+    if previouslyRequestedHeartRate {
+      try await reader.requestReadAuthorization(for: .heartRate)
+    }
+    let priorScopes: [AppleHealthReadScope] = previouslyRequestedHeartRate ? [.heartRate] : []
     let model = makeModel(appleHealth: reader)
 
     await model.load(id: model.loadID)
 
     #expect(model.phase == .needsConnection)
-    #expect(await reader.authorizationRequests == 0)
+    #expect(await reader.requestedScopes == priorScopes)
     #expect(await reader.queryStarts.isEmpty)
     #expect(await reader.sleepQueries.isEmpty)
 
     model.connect()
     await model.load(id: model.loadID)
 
-    #expect(await reader.authorizationRequests == 1)
-    #expect(await reader.requestedScopes == [.all])
+    #expect(await reader.requestedScopes == priorScopes + [.all])
     #expect(await reader.queryStarts.count == TodayHealthMetric.allCases.count)
     #expect(await reader.sleepQueries.count == 1)
     #expect(model.phase == .ready)
@@ -295,9 +300,10 @@ struct TodaySleepViewModelTests {
     let end = Date.now.addingTimeInterval(-1)
     let oxygen = measurement(.bloodOxygen, value: 0.97, date: end)
     let reader = MockAppleHealthReader(samples: [oxygen], needsSleepAuthorization: true)
-    let sync = SynchronizeHealthHistory(appleHealth: reader, store: HealthHistoryStore(inMemory: true))
+    let client = reader.client
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: HealthHistoryStore(inMemory: true))
     let model = TodayViewModel(refreshTodayHealth: RefreshTodayHealth(
-      appleHealth: reader,
+      appleHealth: client,
       synchronizeHealthHistory: sync
     ))
     await model.load(id: model.loadID)
@@ -305,7 +311,7 @@ struct TodaySleepViewModelTests {
     #expect(model.measurement(for: .bloodOxygen) == .sample(value: 0.97, date: end))
     #expect(model.sleepState == .needsConnection)
     #expect(await reader.sleepQueries.isEmpty)
-    _ = try await RefreshHealthTrends(appleHealth: reader, synchronizeHealthHistory: sync)(reusingLatest: true)
+    _ = try await RefreshHealthTrends(appleHealth: client, synchronizeHealthHistory: sync)(reusingLatest: true)
     #expect(await reader.requestedScopes.isEmpty)
 
     model.connectSleep()
@@ -407,9 +413,10 @@ struct TodayHealthPersistenceTests {
     let sample = measurement(.bloodOxygen, value: 0.97, date: date)
     let reader = MockAppleHealthReader(samples: [sample])
     let store = HealthHistoryStore(inMemory: true)
-    let sync = SynchronizeHealthHistory(appleHealth: reader, store: store, retentionDays: 30)
+    let client = reader.client
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: store, retentionDays: 30)
     let model = TodayViewModel(refreshTodayHealth: RefreshTodayHealth(
-      appleHealth: reader,
+      appleHealth: client,
       synchronizeHealthHistory: sync
     ))
 
@@ -448,10 +455,11 @@ private let allDates = DateInterval(start: .distantPast, end: .distantFuture)
 
 @MainActor
 private func makeModel(
-  appleHealth: any AppleHealthReading,
+  appleHealth reader: MockAppleHealthReader,
   healthStore: HealthHistoryStore = HealthHistoryStore(inMemory: true),
   retentionDays: Int = SynchronizeHealthHistory.defaultRetentionDays
 ) -> TodayViewModel {
+  let appleHealth = reader.client
   let sync = SynchronizeHealthHistory(appleHealth: appleHealth, store: healthStore, retentionDays: retentionDays)
   return TodayViewModel(
     refreshTodayHealth: RefreshTodayHealth(appleHealth: appleHealth, synchronizeHealthHistory: sync)

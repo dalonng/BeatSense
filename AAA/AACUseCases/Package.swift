@@ -9,11 +9,16 @@ let package = Package(
     .library(name: "AACUseCases", targets: ["AACUseCases"]),
   ],
   dependencies: [
-    .package(path: "../AAMServices"),
+    .package(path: "../AAJServices"),
+    .package(path: "../AAKHealthKit"),
     .package(path: "../AAMStorages"),
     .package(path: "../AANModels"),
   ],
   targets: [
-    .target(name: "AACUseCases", dependencies: ["AAMServices", "AAMStorages", "AANModels"], path: "Sources"),
+    .target(
+      name: "AACUseCases",
+      dependencies: ["AAJServices", "AAKHealthKit", "AAMStorages", "AANModels"],
+      path: "Sources"
+    ),
   ]
 )

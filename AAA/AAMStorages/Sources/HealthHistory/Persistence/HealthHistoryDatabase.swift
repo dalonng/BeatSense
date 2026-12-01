@@ -21,7 +21,6 @@ actor HealthHistoryDatabase {
     retainingFrom cutoff: Date,
     queryStart: Date
   ) throws -> HealthHistoryStore.Reconciliation {
-    try Task.checkCancellation()
     invalidateVerification(for: metric)
     let generation = UUID()
     let previous = try state(for: metric)
@@ -50,7 +49,6 @@ actor HealthHistoryDatabase {
     expectedAnchor: Data?,
     retainingIn interval: DateInterval
   ) throws {
-    try Task.checkCancellation()
     let state = try activeState(for: metric, generation: generation)
     guard state.anchor == expectedAnchor else { throw StoreError.superseded }
     let seen = Set(batch.seenSampleIDs)
@@ -94,7 +92,6 @@ actor HealthHistoryDatabase {
     generation: UUID,
     retainingIn interval: DateInterval
   ) throws {
-    try Task.checkCancellation()
     let state = try activeState(for: metric, generation: generation)
     guard let progress = reconciliations[metric], progress.exhausted else {
       throw StoreError.incompleteReconciliation
@@ -112,7 +109,6 @@ actor HealthHistoryDatabase {
   }
 
   func checkpoint(for metric: TodayHealthMetric) throws -> HealthHistoryStore.Checkpoint? {
-    try Task.checkCancellation()
     guard let state = try state(for: metric) else { return nil }
     return .init(
       generation: state.generation,
@@ -188,7 +184,6 @@ actor HealthHistoryDatabase {
     var all = Set<UUID>()
     var reusable = Set<UUID>()
     try modelContext.enumerate(descriptor, batchSize: 500) { row in
-      try Task.checkCancellation()
       all.insert(row.healthKitUUID)
       if canReuse, row.canReuse, row.endDate >= cutoff {
         reusable.insert(row.healthKitUUID)
@@ -203,7 +198,6 @@ actor HealthHistoryDatabase {
     let all = Array(sampleIDs)
     var rows: [Measurement] = []
     for start in stride(from: 0, to: all.count, by: 300) {
-      try Task.checkCancellation()
       let ids = Array(all[start ..< min(start + 300, all.count)])
       rows += try modelContext.fetch(FetchDescriptor<Measurement>(predicate: #Predicate {
         $0.metricCode == metricCode && ids.contains($0.healthKitUUID)
@@ -222,7 +216,6 @@ actor HealthHistoryDatabase {
   }
 
   func verifiedState(for metric: TodayHealthMetric) throws -> SyncState {
-    try Task.checkCancellation()
     guard isVerified(metric), let state = try state(for: metric) else {
       throw StoreError.unverified
     }
@@ -243,7 +236,7 @@ actor HealthHistoryDatabase {
   func commit(_ mutate: () throws -> Void) throws {
     do {
       try mutate()
-      try Task.checkCancellation()
+      guard !Task.isCancelled else { throw CancellationError() }
       if modelContext.hasChanges {
         try modelContext.save()
       }

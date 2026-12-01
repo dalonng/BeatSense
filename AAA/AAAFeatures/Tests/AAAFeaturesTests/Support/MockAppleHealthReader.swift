@@ -1,9 +1,26 @@
-import AAMServices
+@testable import AAJServices
+import AAKHealthKit
 import AANModels
 import Foundation
+import Testing
 
-actor MockAppleHealthReader: AppleHealthReading {
-  private var requiresAuthorization: Bool
+actor MockAppleHealthReader {
+  nonisolated var client: AppleHealthClient {
+    AppleHealthClient(
+      readHeartRate: {
+        Issue.record("Unexpected latest heart rate query")
+        return nil
+      },
+      checkAuthorization: needsAuthorizationRequest(for:),
+      requestAuthorization: requestReadAuthorization(for:),
+      observeChanges: observeSampleChanges,
+      readSleep: sleepSamples(in:),
+      readChanges: sampleChanges(for:since:anchor:reusing:),
+      readAuthorizationDates: earliestAuthorizedSampleDates
+    )
+  }
+
+  private var metricsNeedingAuthorization: Set<TodayHealthMetric>
   private var requiresSleepAuthorization: Bool
   private let failedMetric: TodayHealthMetric?
   private var snapshots: [[HealthMeasurement]]
@@ -29,7 +46,7 @@ actor MockAppleHealthReader: AppleHealthReading {
     needsSleepAuthorization: Bool = false,
     failedMetric: TodayHealthMetric? = nil
   ) {
-    requiresAuthorization = needsAuthorizationRequest
+    metricsNeedingAuthorization = needsAuthorizationRequest ? Set(TodayHealthMetric.allCases) : []
     requiresSleepAuthorization = needsAuthorizationRequest || needsSleepAuthorization
     self.failedMetric = failedMetric
     snapshots = [samples]
@@ -37,18 +54,24 @@ actor MockAppleHealthReader: AppleHealthReading {
 
   func needsAuthorizationRequest(for scope: AppleHealthReadScope) async throws -> Bool {
     switch scope {
-    case .measurements: requiresAuthorization
+    case .heartRate: metricsNeedingAuthorization.contains(.heartRate)
+    case .measurements: !metricsNeedingAuthorization.isEmpty
     case .sleep: requiresSleepAuthorization
-    case .all: requiresAuthorization || requiresSleepAuthorization
+    case .all: !metricsNeedingAuthorization.isEmpty || requiresSleepAuthorization
     }
   }
 
   func requestReadAuthorization(for scope: AppleHealthReadScope) async throws {
     requestedScopes.append(scope)
-    if scope != .sleep {
-      requiresAuthorization = false
-    }
-    if scope != .measurements {
+    switch scope {
+    case .heartRate:
+      metricsNeedingAuthorization.remove(.heartRate)
+    case .measurements:
+      metricsNeedingAuthorization.removeAll()
+    case .sleep:
+      requiresSleepAuthorization = false
+    case .all:
+      metricsNeedingAuthorization.removeAll()
       requiresSleepAuthorization = false
     }
   }
@@ -120,7 +143,7 @@ actor MockAppleHealthReader: AppleHealthReading {
   }
 
   func requireAuthorization() {
-    requiresAuthorization = true
+    metricsNeedingAuthorization = Set(TodayHealthMetric.allCases)
   }
 
   func limitHistory(for metric: TodayHealthMetric, since date: Date) {

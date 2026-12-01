@@ -1,40 +1,39 @@
+import AAKHealthKit
 import AANModels
 import Foundation
 import HealthKit
 
-extension AppleHealthClient {
-  public func sampleChanges(
+extension HealthKitDataSource {
+  func sampleChanges(
     for metric: TodayHealthMetric,
     since start: Date,
     anchor: Data?,
     reusing sampleIDs: Set<UUID>
   ) async throws -> HealthSampleBatch {
-    try Task.checkCancellation()
+    guard !Task.isCancelled else { throw CancellationError() }
     guard start.timeIntervalSinceReferenceDate.isFinite else { throw AppleHealthError.queryFailed }
     let position = try anchor.map(Self.decodeAnchor)
-    let store = try availableStore()
+    let store = try availableSession().store
     let query = Self.historyQuery(for: metric, since: start, anchor: position)
     let page: HKAnchoredObjectQueryDescriptor<HKQuantitySample>.Result
     do {
       page = try await query.result(for: store)
+    } catch where Task.isCancelled {
+      throw CancellationError()
     } catch let error as HKError where error.code == .errorNoData {
-      try Task.checkCancellation()
       let currentAnchor = try anchor ?? Self.encodeAnchor(HKQueryAnchor(fromValue: 0))
       return HealthSampleBatch(measurements: [], seenSampleIDs: [], deletedSampleIDs: [], anchor: currentAnchor)
     } catch let error as HKError where error.code == .errorInvalidArgument && position != nil {
-      try Task.checkCancellation()
       throw AppleHealthError.invalidAnchor
     } catch {
       throw Self.serviceError(for: error, fallback: .queryFailed)
     }
 
     do {
-      try Task.checkCancellation()
       let deletedIDs = page.deletedObjects.map(\.uuid)
       let skippedIDs = sampleIDs.union(deletedIDs)
       let newSamples = page.addedSamples.filter { !skippedIDs.contains($0.uuid) }
       let measurements = try await Self.measurements(for: metric, samples: newSamples, store: store)
-      try Task.checkCancellation()
       return try HealthSampleBatch(
         measurements: measurements,
         seenSampleIDs: page.addedSamples.map(\.uuid),
@@ -46,15 +45,12 @@ extension AppleHealthClient {
     }
   }
 
-  public func earliestAuthorizedSampleDates() async throws -> [TodayHealthMetric: Date] {
-    try Task.checkCancellation()
-    let store = try availableStore()
-    guard #available(iOS 27.0, *) else { return [:] }
+  func earliestAuthorizedSampleDates() async throws -> [TodayHealthMetric: Date] {
+    let store = try availableSession().store
     do {
-      let dates = try await store.earliestAuthorizedSampleDate(for: AppleHealthReadScope.measurements.readTypes)
-      try Task.checkCancellation()
+      let dates = try await store.earliestAuthorizedSampleDate(for: HealthKitTypes.historyMeasurements)
       return TodayHealthMetric.allCases.reduce(into: [:]) { result, metric in
-        result[metric] = dates[metric.quantityType]
+        result[metric] = dates[HealthKitTypes.quantityType(for: metric)]
       }
     } catch {
       throw Self.serviceError(for: error, fallback: .queryFailed)
@@ -69,7 +65,7 @@ extension AppleHealthClient {
     // Match overlapping parents so a series spanning the lower bound can be imported.
     let predicate = HKQuery.predicateForSamples(withStart: start, end: nil)
     return HKAnchoredObjectQueryDescriptor(
-      predicates: [.quantitySample(type: metric.quantityType, predicate: predicate)],
+      predicates: [.quantitySample(type: HealthKitTypes.quantityType(for: metric), predicate: predicate)],
       anchor: anchor,
       limit: 256
     )
@@ -101,7 +97,6 @@ extension AppleHealthClient {
     let unit = metric.unit
     var measurements: [HealthMeasurement] = []
     for sample in samples {
-      try Task.checkCancellation()
       let entries: [QuantityEntry]
       if metric != .heartRate, sample.count == 1 {
         entries = [
@@ -133,19 +128,23 @@ extension AppleHealthClient {
     guard !samples.isEmpty else { return [:] }
     let ids = Set(samples.map(\.uuid))
     let query = HKQuantitySeriesSampleQueryDescriptor(
-      predicate: .quantitySample(type: metric.quantityType, predicate: HKQuery.predicateForObjects(with: ids)),
+      predicate: .quantitySample(
+        type: HealthKitTypes.quantityType(for: metric),
+        predicate: HKQuery.predicateForObjects(with: ids)
+      ),
       options: .includeSample
     )
     var entries: [UUID: [QuantityEntry]] = [:]
     let unit = metric.unit
     for try await result in query.results(for: store) {
-      try Task.checkCancellation()
       guard let parent = result.sample, ids.contains(parent.uuid) else { throw AppleHealthError.queryFailed }
       entries[parent.uuid, default: []].append(QuantityEntry(
         interval: result.dateInterval,
         value: result.quantity.doubleValue(for: unit)
       ))
     }
+    // A cancelled sequence can finish normally. Never advance an anchor with a partial series.
+    guard !Task.isCancelled else { throw CancellationError() }
     return entries
   }
 }
@@ -178,18 +177,8 @@ private struct QuantityEntry {
   }
 }
 
-extension TodayHealthMetric {
-  var quantityType: HKQuantityType {
-    switch self {
-    case .heartRate: HKQuantityType(.heartRate)
-    case .bloodOxygen: HKQuantityType(.oxygenSaturation)
-    case .respiratoryRate: HKQuantityType(.respiratoryRate)
-    case .restingHeartRate: HKQuantityType(.restingHeartRate)
-    case .heartRateVariability: HKQuantityType(.heartRateVariabilitySDNN)
-    }
-  }
-
-  fileprivate var unit: HKUnit {
+private extension TodayHealthMetric {
+  var unit: HKUnit {
     switch self {
     case .heartRate, .respiratoryRate, .restingHeartRate: HKUnit.count().unitDivided(by: .minute())
     case .bloodOxygen: .percent()

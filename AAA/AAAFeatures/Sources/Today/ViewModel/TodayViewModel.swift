@@ -1,5 +1,5 @@
 import AACUseCases
-import AAMServices
+import AAKHealthKit
 import AANModels
 import Foundation
 import Observation
@@ -93,8 +93,7 @@ final class TodayViewModel {
       in: interval,
       verification: refresh.verification
     )
-    try Task.checkCancellation()
-    guard verifiedRefresh(for: metric) == refresh else { throw CancellationError() }
+    guard !Task.isCancelled, verifiedRefresh(for: metric) == refresh else { throw CancellationError() }
     return points
   }
 

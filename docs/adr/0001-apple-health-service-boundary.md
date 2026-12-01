@@ -1,14 +1,14 @@
-# 0001 Apple Health 服务放在 AAMServices
+# 0001 Apple Health 服务放在 AAJServices
 
 > HealthKit 读取和存储的当前实现见 [健康样本与个人基线](0003-health-history-and-personal-baselines.md)。本文保留原方案背景。
 
 ## 背景
 
-BeatSense 以 Apple Health 为健康数据源。Today 只读心率、静息心率、血氧、呼吸频率和 HRV（SDNN）。静息心率使用独立的 `.restingHeartRate` 样本，与 HRV 同卡展示，各自显示读数、时间和个人基线比较。工程已通过 Tuist 接入 `AAMServices` 本地包。
+BeatSense 以 Apple Health 为健康数据源。Today 只读心率、静息心率、血氧、呼吸频率和 HRV（SDNN）。静息心率使用独立的 `.restingHeartRate` 样本，与 HRV 同卡展示，各自显示读数、时间和个人基线比较。工程已通过 Tuist 接入 `AAJServices` 本地包。
 
 ## 决策
 
-- 将系统适配器放在 `AAMServices/Sources/AppleHealth/`。客户端持有长生命周期的 `HKHealthStore`，在包内构造查询并将样本转换为 `AANModels/Sources/Health/` 定义的可发送值类型。服务与 Feature 都依赖 `AANModels`，模型包不依赖 HealthKit。
+- 将系统适配器放在 `AAJServices/Sources/AppleHealth/`。客户端持有长生命周期的 `HKHealthStore`，在包内构造查询并将样本转换为 `AANModels/Sources/Health/` 定义的可发送值类型。服务与 Feature 都依赖 `AANModels`，模型包不依赖 HealthKit。
 - App 入口共享一个 `AppleHealthClient`。App target 负责 HealthKit entitlement 和权限用途文案。Today 页面决定何时刷新及是否发起授权，`AACUseCases.RefreshTodayHealth` 负责授权流程、查询范围和刷新编排。
 - 写入、后台同步和持久缓存按各自产品需求引入。后续的跨指标加载与派生计算由业务层编排。
 
@@ -20,7 +20,7 @@ HealthKit 的读取授权结果按 Apple 的隐私语义处理。查询返回空
 
 共享客户端合并同时发起的授权请求，系统管理弹窗的生命周期。刷新用例并发发起五个有界查询，分别回传结果并隔离错误。页面离开时取消调用方任务并丢弃过期结果，已提交给 HealthKit 的单次查询可能继续到系统完成。
 
-Today 在前台可见且已进入读数流程时，订阅 `AAMServices` 的样本变更流。服务用 `HKObserverQuery` 监听与读取范围一致的样本类型，回调仅发送变更信号，并在订阅结束时停止查询。Feature 合并连续信号并走原有刷新流程，刷新期间的变更最多排队一次补刷。订阅随页面离开或场景离开前台而取消。
+Today 在前台可见且已进入读数流程时，订阅 `AAJServices` 的样本变更流。服务用 `HKObserverQuery` 监听与读取范围一致的样本类型，回调仅发送变更信号，并在订阅结束时停止查询。Feature 合并连续信号并走原有刷新流程，刷新期间的变更最多排队一次补刷。订阅随页面离开或场景离开前台而取消。
 
 心率使用七天内的可见测量值。HealthKit 的数量序列查询遍历普通样本及合并样本内的测量项，服务逐条统计最近值、算术平均值、最高值、最低值和区间计数。分布以 20 BPM 为一档，240 BPM 及以上共用一档。占比按测量次数计算。详情页与 Today 共用同一次加载结果。时间图最多保留 96 个时间段的实际最低、最高读数和最近值，共不超过 193 个点。服务的内存开销与样本总数无关。
 

@@ -11,16 +11,18 @@ public struct TodaySleepStages: View {
 
   public var body: some View {
     VStack(alignment: .leading, spacing: AppSpacing.small) {
-      if stageDurations[.deep] != nil || stageDurations[.core] != nil || stageDurations[.rem] != nil {
-        stage(.deep, title: .todaySleepStageDeep, color: .indigo)
-        stage(.core, title: .todaySleepStageCore, color: .blue)
+      stage(.awake, title: .todaySleepStageAwake, color: .orange)
+      if let seconds = stageDurations[.asleep], seconds > 30 * 60 {
+        SleepStageRow(title: .todaySleepStageUnspecified, color: .secondary, seconds: seconds)
+      }
+      if stageDurations[.rem] != nil || stageDurations[.core] != nil || stageDurations[.deep] != nil {
         stage(.rem, title: .todaySleepStageRem, color: .cyan)
-        stage(.asleep, title: .todaySleepStageUnspecified, color: .secondary)
+        stage(.core, title: .todaySleepStageCore, color: .blue)
+        stage(.deep, title: .todaySleepStageDeep, color: .indigo)
       } else {
         Text(.todaySleepStageUnavailable)
           .foregroundStyle(AppColors.secondaryText)
       }
-      stage(.awake, title: .todaySleepStageAwake, color: .orange)
     }
     .font(.subheadline)
   }

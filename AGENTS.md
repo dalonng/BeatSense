@@ -65,11 +65,16 @@ mise exec -- just format    # 原地格式化应用、AAA 本地包与 Tuist 配
 - 构建目标为 `generic/platform=iOS Simulator`，默认 DerivedData 为 `Derived/Build`。构建成功只证明编译与打包，不代表模拟器交互、真机行为或图标外观通过验收。
 - 构建前的 `Check Swift Formatting and Lint` 脚本在 sandbox 中只读执行 SwiftFormat、SwiftLint；任一检查失败都会阻止编译，不要通过关闭 sandbox 或检查步骤绕过问题。
 - 局部格式化使用 `.swiftformat`，例如 `mise exec -- swiftformat <file.swift> --config .swiftformat --cache ignore`；只读检查增加 `--lint`，避免产生无关差异。
-- `AAMServices`、`AAMStorages` 和 `AAAFeatures` 提供 Swift Package 的 Swift Testing 测试入口。App target 目前没有独立测试 target。
+- `AAJServices`、`AAKHealthKit`、`AAMStorages` 和 `AAAFeatures` 提供 Swift Package 的 Swift Testing 测试入口。App target 目前没有独立测试 target。
 - `just format` 与 `just lint` 覆盖应用、`AAA/` 本地包与 Tuist 配置，跳过 SwiftPM 的 `.build/` 和 `.swiftpm/`。App 构建阶段的只读检查覆盖应用和 Tuist 配置。改包时按修改范围验证包的构建或测试。
 - Swift 代码改动检查格式、lint 并构建；工程配置或资源改动额外检查生成结果与实际打包。根据行为变化选择模拟器或真机验证。
 - 验证时优先复用现有模拟器或使用可用的真机。确需新建模拟器时，先征得用户同意。
 - 纯文档修改检查路径、命令和内容一致性即可，无需为此构建应用。
+
+## 单元测试
+
+- 尽可能为新增或修改的逻辑编写有价值的单元测试，重点覆盖核心行为、边界条件和异常路径。
+- 不要仅为方便测试而在生产代码中引入不必要的抽象、接口、依赖或分支；必要的测试辅助代码也应保持精简。
 
 ## 健康数据与隐私
 

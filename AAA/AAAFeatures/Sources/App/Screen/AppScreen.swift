@@ -1,5 +1,5 @@
 import AACUseCases
-import AAMServices
+import AAJServices
 import AAODesignSystem
 import SwiftUI
 
@@ -9,7 +9,7 @@ public struct AppScreen: View {
     .defaultRetentionDays
   @State private var model: AppViewModel
 
-  public init(appleHealth: any AppleHealthReading, synchronizeHealthHistory: SynchronizeHealthHistory) {
+  public init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
     _model = State(initialValue: AppViewModel(
       appleHealth: appleHealth,
       synchronizeHealthHistory: synchronizeHealthHistory

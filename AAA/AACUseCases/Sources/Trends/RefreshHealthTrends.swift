@@ -1,4 +1,5 @@
-import AAMServices
+import AAJServices
+import AAKHealthKit
 import AANModels
 import Foundation
 import OSLog
@@ -27,7 +28,7 @@ public struct RefreshHealthTrends: Sendable {
   private let prepareRead: PrepareHealthHistoryRead
   private let synchronizeHealthHistory: SynchronizeHealthHistory
 
-  public init(appleHealth: any AppleHealthReading, synchronizeHealthHistory: SynchronizeHealthHistory) {
+  public init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
     prepareRead = PrepareHealthHistoryRead(appleHealth: appleHealth, synchronizeHealthHistory: synchronizeHealthHistory)
     self.synchronizeHealthHistory = synchronizeHealthHistory
   }
@@ -45,7 +46,6 @@ public struct RefreshHealthTrends: Sendable {
     for await update in updates {
       synchronized[update.metric] = update
     }
-    try Task.checkCancellation()
     if requestAuthorization {
       await synchronizeHealthHistory.notifyVerifiedUpdate(generation)
     }
@@ -53,10 +53,14 @@ public struct RefreshHealthTrends: Sendable {
     guard await synchronizeHealthHistory.isCurrentVerification(generation),
           synchronized.count == TodayHealthMetric.allCases.count,
           let projection = ReadDailyHealthTrend(now: .now, calendar: .current, retentionDays: retentionDays)
-    else { throw LoadError.failed }
+    else {
+      if Task.isCancelled {
+        throw CancellationError()
+      }
+      throw LoadError.failed
+    }
 
     let series = try await collectSeries(for: synchronized, using: projection)
-    try Task.checkCancellation()
     guard let verifiedRetention = await synchronizeHealthHistory.verifiedRetentionDays(for: generation)
     else { throw LoadError.failed }
     // The chart query already applies a shorter selection while the shared mirror catches up.
@@ -70,7 +74,6 @@ public struct RefreshHealthTrends: Sendable {
 
   private func checkReadAccess(requestAuthorization: Bool) async throws {
     let status = await prepareRead(requesting: requestAuthorization ? .measurements : nil)
-    try Task.checkCancellation()
     switch status {
     case .ready: break
     case .needsAuthorization: throw LoadError.needsAuthorization
@@ -93,8 +96,9 @@ public struct RefreshHealthTrends: Sendable {
           }
           do {
             return try await (metric, .readings(synchronizeHealthHistory.readTrend(for: metric, using: projection)))
+          } catch where Task.isCancelled {
+            throw CancellationError()
           } catch {
-            try Task.checkCancellation()
             let code = (error as NSError).code
             Self.logger
               .error(

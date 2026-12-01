@@ -12,7 +12,8 @@ let package = Package(
   dependencies: [
     .package(path: "../AACUseCases"),
     .package(path: "../AAGComponents"),
-    .package(path: "../AAMServices"),
+    .package(path: "../AAJServices"),
+    .package(path: "../AAKHealthKit"),
     .package(path: "../AAMStorages"),
     .package(path: "../AANModels"),
     .package(path: "../AAODesignSystem"),
@@ -24,7 +25,8 @@ let package = Package(
       dependencies: [
         "AACUseCases",
         "AAGComponents",
-        "AAMServices",
+        "AAJServices",
+        "AAKHealthKit",
         "AAMStorages",
         "AANModels",
         "AAODesignSystem",
@@ -37,7 +39,7 @@ let package = Package(
     ),
     .testTarget(
       name: "AAAFeaturesTests",
-      dependencies: ["AAAFeatures", "AACUseCases", "AAMServices", "AAMStorages", "AANModels"]
+      dependencies: ["AAAFeatures", "AACUseCases", "AAJServices", "AAKHealthKit", "AAMStorages", "AANModels"]
     ),
   ]
 )

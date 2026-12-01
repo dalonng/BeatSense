@@ -154,8 +154,8 @@ public actor HealthHistoryStore {
 
   /// Retires the previous rebuildable Today snapshot after the new history has been verified.
   public func removeLegacySnapshot() throws {
-    try Task.checkCancellation()
     guard !inMemory, let legacyDirectory else { return }
+    guard !Task.isCancelled else { throw CancellationError() }
     do {
       try FileManager.default.removeItem(at: legacyDirectory)
     } catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
@@ -164,7 +164,6 @@ public actor HealthHistoryStore {
   }
 
   private func open() throws -> HealthHistoryDatabase {
-    try Task.checkCancellation()
     if let database {
       return database
     }

@@ -2,39 +2,48 @@ import AANModels
 import Foundation
 import HealthKit
 
-extension AppleHealthClient {
-  public func sleepSamples(in interval: DateInterval) async throws -> [SleepSample] {
-    try Task.checkCancellation()
+/// Reads visible sleep and wake intervals that overlap a time window.
+public struct SleepSampleQuery: Sendable {
+  private let interval: DateInterval
+
+  /// The window must have finite endpoints and a positive, finite duration.
+  public init(in interval: DateInterval) throws {
     guard interval.start.timeIntervalSinceReferenceDate.isFinite, interval.duration.isFinite,
           interval.duration > 0, interval.end.timeIntervalSinceReferenceDate.isFinite
-    else { throw AppleHealthError.queryFailed }
-    let store = try availableStore()
-    let predicate = HKQuery.predicateForSamples(withStart: interval.start, end: interval.end)
-    let query = HKSampleQueryDescriptor(
-      predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis), predicate: predicate)],
-      sortDescriptors: []
-    )
-    do {
-      let samples = try await query.result(for: store)
-      try Task.checkCancellation()
-      return try samples.compactMap { sample in
-        try Task.checkCancellation()
-        return Self.sleepSample(sample, overlapping: interval)
-      }
-    } catch let error as HKError where error.code == .errorNoData {
-      try Task.checkCancellation()
-      return []
-    } catch {
-      throw Self.serviceError(for: error, fallback: .queryFailed)
-    }
+    else { throw HKError(.errorInvalidArgument) }
+    self.interval = interval
   }
 
-  static func sleepSample(_ sample: HKCategorySample, overlapping interval: DateInterval) -> SleepSample? {
+  /// Preserves the original endpoints of each visible interval, including overlaps across sources.
+  /// Returns an empty array when no sleep or wake samples are visible.
+  public func result(for store: HKHealthStore) async throws -> [SleepSample] {
+    guard !Task.isCancelled else { throw CancellationError() }
+    guard HKHealthStore.isHealthDataAvailable() else { throw HKError(.errorHealthDataUnavailable) }
+    let predicate = HKQuery.predicateForSamples(withStart: interval.start, end: interval.end)
+    let query = HKSampleQueryDescriptor(
+      predicates: [.categorySample(type: HealthKitTypes.sleepAnalysis, predicate: predicate)],
+      sortDescriptors: []
+    )
+    let samples: [HKCategorySample]
+    do {
+      samples = try await query.result(for: store)
+    } catch where Task.isCancelled {
+      throw CancellationError()
+    } catch let error as HKError where error.code == .errorNoData {
+      return []
+    }
+    return samples.compactMap(sample(from:))
+  }
+
+  func sample(from sample: HKCategorySample) -> SleepSample? {
     let start = sample.startDate
     let end = sample.endDate
     guard let value = HKCategoryValueSleepAnalysis(rawValue: sample.value),
           start.timeIntervalSinceReferenceDate.isFinite, end.timeIntervalSinceReferenceDate.isFinite,
-          start < end, start < interval.end, end > interval.start else { return nil }
+          start < end, start < interval.end, end > interval.start
+    else {
+      return nil
+    }
     let state: SleepSample.State
     switch value {
     case .asleepCore: state = .core

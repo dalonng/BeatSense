@@ -81,8 +81,7 @@ struct ReadTodayHealth: Sendable {
       reading = .heartRateVariability(result.latest, assessment: result.assessment)
     }
     if baseline != input.baseline {
-      try Task.checkCancellation()
-      guard try await store.saveBaseline(
+      guard !Task.isCancelled, try await store.saveBaseline(
         baseline, for: metric, expectedGeneration: input.generation, expectedRevision: input.revision
       ) else {
         throw CancellationError()

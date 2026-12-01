@@ -79,8 +79,9 @@ struct RefreshHealthTrendsTests {
       failedMetric: .respiratoryRate
     )
     let store = HealthHistoryStore(inMemory: true)
-    let sync = SynchronizeHealthHistory(appleHealth: reader, store: store)
-    let refresh = RefreshHealthTrends(appleHealth: reader, synchronizeHealthHistory: sync)
+    let client = reader.client
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
+    let refresh = RefreshHealthTrends(appleHealth: client, synchronizeHealthHistory: sync)
 
     await #expect(throws: RefreshHealthTrends.LoadError.needsAuthorization) {
       try await refresh()
@@ -124,8 +125,9 @@ struct RefreshHealthTrendsTests {
     } + variability.dropLast()
     let reader = MockAppleHealthReader(samples: samples)
     let store = HealthHistoryStore(inMemory: true)
-    let sync = SynchronizeHealthHistory(appleHealth: reader, store: store)
-    let refresh = RefreshHealthTrends(appleHealth: reader, synchronizeHealthHistory: sync)
+    let client = reader.client
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
+    let refresh = RefreshHealthTrends(appleHealth: client, synchronizeHealthHistory: sync)
 
     let snapshot = try await refresh()
     let expected = try #require(HealthBaselineRange(lowerBound: 53, median: 61, upperBound: 69))

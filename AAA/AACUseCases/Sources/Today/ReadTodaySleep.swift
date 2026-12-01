@@ -1,4 +1,4 @@
-import AAMServices
+import AAJServices
 import AANModels
 import Foundation
 
@@ -23,15 +23,13 @@ struct ReadTodaySleep: Sendable {
   /// HealthKit supplies stages without a session ID. Keep short awakenings in the same session.
   private static let maximumGap: TimeInterval = 90 * 60
 
-  let appleHealth: any AppleHealthReading
+  let appleHealth: AppleHealthClient
 
   func callAsFunction(now: Date, calendar: Calendar) async throws -> TodaySleepSummary? {
     let todayStart = calendar.startOfDay(for: now)
     let yesterdayStart = calendar.startOfDay(for: todayStart.addingTimeInterval(-1))
     let interval = DateInterval(start: yesterdayStart, end: now)
-    try Task.checkCancellation()
     let samples = try await appleHealth.sleepSamples(in: interval)
-    try Task.checkCancellation()
     return Self.summary(from: samples, in: interval, wakingSince: todayStart)
   }
 
