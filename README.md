@@ -31,9 +31,13 @@ mise exec -- just build   # Format Swift files and build for iOS Simulator
 mise exec -- just verify  # Check the generated project file
 mise exec -- just lint    # Check Swift code for lint violations
 mise exec -- just format  # Format Swift files in place
+mise exec -- just audit   # Review committed changes against origin/main
+mise exec -- just audit-wip # Review staged and unstaged changes
 ```
 
 With mise active in your shell, run recipes directly with `just`.
+
+The audit recipes require the `codex` CLI on your `PATH` and run it in a read-only sandbox. Pass a branch to `just audit <branch>` to use its local `origin/<branch>` reference as the base. Both recipes use the [cognitive debt review criteria](docs/prompts/cognitive-debt.md).
 
 `Project.swift` assembles the Tuist project from the app settings, target, build settings, and shared scheme in `Tuist/ProjectDescriptionHelpers/`.
 

@@ -37,3 +37,11 @@ format:
     swiftformat "{{app_name}}" AAA Project.swift Tuist.swift Tuist \
         --exclude '**/.build,**/.swiftpm' \
         --config .swiftformat --cache Derived/SwiftFormat.cache
+
+# Audit committed changes against an origin branch (defaults to main).
+audit base="main":
+    ./Scripts/cognitive-audit.sh branch {{quote(base)}}
+
+# Audit staged and unstaged changes.
+audit-wip:
+    ./Scripts/cognitive-audit.sh wip
