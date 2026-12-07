@@ -11,7 +11,7 @@ public struct RefreshTodayHealth: Sendable {
     case failed
     case readingMeasurements
     case sleepNeedsAuthorization
-    case sleep(TodaySleepSummary?)
+    case sleep(SleepSummary?)
     case sleepFailed
     case measurement(TodayHealthMetric, Reading, verification: UUID)
   }

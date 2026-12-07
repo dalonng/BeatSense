@@ -15,8 +15,8 @@ struct ReadTodaySleep: Sendable {
     var durations: [SleepSample.State: TimeInterval] = [:]
     var pendingAwake: TimeInterval = 0
 
-    var summary: TodaySleepSummary {
-      TodaySleepSummary(startDate: startDate, endDate: endDate, stageDurations: durations)
+    var summary: SleepSummary {
+      SleepSummary(startDate: startDate, endDate: endDate, stageDurations: durations)
     }
   }
 
@@ -25,7 +25,7 @@ struct ReadTodaySleep: Sendable {
 
   let appleHealth: AppleHealthClient
 
-  func callAsFunction(now: Date, calendar: Calendar) async throws -> TodaySleepSummary? {
+  func callAsFunction(now: Date, calendar: Calendar) async throws -> SleepSummary? {
     let todayStart = calendar.startOfDay(for: now)
     let yesterdayStart = calendar.startOfDay(for: todayStart.addingTimeInterval(-1))
     let interval = DateInterval(start: yesterdayStart, end: now)
@@ -37,7 +37,7 @@ struct ReadTodaySleep: Sendable {
     from samples: [SleepSample],
     in interval: DateInterval,
     wakingSince todayStart: Date
-  ) -> TodaySleepSummary? {
+  ) -> SleepSummary? {
     var sessions: [Session] = []
     var active: [SleepSample.State: Int] = [:]
     var previous = interval.start

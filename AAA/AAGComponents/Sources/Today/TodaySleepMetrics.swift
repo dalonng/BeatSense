@@ -6,9 +6,9 @@ public struct TodaySleepMetrics: View {
   @Environment(\.locale) private var locale
   @Environment(\.timeZone) private var timeZone
 
-  private let summary: TodaySleepSummary
+  private let summary: SleepSummary
 
-  public init(summary: TodaySleepSummary) {
+  public init(summary: SleepSummary) {
     self.summary = summary
   }
 

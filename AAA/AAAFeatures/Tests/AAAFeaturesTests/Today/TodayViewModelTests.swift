@@ -277,7 +277,7 @@ struct TodaySleepViewModelTests {
     let model = makeModel(appleHealth: reader)
     await reader.setSleepSamples([SleepSample(interval: interval, state: .asleep)])
     await model.load(id: model.loadID)
-    #expect(model.sleepState == .summary(TodaySleepSummary(
+    #expect(model.sleepState == .summary(SleepSummary(
       startDate: interval.start, endDate: end, stageDurations: [.asleep: 3600]
     )))
 
@@ -291,7 +291,7 @@ struct TodaySleepViewModelTests {
     await model.refreshAfterHealthChange(id: change, debounce: .zero)
     #expect(model.loadID != previousLoad)
     await model.load(id: model.loadID)
-    #expect(model.sleepState == .summary(TodaySleepSummary(
+    #expect(model.sleepState == .summary(SleepSummary(
       startDate: interval.start, endDate: end, stageDurations: [.deep: 3600]
     )))
   }
@@ -347,7 +347,7 @@ struct TodaySleepViewModelTests {
     await reader.setSleepSamples([SleepSample(interval: interval, state: .asleep)])
     model.reload()
     await model.load(id: model.loadID)
-    #expect(model.sleepState == .summary(TodaySleepSummary(
+    #expect(model.sleepState == .summary(SleepSummary(
       startDate: interval.start, endDate: end, stageDurations: [.asleep: 3600]
     )))
 

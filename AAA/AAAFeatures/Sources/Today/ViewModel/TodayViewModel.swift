@@ -20,7 +20,7 @@ final class TodayViewModel {
     case loading
     case needsConnection
     case empty
-    case summary(TodaySleepSummary)
+    case summary(SleepSummary)
     case failed
   }
 

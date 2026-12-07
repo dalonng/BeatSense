@@ -19,7 +19,7 @@ struct ReadTodaySleepTests {
     ]
     for order in [samples, Array(samples.reversed())] {
       let result = try #require(await read(order))
-      #expect(result == TodaySleepSummary(
+      #expect(result == SleepSummary(
         startDate: date(64),
         endDate: date(489),
         stageDurations: [.asleep: 414 * 60, .awake: 11 * 60]
@@ -32,12 +32,12 @@ struct ReadTodaySleepTests {
     let result = try await read([
       sample(-1400, -800), sample(-30, 100), sample(190, 400), sample(750, 810),
     ])
-    #expect(result == TodaySleepSummary(startDate: date(-30), endDate: date(400), stageDurations: [.asleep: 340 * 60]))
+    #expect(result == SleepSummary(startDate: date(-30), endDate: date(400), stageDurations: [.asleep: 340 * 60]))
   }
 
   @Test func `separates sessions after a longer gap and uses the latest end for equal durations`() async throws {
     let result = try await read([sample(30, 90), sample(181, 241)])
-    #expect(result == TodaySleepSummary(startDate: date(181), endDate: date(241), stageDurations: [.asleep: 60 * 60]))
+    #expect(result == SleepSummary(startDate: date(181), endDate: date(241), stageDurations: [.asleep: 60 * 60]))
   }
 
   @Test func `attributes each instant once when specific stages overlap or conflict`() async throws {
@@ -84,7 +84,7 @@ struct ReadTodaySleepTests {
     await reader.setSleepSamples([SleepSample(interval: DateInterval(start: start, end: end), state: .deep)])
     let result = try await ReadTodaySleep(appleHealth: reader.client)(now: now, calendar: calendar)
     #expect(await reader.sleepQueries == [DateInterval(start: queryStart, end: now)])
-    #expect(result == TodaySleepSummary(startDate: start, endDate: end, stageDurations: [.deep: 9 * 3600]))
+    #expect(result == SleepSummary(startDate: start, endDate: end, stageDurations: [.deep: 9 * 3600]))
   }
 
   private func date(_ minute: Int) -> Date {
@@ -95,7 +95,7 @@ struct ReadTodaySleepTests {
     SleepSample(interval: DateInterval(start: date(start), end: date(end)), state: state)
   }
 
-  private func read(_ samples: [SleepSample]) async throws -> TodaySleepSummary? {
+  private func read(_ samples: [SleepSample]) async throws -> SleepSummary? {
     let reader = MockAppleHealthReader()
     await reader.setSleepSamples(samples)
     return try await ReadTodaySleep(appleHealth: reader.client)(now: date(1080), calendar: calendar)
