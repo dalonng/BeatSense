@@ -27,6 +27,36 @@ public actor SleepSummaryStore {
     try await open().save(summary, for: wakeDay)
   }
 
+  /// Reconciles a complete set of visible wake days in one transaction, including days with no summary.
+  public func replaceSummaries(
+    _ summaries: [SleepSummary],
+    from firstWakeDay: Date,
+    through lastWakeDay: Date,
+    timeZone: TimeZone
+  ) async throws {
+    guard firstWakeDay.timeIntervalSinceReferenceDate.isFinite,
+          lastWakeDay.timeIntervalSinceReferenceDate.isFinite
+    else {
+      throw StoreError.invalidWakeDate
+    }
+    let first = Self.wakeDay(containing: firstWakeDay, timeZone: timeZone)
+    let last = Self.wakeDay(containing: lastWakeDay, timeZone: timeZone)
+    guard first <= last else {
+      throw StoreError.invalidWakeDate
+    }
+    var summariesByDay: [String: SleepSummary] = [:]
+    for summary in summaries {
+      try Self.validate(summary)
+      let day = Self.wakeDay(containing: summary.endDate, timeZone: timeZone)
+      guard (first ... last).contains(day), summariesByDay[day] == nil else {
+        throw StoreError.invalidSummary
+      }
+      summariesByDay[day] = summary
+    }
+    try Task.checkCancellation()
+    try await open().replaceSummaries(summariesByDay, from: first, through: last)
+  }
+
   public func summary(forWakeDayContaining date: Date, timeZone: TimeZone = .current) async throws -> SleepSummary? {
     guard date.timeIntervalSinceReferenceDate.isFinite else {
       throw StoreError.invalidWakeDate

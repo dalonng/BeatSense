@@ -1,3 +1,4 @@
+@testable import AAAFeatures
 @testable import AACUseCases
 import AAMStorages
 import AANModels
@@ -63,9 +64,7 @@ struct IntradayHealthTimelineTests {
     let store = historyDirectory.makeStore()
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
-    let refresh = RefreshTodayHealth(
-      appleHealth: client, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
-    )
+    let refresh = reader.makeAppServices(synchronizeHealthHistory: sync).refreshTodayHealth
     var verifications: [TodayHealthMetric: UUID] = [:]
     await refresh(isCurrent: { true }, onUpdate: { update in
       if case let .measurement(metric, _, verification) = update {
@@ -104,9 +103,7 @@ struct IntradayHealthTimelineTests {
     let reader = MockAppleHealthReader(samples: samples)
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: historyDirectory.makeStore())
-    let refresh = RefreshTodayHealth(
-      appleHealth: client, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
-    )
+    let refresh = reader.makeAppServices(synchronizeHealthHistory: sync).refreshTodayHealth
     var token: UUID?
     await refresh(isCurrent: { true }, onUpdate: { update in
       if case let .measurement(.heartRate, _, verification) = update {

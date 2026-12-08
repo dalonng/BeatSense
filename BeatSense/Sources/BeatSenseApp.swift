@@ -1,6 +1,6 @@
 import AAAFeatures
 import AACUseCases
-import AAJServices
+import AAKHealthKit
 import AAMStorages
 import Foundation
 import SwiftUI
@@ -9,25 +9,24 @@ import SwiftUI
 struct BeatSenseApp: App {
   @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
-  private let appleHealth: AppleHealthClient
-  private let synchronizeHealthHistory: SynchronizeHealthHistory
+  private let services: AppScreen.Services
 
   init() {
     AppBootstrapper.shared.configureCoreServices()
 
     let appleHealth = AppleHealthClient.shared
-    self.appleHealth = appleHealth
-    synchronizeHealthHistory = SynchronizeHealthHistory(
+    let synchronizeHealthHistory = SynchronizeHealthHistory(
       appleHealth: appleHealth,
       store: HealthHistoryStore(),
       retentionDays: UserDefaults.standard.object(forKey: SynchronizeHealthHistory.retentionPreferenceKey) as? Int
         ?? SynchronizeHealthHistory.defaultRetentionDays
     )
+    services = AppScreen.Services(appleHealth: appleHealth, synchronizeHealthHistory: synchronizeHealthHistory)
   }
 
   var body: some Scene {
     WindowGroup {
-      AppScreen(appleHealth: appleHealth, synchronizeHealthHistory: synchronizeHealthHistory)
+      AppScreen(services: services)
     }
   }
 }

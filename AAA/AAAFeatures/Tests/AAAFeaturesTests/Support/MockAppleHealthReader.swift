@@ -1,14 +1,24 @@
-@testable import AAJServices
-import AAKHealthKit
+@testable import AAAFeatures
+import AACUseCases
+import AAJServices
+@testable import AAKHealthKit
 import AANModels
+import Dependencies
 import Foundation
 import Testing
 
 actor MockAppleHealthReader {
   private let sleepDirectory = TemporaryHealthHistoryDirectory()
 
-  nonisolated func makeTodayRepository() -> TodayRepository {
-    TodayRepository(appleHealth: client, sleepStore: sleepDirectory.makeSleepStore())
+  @MainActor func makeAppServices(synchronizeHealthHistory: SynchronizeHealthHistory) -> AppScreen.Services {
+    withDependencies {
+      $0.sleepSummaryRepository = SleepSummaryRepository(
+        appleHealth: client,
+        sleepStore: sleepDirectory.makeSleepStore()
+      )
+    } operation: {
+      AppScreen.Services(appleHealth: client, synchronizeHealthHistory: synchronizeHealthHistory)
+    }
   }
 
   nonisolated var client: AppleHealthClient {

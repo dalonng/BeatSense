@@ -1,5 +1,4 @@
 import AACUseCases
-import AAJServices
 import Foundation
 import Observation
 
@@ -12,23 +11,14 @@ final class AppViewModel {
 
   let refreshTodayHealth: RefreshTodayHealth
   let trends: TrendsViewModel
+  private let loadSleepHistory: LoadSleepHistory
   private let synchronizeHealthHistory: SynchronizeHealthHistory
 
-  init(
-    appleHealth: AppleHealthClient,
-    synchronizeHealthHistory: SynchronizeHealthHistory,
-    todayRepository: TodayRepository
-  ) {
-    self.synchronizeHealthHistory = synchronizeHealthHistory
-    refreshTodayHealth = RefreshTodayHealth(
-      appleHealth: appleHealth,
-      synchronizeHealthHistory: synchronizeHealthHistory,
-      todayRepository: todayRepository
-    )
-    trends = TrendsViewModel(refreshHealthTrends: RefreshHealthTrends(
-      appleHealth: appleHealth,
-      synchronizeHealthHistory: synchronizeHealthHistory
-    ))
+  init(services: AppScreen.Services) {
+    synchronizeHealthHistory = services.synchronizeHealthHistory
+    loadSleepHistory = services.loadSleepHistory
+    refreshTodayHealth = services.refreshTodayHealth
+    trends = TrendsViewModel(refreshHealthTrends: services.refreshHealthTrends)
   }
 
   func observeForeground() async {
@@ -88,6 +78,7 @@ final class AppViewModel {
         trends.revalidate()
       }
       await synchronizeHealthHistory.calendarDidChange()
+      await loadSleepHistory()
     }
   }
 }

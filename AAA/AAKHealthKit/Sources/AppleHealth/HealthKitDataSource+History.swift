@@ -1,4 +1,3 @@
-import AAKHealthKit
 import AANModels
 import Foundation
 import HealthKit

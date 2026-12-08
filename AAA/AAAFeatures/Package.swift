@@ -48,6 +48,7 @@ let package = Package(
         "AAKHealthKit",
         "AAMStorages",
         "AANModels",
+        .product(name: "Dependencies", package: "swift-dependencies"),
       ]
     ),
   ]

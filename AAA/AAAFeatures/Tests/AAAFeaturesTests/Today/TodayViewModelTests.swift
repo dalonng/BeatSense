@@ -33,7 +33,11 @@ struct TodayViewModelTests {
 
     #expect(await reader.requestedScopes == priorScopes + [.all])
     #expect(await reader.queryStarts.count == TodayHealthMetric.allCases.count)
-    #expect(await reader.sleepQueries.count == 1)
+    let queries = await reader.sleepQueries
+    let calendar = Calendar.current
+    #expect(queries.map { query in
+      calendar.dateComponents([.day], from: query.start, to: calendar.startOfDay(for: query.end)).day
+    } == [1, 30])
     #expect(model.phase == .ready)
   }
 
@@ -306,11 +310,8 @@ struct TodaySleepViewModelTests {
     let reader = MockAppleHealthReader(samples: [oxygen], needsSleepAuthorization: true)
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: historyDirectory.makeStore())
-    let model = TodayViewModel(refreshTodayHealth: RefreshTodayHealth(
-      appleHealth: client,
-      synchronizeHealthHistory: sync,
-      todayRepository: reader.makeTodayRepository()
-    ))
+    let model = TodayViewModel(refreshTodayHealth: reader.makeAppServices(synchronizeHealthHistory: sync)
+      .refreshTodayHealth)
     await model.load(id: model.loadID)
     #expect(model.phase == .ready)
     #expect(model.measurement(for: .bloodOxygen) == .sample(value: 0.97, date: end))
@@ -422,11 +423,8 @@ struct TodayHealthPersistenceTests {
     let store = historyDirectory.makeStore()
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: store, retentionDays: 30)
-    let model = TodayViewModel(refreshTodayHealth: RefreshTodayHealth(
-      appleHealth: client,
-      synchronizeHealthHistory: sync,
-      todayRepository: reader.makeTodayRepository()
-    ))
+    let model = TodayViewModel(refreshTodayHealth: reader.makeAppServices(synchronizeHealthHistory: sync)
+      .refreshTodayHealth)
 
     await model.load(id: model.loadID)
     #expect(try await store.readings(for: .bloodOxygen, in: allDates).isEmpty)
@@ -469,11 +467,7 @@ private func makeModel(
 ) -> TodayViewModel {
   let appleHealth = reader.client
   let sync = SynchronizeHealthHistory(appleHealth: appleHealth, store: healthStore, retentionDays: retentionDays)
-  return TodayViewModel(
-    refreshTodayHealth: RefreshTodayHealth(
-      appleHealth: appleHealth, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
-    )
-  )
+  return TodayViewModel(refreshTodayHealth: reader.makeAppServices(synchronizeHealthHistory: sync).refreshTodayHealth)
 }
 
 func measurement(

@@ -1,4 +1,4 @@
-@testable import AAJServices
+@testable import AAKHealthKit
 import AANModels
 import Foundation
 import HealthKit

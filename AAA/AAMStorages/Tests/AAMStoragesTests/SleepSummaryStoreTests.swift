@@ -86,6 +86,77 @@ struct SleepSummaryStoreTests {
     #expect(try await reopened.summary(forWakeDayContaining: wakeTime, timeZone: .gmt) == expected)
   }
 
+  @Test func `batch reconciliation replaces visible days and removes gaps within its window`() async throws {
+    let zone = try #require(TimeZone(secondsFromGMT: 14 * 3600))
+    let first = try Date("2026-12-01T10:00:00Z", strategy: .iso8601) // December 2 at local midnight.
+    let day: TimeInterval = 24 * 3600
+    let previous = summary(ending: first.addingTimeInterval(-1), stages: [.asleep: 120])
+    let original = summary(ending: first, stages: [.deep: 240])
+    let missing = summary(ending: first.addingTimeInterval(day), stages: [.core: 360])
+    let last = summary(ending: first.addingTimeInterval(3 * day - 1), stages: [.rem: 480])
+    let following = summary(ending: first.addingTimeInterval(3 * day), stages: [.asleep: 600])
+    let revised = summary(ending: first.addingTimeInterval(300), stages: [.awake: 30, .core: 180])
+    let store = SleepSummaryStore(directory: storeDirectory.url)
+    for night in [previous, original, missing, following] {
+      try await store.save(night, timeZone: zone)
+    }
+
+    for _ in 0 ..< 2 {
+      try await store.replaceSummaries(
+        [last, revised],
+        from: first,
+        through: first.addingTimeInterval(2 * day),
+        timeZone: zone
+      )
+    }
+    let reopened = SleepSummaryStore(directory: storeDirectory.url)
+    for night in [previous, revised, last, following] {
+      #expect(try await reopened.summary(forWakeDayContaining: night.endDate, timeZone: zone) == night)
+    }
+    #expect(try await reopened.summary(forWakeDayContaining: missing.endDate, timeZone: zone) == nil)
+
+    try await reopened.replaceSummaries([], from: first, through: last.endDate, timeZone: zone)
+    for night in [revised, last] {
+      #expect(try await reopened.summary(forWakeDayContaining: night.endDate, timeZone: zone) == nil)
+    }
+    for night in [previous, following] {
+      #expect(try await reopened.summary(forWakeDayContaining: night.endDate, timeZone: zone) == night)
+    }
+  }
+
+  @Test func `invalid or cancelled reconciliations preserve the previously saved window`() async throws {
+    let store = SleepSummaryStore(directory: storeDirectory.url)
+    let original = summary(ending: wakeTime, stages: [.asleep: 240])
+    let corrected = summary(ending: wakeTime, stages: [.rem: 180])
+    try await store.save(original, timeZone: .gmt)
+    for rejected in [
+      [corrected, original],
+      [corrected, summary(ending: wakeTime.addingTimeInterval(24 * 3600), stages: [.core: 60])],
+      [corrected, summary(ending: wakeTime, stages: [.awake: .nan])],
+    ] {
+      await #expect(throws: SleepSummaryStore.StoreError.invalidSummary) {
+        try await store.replaceSummaries(rejected, from: wakeTime, through: wakeTime, timeZone: .gmt)
+      }
+    }
+    await #expect(throws: SleepSummaryStore.StoreError.invalidWakeDate) {
+      try await store.replaceSummaries(
+        [],
+        from: wakeTime,
+        through: wakeTime.addingTimeInterval(-24 * 3600),
+        timeZone: .gmt
+      )
+    }
+    await withTaskGroup(of: Void.self) { group in
+      group.cancelAll()
+      group.addTask {
+        await #expect(throws: CancellationError.self) {
+          try await store.replaceSummaries([], from: wakeTime, through: wakeTime, timeZone: .gmt)
+        }
+      }
+    }
+    #expect(try await store.summary(forWakeDayContaining: wakeTime, timeZone: .gmt) == original)
+  }
+
   private func summary(ending end: Date, stages: [SleepSample.State: TimeInterval]) -> SleepSummary {
     SleepSummary(startDate: end.addingTimeInterval(-8 * 3600), endDate: end, stageDurations: stages)
   }

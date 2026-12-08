@@ -2,11 +2,12 @@ import AANModels
 import Foundation
 
 enum MainSleepSession {
-  static func summary(
+  static func summaries(
     from samples: [SleepSample],
     in interval: DateInterval,
-    wakingSince todayStart: Date
-  ) -> SleepSummary? {
+    wakingSince firstDayStart: Date,
+    calendar: Calendar
+  ) -> [SleepSummary] {
     var sessions: [Session] = []
     var active: [SleepSample.State: Int] = [:]
     var previous = interval.start
@@ -19,10 +20,19 @@ enum MainSleepSession {
       previous = boundary.date
     }
 
-    // A later nap cannot replace a longer main sleep. Prefer the later wake time on a tie.
-    return sessions.lazy.filter { $0.startDate >= interval.start && $0.endDate >= todayStart }.map(\.summary).max {
-      $0.asleepDuration == $1.asleepDuration ? $0.endDate < $1.endDate : $0.asleepDuration < $1.asleepDuration
+    var results: [SleepSummary] = []
+    for session in sessions where session.startDate >= interval.start && session.endDate >= firstDayStart {
+      let summary = session.summary
+      if let last = results.indices.last, calendar.isDate(results[last].endDate, inSameDayAs: summary.endDate) {
+        // Sessions are chronological, so replacing on a tie selects the later wake time.
+        if summary.asleepDuration >= results[last].asleepDuration {
+          results[last] = summary
+        }
+      } else {
+        results.append(summary)
+      }
     }
+    return results
   }
 }
 

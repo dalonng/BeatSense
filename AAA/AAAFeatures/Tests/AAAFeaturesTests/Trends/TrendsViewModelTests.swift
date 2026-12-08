@@ -122,11 +122,7 @@ struct TrendsViewModelTests {
   private func makeApp(_ reader: MockAppleHealthReader) -> AppViewModel {
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: historyDirectory.makeStore())
-    return AppViewModel(
-      appleHealth: client,
-      synchronizeHealthHistory: sync,
-      todayRepository: reader.makeTodayRepository()
-    )
+    return AppViewModel(services: reader.makeAppServices(synchronizeHealthHistory: sync))
   }
 
   private func snapshot(in model: TrendsViewModel) -> RefreshHealthTrends.Snapshot? {

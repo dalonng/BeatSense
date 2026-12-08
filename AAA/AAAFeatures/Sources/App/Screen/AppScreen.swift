@@ -1,22 +1,42 @@
 import AACUseCases
 import AAJServices
+import AAKHealthKit
 import AAODesignSystem
 import Dependencies
 import SwiftUI
 
 public struct AppScreen: View {
+  public struct Services: Sendable {
+    let synchronizeHealthHistory: SynchronizeHealthHistory
+    let loadSleepHistory: LoadSleepHistory
+    let refreshTodayHealth: RefreshTodayHealth
+    let refreshHealthTrends: RefreshHealthTrends
+
+    public init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
+      @Dependency(\.sleepSummaryRepository) var sleepSummaryRepository
+      self.synchronizeHealthHistory = synchronizeHealthHistory
+      let loadSleepHistory = LoadSleepHistory(appleHealth: appleHealth, sleepSummaryRepository: sleepSummaryRepository)
+      self.loadSleepHistory = loadSleepHistory
+      refreshTodayHealth = RefreshTodayHealth(
+        appleHealth: appleHealth,
+        synchronizeHealthHistory: synchronizeHealthHistory,
+        sleepSummaryRepository: sleepSummaryRepository,
+        loadSleepHistory: loadSleepHistory
+      )
+      refreshHealthTrends = RefreshHealthTrends(
+        appleHealth: appleHealth,
+        synchronizeHealthHistory: synchronizeHealthHistory
+      )
+    }
+  }
+
   @Environment(\.scenePhase) private var scenePhase
   @AppStorage(SynchronizeHealthHistory.retentionPreferenceKey) private var retentionDays = SynchronizeHealthHistory
     .defaultRetentionDays
   @State private var model: AppViewModel
 
-  public init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
-    @Dependency(\.todayRepository) var todayRepository
-    _model = State(initialValue: AppViewModel(
-      appleHealth: appleHealth,
-      synchronizeHealthHistory: synchronizeHealthHistory,
-      todayRepository: todayRepository
-    ))
+  public init(services: Services) {
+    _model = State(initialValue: AppViewModel(services: services))
   }
 
   public var body: some View {

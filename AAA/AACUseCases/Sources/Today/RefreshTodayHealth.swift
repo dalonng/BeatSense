@@ -27,19 +27,20 @@ public struct RefreshTodayHealth: Sendable {
   }
 
   private let prepareRead: PrepareHealthHistoryRead
-  private let appleHealth: AppleHealthClient
+  private let readTodaySleep: ReadTodaySleep
+  private let loadSleepHistory: LoadSleepHistory
   private let synchronizeHealthHistory: SynchronizeHealthHistory
-  private let todayRepository: TodayRepository
 
   public init(
     appleHealth: AppleHealthClient,
     synchronizeHealthHistory: SynchronizeHealthHistory,
-    todayRepository: TodayRepository
+    sleepSummaryRepository: SleepSummaryRepository,
+    loadSleepHistory: LoadSleepHistory
   ) {
     prepareRead = PrepareHealthHistoryRead(appleHealth: appleHealth, synchronizeHealthHistory: synchronizeHealthHistory)
-    self.appleHealth = appleHealth
+    readTodaySleep = ReadTodaySleep(appleHealth: appleHealth, sleepSummaryRepository: sleepSummaryRepository)
+    self.loadSleepHistory = loadSleepHistory
     self.synchronizeHealthHistory = synchronizeHealthHistory
-    self.todayRepository = todayRepository
   }
 
   /// Projects the selected time interval directly from the verified measurements backing the card.
@@ -103,15 +104,10 @@ public struct RefreshTodayHealth: Sendable {
   ) async {
     let update: Update
     do {
-      if requestAuthorization {
-        try await appleHealth.requestReadAuthorization(for: .sleep)
-      }
-      if try await appleHealth.needsAuthorizationRequest(for: .sleep) {
-        update = .sleepNeedsAuthorization
-      } else {
-        let summary = try await todayRepository.sleepSummary()
-        update = .sleep(summary)
-      }
+      let summary = try await readTodaySleep(requestAuthorization: requestAuthorization)
+      update = .sleep(summary)
+    } catch ReadTodaySleep.ReadError.needsAuthorization {
+      update = .sleepNeedsAuthorization
     } catch is CancellationError where requestAuthorization {
       update = .sleepNeedsAuthorization
     } catch {
@@ -121,6 +117,10 @@ public struct RefreshTodayHealth: Sendable {
       return
     }
     onUpdate(update)
+    if case .sleepNeedsAuthorization = update {
+      return
+    }
+    await loadSleepHistory()
   }
 
   private func authorizationUpdate(for status: PrepareHealthHistoryRead.Status) -> Update? {

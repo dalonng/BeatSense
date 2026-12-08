@@ -1,12 +1,16 @@
-# 0001 Apple Health 服务放在 AAJServices
+# 0001 Apple Health 系统适配器的模块边界
 
-> HealthKit 读取和存储的当前实现见 [健康样本与个人基线](0003-health-history-and-personal-baselines.md)。本文保留原方案背景。
+## 当前决策
+
+授权、监听、查询、单位转换和系统错误映射统一归 `AAKHealthKit`。App 与业务用例可直接使用 `AppleHealthClient`，所有窗口通过共享客户端复用同一个 HealthKit store。客户端通过 `MainSleepSession` 计算当天主睡眠并返回 `SleepSummary`，`AAJServices.SleepSummaryRepository` 负责按醒来日保存摘要。健康历史的同步与存储见[健康样本与个人基线](0003-health-history-and-personal-baselines.md)。
+
+以下记录最初采用服务包时的背景和取舍。
 
 ## 背景
 
 BeatSense 以 Apple Health 为健康数据源。Today 只读心率、静息心率、血氧、呼吸频率和 HRV（SDNN）。静息心率使用独立的 `.restingHeartRate` 样本，与 HRV 同卡展示，各自显示读数、时间和个人基线比较。工程已通过 Tuist 接入 `AAJServices` 本地包。
 
-## 决策
+## 初始决策
 
 - 将系统适配器放在 `AAJServices/Sources/AppleHealth/`。客户端持有长生命周期的 `HKHealthStore`，在包内构造查询并将样本转换为 `AANModels/Sources/Health/` 定义的可发送值类型。服务与 Feature 都依赖 `AANModels`，模型包不依赖 HealthKit。
 - App 入口共享一个 `AppleHealthClient`。App target 负责 HealthKit entitlement 和权限用途文案。Today 页面决定何时刷新及是否发起授权，`AACUseCases.RefreshTodayHealth` 负责授权流程、查询范围和刷新编排。

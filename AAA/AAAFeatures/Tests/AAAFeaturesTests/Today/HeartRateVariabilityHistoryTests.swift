@@ -21,9 +21,8 @@ struct HeartRateVariabilityHistoryTests {
     let store = historyDirectory.makeStore()
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
-    let model = TodayViewModel(refreshTodayHealth: .init(
-      appleHealth: client, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
-    ))
+    let model = TodayViewModel(refreshTodayHealth: reader.makeAppServices(synchronizeHealthHistory: sync)
+      .refreshTodayHealth)
     await model.load(id: model.loadID)
     let first = try await baseline(in: store)
     #expect(first.referencePeriod == 2)
@@ -59,9 +58,8 @@ struct HeartRateVariabilityHistoryTests {
     let reader = MockAppleHealthReader(samples: past + current)
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: historyDirectory.makeStore())
-    let model = TodayViewModel(refreshTodayHealth: .init(
-      appleHealth: client, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
-    ))
+    let model = TodayViewModel(refreshTodayHealth: reader.makeAppServices(synchronizeHealthHistory: sync)
+      .refreshTodayHealth)
 
     await model.load(id: model.loadID)
 

@@ -29,6 +29,7 @@ let package = Package(
       name: "AAJServicesTests",
       dependencies: [
         "AAJServices",
+        "AAKHealthKit",
         "AAMStorages",
         "AANModels",
         .product(name: "Dependencies", package: "swift-dependencies"),

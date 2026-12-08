@@ -1,4 +1,4 @@
-import AAJServices
+import AAKHealthKit
 import Foundation
 import Testing
 
@@ -11,12 +11,24 @@ struct AppleHealthSleepTests {
     }
   }
 
+  @Test func `a future first wake day is rejected before querying the store`() async {
+    let now = Date(timeIntervalSinceReferenceDate: 0)
+    let future = now.addingTimeInterval(3 * 24 * 3600)
+    await #expect(throws: AppleHealthError.queryFailed) {
+      try await AppleHealthClient().sleepSummaries(wakingSince: future, now: now, calendar: .current)
+    }
+  }
+
   @Test func `a pre-cancelled sleep read throws cancellation before validating the window`() async {
     await withTaskGroup(of: Void.self) { group in
       group.cancelAll()
       group.addTask {
+        let client = AppleHealthClient()
         await #expect(throws: CancellationError.self) {
-          try await AppleHealthClient().sleepSamples(in: empty)
+          try await client.sleepSamples(in: empty)
+        }
+        await #expect(throws: CancellationError.self) {
+          try await client.sleepSummary()
         }
       }
     }
