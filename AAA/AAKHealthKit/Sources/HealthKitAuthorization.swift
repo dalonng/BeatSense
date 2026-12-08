@@ -32,9 +32,13 @@ public actor HealthKitAuthorization {
       }
       // A sheet for a different scope may have resolved some of these types.
       _ = await activeRequest.task.result
-      guard try await needsAuthorizationRequest(for: scope) else { return }
+      guard try await needsAuthorizationRequest(for: scope) else {
+        return
+      }
     }
-    guard !Task.isCancelled else { throw CancellationError() }
+    guard !Task.isCancelled else {
+      throw CancellationError()
+    }
 
     // The system sheet is shared and can outlive the window that initiated it.
     let task = Task {

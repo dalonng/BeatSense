@@ -4,7 +4,9 @@ import Foundation
 
 extension HealthKitDataSource {
   func sleepSamples(in interval: DateInterval) async throws -> [SleepSample] {
-    guard !Task.isCancelled else { throw CancellationError() }
+    guard !Task.isCancelled else {
+      throw CancellationError()
+    }
     do {
       let query = try SleepSampleQuery(in: interval)
       return try await query.result(for: availableSession().store)

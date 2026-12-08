@@ -12,7 +12,9 @@ struct HealthHistoryRetentionScreen: View {
   }
 
   private var validDays: Int? {
-    guard let days = Int(daysText), SynchronizeHealthHistory.isValidRetention(days) else { return nil }
+    guard let days = Int(daysText), SynchronizeHealthHistory.isValidRetention(days) else {
+      return nil
+    }
     return days
   }
 
@@ -39,7 +41,9 @@ struct HealthHistoryRetentionScreen: View {
         }
         ToolbarItem(placement: .confirmationAction) {
           Button {
-            guard let validDays else { return }
+            guard let validDays else {
+              return
+            }
             retentionDays = validDays
             dismiss()
           } label: {

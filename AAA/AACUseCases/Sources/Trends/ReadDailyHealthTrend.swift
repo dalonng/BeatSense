@@ -21,7 +21,9 @@ struct ReadDailyHealthTrend: Sendable {
   init?(now: Date, calendar: Calendar, retentionDays: Int?) {
     guard let today = calendar.dateInterval(of: .day, for: now),
           let firstDate = calendar.date(byAdding: .day, value: -29, to: today.start)
-    else { return nil }
+    else {
+      return nil
+    }
     let firstDay = calendar.startOfDay(for: firstDate)
     let retentionStart = retentionDays.flatMap {
       SynchronizeHealthHistory.retentionStart(days: $0, now: now, calendar: calendar)
@@ -40,7 +42,9 @@ struct ReadDailyHealthTrend: Sendable {
       try await dailyHeartRateVariability(from: store)
     case .restingHeartRate, .bloodOxygen, .respiratoryRate:
       try await store.reduceReadings(for: metric, in: queryInterval, into: [:]) { [calendar] values, sample in
-        guard sample.value.isFinite, metric != .restingHeartRate || sample.value > 0 else { return }
+        guard sample.value.isFinite, metric != .restingHeartRate || sample.value > 0 else {
+          return
+        }
         let day = calendar.startOfDay(for: sample.endDate)
         // The store enumerates newest first with stable ordering for equal timestamps.
         if values[day] == nil {
@@ -55,7 +59,9 @@ struct ReadDailyHealthTrend: Sendable {
     let means = try await store.reduceReadings(
       for: .heartRate, in: queryInterval, into: [Date: Mean]()
     ) { [calendar] means, sample in
-      guard sample.value.isFinite, sample.value > 0 else { return }
+      guard sample.value.isFinite, sample.value > 0 else {
+        return
+      }
       means[calendar.startOfDay(for: sample.endDate), default: Mean()].add(sample.value)
     }
     return means.mapValues(\.value)
@@ -73,7 +79,9 @@ struct ReadDailyHealthTrend: Sendable {
     }
     return days.compactMapValues { readings in
       let usable = readings.filter(aggregation.isUsable)
-      guard let latest = usable.first else { return nil }
+      guard let latest = usable.first else {
+        return nil
+      }
       let reference = aggregation.reference(for: latest)
       return aggregation.dailyValue(in: usable.filter { aggregation.isComparable($0, to: reference) })
     }

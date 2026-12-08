@@ -93,31 +93,30 @@ final class TodayViewModel {
       in: interval,
       verification: refresh.verification
     )
-    guard !Task.isCancelled, verifiedRefresh(for: metric) == refresh else { throw CancellationError() }
+    guard !Task.isCancelled, verifiedRefresh(for: metric) == refresh else {
+      throw CancellationError()
+    }
     return points
   }
 
   func connect() {
-    guard phase == .needsConnection else { return }
+    guard phase == .needsConnection else {
+      return
+    }
     pendingAuthorization = .all
     reload()
   }
 
   func connectSleep() {
-    guard sleepState == .needsConnection, !isLoading else { return }
+    guard sleepState == .needsConnection, !isLoading else {
+      return
+    }
     pendingAuthorization = .sleep
     reload(reusingLatest: true)
   }
 
   func reload() {
     reload(reusingLatest: false)
-  }
-
-  private func reload(reusingLatest: Bool) {
-    guard !isLoading else { return }
-    reusingLatestHistory = reusingLatest
-    beginLoading()
-    loadID = UUID()
   }
 
   func discardPendingAuthorization() {
@@ -138,17 +137,10 @@ final class TodayViewModel {
     clearReadings()
   }
 
-  private func clearReadings() {
-    discardPendingHealthRefresh()
-    sleepState = .loading
-    for measurement in measurements.values {
-      measurement.verifiedRefresh = nil
-      measurement.state = .loading
-    }
-  }
-
   func receiveHealthChange() {
-    guard canObserveHealthChanges, !Task.isCancelled else { return }
+    guard canObserveHealthChanges, !Task.isCancelled else {
+      return
+    }
     healthChangeID = UUID()
   }
 
@@ -158,7 +150,9 @@ final class TodayViewModel {
     } catch {
       return
     }
-    guard id == healthChangeID, canObserveHealthChanges, !Task.isCancelled else { return }
+    guard id == healthChangeID, canObserveHealthChanges, !Task.isCancelled else {
+      return
+    }
     healthChangeID = nil
     if activeLoadToken != nil {
       pendingHealthRefresh = true
@@ -173,7 +167,9 @@ final class TodayViewModel {
   }
 
   func load(id: UUID) async {
-    guard id == loadID, !Task.isCancelled else { return }
+    guard id == loadID, !Task.isCancelled else {
+      return
+    }
     let token = UUID()
     activeLoadToken = token
     pendingHealthRefresh = false
@@ -192,26 +188,52 @@ final class TodayViewModel {
       onUpdate: apply
     )
   }
+}
 
-  private func beginLoading() {
+private extension TodayViewModel {
+  func reload(reusingLatest: Bool) {
+    guard !isLoading else {
+      return
+    }
+    reusingLatestHistory = reusingLatest
+    beginLoading()
+    loadID = UUID()
+  }
+
+  func beginLoading() {
     isLoading = true
     if phase != .ready {
       phase = .loading
     }
   }
 
-  private func finishLoad(id: UUID, token: UUID) {
-    guard token == activeLoadToken else { return }
+  func finishLoad(id: UUID, token: UUID) {
+    guard token == activeLoadToken else {
+      return
+    }
     activeLoadToken = nil
     isLoading = false
-    guard pendingHealthRefresh else { return }
+    guard pendingHealthRefresh else {
+      return
+    }
     pendingHealthRefresh = false
     if id == loadID, healthChangeID == nil, canObserveHealthChanges, !Task.isCancelled {
       reload(reusingLatest: true)
     }
   }
+}
 
-  private func apply(_ update: RefreshTodayHealth.Update) {
+private extension TodayViewModel {
+  func clearReadings() {
+    discardPendingHealthRefresh()
+    sleepState = .loading
+    for measurement in measurements.values {
+      measurement.verifiedRefresh = nil
+      measurement.state = .loading
+    }
+  }
+
+  func apply(_ update: RefreshTodayHealth.Update) {
     switch update {
     case .needsAuthorization:
       showStatus(.needsConnection)
@@ -238,8 +260,10 @@ final class TodayViewModel {
     }
   }
 
-  private func apply(_ reading: RefreshTodayHealth.Reading, for metric: TodayHealthMetric, verification: UUID) {
-    guard let measurement = measurements[metric] else { return }
+  func apply(_ reading: RefreshTodayHealth.Reading, for metric: TodayHealthMetric, verification: UUID) {
+    guard let measurement = measurements[metric] else {
+      return
+    }
     let state = measurementState(for: reading)
     if measurement.state != state {
       measurement.state = state
@@ -248,13 +272,13 @@ final class TodayViewModel {
       VerifiedRefresh(verification: verification, loadID: loadID)
   }
 
-  private func showStatus(_ phase: Phase) {
+  func showStatus(_ phase: Phase) {
     self.phase = phase
     canObserveHealthChanges = false
     clearReadings()
   }
 
-  private func measurementState(for reading: RefreshTodayHealth.Reading) -> MeasurementState {
+  func measurementState(for reading: RefreshTodayHealth.Reading) -> MeasurementState {
     switch reading {
     case .empty: .empty
     case .failed: .failed

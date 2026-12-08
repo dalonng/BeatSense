@@ -5,7 +5,9 @@ import SwiftData
 extension HealthHistoryDatabase {
   func prune(for metric: TodayHealthMetric, retainingIn interval: DateInterval, generation: UUID) throws {
     let state = try activeState(for: metric, generation: generation)
-    guard isVerified(metric) else { throw HealthHistoryStore.StoreError.unverified }
+    guard isVerified(metric) else {
+      throw HealthHistoryStore.StoreError.unverified
+    }
     let expired = try expiredRows(for: metric, retainingIn: interval)
     let cutoff = state.completedCutoff.map { max($0, interval.start) }
     let didClipFuture = expired.contains { $0.endDate >= interval.end }
@@ -14,12 +16,16 @@ extension HealthHistoryDatabase {
 
   func pruneExpired(before cutoff: Date) throws {
     for metric in TodayHealthMetric.allCases {
-      guard let state = try state(for: metric) else { continue }
+      guard let state = try state(for: metric) else {
+        continue
+      }
       let metricCode = metric.rawValue
       let expired = try modelContext.fetch(FetchDescriptor<Measurement>(predicate: #Predicate {
         $0.metricCode == metricCode && $0.endDate < cutoff
       }))
-      guard !expired.isEmpty else { continue }
+      guard !expired.isEmpty else {
+        continue
+      }
       let retainedStart = state.completedCutoff.map { max($0, cutoff) }
       try updateRetention(state, for: metric, cutoff: retainedStart, removing: expired)
     }

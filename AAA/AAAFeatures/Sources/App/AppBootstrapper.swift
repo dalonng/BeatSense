@@ -9,7 +9,9 @@ public final class AppBootstrapper {
   private init() {}
 
   public func configureCoreServices() {
-    guard !isRunningForTestsOrPreviews else { return }
+    guard !isRunningForTestsOrPreviews else {
+      return
+    }
 
     #if DEBUG
       AppLogging.bootstrap(.init(logLevel: .debug, enableOSLog: true, enableConsole: true))
@@ -19,7 +21,9 @@ public final class AppBootstrapper {
   }
 
   public func configureUIKitDependentSDKs(launchOptions _: [UIApplication.LaunchOptionsKey: Any]?) {
-    guard !isRunningForTestsOrPreviews else { return }
+    guard !isRunningForTestsOrPreviews else {
+      return
+    }
 
     // Register SDKs here when they require UIKit's launch callback or launch options.
   }

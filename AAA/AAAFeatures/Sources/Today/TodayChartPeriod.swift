@@ -14,7 +14,9 @@ enum TodayChartPeriod: String, CaseIterable {
   }
 
   func interval(in day: DateInterval, anchoredAt date: Date, calendar: Calendar) -> DateInterval {
-    guard let hours, let hour = calendar.dateInterval(of: .hour, for: date) else { return day }
+    guard let hours, let hour = calendar.dateInterval(of: .hour, for: date) else {
+      return day
+    }
     let duration = min(day.duration, TimeInterval(hours * 3600))
     // At the start of the day, extend forward to keep the entire selected span on today's axis.
     let end = min(day.end, max(day.start.addingTimeInterval(duration), hour.end))

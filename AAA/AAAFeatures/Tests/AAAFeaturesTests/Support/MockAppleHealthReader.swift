@@ -5,6 +5,12 @@ import Foundation
 import Testing
 
 actor MockAppleHealthReader {
+  private let sleepDirectory = TemporaryHealthHistoryDirectory()
+
+  nonisolated func makeTodayRepository() -> TodayRepository {
+    TodayRepository(appleHealth: client, sleepStore: sleepDirectory.makeSleepStore())
+  }
+
   nonisolated var client: AppleHealthClient {
     AppleHealthClient(
       readHeartRate: {

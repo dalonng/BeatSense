@@ -35,7 +35,9 @@ struct CalculateTodayPersonalBaseline: Sendable {
 
   init?(recentInterval: DateInterval, calendar: Calendar) {
     let todayStart = calendar.startOfDay(for: recentInterval.end)
-    guard let historyStart = calendar.date(byAdding: .day, value: -28, to: todayStart) else { return nil }
+    guard let historyStart = calendar.date(byAdding: .day, value: -28, to: todayStart) else {
+      return nil
+    }
     queryInterval = DateInterval(start: historyStart, end: recentInterval.end)
     self.calendar = calendar
     self.todayStart = todayStart
@@ -76,7 +78,10 @@ struct CalculateTodayPersonalBaseline: Sendable {
     let date = aggregation.date
     let cached = storedBaseline.flatMap { baseline -> PersonalBaseline? in
       guard baseline.algorithmVersion == algorithmVersion, baseline.windowStart == queryInterval.start,
-            baseline.windowEnd == todayStart, baseline.timeZoneID == calendar.timeZone.identifier else { return nil }
+            baseline.windowEnd == todayStart, baseline.timeZoneID == calendar.timeZone.identifier
+      else {
+        return nil
+      }
       return baseline
     }
     let usable = samples.filter {
@@ -137,7 +142,9 @@ struct CalculateTodayPersonalBaseline: Sendable {
     var daysByPeriod = Array(repeating: Set<Date>(), count: 12)
     for reading in usable {
       let end = reading.sample[keyPath: aggregation.date]
-      guard end < todayStart else { continue }
+      guard end < todayStart else {
+        continue
+      }
       let day = calendar.startOfDay(for: end)
       if let previous, aggregation.isComparable(reading, to: previous) {
         previousDays.insert(day)
@@ -168,7 +175,10 @@ struct CalculateTodayPersonalBaseline: Sendable {
           baseline.timeZoneID == calendar.timeZone.identifier,
           baseline.sourceIdentifier == latest.sourceIdentifier, baseline.deviceIdentifier == latest.deviceIdentifier,
           let period = baseline.referencePeriod, (0 ..< 12).contains(period),
-          let duration = baseline.referenceDuration, duration.isFinite, duration >= 0 else { return nil }
+          let duration = baseline.referenceDuration, duration.isFinite, duration >= 0
+    else {
+      return nil
+    }
     return ComparableHealthReference(
       sourceIdentifier: latest.sourceIdentifier, deviceIdentifier: latest.deviceIdentifier,
       period: period, duration: duration
@@ -183,7 +193,10 @@ struct CalculateTodayPersonalBaseline: Sendable {
           baseline.sourceIdentifier == reference?.sourceIdentifier,
           baseline.deviceIdentifier == reference?.deviceIdentifier,
           baseline.referencePeriod == reference?.period,
-          baseline.referenceDuration == reference?.duration else { return nil }
+          baseline.referenceDuration == reference?.duration
+    else {
+      return nil
+    }
     return baseline
   }
 
@@ -211,8 +224,12 @@ struct CalculateTodayPersonalBaseline: Sendable {
   }
 
   private static func status(for todayValue: Double?, baseline: PersonalBaseline) -> TodayBaselineAssessment.Status {
-    guard let range = range(for: baseline) else { return .building }
-    guard let todayValue else { return .noCurrentReading }
+    guard let range = range(for: baseline) else {
+      return .building
+    }
+    guard let todayValue else {
+      return .noCurrentReading
+    }
     let position: TodayBaselineAssessment.Position = if todayValue < range.lowerBound {
       .belowRange
     } else if todayValue > range.upperBound {
@@ -225,7 +242,10 @@ struct CalculateTodayPersonalBaseline: Sendable {
 
   static func range(for baseline: PersonalBaseline) -> HealthBaselineRange? {
     guard baseline.validDayCount >= minimumValidDays,
-          let lower = baseline.p10, let median = baseline.p50, let upper = baseline.p90 else { return nil }
+          let lower = baseline.p10, let median = baseline.p50, let upper = baseline.p90
+    else {
+      return nil
+    }
     return HealthBaselineRange(lowerBound: lower, median: median, upperBound: upper)
   }
 }

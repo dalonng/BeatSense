@@ -36,7 +36,9 @@ public enum AppLogging {
   /// Call this before creating SwiftLog loggers and make this the sole owner of bootstrap.
   public static func bootstrap(_ config: Configuration = .init()) {
     installedSubsystem.withLock { subsystem in
-      guard subsystem == nil else { return }
+      guard subsystem == nil else {
+        return
+      }
 
       LoggingSystem.bootstrap(
         { label, provider in

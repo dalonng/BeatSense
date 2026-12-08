@@ -14,11 +14,16 @@ final class AppViewModel {
   let trends: TrendsViewModel
   private let synchronizeHealthHistory: SynchronizeHealthHistory
 
-  init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
+  init(
+    appleHealth: AppleHealthClient,
+    synchronizeHealthHistory: SynchronizeHealthHistory,
+    todayRepository: TodayRepository
+  ) {
     self.synchronizeHealthHistory = synchronizeHealthHistory
     refreshTodayHealth = RefreshTodayHealth(
       appleHealth: appleHealth,
-      synchronizeHealthHistory: synchronizeHealthHistory
+      synchronizeHealthHistory: synchronizeHealthHistory,
+      todayRepository: todayRepository
     )
     trends = TrendsViewModel(refreshHealthTrends: RefreshHealthTrends(
       appleHealth: appleHealth,
@@ -31,7 +36,9 @@ final class AppViewModel {
       await withDiscardingTaskGroup { group in
         group.addTask { await self.observeCalendarChanges() }
         for await change in changes {
-          guard !Task.isCancelled else { break }
+          guard !Task.isCancelled else {
+            break
+          }
           switch change {
           case .authorizationInvalidated:
             self.healthAuthorizationChangeID = UUID()
@@ -72,7 +79,9 @@ final class AppViewModel {
     // Catch calendar changes that occurred while the scene was inactive.
     continuation.yield()
     for await _ in changes {
-      guard !Task.isCancelled else { return }
+      guard !Task.isCancelled else {
+        return
+      }
       let today = Calendar.current.dateInterval(of: .day, for: .now)
       if self.today != today {
         self.today = today

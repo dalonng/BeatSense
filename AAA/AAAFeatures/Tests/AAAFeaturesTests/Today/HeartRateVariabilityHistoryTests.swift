@@ -7,6 +7,8 @@ import Testing
 
 @MainActor
 struct HeartRateVariabilityHistoryTests {
+  private let historyDirectory = TemporaryHealthHistoryDirectory()
+
   private let metric = TodayHealthMetric.heartRateVariability
   private let calendar = Calendar.current
 
@@ -16,10 +18,12 @@ struct HeartRateVariabilityHistoryTests {
     let extra = try history(21, endingAt: today, hour: 5, value: 70)
     let alternate = try history(26, endingAt: today, hour: 2, value: 90)
     let reader = MockAppleHealthReader(samples: original)
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
-    let model = TodayViewModel(refreshTodayHealth: .init(appleHealth: client, synchronizeHealthHistory: sync))
+    let model = TodayViewModel(refreshTodayHealth: .init(
+      appleHealth: client, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
+    ))
     await model.load(id: model.loadID)
     let first = try await baseline(in: store)
     #expect(first.referencePeriod == 2)
@@ -54,8 +58,10 @@ struct HeartRateVariabilityHistoryTests {
     ]
     let reader = MockAppleHealthReader(samples: past + current)
     let client = reader.client
-    let sync = SynchronizeHealthHistory(appleHealth: client, store: HealthHistoryStore(inMemory: true))
-    let model = TodayViewModel(refreshTodayHealth: .init(appleHealth: client, synchronizeHealthHistory: sync))
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: historyDirectory.makeStore())
+    let model = TodayViewModel(refreshTodayHealth: .init(
+      appleHealth: client, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
+    ))
 
     await model.load(id: model.loadID)
 

@@ -5,6 +5,8 @@ import Foundation
 import Testing
 
 struct RefreshHealthTrendsTests {
+  private let historyDirectory = TemporaryHealthHistoryDirectory()
+
   @Test func `uses 30 civil days across midnight DST and excludes future samples`() async throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "America/Santiago"))
@@ -12,7 +14,7 @@ struct RefreshHealthTrendsTests {
     let now = try Date("2026-09-06T15:00:00Z", strategy: .iso8601)
     let tomorrow = try Date("2026-09-07T03:00:00Z", strategy: .iso8601)
     let projection = try #require(ReadDailyHealthTrend(now: now, calendar: calendar, retentionDays: nil))
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let interval = DateInterval(start: first.addingTimeInterval(-60), end: tomorrow)
 
     let readings = (0 ..< 600).map { index in
@@ -41,7 +43,7 @@ struct RefreshHealthTrendsTests {
     let now = try Date("2026-09-06T12:00:00Z", strategy: .iso8601)
     let today = calendar.startOfDay(for: now)
     let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: today))
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let metric = TodayHealthMetric.heartRateVariability
     let projection = try #require(ReadDailyHealthTrend(now: now, calendar: calendar, retentionDays: nil))
     let readings = [
@@ -78,7 +80,7 @@ struct RefreshHealthTrendsTests {
       needsAuthorizationRequest: true,
       failedMetric: .respiratoryRate
     )
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
     let refresh = RefreshHealthTrends(appleHealth: client, synchronizeHealthHistory: sync)
@@ -124,7 +126,7 @@ struct RefreshHealthTrendsTests {
       measurement(.restingHeartRate, value: 51 + Double(index), date: date)
     } + variability.dropLast()
     let reader = MockAppleHealthReader(samples: samples)
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
     let refresh = RefreshHealthTrends(appleHealth: client, synchronizeHealthHistory: sync)

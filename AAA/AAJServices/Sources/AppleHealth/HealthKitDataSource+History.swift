@@ -10,8 +10,12 @@ extension HealthKitDataSource {
     anchor: Data?,
     reusing sampleIDs: Set<UUID>
   ) async throws -> HealthSampleBatch {
-    guard !Task.isCancelled else { throw CancellationError() }
-    guard start.timeIntervalSinceReferenceDate.isFinite else { throw AppleHealthError.queryFailed }
+    guard !Task.isCancelled else {
+      throw CancellationError()
+    }
+    guard start.timeIntervalSinceReferenceDate.isFinite else {
+      throw AppleHealthError.queryFailed
+    }
     let position = try anchor.map(Self.decodeAnchor)
     let store = try availableSession().store
     let query = Self.historyQuery(for: metric, since: start, anchor: position)
@@ -109,7 +113,10 @@ extension HealthKitDataSource {
         // A parent can disappear or lose visibility between the anchored and series queries.
         // Leave the checkpoint unchanged so the next anchored query can retry the page.
         guard let detail = details.removeValue(forKey: sample.uuid),
-              !detail.isEmpty else { throw AppleHealthError.queryFailed }
+              !detail.isEmpty
+        else {
+          throw AppleHealthError.queryFailed
+        }
         entries = detail.sorted(by: QuantityEntry.precedes)
       }
 
@@ -125,7 +132,9 @@ extension HealthKitDataSource {
     samples: [HKQuantitySample],
     store: HKHealthStore
   ) async throws -> [UUID: [QuantityEntry]] {
-    guard !samples.isEmpty else { return [:] }
+    guard !samples.isEmpty else {
+      return [:]
+    }
     let ids = Set(samples.map(\.uuid))
     let query = HKQuantitySeriesSampleQueryDescriptor(
       predicate: .quantitySample(
@@ -137,14 +146,18 @@ extension HealthKitDataSource {
     var entries: [UUID: [QuantityEntry]] = [:]
     let unit = metric.unit
     for try await result in query.results(for: store) {
-      guard let parent = result.sample, ids.contains(parent.uuid) else { throw AppleHealthError.queryFailed }
+      guard let parent = result.sample, ids.contains(parent.uuid) else {
+        throw AppleHealthError.queryFailed
+      }
       entries[parent.uuid, default: []].append(QuantityEntry(
         interval: result.dateInterval,
         value: result.quantity.doubleValue(for: unit)
       ))
     }
     // A cancelled sequence can finish normally. Never advance an anchor with a partial series.
-    guard !Task.isCancelled else { throw CancellationError() }
+    guard !Task.isCancelled else {
+      throw CancellationError()
+    }
     return entries
   }
 }

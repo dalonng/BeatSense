@@ -152,7 +152,9 @@ private struct TodayMetricDayReadings: View {
       do {
         phase = try await .readings(model.readTimeline(for: metric, in: interval, refresh: refresh))
       } catch {
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else {
+          return
+        }
         phase = .failed
       }
     }

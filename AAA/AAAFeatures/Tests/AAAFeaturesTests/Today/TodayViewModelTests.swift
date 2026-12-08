@@ -9,6 +9,8 @@ import Testing
 
 @MainActor
 struct TodayViewModelTests {
+  private let historyDirectory = TemporaryHealthHistoryDirectory()
+
   @Test(arguments: [false, true]) func `initial load offers connection without requesting authorization`(
     previouslyRequestedHeartRate: Bool
   ) async throws {
@@ -17,7 +19,7 @@ struct TodayViewModelTests {
       try await reader.requestReadAuthorization(for: .heartRate)
     }
     let priorScopes: [AppleHealthReadScope] = previouslyRequestedHeartRate ? [.heartRate] : []
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
 
     await model.load(id: model.loadID)
 
@@ -37,7 +39,7 @@ struct TodayViewModelTests {
 
   @Test func `no visible samples become empty`() async throws {
     let reader = MockAppleHealthReader()
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     let calendar = Calendar.current
     let earliest = try #require(calendar.date(byAdding: .day, value: -90, to: .now))
 
@@ -71,7 +73,7 @@ struct TodayViewModelTests {
       samples: [oxygen, restingRate, variability],
       failedMetric: .respiratoryRate
     )
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let model = makeModel(appleHealth: reader, healthStore: store)
 
     await model.load(id: model.loadID)
@@ -101,7 +103,7 @@ struct TodayViewModelTests {
     let heartRate = measurement(.heartRate, value: 80, date: .now.addingTimeInterval(-2))
     let reader = MockAppleHealthReader(samples: [heartRate])
     await reader.suspendNextHeartRateQuery()
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     let id = model.loadID
     let load = Task { await model.load(id: id) }
     await reader.waitForSuspendedQuery()
@@ -115,7 +117,7 @@ struct TodayViewModelTests {
   }
 
   @Test func `a deletion removes the stored sample and clears the card`() async throws {
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let sample = measurement(.bloodOxygen, value: 0.97, date: .now.addingTimeInterval(-2))
     let reader = MockAppleHealthReader(samples: [sample])
     let model = makeModel(appleHealth: reader, healthStore: store)
@@ -135,7 +137,7 @@ struct TodayViewModelTests {
     let heartRate = measurement(.heartRate, value: 70, date: date)
     let oxygen = measurement(.bloodOxygen, value: 0.97, date: date)
     let reader = MockAppleHealthReader(samples: [heartRate, oxygen])
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     await model.load(id: model.loadID)
     let previous = model.measurement(for: .heartRate)
     guard case let .heartRate(summary) = previous else {
@@ -174,7 +176,7 @@ struct TodayViewModelTests {
   @Test func `a refresh that requires authorization removes previous readings`() async {
     let sample = measurement(.bloodOxygen, value: 0.97, date: .now.addingTimeInterval(-2))
     let reader = MockAppleHealthReader(samples: [sample])
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     await model.load(id: model.loadID)
 
     await reader.requireAuthorization()
@@ -193,7 +195,7 @@ struct TodayViewModelTests {
     let earlier = measurement(.bloodOxygen, value: 0.96, date: day.start.addingTimeInterval(60))
     let latest = measurement(.bloodOxygen, value: 0.98, date: day.start.addingTimeInterval(120))
     let reader = MockAppleHealthReader(samples: [earlier, latest])
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     await model.load(id: model.loadID)
     let original = try #require(model.verifiedRefresh(for: .bloodOxygen))
     let card = model.measurement(for: .bloodOxygen)
@@ -215,7 +217,7 @@ struct TodayViewModelTests {
 
   @Test func `only the latest foreground change schedules a refresh`() async throws {
     let reader = MockAppleHealthReader()
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     let initialLoadID = model.loadID
     await model.load(id: initialLoadID)
 
@@ -237,7 +239,7 @@ struct TodayViewModelTests {
   ) async {
     let reader = MockAppleHealthReader()
     await reader.suspendNextHeartRateQuery()
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     let initialLoadID = model.loadID
     let load = Task { await model.load(id: initialLoadID) }
     await reader.waitForSuspendedQuery()
@@ -270,11 +272,13 @@ struct TodayViewModelTests {
 
 @MainActor
 struct TodaySleepViewModelTests {
+  private let historyDirectory = TemporaryHealthHistoryDirectory()
+
   @Test func `new sleep stages update a visible card with unchanged times`() async throws {
     let end = Date.now
     let interval = DateInterval(start: end.addingTimeInterval(-3600), end: end)
     let reader = MockAppleHealthReader()
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     await reader.setSleepSamples([SleepSample(interval: interval, state: .asleep)])
     await model.load(id: model.loadID)
     #expect(model.sleepState == .summary(SleepSummary(
@@ -301,10 +305,11 @@ struct TodaySleepViewModelTests {
     let oxygen = measurement(.bloodOxygen, value: 0.97, date: end)
     let reader = MockAppleHealthReader(samples: [oxygen], needsSleepAuthorization: true)
     let client = reader.client
-    let sync = SynchronizeHealthHistory(appleHealth: client, store: HealthHistoryStore(inMemory: true))
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: historyDirectory.makeStore())
     let model = TodayViewModel(refreshTodayHealth: RefreshTodayHealth(
       appleHealth: client,
-      synchronizeHealthHistory: sync
+      synchronizeHealthHistory: sync,
+      todayRepository: reader.makeTodayRepository()
     ))
     await model.load(id: model.loadID)
     #expect(model.phase == .ready)
@@ -324,7 +329,7 @@ struct TodaySleepViewModelTests {
   @Test func `moving to the background discards a pending sleep reading`() async {
     let reader = MockAppleHealthReader()
     await reader.suspendNextSleepQuery()
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     let load = Task { await model.load(id: model.loadID) }
     await reader.waitForSuspendedQuery()
     model.hideReadings()
@@ -338,7 +343,7 @@ struct TodaySleepViewModelTests {
     let end = Date.now
     let interval = DateInterval(start: end.addingTimeInterval(-3600), end: end)
     let reader = MockAppleHealthReader(samples: [measurement(.bloodOxygen, value: 0.98, date: end)])
-    let model = makeModel(appleHealth: reader)
+    let model = makeModel(appleHealth: reader, healthStore: historyDirectory.makeStore())
     await reader.failSleepQuery()
     await model.load(id: model.loadID)
     #expect(model.sleepState == .failed)
@@ -362,6 +367,8 @@ struct TodaySleepViewModelTests {
 
 @MainActor
 struct TodayHealthPersistenceTests {
+  private let historyDirectory = TemporaryHealthHistoryDirectory()
+
   @Test(arguments: [TodayHealthMetric.restingHeartRate, .heartRateVariability])
   func `persists baseline quantiles without a current reading`(metric: TodayHealthMetric) async throws {
     let calendar = Calendar.current
@@ -372,7 +379,7 @@ struct TodayHealthPersistenceTests {
       return measurement(metric, value: Double(49 + day), date: date, duration: 60)
     }
     let reader = MockAppleHealthReader(samples: samples)
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let model = makeModel(appleHealth: reader, healthStore: store)
 
     await model.load(id: model.loadID)
@@ -398,7 +405,7 @@ struct TodayHealthPersistenceTests {
     let date = try #require(Calendar.current.date(byAdding: .day, value: -36, to: .now))
     let sample = measurement(.bloodOxygen, value: 0.97, date: date)
     let reader = MockAppleHealthReader(samples: [sample])
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let model = makeModel(appleHealth: reader, healthStore: store, retentionDays: retentionDays)
 
     await model.load(id: model.loadID)
@@ -412,12 +419,13 @@ struct TodayHealthPersistenceTests {
     let date = try #require(Calendar.current.date(byAdding: .day, value: -60, to: .now))
     let sample = measurement(.bloodOxygen, value: 0.97, date: date)
     let reader = MockAppleHealthReader(samples: [sample])
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: store, retentionDays: 30)
     let model = TodayViewModel(refreshTodayHealth: RefreshTodayHealth(
       appleHealth: client,
-      synchronizeHealthHistory: sync
+      synchronizeHealthHistory: sync,
+      todayRepository: reader.makeTodayRepository()
     ))
 
     await model.load(id: model.loadID)
@@ -439,7 +447,7 @@ struct TodayHealthPersistenceTests {
     let old = measurement(.bloodOxygen, value: 0.97, date: now.addingTimeInterval(-3600))
     let recent = measurement(.bloodOxygen, value: 0.99, date: now.addingTimeInterval(-2))
     let reader = MockAppleHealthReader(samples: [old, recent])
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let model = makeModel(appleHealth: reader, healthStore: store)
     await model.load(id: model.loadID)
     #expect(try await store.readings(for: .bloodOxygen, in: allDates) == [recent, old])
@@ -456,13 +464,15 @@ private let allDates = DateInterval(start: .distantPast, end: .distantFuture)
 @MainActor
 private func makeModel(
   appleHealth reader: MockAppleHealthReader,
-  healthStore: HealthHistoryStore = HealthHistoryStore(inMemory: true),
+  healthStore: HealthHistoryStore,
   retentionDays: Int = SynchronizeHealthHistory.defaultRetentionDays
 ) -> TodayViewModel {
   let appleHealth = reader.client
   let sync = SynchronizeHealthHistory(appleHealth: appleHealth, store: healthStore, retentionDays: retentionDays)
   return TodayViewModel(
-    refreshTodayHealth: RefreshTodayHealth(appleHealth: appleHealth, synchronizeHealthHistory: sync)
+    refreshTodayHealth: RefreshTodayHealth(
+      appleHealth: appleHealth, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
+    )
   )
 }
 

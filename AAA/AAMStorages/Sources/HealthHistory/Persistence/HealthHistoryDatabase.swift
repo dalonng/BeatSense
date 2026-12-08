@@ -50,7 +50,9 @@ actor HealthHistoryDatabase {
     retainingIn interval: DateInterval
   ) throws {
     let state = try activeState(for: metric, generation: generation)
-    guard state.anchor == expectedAnchor else { throw StoreError.superseded }
+    guard state.anchor == expectedAnchor else {
+      throw StoreError.superseded
+    }
     let seen = Set(batch.seenSampleIDs)
     let deleted = Set(batch.deletedSampleIDs)
     let samples = Dictionary(grouping: batch.measurements, by: \.healthKitUUID)
@@ -109,7 +111,9 @@ actor HealthHistoryDatabase {
   }
 
   func checkpoint(for metric: TodayHealthMetric) throws -> HealthHistoryStore.Checkpoint? {
-    guard let state = try state(for: metric) else { return nil }
+    guard let state = try state(for: metric) else {
+      return nil
+    }
     return .init(
       generation: state.generation,
       anchor: state.anchor,
@@ -119,7 +123,9 @@ actor HealthHistoryDatabase {
   }
 
   func invalidateVerification(for metric: TodayHealthMetric?) {
-    guard !Task.isCancelled else { return }
+    guard !Task.isCancelled else {
+      return
+    }
     if let metric {
       reconciliations.removeValue(forKey: metric)
       activeGenerations.removeValue(forKey: metric)
@@ -193,7 +199,9 @@ actor HealthHistoryDatabase {
   }
 
   private func rows(for metric: TodayHealthMetric, sampleIDs: Set<UUID>) throws -> [Measurement] {
-    guard !sampleIDs.isEmpty else { return [] }
+    guard !sampleIDs.isEmpty else {
+      return []
+    }
     let metricCode = metric.rawValue
     let all = Array(sampleIDs)
     var rows: [Measurement] = []
@@ -236,7 +244,9 @@ actor HealthHistoryDatabase {
   func commit(_ mutate: () throws -> Void) throws {
     do {
       try mutate()
-      guard !Task.isCancelled else { throw CancellationError() }
+      guard !Task.isCancelled else {
+        throw CancellationError()
+      }
       if modelContext.hasChanges {
         try modelContext.save()
       }

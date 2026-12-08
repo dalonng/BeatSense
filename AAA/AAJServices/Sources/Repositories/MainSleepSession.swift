@@ -1,39 +1,8 @@
-import AAJServices
 import AANModels
 import Foundation
 
-struct ReadTodaySleep: Sendable {
-  private struct Boundary {
-    let date: Date
-    let state: SleepSample.State
-    let change: Int
-  }
-
-  private struct Session {
-    let startDate: Date
-    var endDate: Date
-    var durations: [SleepSample.State: TimeInterval] = [:]
-    var pendingAwake: TimeInterval = 0
-
-    var summary: SleepSummary {
-      SleepSummary(startDate: startDate, endDate: endDate, stageDurations: durations)
-    }
-  }
-
-  /// HealthKit supplies stages without a session ID. Keep short awakenings in the same session.
-  private static let maximumGap: TimeInterval = 90 * 60
-
-  let appleHealth: AppleHealthClient
-
-  func callAsFunction(now: Date, calendar: Calendar) async throws -> SleepSummary? {
-    let todayStart = calendar.startOfDay(for: now)
-    let yesterdayStart = calendar.startOfDay(for: todayStart.addingTimeInterval(-1))
-    let interval = DateInterval(start: yesterdayStart, end: now)
-    let samples = try await appleHealth.sleepSamples(in: interval)
-    return Self.summary(from: samples, in: interval, wakingSince: todayStart)
-  }
-
-  private static func summary(
+enum MainSleepSession {
+  static func summary(
     from samples: [SleepSample],
     in interval: DateInterval,
     wakingSince todayStart: Date
@@ -55,8 +24,30 @@ struct ReadTodaySleep: Sendable {
       $0.asleepDuration == $1.asleepDuration ? $0.endDate < $1.endDate : $0.asleepDuration < $1.asleepDuration
     }
   }
+}
 
-  private static func record(_ state: SleepSample.State, from start: Date, to end: Date, in sessions: inout [Session]) {
+private extension MainSleepSession {
+  struct Boundary {
+    let date: Date
+    let state: SleepSample.State
+    let change: Int
+  }
+
+  struct Session {
+    let startDate: Date
+    var endDate: Date
+    var durations: [SleepSample.State: TimeInterval] = [:]
+    var pendingAwake: TimeInterval = 0
+
+    var summary: SleepSummary {
+      SleepSummary(startDate: startDate, endDate: endDate, stageDurations: durations)
+    }
+  }
+
+  /// HealthKit supplies stages without a session ID. Keep short awakenings in the same session.
+  static let maximumGap: TimeInterval = 90 * 60
+
+  static func record(_ state: SleepSample.State, from start: Date, to end: Date, in sessions: inout [Session]) {
     let duration = end.timeIntervalSince(start)
     let last = sessions.indices.last
     if state == .awake {
@@ -79,13 +70,15 @@ struct ReadTodaySleep: Sendable {
     sessions[last].endDate = end
   }
 
-  private static func boundaries(for samples: [SleepSample], in interval: DateInterval) -> [Boundary] {
+  static func boundaries(for samples: [SleepSample], in interval: DateInterval) -> [Boundary] {
     var boundaries: [Boundary] = []
     boundaries.reserveCapacity(2 * samples.count)
     for sample in samples {
       let start = sample.interval.start
       let end = sample.interval.end
-      guard start < end, end > interval.start, end <= interval.end else { continue }
+      guard start < end, end > interval.start, end <= interval.end else {
+        continue
+      }
       boundaries.append(Boundary(date: start, state: sample.state, change: 1))
       boundaries.append(Boundary(date: end, state: sample.state, change: -1))
     }
@@ -93,7 +86,7 @@ struct ReadTodaySleep: Sendable {
     return boundaries
   }
 
-  private static func resolvedState(_ active: [SleepSample.State: Int]) -> SleepSample.State? {
+  static func resolvedState(_ active: [SleepSample.State: Int]) -> SleepSample.State? {
     if active[.awake, default: 0] > 0 {
       return .awake
     }

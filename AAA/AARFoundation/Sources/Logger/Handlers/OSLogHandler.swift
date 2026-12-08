@@ -33,7 +33,9 @@ public struct OSLogHandler: LogHandler {
     case .error: .error
     case .critical: .fault
     }
-    guard destination.isEnabled(type: level) else { return }
+    guard destination.isEnabled(type: level) else {
+      return
+    }
 
     let fileName = String(LogFormatting.fileName(from: event.file))
     let payload = LogFormatting.formatPayload(event, base: metadata, provider: metadataProvider)

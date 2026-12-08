@@ -6,7 +6,10 @@ public struct HealthBaselineRange: Equatable, Sendable {
 
   public init?(lowerBound: Double, median: Double, upperBound: Double) {
     guard lowerBound.isFinite, median.isFinite, upperBound.isFinite,
-          lowerBound <= median, median <= upperBound else { return nil }
+          lowerBound <= median, median <= upperBound
+    else {
+      return nil
+    }
     self.lowerBound = lowerBound
     self.median = median
     self.upperBound = upperBound

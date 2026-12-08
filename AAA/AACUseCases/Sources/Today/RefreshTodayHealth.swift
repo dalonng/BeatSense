@@ -29,11 +29,17 @@ public struct RefreshTodayHealth: Sendable {
   private let prepareRead: PrepareHealthHistoryRead
   private let appleHealth: AppleHealthClient
   private let synchronizeHealthHistory: SynchronizeHealthHistory
+  private let todayRepository: TodayRepository
 
-  public init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
+  public init(
+    appleHealth: AppleHealthClient,
+    synchronizeHealthHistory: SynchronizeHealthHistory,
+    todayRepository: TodayRepository
+  ) {
     prepareRead = PrepareHealthHistoryRead(appleHealth: appleHealth, synchronizeHealthHistory: synchronizeHealthHistory)
     self.appleHealth = appleHealth
     self.synchronizeHealthHistory = synchronizeHealthHistory
+    self.todayRepository = todayRepository
   }
 
   /// Projects the selected time interval directly from the verified measurements backing the card.
@@ -52,15 +58,21 @@ public struct RefreshTodayHealth: Sendable {
     isCurrent: @MainActor () -> Bool,
     onUpdate: @MainActor (Update) -> Void
   ) async {
-    guard !Task.isCancelled, isCurrent() else { return }
+    guard !Task.isCancelled, isCurrent() else {
+      return
+    }
     let historyAuthorization = scope == .sleep ? nil : scope
     let status = await prepareRead(requesting: historyAuthorization)
-    guard !Task.isCancelled, isCurrent() else { return }
+    guard !Task.isCancelled, isCurrent() else {
+      return
+    }
     if let update = authorizationUpdate(for: status) {
       onUpdate(update)
       return
     }
-    guard status == .ready else { return }
+    guard status == .ready else {
+      return
+    }
 
     onUpdate(.readingMeasurements)
     async let sleep: Void = refreshSleep(
@@ -70,11 +82,15 @@ public struct RefreshTodayHealth: Sendable {
       reusingLatest: reusingLatest && historyAuthorization == nil
     )
     for await update in updates {
-      guard !Task.isCancelled, isCurrent() else { return }
+      guard !Task.isCancelled, isCurrent() else {
+        return
+      }
       onUpdate(.measurement(update.metric, update.reading, verification: generation))
     }
     await sleep
-    guard !Task.isCancelled, isCurrent() else { return }
+    guard !Task.isCancelled, isCurrent() else {
+      return
+    }
     if scope != nil {
       await synchronizeHealthHistory.notifyVerifiedUpdate(generation)
     }
@@ -93,7 +109,7 @@ public struct RefreshTodayHealth: Sendable {
       if try await appleHealth.needsAuthorizationRequest(for: .sleep) {
         update = .sleepNeedsAuthorization
       } else {
-        let summary = try await ReadTodaySleep(appleHealth: appleHealth)(now: .now, calendar: .current)
+        let summary = try await todayRepository.sleepSummary()
         update = .sleep(summary)
       }
     } catch is CancellationError where requestAuthorization {
@@ -101,7 +117,9 @@ public struct RefreshTodayHealth: Sendable {
     } catch {
       update = .sleepFailed
     }
-    guard !Task.isCancelled, isCurrent() else { return }
+    guard !Task.isCancelled, isCurrent() else {
+      return
+    }
     onUpdate(update)
   }
 

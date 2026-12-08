@@ -33,14 +33,18 @@ final class TrendsViewModel {
   }
 
   func connect() {
-    guard case .needsConnection = phase, !isConnecting else { return }
+    guard case .needsConnection = phase, !isConnecting else {
+      return
+    }
     isConnecting = true
     authorizationRequested = true
     scheduleLoad(hidingReadings: true)
   }
 
   func reload() {
-    guard !isConnecting else { return }
+    guard !isConnecting else {
+      return
+    }
     if case .ready = phase {
       scheduleLoad(hidingReadings: false)
     } else {
@@ -49,12 +53,16 @@ final class TrendsViewModel {
   }
 
   func revalidate() {
-    guard !isConnecting else { return }
+    guard !isConnecting else {
+      return
+    }
     scheduleLoad(hidingReadings: true)
   }
 
   func receiveHealthChange() {
-    guard !isConnecting else { return }
+    guard !isConnecting else {
+      return
+    }
     scheduleLoad(hidingReadings: false, reusingLatest: true)
   }
 
@@ -71,7 +79,9 @@ final class TrendsViewModel {
   }
 
   func load(id: UUID, retentionDays: Int) async {
-    guard id == loadID, !Task.isCancelled else { return }
+    guard id == loadID, !Task.isCancelled else {
+      return
+    }
     let token = UUID()
     let requestAuthorization = authorizationRequested
     let reusingLatest = reuseVerifiedHistory
@@ -102,7 +112,9 @@ final class TrendsViewModel {
     } catch {
       nextPhase = .failed
     }
-    guard id == loadID, activeLoadToken == token, !Task.isCancelled else { return }
+    guard id == loadID, activeLoadToken == token, !Task.isCancelled else {
+      return
+    }
     phase = nextPhase
     loadID = nil
   }

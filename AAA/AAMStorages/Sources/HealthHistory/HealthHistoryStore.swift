@@ -31,22 +31,19 @@ public actor HealthHistoryStore {
     case incompleteReconciliation
   }
 
-  private let inMemory: Bool
   private let directory: URL
   private let legacyDirectory: URL?
   private var database: HealthHistoryDatabase?
 
-  public init(inMemory: Bool = false) {
+  public init() {
     let support = URL.applicationSupportDirectory
     self.init(
-      inMemory: inMemory,
       directory: support.appending(path: "HealthHistory", directoryHint: .isDirectory),
       legacyDirectory: support.appending(path: "TodayHealth", directoryHint: .isDirectory)
     )
   }
 
-  init(inMemory: Bool = false, directory: URL, legacyDirectory: URL? = nil) {
-    self.inMemory = inMemory
+  init(directory: URL, legacyDirectory: URL? = nil) {
     self.directory = directory
     self.legacyDirectory = legacyDirectory
   }
@@ -154,8 +151,12 @@ public actor HealthHistoryStore {
 
   /// Retires the previous rebuildable Today snapshot after the new history has been verified.
   public func removeLegacySnapshot() throws {
-    guard !inMemory, let legacyDirectory else { return }
-    guard !Task.isCancelled else { throw CancellationError() }
+    guard let legacyDirectory else {
+      return
+    }
+    guard !Task.isCancelled else {
+      throw CancellationError()
+    }
     do {
       try FileManager.default.removeItem(at: legacyDirectory)
     } catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
@@ -168,28 +169,11 @@ public actor HealthHistoryStore {
       return database
     }
 
-    let schema = Schema(versionedSchema: HealthHistorySchemaV1.self)
-    let configuration: ModelConfiguration
-    if inMemory {
-      configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-    } else {
-      var directory = directory
-      try FileManager.default.createDirectory(
-        at: directory,
-        withIntermediateDirectories: true,
-        attributes: [.protectionKey: FileProtectionType.complete]
-      )
-      var values = URLResourceValues()
-      values.isExcludedFromBackup = true
-      try directory.setResourceValues(values)
-      configuration = ModelConfiguration(
-        schema: schema,
-        url: directory.appending(path: "HealthSamples.store"),
-        cloudKitDatabase: .none
-      )
-    }
-
-    let container = try ModelContainer(for: schema, configurations: configuration)
+    let container = try ProtectedModelContainer.make(
+      schema: Schema(versionedSchema: HealthHistorySchemaV1.self),
+      directory: directory,
+      filename: "HealthSamples.store"
+    )
     // Open the private model context off the main actor.
     let database = HealthHistoryDatabase(modelContainer: container)
     self.database = database

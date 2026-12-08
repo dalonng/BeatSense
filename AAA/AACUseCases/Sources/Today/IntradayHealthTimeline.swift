@@ -30,12 +30,18 @@ struct IntradayHealthTimeline: Sendable {
   }
 
   mutating func add(_ sample: HealthMeasurement) {
-    guard sample.endDate >= interval.start, sample.endDate < interval.end, sample.value.isFinite else { return }
+    guard sample.endDate >= interval.start, sample.endDate < interval.end, sample.value.isFinite else {
+      return
+    }
     switch sample.metric {
     case .heartRate, .restingHeartRate:
-      guard sample.value > 0 else { return }
+      guard sample.value > 0 else {
+        return
+      }
     case .heartRateVariability:
-      guard sample.value >= 0 else { return }
+      guard sample.value >= 0 else {
+        return
+      }
     case .bloodOxygen, .respiratoryRate:
       break
     }

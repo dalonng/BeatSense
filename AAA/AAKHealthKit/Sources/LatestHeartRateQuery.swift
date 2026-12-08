@@ -14,8 +14,12 @@ public struct LatestHeartRateQuery: Sendable {
 
   /// Returns the most recent visible heart rate across all sources, or nil when none is visible.
   public func result(for store: HKHealthStore) async throws -> HeartRateSample? {
-    guard !Task.isCancelled else { throw CancellationError() }
-    guard HKHealthStore.isHealthDataAvailable() else { throw HeartRateReadError.healthDataUnavailable }
+    guard !Task.isCancelled else {
+      throw CancellationError()
+    }
+    guard HKHealthStore.isHealthDataAvailable() else {
+      throw HeartRateReadError.healthDataUnavailable
+    }
     let query = HKStatisticsQueryDescriptor(
       predicate: .quantitySample(type: HealthKitTypes.heartRate),
       options: .mostRecent
@@ -35,14 +39,18 @@ public struct LatestHeartRateQuery: Sendable {
   }
 
   static func sample(quantity: HKQuantity?, interval: DateInterval?) throws -> HeartRateSample? {
-    guard quantity != nil || interval != nil else { return nil }
+    guard quantity != nil || interval != nil else {
+      return nil
+    }
     guard let quantity, let interval, quantity.is(compatibleWith: beatsPerMinute),
           interval.end.timeIntervalSinceReferenceDate.isFinite
     else {
       throw HeartRateReadError.invalidMeasurement
     }
     let value = quantity.doubleValue(for: beatsPerMinute)
-    guard value.isFinite, value > 0 else { throw HeartRateReadError.invalidMeasurement }
+    guard value.isFinite, value > 0 else {
+      throw HeartRateReadError.invalidMeasurement
+    }
     return HeartRateSample(beatsPerMinute: value, date: interval.end)
   }
 }

@@ -62,7 +62,9 @@ public struct RefreshHealthTrends: Sendable {
 
     let series = try await collectSeries(for: synchronized, using: projection)
     guard let verifiedRetention = await synchronizeHealthHistory.verifiedRetentionDays(for: generation)
-    else { throw LoadError.failed }
+    else {
+      throw LoadError.failed
+    }
     // The chart query already applies a shorter selection while the shared mirror catches up.
     let baselines = if retentionDays.map({ $0 < verifiedRetention }) == true {
       [TodayHealthMetric: HealthBaselineRange]()
@@ -125,7 +127,10 @@ public struct RefreshHealthTrends: Sendable {
       guard case .readings? = series[update.metric],
             let baseline = update.baseline,
             baseline.day == projection.todayStart,
-            baseline.timeZoneID == projection.calendar.timeZone.identifier else { return nil }
+            baseline.timeZoneID == projection.calendar.timeZone.identifier
+      else {
+        return nil
+      }
       return baseline.range
     }
   }

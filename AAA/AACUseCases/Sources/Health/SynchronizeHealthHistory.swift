@@ -70,25 +70,45 @@ public actor SynchronizeHealthHistory {
     retentionStart(days: days, now: .now, calendar: .current) != nil
   }
 
+  static func retentionStart(days: Int, now: Date, calendar: Calendar) -> Date? {
+    guard days > 0, let start = calendar.date(byAdding: .day, value: -days, to: now),
+          start < now, start.timeIntervalSinceReferenceDate.isFinite
+    else {
+      return nil
+    }
+    return start
+  }
+
   public func setRetentionDays(_ days: Int) async {
     guard days != retentionDays,
-          let cutoff = Self.retentionStart(days: days, now: .now, calendar: .current) else { return }
+          let cutoff = Self.retentionStart(days: days, now: .now, calendar: .current)
+    else {
+      return
+    }
     let shrink = days < retentionDays
     retentionDays = days
     await invalidate(pruningBefore: shrink ? cutoff : nil)
-    guard days == retentionDays, !foregroundSubscribers.isEmpty else { return }
+    guard days == retentionDays, !foregroundSubscribers.isEmpty else {
+      return
+    }
     await synchronizeAndNotify()
   }
 
   public func calendarDidChange() {
-    guard !Task.isCancelled, !foregroundSubscribers.isEmpty else { return }
+    guard !Task.isCancelled, !foregroundSubscribers.isEmpty else {
+      return
+    }
     let day = CalendarDay()
-    guard day != calendarDay else { return }
+    guard day != calendarDay else {
+      return
+    }
     calendarDay = day
     // The shared sync owns the refresh even if the window that received the event goes inactive.
     calendarRefreshTask?.cancel()
     calendarRefreshTask = Task {
-      guard !Task.isCancelled else { return }
+      guard !Task.isCancelled else {
+        return
+      }
       await invalidate()
       await synchronizeAndNotify()
     }
@@ -98,7 +118,9 @@ public actor SynchronizeHealthHistory {
   public func observeForeground(
     _ consume: @MainActor @Sendable (AsyncStream<ForegroundChange>) async -> Void
   ) async {
-    guard !Task.isCancelled else { return }
+    guard !Task.isCancelled else {
+      return
+    }
     let id = UUID()
     let (changes, continuation) = AsyncStream<ForegroundChange>.makeStream(bufferingPolicy: .bufferingNewest(2))
     foregroundSubscribers[id] = continuation
@@ -145,7 +167,9 @@ public actor SynchronizeHealthHistory {
   }
 
   func invalidateAuthorization() async {
-    guard !Task.isCancelled else { return }
+    guard !Task.isCancelled else {
+      return
+    }
     let hadPublishedReadings = latestUpdates != nil || run?.updates.isEmpty == false
     await invalidate(notifyingAuthorizationChange: hadPublishedReadings)
   }
@@ -162,13 +186,17 @@ public actor SynchronizeHealthHistory {
     in interval: DateInterval,
     verification: UUID
   ) async throws -> [IntradayHealthPoint] {
-    guard isCurrentVerification(verification) else { throw HealthHistoryStore.StoreError.unverified }
+    guard isCurrentVerification(verification) else {
+      throw HealthHistoryStore.StoreError.unverified
+    }
     let timeline = try await store.reduceReadings(
       for: metric, in: interval, into: IntradayHealthTimeline(interval: interval)
     ) { timeline, sample in
       timeline.add(sample)
     }
-    guard isCurrentVerification(verification) else { throw HealthHistoryStore.StoreError.unverified }
+    guard isCurrentVerification(verification) else {
+      throw HealthHistoryStore.StoreError.unverified
+    }
     return timeline.points
   }
 
@@ -215,16 +243,22 @@ public actor SynchronizeHealthHistory {
   }
 
   func notifyVerifiedUpdate(_ generation: UUID) {
-    guard !Task.isCancelled, isCurrentVerification(generation) else { return }
+    guard !Task.isCancelled, isCurrentVerification(generation) else {
+      return
+    }
     notifyForegroundSubscribers(.updated)
   }
+}
 
-  private func removeSubscriber(_ id: UUID) {
+private extension SynchronizeHealthHistory {
+  func removeSubscriber(_ id: UUID) {
     run?.subscribers[id] = nil
   }
 
-  private func stopRun() {
-    guard let run else { return }
+  func stopRun() {
+    guard let run else {
+      return
+    }
     self.run = nil
     run.task.cancel()
     for subscriber in run.subscribers.values {
@@ -232,25 +266,25 @@ public actor SynchronizeHealthHistory {
     }
   }
 
-  private func notifyForegroundSubscribers(_ change: ForegroundChange) {
-    for subscriber in foregroundSubscribers.values {
-      subscriber.yield(change)
-    }
-  }
-
-  private func synchronize(id: UUID) async {
+  func synchronize(id: UUID) async {
     do {
       try await loadUpdates(for: id)
     } catch {
-      guard run?.id == id, !Task.isCancelled else { return }
+      guard run?.id == id, !Task.isCancelled else {
+        return
+      }
       await store.invalidateVerification()
-      guard run?.id == id, !Task.isCancelled else { return }
+      guard run?.id == id, !Task.isCancelled else {
+        return
+      }
       Self.log(error)
       for metric in TodayHealthMetric.allCases {
         publish(Update(metric: metric, reading: .failed))
       }
     }
-    guard let run, run.id == id, !Task.isCancelled else { return }
+    guard let run, run.id == id, !Task.isCancelled else {
+      return
+    }
     latestUpdates = run.updates
     self.run = nil
     for subscriber in run.subscribers.values {
@@ -259,7 +293,7 @@ public actor SynchronizeHealthHistory {
     await retireLegacySnapshot(after: run.updates)
   }
 
-  private func publish(_ update: Update) {
+  func publish(_ update: Update) {
     deferredDates[update.metric] = update.deferredDate
     run?.updates.append(update)
     for subscriber in run?.subscribers.values ?? [:].values {
@@ -267,13 +301,7 @@ public actor SynchronizeHealthHistory {
     }
   }
 
-  static func retentionStart(days: Int, now: Date, calendar: Calendar) -> Date? {
-    guard days > 0, let start = calendar.date(byAdding: .day, value: -days, to: now),
-          start < now, start.timeIntervalSinceReferenceDate.isFinite else { return nil }
-    return start
-  }
-
-  private static func log(_ error: any Error, metric: TodayHealthMetric? = nil) {
+  static func log(_ error: any Error, metric: TodayHealthMetric? = nil) {
     let code = (error as NSError).code
     let scope = metric?.rawValue ?? "all metrics"
     logger.error("Health history sync failed for \(scope, privacy: .public), code \(code, privacy: .public).")
@@ -281,6 +309,12 @@ public actor SynchronizeHealthHistory {
 }
 
 private extension SynchronizeHealthHistory {
+  func notifyForegroundSubscribers(_ change: ForegroundChange) {
+    for subscriber in foregroundSubscribers.values {
+      subscriber.yield(change)
+    }
+  }
+
   func observeSource() async {
     do {
       try await appleHealth.observeSampleChanges { changes in
@@ -322,7 +356,9 @@ private extension SynchronizeHealthHistory {
 
 private extension SynchronizeHealthHistory {
   func loadUpdates(for id: UUID) async throws {
-    guard run?.id == id else { return }
+    guard run?.id == id else {
+      return
+    }
     let now = Date.now
     let calendar = Calendar.current
     calendarDay = CalendarDay(now: now, calendar: calendar)
@@ -358,7 +394,9 @@ private extension SynchronizeHealthHistory {
             return Update(metric: metric, reading: .failed)
           }
         }
-        guard added else { break }
+        guard added else {
+          break
+        }
       }
       for await update in group {
         guard run?.id == id, !Task.isCancelled else {

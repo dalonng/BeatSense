@@ -3,6 +3,8 @@ import AANModels
 import Foundation
 
 public struct AppleHealthClient: Sendable {
+  public static let shared = AppleHealthClient()
+
   let readHeartRate: @Sendable () async throws -> HeartRateSample?
   let checkAuthorization: @Sendable (AppleHealthReadScope) async throws -> Bool
   let requestAuthorization: @Sendable (AppleHealthReadScope) async throws -> Void

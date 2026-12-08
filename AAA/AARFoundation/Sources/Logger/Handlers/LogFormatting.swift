@@ -27,7 +27,9 @@ enum LogFormatting {
   }
 
   static func formatMetadata(_ metadata: Logger.Metadata) -> String {
-    guard !metadata.isEmpty else { return "" }
+    guard !metadata.isEmpty else {
+      return ""
+    }
 
     return metadata
       .sorted { $0.key < $1.key }

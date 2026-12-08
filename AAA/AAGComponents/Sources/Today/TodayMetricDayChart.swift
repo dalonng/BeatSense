@@ -53,7 +53,9 @@ public struct TodayMetricDayChart: View {
     .chartXScale(domain: interval.start ... interval.end)
     .chartYScale(domain: .automatic(includesZero: false, dataType: Double.self) { domain in
       // Swift Charts omits Y-axis ticks for a single value, including repeated identical readings.
-      guard let first = points.first, points.allSatisfy({ $0.value == first.value }) else { return }
+      guard let first = points.first, points.allSatisfy({ $0.value == first.value }) else {
+        return
+      }
       let value = axisValue(first.value)
       domain.append(max(0, value - 1))
       domain.append(metric == .bloodOxygen ? min(100, value + 1) : value + 1)

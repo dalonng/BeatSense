@@ -1,9 +1,9 @@
-@testable import AACUseCases
+import AAJServices
 import AANModels
 import Foundation
 import Testing
 
-struct ReadTodaySleepTests {
+struct TodayRepositorySleepTests {
   private var calendar: Calendar {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt
@@ -82,7 +82,7 @@ struct ReadTodaySleepTests {
     let queryStart = try Date("2026-10-31T07:00:00Z", strategy: .iso8601)
     let reader = MockAppleHealthReader()
     await reader.setSleepSamples([SleepSample(interval: DateInterval(start: start, end: end), state: .deep)])
-    let result = try await ReadTodaySleep(appleHealth: reader.client)(now: now, calendar: calendar)
+    let result = try await reader.makeTodayRepository().sleepSummary(now: now, calendar: calendar)
     #expect(await reader.sleepQueries == [DateInterval(start: queryStart, end: now)])
     #expect(result == SleepSummary(startDate: start, endDate: end, stageDurations: [.deep: 9 * 3600]))
   }
@@ -98,6 +98,6 @@ struct ReadTodaySleepTests {
   private func read(_ samples: [SleepSample]) async throws -> SleepSummary? {
     let reader = MockAppleHealthReader()
     await reader.setSleepSamples(samples)
-    return try await ReadTodaySleep(appleHealth: reader.client)(now: date(1080), calendar: calendar)
+    return try await reader.makeTodayRepository().sleepSummary(now: date(1080), calendar: calendar)
   }
 }

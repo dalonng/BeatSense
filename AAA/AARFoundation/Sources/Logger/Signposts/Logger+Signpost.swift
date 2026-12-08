@@ -42,7 +42,9 @@ public extension Logging.Logger {
     using signposter: OSSignposter
   ) -> OSSignpostIntervalState? {
     trace("▶️ Signpost Begin [\(name)]")
-    guard signposter.isEnabled else { return nil }
+    guard signposter.isEnabled else {
+      return nil
+    }
     return signposter.beginInterval(name, id: signposter.makeSignpostID(), "\(message, privacy: .private)")
   }
 

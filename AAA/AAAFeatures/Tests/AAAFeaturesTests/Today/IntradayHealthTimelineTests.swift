@@ -5,6 +5,8 @@ import Foundation
 import Testing
 
 struct IntradayHealthTimelineTests {
+  private let historyDirectory = TemporaryHealthHistoryDirectory()
+
   @Test func `keeps sparse readings and both occurrences of a repeated local hour`() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
@@ -58,10 +60,12 @@ struct IntradayHealthTimelineTests {
       }
     }
     let reader = MockAppleHealthReader(samples: samples)
-    let store = HealthHistoryStore(inMemory: true)
+    let store = historyDirectory.makeStore()
     let client = reader.client
     let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
-    let refresh = RefreshTodayHealth(appleHealth: client, synchronizeHealthHistory: sync)
+    let refresh = RefreshTodayHealth(
+      appleHealth: client, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
+    )
     var verifications: [TodayHealthMetric: UUID] = [:]
     await refresh(isCurrent: { true }, onUpdate: { update in
       if case let .measurement(metric, _, verification) = update {
@@ -99,8 +103,10 @@ struct IntradayHealthTimelineTests {
     }
     let reader = MockAppleHealthReader(samples: samples)
     let client = reader.client
-    let sync = SynchronizeHealthHistory(appleHealth: client, store: HealthHistoryStore(inMemory: true))
-    let refresh = RefreshTodayHealth(appleHealth: client, synchronizeHealthHistory: sync)
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: historyDirectory.makeStore())
+    let refresh = RefreshTodayHealth(
+      appleHealth: client, synchronizeHealthHistory: sync, todayRepository: reader.makeTodayRepository()
+    )
     var token: UUID?
     await refresh(isCurrent: { true }, onUpdate: { update in
       if case let .measurement(.heartRate, _, verification) = update {

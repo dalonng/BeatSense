@@ -15,7 +15,7 @@ struct BeatSenseApp: App {
   init() {
     AppBootstrapper.shared.configureCoreServices()
 
-    let appleHealth = AppleHealthClient()
+    let appleHealth = AppleHealthClient.shared
     self.appleHealth = appleHealth
     synchronizeHealthHistory = SynchronizeHealthHistory(
       appleHealth: appleHealth,

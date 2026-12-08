@@ -18,10 +18,14 @@ struct ReadTodayHealth: Sendable {
   private let calculateBaseline: CalculateTodayPersonalBaseline
 
   init?(now: Date, calendar: Calendar) {
-    guard let recentStart = calendar.date(byAdding: .day, value: -7, to: now) else { return nil }
+    guard let recentStart = calendar.date(byAdding: .day, value: -7, to: now) else {
+      return nil
+    }
     let interval = DateInterval(start: recentStart, end: now)
     guard let calculateBaseline = CalculateTodayPersonalBaseline(recentInterval: interval, calendar: calendar)
-    else { return nil }
+    else {
+      return nil
+    }
     recentInterval = interval
     self.calculateBaseline = calculateBaseline
   }
@@ -32,11 +36,15 @@ struct ReadTodayHealth: Sendable {
       return try await Result(reading: heartRate(from: store))
     case .bloodOxygen:
       guard let sample = try await store.readings(for: metric, in: recentInterval, limit: 1).first
-      else { return Result(reading: .empty) }
+      else {
+        return Result(reading: .empty)
+      }
       return Result(reading: .bloodOxygen(.init(saturation: sample.value, date: sample.endDate)))
     case .respiratoryRate:
       guard let sample = try await store.readings(for: metric, in: recentInterval, limit: 1).first
-      else { return Result(reading: .empty) }
+      else {
+        return Result(reading: .empty)
+      }
       return Result(reading: .respiratoryRate(.init(breathsPerMinute: sample.value, date: sample.endDate)))
     case .restingHeartRate, .heartRateVariability:
       return try await readBaseline(for: metric, from: store)

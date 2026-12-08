@@ -6,7 +6,7 @@
 
 - 本包承载所有顶层业务 UI。`Sources/` 下的 `App/`、`Today/`、`Trends/` 各自包含 `Screen/` 和 `ViewModel/`，分别存放本模块的页面和页面级 ViewModel。根 Tab 由 `App/Screen/AppScreen.swift` 管理。共享服务与同步协调器由 App 入口创建，经 `AppScreen` 注入。
 - 业务用例归 `AACUseCases`，不依赖 ViewModel 的业务视图组件归 `AAGComponents`。
-- Today 通过 `AACUseCases.RefreshTodayHealth` 接收刷新结果，转换为页面状态。App 入口共享的 `AppleHealthClient` 和 `SynchronizeHealthHistory` 由 `AppScreen` 注入用例。
+- Today 通过 `AACUseCases.RefreshTodayHealth` 接收刷新结果，转换为页面状态。App 入口共享的 `AppleHealthClient` 和 `SynchronizeHealthHistory` 由 `AppScreen` 注入用例。`AppScreen` 通过 `@Dependency(\.todayRepository)` 获取睡眠仓库并传给刷新用例。
 - 页面与导航文案放在本包的 `Resources/Localizable.xcstrings`，使用 Xcode 为 `Bundle.module` 生成的 `LocalizedStringResource` 符号。组件专用译文随组件维护，权限用途文案维护在 App target 的 `InfoPlist.xcstrings`。
 
 ## Today
@@ -16,5 +16,5 @@
 
 ## 验证
 
-- 修改 Today 状态流时，在现有 iOS 模拟器上运行 `AAAFeatures` 包的 Swift Testing suite。直接用 `xcodebuild` 跑包测试时，传入 `STRING_CATALOG_GENERATE_SYMBOLS=YES`。测试由 `MockAppleHealthReader` 提供可控的 `AppleHealthClient`，配合 `HealthHistoryStore(inMemory: true)`，重点覆盖显式授权、空样本、部分失败和取消后的状态。
+- 修改 Today 状态流时，在现有 iOS 模拟器上运行 `AAAFeatures` 包的 Swift Testing suite。直接用 `xcodebuild` 跑包测试时，传入 `STRING_CATALOG_GENERATE_SYMBOLS=YES`。测试由 `MockAppleHealthReader` 提供可控的 `AppleHealthClient`，每个测试用例在独立的临时目录中使用 `HealthHistoryStore`，重点覆盖显式授权、空样本、部分失败和取消后的状态。
 - 系统授权和真实样本行为按 [README 的真机验证步骤](../../README.md#verify-apple-health-on-a-device)验收。

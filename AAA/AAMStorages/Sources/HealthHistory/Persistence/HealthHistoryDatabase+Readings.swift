@@ -88,7 +88,9 @@ extension HealthHistoryDatabase {
     limit: Int?,
     offset: Int
   ) throws -> [HealthMeasurement] {
-    guard limit.map({ $0 > 0 }) ?? true, interval.duration > 0 else { return [] }
+    guard limit.map({ $0 > 0 }) ?? true, interval.duration > 0 else {
+      return []
+    }
     var descriptor = readingsDescriptor(for: metric, in: interval)
     descriptor.fetchLimit = limit
     descriptor.fetchOffset = max(0, offset)
@@ -109,7 +111,9 @@ extension HealthHistoryDatabase {
   }
 
   private func baseline(for metric: TodayHealthMetric, revision: UUID) throws -> PersonalBaseline? {
-    guard let baseline = try storedBaseline(for: metric), baseline.inputRevision == revision else { return nil }
+    guard let baseline = try storedBaseline(for: metric), baseline.inputRevision == revision else {
+      return nil
+    }
     return baseline.value
   }
 
@@ -123,7 +127,9 @@ extension HealthHistoryDatabase {
   func invalidateBaseline(for metric: TodayHealthMetric, state: SyncState) throws {
     let previousRevision = state.inputRevision
     state.inputRevision = UUID()
-    guard let previous = try storedBaseline(for: metric) else { return }
+    guard let previous = try storedBaseline(for: metric) else {
+      return
+    }
     // An established HRV window can survive a new batch. Revalidate it against
     // the remaining samples before using it, and discard the old statistics now.
     guard metric == .heartRateVariability, let source = previous.sourceIdentifier, previous.referencePeriod != nil,

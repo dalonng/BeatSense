@@ -10,6 +10,7 @@ let package = Package(
     .library(name: "AAAFeatures", targets: ["AAAFeatures"]),
   ],
   dependencies: [
+    .package(url: "https://github.com/pointfreeco/swift-dependencies.git", from: "1.17.2", traits: []),
     .package(path: "../AACUseCases"),
     .package(path: "../AAGComponents"),
     .package(path: "../AAJServices"),
@@ -31,6 +32,7 @@ let package = Package(
         "AANModels",
         "AAODesignSystem",
         "AARFoundation",
+        .product(name: "Dependencies", package: "swift-dependencies"),
       ],
       path: ".",
       exclude: ["Tests"],
@@ -39,7 +41,14 @@ let package = Package(
     ),
     .testTarget(
       name: "AAAFeaturesTests",
-      dependencies: ["AAAFeatures", "AACUseCases", "AAJServices", "AAKHealthKit", "AAMStorages", "AANModels"]
+      dependencies: [
+        "AAAFeatures",
+        "AACUseCases",
+        "AAJServices",
+        "AAKHealthKit",
+        "AAMStorages",
+        "AANModels",
+      ]
     ),
   ]
 )

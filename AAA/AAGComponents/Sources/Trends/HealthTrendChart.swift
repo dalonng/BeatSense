@@ -153,9 +153,13 @@ public struct HealthTrendChart: View {
           .fill(.clear)
           .contentShape(.rect)
           .onTapGesture { location in
-            guard let frame = proxy.plotFrame else { return }
+            guard let frame = proxy.plotFrame else {
+              return
+            }
             let plot = geometry[frame]
-            guard plot.contains(location), let date: Date = proxy.value(atX: location.x - plot.minX) else { return }
+            guard plot.contains(location), let date: Date = proxy.value(atX: location.x - plot.minX) else {
+              return
+            }
             let day = calendar.startOfDay(for: date)
             selectedDay = selectedDay == day ? nil : day
           }

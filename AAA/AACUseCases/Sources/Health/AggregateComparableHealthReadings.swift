@@ -22,7 +22,9 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
 
   func isUsable(_ reading: SourcedHealthSample<Sample>) -> Bool {
     let measurement = reading.sample[keyPath: value]
-    guard measurement.isFinite else { return false }
+    guard measurement.isFinite else {
+      return false
+    }
     switch method {
     case .latest:
       return measurement > 0
@@ -50,12 +52,17 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
 
   func matchesRecording(_ reading: SourcedHealthSample<Sample>, to reference: ComparableHealthReference) -> Bool {
     guard reading.sourceIdentifier == reference.sourceIdentifier,
-          reading.deviceIdentifier == reference.deviceIdentifier else { return false }
+          reading.deviceIdentifier == reference.deviceIdentifier
+    else {
+      return false
+    }
     switch method {
     case .latest:
       return true
     case .medianInComparablePeriod:
-      guard let duration = reference.duration else { return false }
+      guard let duration = reference.duration else {
+        return false
+      }
       // Missing duration metadata is only comparable to other missing durations.
       if duration == 0 || reading.duration == 0 {
         return reading.duration == duration
@@ -79,7 +86,9 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
 }
 
 func healthPercentile(_ fraction: Double, of sorted: [Double]) -> Double? {
-  guard !sorted.isEmpty else { return nil }
+  guard !sorted.isEmpty else {
+    return nil
+  }
   let rank = fraction * Double(sorted.count - 1)
   let index = Int(rank)
   let next = sorted[min(index + 1, sorted.count - 1)]

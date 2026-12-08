@@ -74,8 +74,12 @@ actor HealthKitDataSource {
   }
 
   func availableSession() throws -> Session {
-    guard !Task.isCancelled else { throw CancellationError() }
-    guard HKHealthStore.isHealthDataAvailable() else { throw AppleHealthError.unavailable }
+    guard !Task.isCancelled else {
+      throw CancellationError()
+    }
+    guard HKHealthStore.isHealthDataAvailable() else {
+      throw AppleHealthError.unavailable
+    }
     return session
   }
 

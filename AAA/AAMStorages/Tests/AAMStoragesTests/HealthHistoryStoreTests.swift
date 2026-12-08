@@ -4,10 +4,11 @@ import Foundation
 import Testing
 
 struct HealthHistoryStoreTests {
+  private let storeDirectory = TemporaryStoreDirectory()
   private let interval = DateInterval(start: Date(timeIntervalSinceReferenceDate: 100), duration: 1000)
 
   @Test func `series rows are retained as separate readings and deleted by parent UUID`() async throws {
-    let store = HealthHistoryStore(inMemory: true)
+    let store = HealthHistoryStore(directory: storeDirectory.url)
     let parent = UUID()
     let rows = [
       measurement(parent, ordinal: 0, at: 0),
@@ -41,14 +42,7 @@ struct HealthHistoryStoreTests {
   }
 
   @Test func `reopening keeps the baseline and samples behind a fresh visibility check`() async throws {
-    let directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-    defer {
-      do {
-        try FileManager.default.removeItem(at: directory)
-      } catch {
-        Issue.record(error)
-      }
-    }
+    let directory = storeDirectory.url
 
     let row = measurement(UUID(), at: 40, metric: .heartRateVariability)
     let baseline = makeBaseline()
@@ -92,7 +86,7 @@ struct HealthHistoryStoreTests {
   }
 
   @Test func `verification is scoped to the active generation and metric`() async throws {
-    let store = HealthHistoryStore(inMemory: true)
+    let store = HealthHistoryStore(directory: storeDirectory.url)
     let row = measurement(UUID(), at: 50, metric: .heartRateVariability)
     let sibling = measurement(UUID(), at: 25, metric: .respiratoryRate)
     let oldGeneration = try await importReadings([row], into: store, metric: .heartRateVariability)
@@ -124,7 +118,7 @@ struct HealthHistoryStoreTests {
   }
 
   @Test func `completed reconciliation drops missing rows and their baseline`() async throws {
-    let store = HealthHistoryStore(inMemory: true)
+    let store = HealthHistoryStore(directory: storeDirectory.url)
     let row = measurement(UUID(), at: 50, metric: .heartRateVariability)
     _ = try await importReadings([row], into: store, metric: .heartRateVariability)
     let input = try await store.baselineInput(for: .heartRateVariability, in: interval)
@@ -162,7 +156,7 @@ struct HealthHistoryStoreTests {
   }
 
   @Test func `a clipped series is fetched again as the upper bound advances`() async throws {
-    let store = HealthHistoryStore(inMemory: true)
+    let store = HealthHistoryStore(directory: storeDirectory.url)
     let parent = UUID()
     let rows = [measurement(parent, ordinal: 0, at: 50), measurement(parent, ordinal: 1, at: 1000)]
     _ = try await importReadings(rows, into: store)
@@ -187,7 +181,7 @@ struct HealthHistoryStoreTests {
   }
 
   @Test func `a rejected batch leaves both samples and anchor intact`() async throws {
-    let store = HealthHistoryStore(inMemory: true)
+    let store = HealthHistoryStore(directory: storeDirectory.url)
     let original = measurement(UUID(), at: 25)
     let duplicate = measurement(UUID(), at: 30)
     let generation = try await importReadings([original], into: store)
@@ -212,7 +206,7 @@ extension HealthHistoryStoreTests {
   func `retention cleanup clears statistics and keeps a reference only for a remaining device`(
     remainingDevice: String
   ) async throws {
-    let store = HealthHistoryStore(inMemory: true)
+    let store = HealthHistoryStore(directory: storeDirectory.url)
     let metric = TodayHealthMetric.heartRateVariability
     let old = measurement(UUID(), at: 25, metric: metric)
     let latest = measurement(UUID(), at: 75, metric: metric, device: remainingDevice)

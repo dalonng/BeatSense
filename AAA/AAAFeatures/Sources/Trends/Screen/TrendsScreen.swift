@@ -87,7 +87,9 @@ struct TrendsScreen: View {
       }
     }
     .task(id: loadID) {
-      guard let loadID else { return }
+      guard let loadID else {
+        return
+      }
       await model.load(id: loadID, retentionDays: retentionDays)
     }
     .onDisappear(perform: model.cancelConnection)
@@ -128,7 +130,9 @@ struct TrendsScreen: View {
     let calendar = snapshot.calendar
     guard period == .sevenDays,
           let firstDay = calendar.date(byAdding: .day, value: -period.rawValue, to: interval.end)
-    else { return interval }
+    else {
+      return interval
+    }
     return DateInterval(start: calendar.startOfDay(for: firstDay), end: interval.end)
   }
 

@@ -18,7 +18,9 @@ struct HeartRateSummaryAccumulator {
   }
 
   mutating func add(beatsPerMinute: Double, date: Date) {
-    guard date >= interval.start, date < interval.end, beatsPerMinute.isFinite, beatsPerMinute > 0 else { return }
+    guard date >= interval.start, date < interval.end, beatsPerMinute.isFinite, beatsPerMinute > 0 else {
+      return
+    }
     let sample = HeartRateSample(beatsPerMinute: beatsPerMinute, date: date)
     if latest.map({ date > $0.date }) ?? true {
       latest = sample
@@ -34,7 +36,9 @@ struct HeartRateSummaryAccumulator {
   }
 
   var summary: HeartRateSummary? {
-    guard let latest else { return nil }
+    guard let latest else {
+      return nil
+    }
     let buckets = bucketCounts.sorted { $0.key < $1.key }.map { start, count in
       HeartRateSummary.Bucket(
         lowerBoundBPM: start,

@@ -72,11 +72,15 @@ struct TodayScreen: View {
       }
     }
     .task(id: loadID) {
-      guard let loadID else { return }
+      guard let loadID else {
+        return
+      }
       await model.load(id: loadID)
     }
     .task(id: healthChangeID) {
-      guard let healthChangeID else { return }
+      guard let healthChangeID else {
+        return
+      }
       await model.refreshAfterHealthChange(id: healthChangeID)
     }
     .onChange(of: self.healthChangeID) {
@@ -124,7 +128,9 @@ private struct TodayHealthRefreshButton: View {
     let isLoading = model.isLoading
 
     Button {
-      guard !isSpinning else { return }
+      guard !isSpinning else {
+        return
+      }
       isSpinning = !reduceMotion
       model.reload()
     } label: {
@@ -151,7 +157,9 @@ private struct TodayHealthRefreshButton: View {
   }
 
   private func spinWhileRefreshing() async {
-    guard !Task.isCancelled else { return }
+    guard !Task.isCancelled else {
+      return
+    }
 
     if isSpinning, !reduceMotion {
       repeat {
@@ -162,7 +170,9 @@ private struct TodayHealthRefreshButton: View {
             continuation.resume()
           }
         }
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else {
+          return
+        }
       } while model.isLoading
     }
 

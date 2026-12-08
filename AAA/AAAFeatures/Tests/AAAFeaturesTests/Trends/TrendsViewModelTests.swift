@@ -1,12 +1,13 @@
 @testable import AAAFeatures
 import AACUseCases
-import AAMStorages
 import AANModels
 import Foundation
 import Testing
 
 @MainActor
 struct TrendsViewModelTests {
+  private let historyDirectory = TemporaryHealthHistoryDirectory()
+
   private let retentionDays = SynchronizeHealthHistory.defaultRetentionDays
 
   @Test func `returning to the tab reuses the window snapshot until it is invalidated`() async throws {
@@ -120,12 +121,18 @@ struct TrendsViewModelTests {
 
   private func makeApp(_ reader: MockAppleHealthReader) -> AppViewModel {
     let client = reader.client
-    let sync = SynchronizeHealthHistory(appleHealth: client, store: HealthHistoryStore(inMemory: true))
-    return AppViewModel(appleHealth: client, synchronizeHealthHistory: sync)
+    let sync = SynchronizeHealthHistory(appleHealth: client, store: historyDirectory.makeStore())
+    return AppViewModel(
+      appleHealth: client,
+      synchronizeHealthHistory: sync,
+      todayRepository: reader.makeTodayRepository()
+    )
   }
 
   private func snapshot(in model: TrendsViewModel) -> RefreshHealthTrends.Snapshot? {
-    guard case let .ready(snapshot) = model.phase else { return nil }
+    guard case let .ready(snapshot) = model.phase else {
+      return nil
+    }
     return snapshot
   }
 }

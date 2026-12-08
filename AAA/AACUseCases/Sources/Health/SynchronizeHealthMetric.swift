@@ -73,7 +73,9 @@ struct SynchronizeHealthMetric: Sendable {
         reusing: query.reusableIDs
       )
       let drained = batch.seenSampleIDs.isEmpty && batch.deletedSampleIDs.isEmpty
-      guard drained || batch.anchor != cursor else { throw AppleHealthError.queryFailed }
+      guard drained || batch.anchor != cursor else {
+        throw AppleHealthError.queryFailed
+      }
       try await store.apply(
         batch,
         for: metric,

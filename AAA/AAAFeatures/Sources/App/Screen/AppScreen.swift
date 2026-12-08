@@ -1,6 +1,7 @@
 import AACUseCases
 import AAJServices
 import AAODesignSystem
+import Dependencies
 import SwiftUI
 
 public struct AppScreen: View {
@@ -10,9 +11,11 @@ public struct AppScreen: View {
   @State private var model: AppViewModel
 
   public init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
+    @Dependency(\.todayRepository) var todayRepository
     _model = State(initialValue: AppViewModel(
       appleHealth: appleHealth,
-      synchronizeHealthHistory: synchronizeHealthHistory
+      synchronizeHealthHistory: synchronizeHealthHistory,
+      todayRepository: todayRepository
     ))
   }
 
@@ -43,7 +46,9 @@ public struct AppScreen: View {
     .background(AppColors.background.ignoresSafeArea())
     .tint(AppColors.tint)
     .task(id: scenePhase == .active) {
-      guard scenePhase == .active else { return }
+      guard scenePhase == .active else {
+        return
+      }
       await model.observeForeground()
     }
     .task(id: retentionDays) {

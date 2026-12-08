@@ -10,15 +10,21 @@ public struct SleepSampleQuery: Sendable {
   public init(in interval: DateInterval) throws {
     guard interval.start.timeIntervalSinceReferenceDate.isFinite, interval.duration.isFinite,
           interval.duration > 0, interval.end.timeIntervalSinceReferenceDate.isFinite
-    else { throw HKError(.errorInvalidArgument) }
+    else {
+      throw HKError(.errorInvalidArgument)
+    }
     self.interval = interval
   }
 
   /// Preserves the original endpoints of each visible interval, including overlaps across sources.
   /// Returns an empty array when no sleep or wake samples are visible.
   public func result(for store: HKHealthStore) async throws -> [SleepSample] {
-    guard !Task.isCancelled else { throw CancellationError() }
-    guard HKHealthStore.isHealthDataAvailable() else { throw HKError(.errorHealthDataUnavailable) }
+    guard !Task.isCancelled else {
+      throw CancellationError()
+    }
+    guard HKHealthStore.isHealthDataAvailable() else {
+      throw HKError(.errorHealthDataUnavailable)
+    }
     let predicate = HKQuery.predicateForSamples(withStart: interval.start, end: interval.end)
     let query = HKSampleQueryDescriptor(
       predicates: [.categorySample(type: HealthKitTypes.sleepAnalysis, predicate: predicate)],
@@ -53,7 +59,9 @@ public struct SleepSampleQuery: Sendable {
     case .awake: state = .awake
     case .inBed: return nil
     @unknown default:
-      guard HKCategoryValueSleepAnalysis.allAsleepValues.contains(value) else { return nil }
+      guard HKCategoryValueSleepAnalysis.allAsleepValues.contains(value) else {
+        return nil
+      }
       state = .asleep
     }
     return SleepSample(interval: DateInterval(start: start, end: end), state: state)
