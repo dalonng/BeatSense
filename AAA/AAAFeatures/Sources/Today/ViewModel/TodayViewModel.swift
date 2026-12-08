@@ -1,6 +1,6 @@
 import AACUseCases
-import AAKHealthKit
 import AANModels
+import AARFoundation
 import Foundation
 import Observation
 
@@ -42,17 +42,12 @@ final class TodayViewModel {
     }
   }
 
-  struct VerifiedRefresh: Hashable {
-    let verification: UUID
-    /// Earlier samples may change even when a card's latest reading stays the same.
-    let loadID: UUID
-  }
-
   @MainActor
   @Observable
   fileprivate final class Measurement {
     var state = MeasurementState.loading
-    var verifiedRefresh: VerifiedRefresh?
+    /// A fresh query can change earlier chart points even if the latest card value is unchanged.
+    var refreshID: UUID?
   }
 
   private(set) var phase = Phase.loading
@@ -65,35 +60,31 @@ final class TodayViewModel {
   private let measurements = Dictionary(uniqueKeysWithValues: TodayHealthMetric.allCases.map { ($0, Measurement()) })
 
   @ObservationIgnored private var activeLoadToken: UUID?
-  @ObservationIgnored private var pendingAuthorization: AppleHealthReadScope?
+  @ObservationIgnored private var pendingRequest = RefreshTodayHealth.Request.automatic
   @ObservationIgnored private var pendingHealthRefresh = false
-  @ObservationIgnored private var reusingLatestHistory = false
 
-  private let refreshTodayHealth: RefreshTodayHealth
+  private let refreshTodayHealth = RefreshTodayHealth()
+  private let launchManager: LaunchManager
 
-  init(refreshTodayHealth: RefreshTodayHealth) {
-    self.refreshTodayHealth = refreshTodayHealth
+  init(launchManager: LaunchManager) {
+    self.launchManager = launchManager
   }
 
   func measurement(for metric: TodayHealthMetric) -> MeasurementState {
     measurements[metric]?.state ?? .loading
   }
 
-  func verifiedRefresh(for metric: TodayHealthMetric) -> VerifiedRefresh? {
-    measurements[metric]?.verifiedRefresh
+  func refreshID(for metric: TodayHealthMetric) -> UUID? {
+    measurements[metric]?.refreshID
   }
 
   func readTimeline(
     for metric: TodayHealthMetric,
     in interval: DateInterval,
-    refresh: VerifiedRefresh
+    refreshID: UUID
   ) async throws -> [IntradayHealthPoint] {
-    let points = try await refreshTodayHealth.readTimeline(
-      for: metric,
-      in: interval,
-      verification: refresh.verification
-    )
-    guard !Task.isCancelled, verifiedRefresh(for: metric) == refresh else {
+    let points = try await refreshTodayHealth.readTimeline(for: metric, in: interval)
+    guard !Task.isCancelled, self.refreshID(for: metric) == refreshID else {
       throw CancellationError()
     }
     return points
@@ -103,29 +94,28 @@ final class TodayViewModel {
     guard phase == .needsConnection else {
       return
     }
-    pendingAuthorization = .all
-    reload()
+    reload(.connect(.all))
   }
 
   func connectSleep() {
     guard sleepState == .needsConnection, !isLoading else {
       return
     }
-    pendingAuthorization = .sleep
-    reload(reusingLatest: true)
+    reload(.connect(.sleep))
   }
 
   func reload() {
-    reload(reusingLatest: false)
+    reload(.refresh)
   }
 
   func discardPendingAuthorization() {
-    pendingAuthorization = nil
+    if case .connect = pendingRequest {
+      pendingRequest = .automatic
+    }
   }
 
   func revalidateReadings() {
     clearReadings()
-    reusingLatestHistory = false
     beginLoading()
     loadID = UUID()
   }
@@ -157,7 +147,7 @@ final class TodayViewModel {
     if activeLoadToken != nil {
       pendingHealthRefresh = true
     } else {
-      reload(reusingLatest: true)
+      reload(.automatic)
     }
   }
 
@@ -175,62 +165,19 @@ final class TodayViewModel {
     pendingHealthRefresh = false
     defer { finishLoad(id: id, token: token) }
 
-    let authorization = pendingAuthorization
-    let shouldReuseHistory = reusingLatestHistory
-    discardPendingAuthorization()
-    reusingLatestHistory = false
+    let request = pendingRequest
+    // Activation after the permission sheet can supersede this read. Carry the user's
+    // backfill request into that refresh without presenting the permission sheet again.
+    if case .connect = pendingRequest {
+      pendingRequest = .refresh
+    }
     beginLoading()
 
     await refreshTodayHealth(
-      requesting: authorization,
-      reusingLatest: shouldReuseHistory,
+      request,
       isCurrent: { id == loadID && token == activeLoadToken },
       onUpdate: apply
     )
-  }
-}
-
-private extension TodayViewModel {
-  func reload(reusingLatest: Bool) {
-    guard !isLoading else {
-      return
-    }
-    reusingLatestHistory = reusingLatest
-    beginLoading()
-    loadID = UUID()
-  }
-
-  func beginLoading() {
-    isLoading = true
-    if phase != .ready {
-      phase = .loading
-    }
-  }
-
-  func finishLoad(id: UUID, token: UUID) {
-    guard token == activeLoadToken else {
-      return
-    }
-    activeLoadToken = nil
-    isLoading = false
-    guard pendingHealthRefresh else {
-      return
-    }
-    pendingHealthRefresh = false
-    if id == loadID, healthChangeID == nil, canObserveHealthChanges, !Task.isCancelled {
-      reload(reusingLatest: true)
-    }
-  }
-}
-
-private extension TodayViewModel {
-  func clearReadings() {
-    discardPendingHealthRefresh()
-    sleepState = .loading
-    for measurement in measurements.values {
-      measurement.verifiedRefresh = nil
-      measurement.state = .loading
-    }
   }
 
   func apply(_ update: RefreshTodayHealth.Update) {
@@ -253,14 +200,72 @@ private extension TodayViewModel {
       if sleepState != state {
         sleepState = state
       }
+      recheckSleepHistoryIfRequested()
     case .sleepFailed:
       sleepState = .failed
-    case let .measurement(metric, reading, verification):
-      apply(reading, for: metric, verification: verification)
+      recheckSleepHistoryIfRequested()
+    case let .measurement(metric, reading):
+      apply(reading, for: metric)
+    }
+  }
+}
+
+private extension TodayViewModel {
+  func recheckSleepHistoryIfRequested() {
+    guard pendingRequest == .refresh else {
+      return
+    }
+    pendingRequest = .automatic
+    launchManager.recheck(LoadSleepHistory.self)
+  }
+
+  func reload(_ request: RefreshTodayHealth.Request) {
+    guard !isLoading else {
+      return
+    }
+    pendingRequest = request
+    beginLoading()
+    loadID = UUID()
+  }
+
+  func beginLoading() {
+    isLoading = true
+    if phase != .ready {
+      phase = .loading
     }
   }
 
-  func apply(_ reading: RefreshTodayHealth.Reading, for metric: TodayHealthMetric, verification: UUID) {
+  func finishLoad(id: UUID, token: UUID) {
+    guard token == activeLoadToken else {
+      return
+    }
+    activeLoadToken = nil
+    guard id == loadID else {
+      return
+    }
+    isLoading = false
+    pendingRequest = .automatic
+    guard pendingHealthRefresh else {
+      return
+    }
+    pendingHealthRefresh = false
+    if healthChangeID == nil, canObserveHealthChanges, !Task.isCancelled {
+      reload(.automatic)
+    }
+  }
+}
+
+private extension TodayViewModel {
+  func clearReadings() {
+    discardPendingHealthRefresh()
+    sleepState = .loading
+    for measurement in measurements.values {
+      measurement.refreshID = nil
+      measurement.state = .loading
+    }
+  }
+
+  func apply(_ reading: RefreshTodayHealth.Reading, for metric: TodayHealthMetric) {
     guard let measurement = measurements[metric] else {
       return
     }
@@ -268,8 +273,7 @@ private extension TodayViewModel {
     if measurement.state != state {
       measurement.state = state
     }
-    measurement.verifiedRefresh = state == .failed ? nil :
-      VerifiedRefresh(verification: verification, loadID: loadID)
+    measurement.refreshID = state == .failed ? nil : loadID
   }
 
   func showStatus(_ phase: Phase) {

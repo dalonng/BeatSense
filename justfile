@@ -22,6 +22,31 @@ build: format generate
         -destination 'generic/platform=iOS Simulator' \
         -derivedDataPath Derived/Build CODE_SIGNING_ALLOWED=NO build
 
+# Run all package tests on an existing iOS simulator (optionally specify its UDID).
+test simulator="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    device_id={{quote(simulator)}}
+    if [[ -z "$device_id" ]]; then
+        device_id=$(xcrun simctl list devices available --json | jq -r '
+            [.devices | to_entries[]
+             | select((.key | capture("\\.iOS-(?<major>[0-9]+)").major | tonumber) >= 27)
+             | .value[]]
+            | (map(select(.state == "Booted"))[0] // .[0]).udid // empty')
+        if [[ -z "$device_id" ]]; then
+            echo "An iOS 27 or later simulator is required to run the package tests." >&2
+            exit 1
+        fi
+    fi
+    for tests in AAA/*/Tests; do
+        package_dir=${tests%/Tests}
+        scheme=${package_dir##*/}
+        echo "Testing $scheme on $device_id"
+        (cd "$package_dir" && xcodebuild -scheme "$scheme" \
+            -destination "platform=iOS Simulator,id=$device_id" \
+            -parallel-testing-enabled NO STRING_CATALOG_GENERATE_SYMBOLS=YES test)
+    done
+
 # Check that Xcode can read the generated JSON project.
 verify: generate
     test -f "{{app_name}}.xcodeproj/project.xcproj"

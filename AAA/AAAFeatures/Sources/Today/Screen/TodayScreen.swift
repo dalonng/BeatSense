@@ -1,4 +1,3 @@
-import AACUseCases
 import AANModels
 import AAODesignSystem
 import SwiftUI
@@ -6,27 +5,9 @@ import SwiftUI
 struct TodayScreen: View {
   @Environment(\.scenePhase) private var scenePhase
 
-  @State private var model: TodayViewModel
-  @State private var isRetentionPresented = false
-  @Binding private var retentionDays: Int
-
-  private let healthChangeID: UUID?
-  private let healthAuthorizationChangeID: UUID?
-  private let today: DateInterval?
-
-  init(
-    refreshTodayHealth: RefreshTodayHealth,
-    retentionDays: Binding<Int>,
-    healthChangeID: UUID?,
-    healthAuthorizationChangeID: UUID?,
-    today: DateInterval?
-  ) {
-    _model = State(initialValue: TodayViewModel(refreshTodayHealth: refreshTodayHealth))
-    _retentionDays = retentionDays
-    self.healthChangeID = healthChangeID
-    self.healthAuthorizationChangeID = healthAuthorizationChangeID
-    self.today = today
-  }
+  let model: TodayViewModel
+  let healthChangeID: UUID?
+  let today: DateInterval?
 
   var body: some View {
     let loadID = scenePhase == .background ? nil : model.loadID
@@ -54,18 +35,9 @@ struct TodayScreen: View {
       .background(AppColors.groupedBackground)
       .navigationTitle(Text(.tabToday))
       .toolbar {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarTrailing) {
           TodayHealthRefreshButton(model: model)
-          Button {
-            isRetentionPresented = true
-          } label: {
-            Label(.healthHistoryRetentionTitle, systemImage: "gearshape")
-              .labelStyle(.iconOnly)
-          }
         }
-      }
-      .sheet(isPresented: $isRetentionPresented) {
-        HealthHistoryRetentionScreen(retentionDays: $retentionDays)
       }
       .navigationDestination(for: TodayHealthMetric.self) { metric in
         TodayMetricDetailScreen(metric: metric, model: model, day: today)
@@ -86,14 +58,6 @@ struct TodayScreen: View {
     .onChange(of: self.healthChangeID) {
       if scenePhase == .active {
         model.receiveHealthChange()
-      }
-    }
-    .onChange(of: retentionDays) {
-      model.revalidateReadings()
-    }
-    .onChange(of: healthAuthorizationChangeID) {
-      if scenePhase == .active {
-        model.revalidateReadings()
       }
     }
     .onChange(of: today) {

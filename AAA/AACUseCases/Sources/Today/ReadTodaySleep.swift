@@ -1,19 +1,17 @@
 import AAJServices
 import AAKHealthKit
 import AANModels
+import Dependencies
 
 public struct ReadTodaySleep: Sendable {
   public enum ReadError: Error {
     case needsAuthorization
   }
 
-  private let appleHealth: AppleHealthClient
-  private let sleepSummaryRepository: SleepSummaryRepository
+  @Dependency(\.appleHealthClient) private var appleHealth
+  @Dependency(\.sleepSummaryRepository) private var sleepSummaryRepository
 
-  public init(appleHealth: AppleHealthClient, sleepSummaryRepository: SleepSummaryRepository) {
-    self.appleHealth = appleHealth
-    self.sleepSummaryRepository = sleepSummaryRepository
-  }
+  public init() {}
 
   /// Returns the saved summary for today's main sleep, or nil when no main sleep is visible.
   public func callAsFunction(requestAuthorization: Bool = false) async throws -> SleepSummary? {

@@ -1,58 +1,23 @@
-import AACUseCases
-import AAJServices
-import AAKHealthKit
 import AAODesignSystem
-import Dependencies
+import AARFoundation
 import SwiftUI
 
 public struct AppScreen: View {
-  public struct Services: Sendable {
-    let synchronizeHealthHistory: SynchronizeHealthHistory
-    let loadSleepHistory: LoadSleepHistory
-    let refreshTodayHealth: RefreshTodayHealth
-    let refreshHealthTrends: RefreshHealthTrends
-
-    public init(appleHealth: AppleHealthClient, synchronizeHealthHistory: SynchronizeHealthHistory) {
-      @Dependency(\.sleepSummaryRepository) var sleepSummaryRepository
-      self.synchronizeHealthHistory = synchronizeHealthHistory
-      let loadSleepHistory = LoadSleepHistory(appleHealth: appleHealth, sleepSummaryRepository: sleepSummaryRepository)
-      self.loadSleepHistory = loadSleepHistory
-      refreshTodayHealth = RefreshTodayHealth(
-        appleHealth: appleHealth,
-        synchronizeHealthHistory: synchronizeHealthHistory,
-        sleepSummaryRepository: sleepSummaryRepository,
-        loadSleepHistory: loadSleepHistory
-      )
-      refreshHealthTrends = RefreshHealthTrends(
-        appleHealth: appleHealth,
-        synchronizeHealthHistory: synchronizeHealthHistory
-      )
-    }
-  }
-
   @Environment(\.scenePhase) private var scenePhase
-  @AppStorage(SynchronizeHealthHistory.retentionPreferenceKey) private var retentionDays = SynchronizeHealthHistory
-    .defaultRetentionDays
   @State private var model: AppViewModel
 
-  public init(services: Services) {
-    _model = State(initialValue: AppViewModel(services: services))
+  public init(launchManager: LaunchManager) {
+    _model = State(initialValue: AppViewModel(launchManager: launchManager))
   }
 
   public var body: some View {
     TabView {
       Tab(.tabToday, systemImage: "heart.fill") {
-        TodayScreen(
-          refreshTodayHealth: model.refreshTodayHealth,
-          retentionDays: $retentionDays,
-          healthChangeID: model.healthChangeID,
-          healthAuthorizationChangeID: model.healthAuthorizationChangeID,
-          today: model.today
-        )
+        TodayScreen(model: model.today, healthChangeID: model.healthChangeID, today: model.currentDay)
       }
 
       Tab(.tabTrends, systemImage: "chart.bar.fill") {
-        TrendsScreen(model: model.trends, retentionDays: retentionDays)
+        TrendsScreen(model: model.trends)
       }
 
       Tab(.tabLongevity, systemImage: "hourglass") {
@@ -70,12 +35,6 @@ public struct AppScreen: View {
         return
       }
       await model.observeForeground()
-    }
-    .task(id: retentionDays) {
-      await model.setRetentionDays(retentionDays)
-    }
-    .onChange(of: retentionDays) {
-      model.trends.revalidate()
     }
     .onChange(of: scenePhase) { _, phase in
       if phase == .background {

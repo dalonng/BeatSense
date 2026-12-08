@@ -5,13 +5,13 @@ import Dependencies
 import Foundation
 
 public actor SleepSummaryRepository {
-  private let appleHealth: AppleHealthClient
-  private let sleepStore: SleepSummaryStore
+  private static let historyDays = 30
+  @Dependency(\.appleHealthClient) private var appleHealth
+  private let healthDataStore: HealthDataStore
   private var pendingRefresh: Task<[SleepSummary], any Error>?
 
-  public init(appleHealth: AppleHealthClient = .shared, sleepStore: SleepSummaryStore = SleepSummaryStore()) {
-    self.appleHealth = appleHealth
-    self.sleepStore = sleepStore
+  public init(healthDataStore: HealthDataStore = HealthDataStore()) {
+    self.healthDataStore = healthDataStore
   }
 
   /// Reads and saves the main sleep ending on the local day containing `now`.
@@ -19,9 +19,14 @@ public actor SleepSummaryRepository {
     try await readAndSave(wakeDays: 1, now: now, calendar: calendar).first
   }
 
+  /// Checks whether at least 30 distinct wake days have a summary on this device.
+  public func hasThirtyDaysOfSleepHistory() async throws -> Bool {
+    try await healthDataStore.sleepSummaryCount() >= Self.historyDays
+  }
+
   /// Reads and saves the last 30 local wake dates, returning visible summaries oldest first.
   public func last30Days(now: Date = .now, calendar: Calendar = .current) async throws -> [SleepSummary] {
-    try await readAndSave(wakeDays: 30, now: now, calendar: calendar)
+    try await readAndSave(wakeDays: Self.historyDays, now: now, calendar: calendar)
   }
 }
 
@@ -41,7 +46,7 @@ private extension SleepSummaryRepository {
       try Task.checkCancellation()
       let summaries = try await appleHealth.sleepSummaries(wakingSince: firstDay, now: now, calendar: calendar)
       try Task.checkCancellation()
-      try await sleepStore.replaceSummaries(summaries, from: firstDay, through: now, timeZone: calendar.timeZone)
+      try await healthDataStore.replaceSummaries(summaries, from: firstDay, through: now, timeZone: calendar.timeZone)
       return summaries
     }
     pendingRefresh = refresh

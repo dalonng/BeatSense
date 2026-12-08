@@ -21,7 +21,6 @@ struct TrendsScreen: View {
   @State private var period = Period.thirtyDays
 
   let model: TrendsViewModel
-  let retentionDays: Int
 
   var body: some View {
     let loadID = scenePhase == .background ? nil : model.loadID
@@ -90,7 +89,12 @@ struct TrendsScreen: View {
       guard let loadID else {
         return
       }
-      await model.load(id: loadID, retentionDays: retentionDays)
+      await model.load(id: loadID)
+    }
+    .onAppear {
+      if model.phase.rechecksAccessOnAppearance {
+        model.revalidate()
+      }
     }
     .onDisappear(perform: model.cancelConnection)
   }

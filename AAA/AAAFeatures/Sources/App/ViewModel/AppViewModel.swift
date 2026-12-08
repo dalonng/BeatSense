@@ -1,4 +1,7 @@
 import AACUseCases
+import AAKHealthKit
+import AARFoundation
+import Dependencies
 import Foundation
 import Observation
 
@@ -6,45 +9,53 @@ import Observation
 @Observable
 final class AppViewModel {
   private(set) var healthChangeID: UUID?
-  private(set) var healthAuthorizationChangeID: UUID?
-  private(set) var today = Calendar.current.dateInterval(of: .day, for: .now)
+  private(set) var currentDay = Calendar.current.dateInterval(of: .day, for: .now)
 
-  let refreshTodayHealth: RefreshTodayHealth
-  let trends: TrendsViewModel
-  private let loadSleepHistory: LoadSleepHistory
-  private let synchronizeHealthHistory: SynchronizeHealthHistory
+  let today: TodayViewModel
+  let trends = TrendsViewModel()
+  private var timeZoneID = Calendar.current.timeZone.identifier
+  @ObservationIgnored @Dependency(\.appleHealthClient) private var appleHealth
+  private let launchManager: LaunchManager
 
-  init(services: AppScreen.Services) {
-    synchronizeHealthHistory = services.synchronizeHealthHistory
-    loadSleepHistory = services.loadSleepHistory
-    refreshTodayHealth = services.refreshTodayHealth
-    trends = TrendsViewModel(refreshHealthTrends: services.refreshHealthTrends)
+  init(launchManager: LaunchManager) {
+    self.launchManager = launchManager
+    today = TodayViewModel(launchManager: launchManager)
   }
 
   func observeForeground() async {
-    await synchronizeHealthHistory.observeForeground { changes in
-      await withDiscardingTaskGroup { group in
-        group.addTask { await self.observeCalendarChanges() }
-        for await change in changes {
+    guard !Task.isCancelled else {
+      return
+    }
+    async let calendar: Void = observeCalendarChanges()
+    async let samples: Void = observeHealthChanges()
+    // The first backfill belongs to the app. Later activations retry incomplete or outdated imports.
+    if !launchManager.start() {
+      launchManager.recheck(LoadSleepHistory.self)
+    }
+    await calendar
+    await samples
+  }
+
+  private func observeHealthChanges() async {
+    do {
+      try await appleHealth.observeSampleChanges { changes in
+        for await _ in changes {
           guard !Task.isCancelled else {
             break
           }
-          switch change {
-          case .authorizationInvalidated:
-            self.healthAuthorizationChangeID = UUID()
-            self.trends.revalidate()
-          case .updated:
-            self.trends.receiveHealthChange()
-          }
-          self.healthChangeID = UUID()
+          await self.receiveHealthChange()
         }
-        group.cancelAll()
+      }
+    } catch {
+      if !Task.isCancelled {
+        AppLogging.logger(category: "App").error("Health observation failed with code \((error as NSError).code).")
       }
     }
   }
 
-  func setRetentionDays(_ days: Int) async {
-    await synchronizeHealthHistory.setRetentionDays(days)
+  private func receiveHealthChange() {
+    healthChangeID = UUID()
+    trends.receiveHealthChange()
   }
 
   private func observeCalendarChanges() async {
@@ -67,18 +78,26 @@ final class AppViewModel {
     }
 
     // Catch calendar changes that occurred while the scene was inactive.
-    continuation.yield()
+    _ = updateCalendar()
     for await _ in changes {
       guard !Task.isCancelled else {
         return
       }
-      let today = Calendar.current.dateInterval(of: .day, for: .now)
-      if self.today != today {
-        self.today = today
-        trends.revalidate()
+      if updateCalendar() {
+        launchManager.recheck(LoadSleepHistory.self)
       }
-      await synchronizeHealthHistory.calendarDidChange()
-      await loadSleepHistory()
     }
+  }
+
+  private func updateCalendar() -> Bool {
+    let calendar = Calendar.current
+    let day = calendar.dateInterval(of: .day, for: .now)
+    guard currentDay != day || timeZoneID != calendar.timeZone.identifier else {
+      return false
+    }
+    currentDay = day
+    timeZoneID = calendar.timeZone.identifier
+    trends.revalidate()
+    return true
   }
 }

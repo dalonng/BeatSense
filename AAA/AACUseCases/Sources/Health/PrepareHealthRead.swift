@@ -1,6 +1,7 @@
 import AAKHealthKit
+import Dependencies
 
-struct PrepareHealthHistoryRead: Sendable {
+struct PrepareHealthRead: Sendable {
   enum Status {
     case ready
     case needsAuthorization
@@ -10,8 +11,7 @@ struct PrepareHealthHistoryRead: Sendable {
     case cancelled
   }
 
-  let appleHealth: AppleHealthClient
-  let synchronizeHealthHistory: SynchronizeHealthHistory
+  @Dependency(\.appleHealthClient) private var appleHealth
 
   func callAsFunction(requesting scope: AppleHealthReadScope?) async -> Status {
     guard !Task.isCancelled else {
@@ -20,20 +20,14 @@ struct PrepareHealthHistoryRead: Sendable {
     do {
       if let scope {
         try await appleHealth.requestReadAuthorization(for: scope)
-        await synchronizeHealthHistory.invalidateAuthorization()
       } else if try await appleHealth.needsAuthorizationRequest(for: .measurements) {
-        guard !Task.isCancelled else {
-          return .cancelled
-        }
-        await synchronizeHealthHistory.invalidateAuthorization()
-        return .needsAuthorization
+        return Task.isCancelled ? .cancelled : .needsAuthorization
       }
-      return .ready
+      return Task.isCancelled ? .cancelled : .ready
     } catch {
       guard !Task.isCancelled else {
         return .cancelled
       }
-      await synchronizeHealthHistory.invalidateAuthorization()
       switch error {
       case is CancellationError where scope != nil: return .needsAuthorization
       case AppleHealthError.unavailable: return .unavailable

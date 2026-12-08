@@ -1,13 +1,23 @@
 import AANModels
+import Dependencies
 import Foundation
 
 public struct AppleHealthClient: Sendable {
-  public static let shared = AppleHealthClient()
-
   private let source = HealthKitDataSource()
 
   /// Copies of the client share the same HealthKit store and authorization requests.
   public init() {}
+}
+
+private enum AppleHealthClientKey: DependencyKey {
+  static let liveValue = AppleHealthClient()
+}
+
+public extension DependencyValues {
+  var appleHealthClient: AppleHealthClient {
+    get { self[AppleHealthClientKey.self] }
+    set { self[AppleHealthClientKey.self] = newValue }
+  }
 }
 
 public extension AppleHealthClient {
@@ -60,19 +70,8 @@ public extension AppleHealthClient {
     return MainSleepSession.summaries(from: samples, in: interval, wakingSince: firstDayStart, calendar: calendar)
   }
 
-  /// Returns a page for a stable lower bound. Both ID lists are empty when caught up.
-  /// Pass reusable IDs only for immutable parents fully imported for this lower bound.
-  func sampleChanges(
-    for metric: TodayHealthMetric,
-    since start: Date,
-    anchor: Data?,
-    reusing sampleIDs: Set<UUID>
-  ) async throws -> HealthSampleBatch {
-    try await source.sampleChanges(for: metric, since: start, anchor: anchor, reusing: sampleIDs)
-  }
-
-  /// Only types with limited read access report an earliest date.
-  func earliestAuthorizedSampleDates() async throws -> [TodayHealthMetric: Date] {
-    try await source.earliestAuthorizedSampleDates()
+  /// Visible readings ending in [start, end), newest first, with condensed samples expanded.
+  func measurements(for metric: TodayHealthMetric, in interval: DateInterval) async throws -> [HealthMeasurement] {
+    try await source.measurements(for: metric, in: interval)
   }
 }

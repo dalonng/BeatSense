@@ -6,7 +6,7 @@ public final class AppDelegate: NSObject, UIApplicationDelegate {
     _: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
-    AppBootstrapper.shared.configureUIKitDependentSDKs(launchOptions: launchOptions)
+    AppBootstrapper.configureUIKitDependentSDKs(launchOptions: launchOptions)
     return true
   }
 }

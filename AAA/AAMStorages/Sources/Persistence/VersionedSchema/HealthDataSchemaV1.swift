@@ -2,7 +2,7 @@ import AANModels
 import Foundation
 import SwiftData
 
-enum SleepSummarySchemaV1: VersionedSchema {
+enum HealthDataSchemaV1: VersionedSchema {
   static let versionIdentifier = Schema.Version(1, 0, 0)
   static let models: [any PersistentModel.Type] = [Record.self]
 

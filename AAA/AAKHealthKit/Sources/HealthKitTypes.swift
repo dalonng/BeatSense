@@ -14,7 +14,7 @@ public enum HealthKitTypes {
     heartRate, restingHeartRate, walkingHeartRateAverage, heartRateVariabilitySDNN, heartRateRecoveryOneMinute,
   ]
 
-  /// Measurements synchronized for the Today and Trends screens.
+  /// Quantitative types requested by the Today and Trends screens.
   public static let historyMeasurements: Set<HKSampleType> = Set(TodayHealthMetric.allCases.map(quantityType(for:)))
   public static let measurements = historyMeasurements.union(heartRateTypes)
   public static let all = measurements.union([sleepAnalysis])

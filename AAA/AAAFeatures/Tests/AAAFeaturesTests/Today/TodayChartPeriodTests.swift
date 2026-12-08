@@ -8,7 +8,7 @@ struct TodayChartPeriodTests {
     calendar.timeZone = try #require(TimeZone(identifier: "Asia/Kathmandu"))
     let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 20, minute: 14)))
     let day = try #require(calendar.dateInterval(of: .day, for: date))
-    #expect(TodayChartPeriod.allCases.map(\.rawValue) == ["1 H", "12H", "D"])
+    #expect(TodayChartPeriod.allCases.map(\.rawValue) == ["1H", "12H", "D"])
     let expected = [(TodayChartPeriod.hour, 20, 21), (.twelveHours, 9, 21)]
     for (period, start, end) in expected {
       #expect(period.interval(in: day, anchoredAt: date, calendar: calendar) == DateInterval(

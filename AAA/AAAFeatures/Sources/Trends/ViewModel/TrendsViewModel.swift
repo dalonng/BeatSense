@@ -12,6 +12,13 @@ final class TrendsViewModel {
     case restricted
     case ready(RefreshHealthTrends.Snapshot)
     case failed
+
+    var rechecksAccessOnAppearance: Bool {
+      if case .needsConnection = self {
+        return true
+      }
+      return false
+    }
   }
 
   private(set) var phase = Phase.loading
@@ -24,13 +31,9 @@ final class TrendsViewModel {
   @ObservationIgnored private var activeLoadToken: UUID?
   @ObservationIgnored private var isConnecting = false
   @ObservationIgnored private var authorizationRequested = false
-  @ObservationIgnored private var reuseVerifiedHistory = false
+  @ObservationIgnored private var refreshAfterLoad = false
 
-  private let refreshHealthTrends: RefreshHealthTrends
-
-  init(refreshHealthTrends: RefreshHealthTrends) {
-    self.refreshHealthTrends = refreshHealthTrends
-  }
+  private let refreshHealthTrends = RefreshHealthTrends()
 
   func connect() {
     guard case .needsConnection = phase, !isConnecting else {
@@ -60,10 +63,12 @@ final class TrendsViewModel {
   }
 
   func receiveHealthChange() {
-    guard !isConnecting else {
-      return
+    if activeLoadToken != nil {
+      // Finish the current read, then query once for all changes received while it ran.
+      refreshAfterLoad = true
+    } else if loadID == nil {
+      scheduleLoad(hidingReadings: false)
     }
-    scheduleLoad(hidingReadings: false, reusingLatest: true)
   }
 
   func hideReadings() {
@@ -78,16 +83,15 @@ final class TrendsViewModel {
     }
   }
 
-  func load(id: UUID, retentionDays: Int) async {
+  func load(id: UUID) async {
     guard id == loadID, !Task.isCancelled else {
       return
     }
     let token = UUID()
     let requestAuthorization = authorizationRequested
-    let reusingLatest = reuseVerifiedHistory
     activeLoadToken = token
     authorizationRequested = false
-    reuseVerifiedHistory = false
+    refreshAfterLoad = false
     defer {
       if activeLoadToken == token {
         activeLoadToken = nil
@@ -97,11 +101,7 @@ final class TrendsViewModel {
 
     let nextPhase: Phase
     do {
-      let snapshot = try await refreshHealthTrends(
-        requestAuthorization: requestAuthorization,
-        reusingLatest: reusingLatest,
-        retentionDays: retentionDays
-      )
+      let snapshot = try await refreshHealthTrends(requestAuthorization: requestAuthorization)
       nextPhase = .ready(snapshot)
     } catch RefreshHealthTrends.LoadError.needsAuthorization {
       nextPhase = .needsConnection
@@ -116,12 +116,11 @@ final class TrendsViewModel {
       return
     }
     phase = nextPhase
-    loadID = nil
+    loadID = refreshAfterLoad ? UUID() : nil
   }
 
-  private func scheduleLoad(hidingReadings: Bool, reusingLatest: Bool = false) {
+  private func scheduleLoad(hidingReadings: Bool) {
     activeLoadToken = nil
-    reuseVerifiedHistory = reusingLatest
     if hidingReadings {
       phase = .loading
     }

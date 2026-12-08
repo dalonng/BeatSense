@@ -1,13 +1,9 @@
-@testable import AAAFeatures
 @testable import AACUseCases
-import AAMStorages
 import AANModels
 import Foundation
 import Testing
 
 struct IntradayHealthTimelineTests {
-  private let historyDirectory = TemporaryHealthHistoryDirectory()
-
   @Test func `keeps sparse readings and both occurrences of a repeated local hour`() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
@@ -50,49 +46,7 @@ struct IntradayHealthTimelineTests {
     #expect(points.last == IntradayHealthPoint(date: start.addingTimeInterval(95 * 900 + 2), value: 70))
   }
 
-  @MainActor
-  @Test func `reads only the requested verified metric and day without another HealthKit sync`() async throws {
-    let calendar = Calendar.current
-    let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: .now))
-    let day = try #require(calendar.dateInterval(of: .day, for: yesterday))
-    let samples = TodayHealthMetric.allCases.flatMap { metric in
-      [day.start.addingTimeInterval(-1), day.start, day.end.addingTimeInterval(-1), day.end].map {
-        measurement(metric, value: metric == .bloodOxygen ? 0.98 : 56, date: $0)
-      }
-    }
-    let reader = MockAppleHealthReader(samples: samples)
-    let store = historyDirectory.makeStore()
-    let client = reader.client
-    let sync = SynchronizeHealthHistory(appleHealth: client, store: store)
-    let refresh = reader.makeAppServices(synchronizeHealthHistory: sync).refreshTodayHealth
-    var verifications: [TodayHealthMetric: UUID] = [:]
-    await refresh(isCurrent: { true }, onUpdate: { update in
-      if case let .measurement(metric, _, verification) = update {
-        verifications[metric] = verification
-      }
-    })
-    let queries = await reader.queryStarts.count
-    for metric in TodayHealthMetric.allCases {
-      let verification = try #require(verifications[metric])
-      let value = metric == .bloodOxygen ? 0.98 : 56.0
-      #expect(try await refresh.readTimeline(for: metric, in: day, verification: verification) == [
-        IntradayHealthPoint(date: day.start, value: value),
-        IntradayHealthPoint(date: day.end.addingTimeInterval(-1), value: value),
-      ])
-    }
-    #expect(await reader.queryStarts.count == queries)
-
-    let previous = try #require(verifications[.heartRate])
-    await sync.invalidate()
-    // The store contains readable data again, but a card from before invalidation cannot read it.
-    await refresh(isCurrent: { true }, onUpdate: { _ in })
-    await #expect(throws: HealthHistoryStore.StoreError.unverified) {
-      try await refresh.readTimeline(for: .heartRate, in: day, verification: previous)
-    }
-  }
-
-  @MainActor
-  @Test func `reads the hour from original measurements even when the day has been downsampled`() async throws {
+  @Test func `reads the hour from original measurements even when the day has been downsampled`() throws {
     let calendar = Calendar.current
     let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: .now))
     let day = try #require(calendar.dateInterval(of: .day, for: yesterday))
@@ -100,26 +54,19 @@ struct IntradayHealthTimelineTests {
     let samples = (0 ..< 360).map { minute in
       measurement(.heartRate, value: 80, date: day.start.addingTimeInterval(Double(minute * 60)))
     }
-    let reader = MockAppleHealthReader(samples: samples)
-    let client = reader.client
-    let sync = SynchronizeHealthHistory(appleHealth: client, store: historyDirectory.makeStore())
-    let refresh = reader.makeAppServices(synchronizeHealthHistory: sync).refreshTodayHealth
-    var token: UUID?
-    await refresh(isCurrent: { true }, onUpdate: { update in
-      if case let .measurement(.heartRate, _, verification) = update {
-        token = verification
-      }
-    })
-    let verification = try #require(token)
-    let queries = await reader.queryStarts.count
-    let dayPoints = try await refresh.readTimeline(for: .heartRate, in: day, verification: verification)
-    let hourPoints = try await refresh.readTimeline(for: .heartRate, in: hour, verification: verification)
+    var fullDay = IntradayHealthTimeline(interval: day)
+    var singleHour = IntradayHealthTimeline(interval: hour)
+    for sample in samples {
+      fullDay.add(sample)
+      singleHour.add(sample)
+    }
+    let dayPoints = fullDay.points
+    let hourPoints = singleHour.points
     let expected = samples.filter { $0.endDate >= hour.start && $0.endDate < hour.end }.map {
       IntradayHealthPoint(date: $0.endDate, value: $0.value)
     }
     #expect(hourPoints == expected)
     #expect(hourPoints.count == 60)
     #expect(dayPoints.filter { $0.date >= hour.start && $0.date < hour.end }.count < hourPoints.count)
-    #expect(await reader.queryStarts.count == queries)
   }
 }

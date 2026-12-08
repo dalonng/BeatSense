@@ -41,6 +41,7 @@ struct AppleHealthClientTests {
     let measurements = try await HealthKitDataSource.measurements(
       for: input.metric,
       samples: [sample],
+      in: DateInterval(start: start, end: end.addingTimeInterval(1)),
       store: HKHealthStore()
     )
     let measurement = try #require(measurements.first)
@@ -54,7 +55,7 @@ struct AppleHealthClientTests {
     #expect(measurement.sourceIdentifier == sample.sourceRevision.source.bundleIdentifier)
   }
 
-  @Test func `history queries use the expected quantity type, page size, and anchor`() throws {
+  @Test func `reads overlapping parent samples only within the requested date window`() throws {
     let types: [(TodayHealthMetric, HKQuantityTypeIdentifier)] = [
       (.heartRate, .heartRate),
       (.bloodOxygen, .oxygenSaturation),
@@ -63,38 +64,41 @@ struct AppleHealthClientTests {
       (.heartRateVariability, .heartRateVariabilitySDNN),
     ]
     let start = Date(timeIntervalSinceReferenceDate: 100)
-    let anchor = HKQueryAnchor(fromValue: 42)
+    let end = start.addingTimeInterval(10)
     for (metric, identifier) in types {
-      let query = HealthKitDataSource.historyQuery(for: metric, since: start, anchor: anchor)
-      let predicate = try #require(query.predicates.first)
-      #expect(predicate.sampleType == HKQuantityType(identifier))
-      #expect(query.limit == 256)
-      #expect(query.anchor == anchor)
+      let query = HealthKitDataSource.measurementQuery(for: metric, in: DateInterval(start: start, end: end))
+      let samplePredicate = try #require(query.predicates.first)
+      #expect(samplePredicate.sampleType == HKQuantityType(identifier))
+      let predicate = try #require(samplePredicate.nsPredicate)
+      #expect(predicate.evaluate(with: makeOxygen(start: start.addingTimeInterval(-1), end: end.addingTimeInterval(1))))
+      #expect(!predicate.evaluate(with: makeOxygen(start: end.addingTimeInterval(1), end: end.addingTimeInterval(2))))
     }
   }
 
-  @Test func `a history predicate includes overlapping parents and has no fixed upper bound`() throws {
+  @Test func `measurement endpoints use a half-open window and ties have stable ordering`() async throws {
     let start = Date(timeIntervalSinceReferenceDate: 100)
-    let query = HealthKitDataSource.historyQuery(for: .heartRate, since: start, anchor: nil)
-    let samplePredicate = try #require(query.predicates.first)
-    let predicate = try #require(samplePredicate.nsPredicate)
-    let prior = start.addingTimeInterval(-2)
-    let future = start.addingTimeInterval(1000)
-    #expect(predicate.evaluate(with: makeHeartRate(start: prior, end: start)))
-    #expect(predicate.evaluate(with: makeHeartRate(start: future, end: future)))
-    #expect(!predicate.evaluate(with: makeHeartRate(start: prior, end: start.addingTimeInterval(-1))))
+    let middle = start.addingTimeInterval(5)
+    let end = start.addingTimeInterval(10)
+    let lower = makeOxygen(start: start.addingTimeInterval(-5), end: start)
+    let upper = makeOxygen(start: middle, end: end)
+    let firstTie = makeOxygen(start: start, end: middle)
+    let secondTie = makeOxygen(start: middle, end: middle)
+    let before = makeOxygen(start: start.addingTimeInterval(-2), end: start.addingTimeInterval(-1))
+    let expected = [firstTie.uuid, secondTie.uuid].sorted() + [lower.uuid]
+    let result = try await HealthKitDataSource.measurements(
+      for: .bloodOxygen, samples: [upper, lower, secondTie, before, firstTie],
+      in: DateInterval(start: start, end: end), store: HKHealthStore()
+    )
+    #expect(result.map(\.healthKitUUID) == expected)
+    #expect(result.map(\.endDate) == [middle, middle, start])
   }
 
-  @Test func `the stored anchor round-trips and unreadable data is reported separately`() throws {
-    let anchor = HKQueryAnchor(fromValue: 42)
-    let encoded = try HealthKitDataSource.encodeAnchor(anchor)
-    #expect(try HealthKitDataSource.decodeAnchor(encoded) == anchor)
-    #expect(throws: AppleHealthError.invalidAnchor) {
-      try HealthKitDataSource.decodeAnchor(Data())
-    }
+  @Test func `an empty window returns no measurements without a HealthKit request`() async throws {
+    let window = DateInterval(start: .distantPast, duration: 0)
+    #expect(try await AppleHealthClient().measurements(for: .heartRate, in: window).isEmpty)
   }
 
-  @Test func `pre-cancelled reads stop before accessing the health store or decoding an anchor`() async {
+  @Test func `pre-cancelled reads stop before accessing the health store`() async {
     let client = AppleHealthClient()
     await withTaskGroup(of: Void.self) { group in
       group.cancelAll()
@@ -103,16 +107,16 @@ struct AppleHealthClientTests {
           try await client.latestHeartRate()
         }
         await #expect(throws: CancellationError.self) {
-          try await client.sampleChanges(for: .heartRate, since: .distantPast, anchor: Data(), reusing: [])
+          try await client.measurements(for: .heartRate, in: DateInterval(start: .distantPast, duration: 1))
         }
       }
     }
   }
 
-  private func makeHeartRate(start: Date, end: Date) -> HKQuantitySample {
+  private func makeOxygen(start: Date, end: Date) -> HKQuantitySample {
     HKQuantitySample(
-      type: HKQuantityType(.heartRate),
-      quantity: HKQuantity(unit: .count().unitDivided(by: .second()), doubleValue: 1.25),
+      type: HKQuantityType(.oxygenSaturation),
+      quantity: HKQuantity(unit: .percent(), doubleValue: 0.95),
       start: start,
       end: end
     )

@@ -99,16 +99,16 @@ struct TodayMetricDetailScreen: View {
       }
       if model.measurement(for: metric) == .failed {
         TodayMetricReadError(model: model)
-      } else if let refresh = model.verifiedRefresh(for: metric) {
+      } else if let refreshID = model.refreshID(for: metric) {
         TodayMetricDayReadings(
           metric: metric,
           interval: interval,
           showsFullDay: period == .day,
-          refresh: refresh,
+          refreshID: refreshID,
           model: model
         )
         .id(interval)
-        .id(refresh.verification)
+        .id(refreshID)
       } else {
         ProgressView(.todayHealthLoading)
       }
@@ -131,7 +131,7 @@ private struct TodayMetricDayReadings: View {
   let metric: TodayHealthMetric
   let interval: DateInterval
   let showsFullDay: Bool
-  let refresh: TodayViewModel.VerifiedRefresh
+  let refreshID: UUID
   let model: TodayViewModel
 
   var body: some View {
@@ -148,9 +148,9 @@ private struct TodayMetricDayReadings: View {
         TodayMetricReadError(model: model)
       }
     }
-    .task(id: refresh) {
+    .task {
       do {
-        phase = try await .readings(model.readTimeline(for: metric, in: interval, refresh: refresh))
+        phase = try await .readings(model.readTimeline(for: metric, in: interval, refreshID: refreshID))
       } catch {
         guard !Task.isCancelled else {
           return

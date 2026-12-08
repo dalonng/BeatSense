@@ -1,34 +1,22 @@
 import AANModels
 import Foundation
-import SwiftData
 
-/// Stores one summary per Gregorian wake date in the time zone supplied by the caller.
-public actor SleepSummaryStore {
-  public enum StoreError: Error, Equatable {
-    case invalidSummary
-    case invalidWakeDate
-  }
-
-  private let directory: URL
-  private var database: SleepSummaryDatabase?
-
-  public init() {
-    self.init(directory: URL.applicationSupportDirectory.appending(path: "SleepSummaries", directoryHint: .isDirectory))
-  }
-
-  init(directory: URL) {
-    self.directory = directory
+public extension HealthDataStore {
+  /// Each stored summary represents a distinct local wake day.
+  func sleepSummaryCount() async throws -> Int {
+    try Task.checkCancellation()
+    return try await open().sleepSummaryCount()
   }
 
   /// A later save for the same local wake date replaces the entire summary, including its stages.
-  public func save(_ summary: SleepSummary, timeZone: TimeZone = .current) async throws {
+  func save(_ summary: SleepSummary, timeZone: TimeZone = .current) async throws {
     try Self.validate(summary)
     let wakeDay = Self.wakeDay(containing: summary.endDate, timeZone: timeZone)
     try await open().save(summary, for: wakeDay)
   }
 
   /// Reconciles a complete set of visible wake days in one transaction, including days with no summary.
-  public func replaceSummaries(
+  func replaceSummaries(
     _ summaries: [SleepSummary],
     from firstWakeDay: Date,
     through lastWakeDay: Date,
@@ -57,7 +45,7 @@ public actor SleepSummaryStore {
     try await open().replaceSummaries(summariesByDay, from: first, through: last)
   }
 
-  public func summary(forWakeDayContaining date: Date, timeZone: TimeZone = .current) async throws -> SleepSummary? {
+  func summary(forWakeDayContaining date: Date, timeZone: TimeZone = .current) async throws -> SleepSummary? {
     guard date.timeIntervalSinceReferenceDate.isFinite else {
       throw StoreError.invalidWakeDate
     }
@@ -66,7 +54,7 @@ public actor SleepSummaryStore {
   }
 }
 
-private extension SleepSummaryStore {
+private extension HealthDataStore {
   static func wakeDay(containing date: Date, timeZone: TimeZone) -> String {
     date.formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day())
   }
@@ -84,19 +72,5 @@ private extension SleepSummaryStore {
     guard observed - elapsed <= elapsed.ulp * Double(stages.count) else {
       throw StoreError.invalidSummary
     }
-  }
-
-  func open() throws -> SleepSummaryDatabase {
-    if let database {
-      return database
-    }
-    let container = try ProtectedModelContainer.make(
-      schema: Schema(versionedSchema: SleepSummarySchemaV1.self),
-      directory: directory,
-      filename: "SleepSummaries.store"
-    )
-    let database = SleepSummaryDatabase(modelContainer: container)
-    self.database = database
-    return database
   }
 }

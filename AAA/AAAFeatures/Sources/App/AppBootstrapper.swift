@@ -3,13 +3,13 @@ import Foundation
 import UIKit
 
 @MainActor
-public final class AppBootstrapper {
-  public static let shared = AppBootstrapper()
+public struct AppBootstrapper: SyncLaunchTask {
+  public let name = "ConfigureCoreServices"
 
-  private init() {}
+  public init() {}
 
-  public func configureCoreServices() {
-    guard !isRunningForTestsOrPreviews else {
+  public func run() {
+    guard !Self.isRunningForTestsOrPreviews else {
       return
     }
 
@@ -20,7 +20,7 @@ public final class AppBootstrapper {
     #endif
   }
 
-  public func configureUIKitDependentSDKs(launchOptions _: [UIApplication.LaunchOptionsKey: Any]?) {
+  static func configureUIKitDependentSDKs(launchOptions _: [UIApplication.LaunchOptionsKey: Any]?) {
     guard !isRunningForTestsOrPreviews else {
       return
     }
@@ -28,7 +28,7 @@ public final class AppBootstrapper {
     // Register SDKs here when they require UIKit's launch callback or launch options.
   }
 
-  private var isRunningForTestsOrPreviews: Bool {
+  private static var isRunningForTestsOrPreviews: Bool {
     let environment = ProcessInfo.processInfo.environment
     return environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
       || environment["XCTestConfigurationFilePath"] != nil

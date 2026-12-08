@@ -2,9 +2,12 @@ import AANModels
 import Foundation
 import SwiftData
 
-@ModelActor
-actor SleepSummaryDatabase {
-  private typealias Record = SleepSummarySchemaV1.Record
+extension HealthDatabase {
+  private typealias Record = HealthDataSchemaV1.Record
+
+  func sleepSummaryCount() throws -> Int {
+    try modelContext.fetchCount(FetchDescriptor<Record>())
+  }
 
   func save(_ summary: SleepSummary, for wakeDay: String) throws {
     try commit {
@@ -32,15 +35,5 @@ actor SleepSummaryDatabase {
     var descriptor = FetchDescriptor<Record>(predicate: #Predicate { $0.wakeDay == wakeDay })
     descriptor.fetchLimit = 1
     return try modelContext.fetch(descriptor).first?.summary
-  }
-
-  private func commit(_ changes: () throws -> Void) throws {
-    do {
-      try changes()
-      try modelContext.save()
-    } catch {
-      modelContext.rollback()
-      throw error
-    }
   }
 }

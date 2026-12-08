@@ -28,9 +28,8 @@ struct CalculateTodayPersonalBaselineTests {
 
     let reading = calculator.restingHeartRate(samples)
     #expect(reading.assessment.todayValue == 65)
-    #expect(reading.baseline.validDayCount == validDays)
     let expectedMedian: Double? = validDays == 20 ? nil : 60
-    #expect(reading.baseline.p50 == expectedMedian)
+    #expect(reading.baseline?.median == expectedMedian)
     let expected: TodayBaselineAssessment.Status = validDays == 20 ? .building :
       .compared(difference: 5, position: .aboveRange)
     #expect(reading.assessment.status == expected)
@@ -53,9 +52,9 @@ struct CalculateTodayPersonalBaselineTests {
     let history = (1 ... 21).map { restingHeartRate(Double(49 + $0), day: -$0) }
     let reading = calculator.restingHeartRate(history + [restingHeartRate(value)])
 
-    #expect(reading.baseline.p10 == 52)
-    #expect(reading.baseline.p50 == 60)
-    #expect(reading.baseline.p90 == 68)
+    #expect(reading.baseline?.lowerBound == 52)
+    #expect(reading.baseline?.median == 60)
+    #expect(reading.baseline?.upperBound == 68)
     #expect(reading.assessment.status == .compared(difference: value - 60, position: position))
   }
 
@@ -92,9 +91,7 @@ struct CalculateTodayPersonalBaselineTests {
 
     let reading = calculator.heartRateVariability(nights + mornings + current)
 
-    #expect(reading.baseline.referencePeriod == 1)
-    #expect(reading.baseline.validDayCount == 26)
-    #expect(reading.baseline.p50 == 40)
+    #expect(reading.baseline?.median == 40)
     #expect(reading.latest == latest.sample)
     #expect(reading.assessment.todayValue == (hasNightReading ? 54 : nil))
     let expected: TodayBaselineAssessment.Status = hasNightReading ?
@@ -111,9 +108,7 @@ struct CalculateTodayPersonalBaselineTests {
 
     for ordered in [samples, Array(samples.reversed())] {
       let reading = calculator.heartRateVariability(ordered)
-      #expect(reading.baseline.referencePeriod == 0)
-      #expect(reading.baseline.validDayCount == 21)
-      #expect(reading.baseline.p50 == 45)
+      #expect(reading.baseline?.median == 45)
       #expect(reading.assessment.status == .noCurrentReading)
     }
   }
@@ -127,76 +122,9 @@ struct CalculateTodayPersonalBaselineTests {
     #expect(reading.latest == history.first?.sample)
     #expect(reading.assessment.todayValue == nil)
     #expect(reading.assessment.status == .noCurrentReading)
-    #expect(reading.baseline.p10 == 60)
-    #expect(reading.baseline.p50 == 60)
-    #expect(reading.baseline.p90 == 60)
-    #expect(reading.baseline.windowStart == calculator.queryInterval.start)
-    #expect(reading.baseline.windowEnd == midnight)
-  }
-
-  @Test func `stored HRV baseline is reusable for the same comparison context`() throws {
-    let calculator = try calculator()
-    let history = (1 ... 21).map { hrv(50, day: -$0, hour: 10) }
-    let samples = history + [hrv(60, hour: 10)]
-    let baseline = calculator.heartRateVariability(samples).baseline
-
-    let sameContext = calculator.heartRateVariability(samples, reusing: baseline)
-    #expect(sameContext.baseline == baseline)
-    #expect(sameContext.assessment.status == .compared(difference: 10, position: .aboveRange))
-
-    let differentContext = calculator.heartRateVariability(
-      samples + [hrv(60, hour: 11, device: "other watch")],
-      reusing: baseline
-    )
-    #expect(differentContext.baseline.deviceIdentifier == "other watch")
-    #expect(differentContext.baseline.validDayCount == 0)
-    #expect(differentContext.baseline.p50 == nil)
-    #expect(differentContext.assessment.status == .building)
-  }
-
-  @Test func `a new day keeps the qualified period and recording duration while updating its quantiles`() throws {
-    let history = (1 ... 21).map { hrv(Double($0), day: -$0, hour: 3) }
-    let stored = try calculator().heartRateVariability(history).baseline
-    let interval = DateInterval(start: date(day: -6, hour: 12), end: date(day: 1, hour: 12))
-    let next = try #require(CalculateTodayPersonalBaseline(recentInterval: interval, calendar: calendar))
-    let latest = hrv(80, day: 1, hour: 10, duration: 180)
-    let reading = next.heartRateVariability(history + [hrv(30, hour: 3), latest], reusing: stored)
-
-    #expect(reading.baseline.referencePeriod == stored.referencePeriod)
-    #expect(reading.baseline.referenceDuration == 60)
-    #expect(reading.baseline.validDayCount == 22)
-    #expect(reading.baseline.p50 == 11.5)
-    #expect(reading.latest == latest.sample)
-    #expect(reading.assessment.status == .noCurrentReading)
-  }
-
-  @Test(arguments: [1, 2])
-  func `reselects the HRV period and recalculates quantiles on algorithm upgrade`(version: Int) throws {
-    let calculator = try calculator()
-    let cachedBaseline = PersonalBaseline(
-      p10: 50,
-      p50: 50,
-      p90: 50,
-      validDayCount: 21,
-      windowStart: calculator.queryInterval.start,
-      windowEnd: midnight,
-      timeZoneID: calendar.timeZone.identifier,
-      sourceIdentifier: "watch",
-      deviceIdentifier: "device",
-      referencePeriod: 0,
-      referenceDuration: 60,
-      algorithmVersion: version,
-      computedAt: midnight
-    )
-    let early = (1 ... 21).map { hrv(50, day: -$0, hour: 1) }
-    let later = (1 ... 26).map { hrv(60, day: -$0, hour: 3) }
-    let reading = calculator.heartRateVariability(early + later + [hrv(55, hour: 1)], reusing: cachedBaseline)
-
-    #expect(reading.baseline.referencePeriod == 1)
-    #expect(reading.baseline.algorithmVersion == 3)
-    #expect(reading.baseline.validDayCount == 26)
-    #expect(reading.baseline.p50 == 60)
-    #expect(reading.assessment.status == .noCurrentReading)
+    #expect(reading.baseline?.lowerBound == 60)
+    #expect(reading.baseline?.median == 60)
+    #expect(reading.baseline?.upperBound == 60)
   }
 
   @Test func `window boundaries fall on local midnights across daylight saving time`() throws {
@@ -211,6 +139,17 @@ struct CalculateTodayPersonalBaselineTests {
     #expect(calendar.component(.hour, from: calculator.queryInterval.start) == 0)
     #expect(calendar.component(.minute, from: calculator.queryInterval.start) == 0)
     #expect(calculator.queryInterval.end == now)
+  }
+
+  @Test func `a midnight clock jump keeps the entire oldest baseline day`() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Santiago"))
+    let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 6, hour: 12)))
+    let expected = try #require(calendar.date(from: DateComponents(year: 2026, month: 8, day: 9)))
+    let calc = try #require(CalculateTodayPersonalBaseline(
+      recentInterval: DateInterval(start: now.addingTimeInterval(-7 * 86400), end: now), calendar: calendar
+    ))
+    #expect(calc.queryInterval.start == expected)
   }
 
   private func calculator() throws -> CalculateTodayPersonalBaseline {
