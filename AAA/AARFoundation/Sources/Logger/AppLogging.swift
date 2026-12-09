@@ -3,25 +3,55 @@ import Logging
 import Synchronization
 
 public enum AppLogging {
+  public typealias HandlerFactory = @Sendable (String, Logger.MetadataProvider?) -> any LogHandler
+
   public struct Configuration: Sendable {
     public let subsystem: String
     public let logLevel: Logger.Level
     public let enableOSLog: Bool
     public let enableConsole: Bool
     public let metadataProvider: Logger.MetadataProvider?
+    private let additionalHandlerFactory: HandlerFactory?
 
     public init(
       subsystem: String = Bundle.main.bundleIdentifier ?? "BeatSense",
       logLevel: Logger.Level = .debug,
       enableOSLog: Bool = true,
       enableConsole: Bool = false,
-      metadataProvider: Logger.MetadataProvider? = nil
+      metadataProvider: Logger.MetadataProvider? = nil,
+      additionalHandlerFactory: HandlerFactory? = nil
     ) {
       self.subsystem = subsystem
       self.logLevel = logLevel
       self.enableOSLog = enableOSLog
       self.enableConsole = enableConsole
       self.metadataProvider = metadataProvider
+      self.additionalHandlerFactory = additionalHandlerFactory
+    }
+
+    func makeHandler(label: String, provider: Logger.MetadataProvider?) -> any LogHandler {
+      var handlers: [any LogHandler] = []
+      if enableOSLog {
+        handlers.append(OSLogHandler(
+          subsystem: subsystem,
+          category: label,
+          logLevel: logLevel,
+          metadataProvider: provider
+        ))
+      }
+      if enableConsole {
+        handlers.append(ConsoleLogHandler(label: label, logLevel: logLevel, metadataProvider: provider))
+      }
+      if var handler = additionalHandlerFactory?(label, provider) {
+        handler.logLevel = logLevel
+        handlers.append(handler)
+      }
+
+      switch handlers.count {
+      case 0: return SwiftLogNoOpLogHandler()
+      case 1: return handlers[0]
+      default: return MultiplexLogHandler(handlers)
+      }
     }
   }
 
@@ -41,26 +71,7 @@ public enum AppLogging {
       }
 
       LoggingSystem.bootstrap(
-        { label, provider in
-          var handlers: [any LogHandler] = []
-          if config.enableOSLog {
-            handlers.append(OSLogHandler(
-              subsystem: config.subsystem,
-              category: label,
-              logLevel: config.logLevel,
-              metadataProvider: provider
-            ))
-          }
-          if config.enableConsole {
-            handlers.append(ConsoleLogHandler(label: label, logLevel: config.logLevel, metadataProvider: provider))
-          }
-
-          switch handlers.count {
-          case 0: return SwiftLogNoOpLogHandler()
-          case 1: return handlers[0]
-          default: return MultiplexLogHandler(handlers)
-          }
-        },
+        { label, provider in config.makeHandler(label: label, provider: provider) },
         metadataProvider: config.metadataProvider
       )
       subsystem = config.subsystem

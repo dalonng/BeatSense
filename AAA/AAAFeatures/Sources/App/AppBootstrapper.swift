@@ -1,3 +1,4 @@
+import AALObservability
 import AARFoundation
 import Foundation
 import UIKit
@@ -13,10 +14,11 @@ public struct AppBootstrapper: SyncLaunchTask {
       return
     }
 
+    let openObserveHandler = Observability.startLogging()
     #if DEBUG
-      AppLogging.bootstrap(.init(logLevel: .debug, enableOSLog: true, enableConsole: true))
+      AppLogging.bootstrap(.init(logLevel: .debug, enableConsole: true, additionalHandlerFactory: openObserveHandler))
     #else
-      AppLogging.bootstrap(.init(logLevel: .info, enableOSLog: true, enableConsole: false))
+      AppLogging.bootstrap(.init(logLevel: .info, additionalHandlerFactory: openObserveHandler))
     #endif
   }
 

@@ -17,6 +17,7 @@ public enum AppTarget {
       infoPlist: .extendingDefault(with: [
         "CFBundleLocalizations": .array(AppSettings.localizations.map { .string($0) }),
         "NSHealthShareUsageDescription": .string(healthShareUsageDescription),
+        "OpenObserveClientToken": .string(Environment.openobserveClientToken.getString(default: "")),
         "UILaunchScreen": .dictionary([:]),
       ]),
       sources: ["BeatSense/Sources/**"],

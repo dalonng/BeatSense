@@ -7,6 +7,7 @@ public enum AppPackages {
     "AAGComponents",
     "AAJServices",
     "AAKHealthKit",
+    "AALObservability",
     "AAMStorages",
     "AANModels",
     "AAODesignSystem",

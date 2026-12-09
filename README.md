@@ -48,7 +48,7 @@ Tuist generates the Xcode JSON project configuration at `BeatSense.xcodeproj/pro
 
 ### Local Swift packages
 
-`AAA/` contains local Swift packages migrated from Vocsy. `AppPackages.swift` registers their products with the app; each package maintains its own source, resource, dependency, and test declarations.
+`AAA/` contains BeatSense's local Swift packages. `AppPackages.swift` registers their products with the app. Each package maintains its own source, resource, dependency, and test declarations.
 
 The package name prefixes define the architecture order below.
 
@@ -58,16 +58,17 @@ The package name prefixes define the architecture order below.
 - `AAJServices.SleepSummaryRepository.today()` reads and saves the main sleep ending today, returning an optional summary. `last30Days()` reads and saves today and the preceding 29 local wake dates, returning visible summaries oldest first. The repository serializes writes across windows. `LoadSleepHistory` coordinates the automatic import so that each local day and time zone needs only one successful backfill per launch.
 - `AAKHealthKit` provides its read-only client through `DependencyValues.appleHealthClient`. Authorization, observation, and sample queries across windows, repositories, and launch tasks use the same live HealthKit store. The client computes the main sleep session from visible samples and expands quantity series into individual measurements. See the [Apple Health service boundary](docs/adr/0001-apple-health-service-boundary.md).
 - `AAKHealthKit.HealthKitTypes.heartRateTypes` groups heart rate, resting heart rate, walking heart rate average, HRV (SDNN), and one-minute heart rate recovery. The full catalog also includes blood oxygen, respiratory rate, and sleep analysis. Today and Trends request the types their queries use. For a heart-rate-only feature, call `client.requestReadAuthorization(for: .heartRate)` from the user's Connect action. Call `client.latestHeartRate()` on refresh for the beats per minute and measurement end time. A `nil` result means there is no visible reading.
+- `AALObservability` reads the OpenObserve client token and RUM application ID from the app bundle. With a configured token and tracking consent, app launch enables Logs for the `default` organization using `openobserve-production-f2389cc3.up.railway.app` over HTTPS. `Observability.logger` exposes a SwiftLog logger for OpenObserve. Explicitly call `Observability.start()` on the main actor to enable RUM and make `Observability.metrics` and `Observability.events` available. Keep health data and personal identifiers out of telemetry messages, metadata, errors, and event names.
 - `AAMStorages.HealthDataStore` saves a `SleepSummary` on explicit request in a protected on-device SwiftData database excluded from backup. Call `try await store.save(summary, timeZone: zone)` with the time zone at waking. The end date determines the local wake day. Saving again for that day replaces the full summary. Read it with `try await store.summary(forWakeDayContaining: date, timeZone: zone)`. Both calls default to the current time zone and proceed even when the calling task is cancelled.
 - The same store accepts explicit heart rate (BPM) and HRV (SDNN in milliseconds) writes. Pass a complete window to `replaceMeasurements(_:for:in:)` and read it with `measurements(for:in:)`. The window includes the start and excludes the end, using measurement end times. An empty batch clears that metric in the window. Schema V2 preserves existing sleep summaries.
 - `AANModels` defines the shared health value types. Under `Sources/Health/`, heart rate and HRV models live in `HeartRate/`, blood oxygen and breathing rate in `Respiratory/`, and sleep stages and summaries in `Sleep/`. `History/` contains cross-metric readings and time series. `Baselines/` contains the range for a personal baseline.
 - `AAODesignSystem` provides design tokens.
 - `AAPConfigurations` provides app configuration.
-- `AARFoundation` owns launch task scheduling, SwiftLog backends for Unified Logging and stdout, and signposts for events and timed operations.
+- `AARFoundation` owns launch task scheduling, SwiftLog backends for Unified Logging and stdout, and signposts for events and timed operations. Import it to use `#url("https://example.com")` for a non-optional `URL`. The compiler checks that the string literal has an absolute URL and that HTTP and HTTPS URLs have a host.
 
 The project excludes the legacy recording, playback, and translation services, ONNX binaries, SenseVoice transcription, Vocsy screens, and conversation persistence.
 
-The packages require Swift tools 6.4. The application modules are local Swift packages. The root `.package.resolved` records the versions of `swift-log`, `swift-dependencies`, and their transitive dependencies.
+The packages require Swift tools 6.4. The application modules are local Swift packages. The root `.package.resolved` records the versions of `swift-log`, `swift-dependencies`, `swift-syntax`, `openobserve-sdk-ios`, and their transitive dependencies.
 
 ### App launch
 
@@ -79,7 +80,7 @@ Later window activations, calendar changes, connecting Apple Health and manually
 
 ### Logging
 
-The bootstrapper skips process-wide SwiftLog configuration when `XCODE_RUNNING_FOR_PREVIEWS=1` or `XCTestConfigurationFilePath` is set. Debug uses a `.debug` threshold and sends events to both Unified Logging and the console. Release uses an `.info` threshold and sends events to Unified Logging only. Unified Logging marks messages and metadata as private, while console output writes them to stdout in cleartext. The first bootstrap configuration applies for the process lifetime. SwiftLog producers can use `AppLogging.logger(category:)`, and the logger's signpost helpers use the same subsystem and category. Keep health data and personal identifiers out of all log and signpost payloads.
+The bootstrapper skips SwiftLog configuration and OpenObserve startup when `XCODE_RUNNING_FOR_PREVIEWS=1` or `XCTestConfigurationFilePath` is set. Debug uses a `.debug` threshold with Unified Logging and console output. Release uses an `.info` threshold with Unified Logging. When OpenObserve Logs starts successfully, SwiftLog also sends eligible events to its remote handler under the same threshold. Unified Logging marks messages and metadata as private. Console output writes them to stdout in cleartext. The first bootstrap configuration applies for the process lifetime. SwiftLog producers can use `AppLogging.logger(category:)`, and the logger's signpost helpers use the same subsystem and category. Keep health data and personal identifiers out of all log and signpost payloads.
 
 Console output uses UTC ISO 8601 timestamps with fractional seconds. For both backends, per-event metadata overrides logger metadata, which overrides values from the metadata provider.
 
@@ -102,6 +103,10 @@ TUIST_DEVELOPMENT_TEAM=YOUR_TEAM_ID
 ```
 
 Run `mise exec -- just generate` after changing the Team ID. Simulator builds can run without `.env.local`.
+
+### OpenObserve configuration
+
+Set `TUIST_OPENOBSERVE_CLIENT_TOKEN` to the OpenObserve RUM client token in the Git-ignored `.env.local` file. Run `mise exec -- just generate` to include it in the app's `Info.plist` as `OpenObserveClientToken`. Builds without a token can run with telemetry disabled.
 
 ### Verify Apple Health on a device
 

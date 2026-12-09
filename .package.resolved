@@ -1,6 +1,42 @@
 {
-  "originHash" : "0784d7fed27f5fe140f8842803a0d01974de657bbf5a132aedd092942ed83151",
+  "originHash" : "746e6f7a87a60d03ace02550827cbe33eaa2e6eb109629d8e6fd6da29685fa03",
   "pins" : [
+    {
+      "identity" : "kscrash",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kstenerud/KSCrash.git",
+      "state" : {
+        "revision" : "c3882b4db5e810a8ed4148b79cab29a173d4c5c5",
+        "version" : "2.6.1"
+      }
+    },
+    {
+      "identity" : "openobserve-sdk-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/openobserve/openobserve-sdk-ios.git",
+      "state" : {
+        "revision" : "9c61ca94a1c635ee1fa34d6060959671094f0f2f",
+        "version" : "0.1.0"
+      }
+    },
+    {
+      "identity" : "opentelemetry-swift-core",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/open-telemetry/opentelemetry-swift-core",
+      "state" : {
+        "revision" : "240c8d5e36c3c7b774ed961325369f0b1f2c965f",
+        "version" : "2.3.0"
+      }
+    },
+    {
+      "identity" : "swift-atomics",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-atomics.git",
+      "state" : {
+        "revision" : "0442cb5a3f98ab802acb777929fdb446bda11a34",
+        "version" : "1.3.1"
+      }
+    },
     {
       "identity" : "swift-concurrency-extras",
       "kind" : "remoteSourceControl",
