@@ -11,7 +11,6 @@ let package = Package(
   dependencies: [
     .package(url: "https://github.com/pointfreeco/swift-dependencies.git", from: "1.17.2", traits: []),
     .package(path: "../AAJServices"),
-    .package(path: "../AAKHealthKit"),
     .package(path: "../AAMStorages"),
     .package(path: "../AANModels"),
     .package(path: "../AARFoundation"),
@@ -20,7 +19,7 @@ let package = Package(
     .target(
       name: "AACUseCases",
       dependencies: [
-        "AAJServices", "AAKHealthKit", "AANModels", "AARFoundation",
+        "AAJServices", "AANModels", "AARFoundation",
         .product(name: "Dependencies", package: "swift-dependencies"),
       ],
       path: "Sources"

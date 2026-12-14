@@ -29,7 +29,16 @@ struct CalculateTodayPersonalBaselineTests {
     let reading = calculator.restingHeartRate(samples)
     #expect(reading.assessment.todayValue == 65)
     let expectedMedian: Double? = validDays == 20 ? nil : 60
-    #expect(reading.baseline?.median == expectedMedian)
+    #expect(reading.baseline?.range.median == expectedMedian)
+    if validDays == 21 {
+      let baseline = try #require(reading.baseline)
+      #expect(baseline.validDays == 21)
+      #expect(baseline.history == DateInterval(start: calculator.queryInterval.start, end: midnight))
+      #expect(baseline.calculatedAt == calculator.queryInterval.end)
+      #expect(baseline.timeZone == calendar.timeZone)
+      #expect(baseline.period == nil)
+      #expect(baseline.recordingDuration == nil)
+    }
     let expected: TodayBaselineAssessment.Status = validDays == 20 ? .building :
       .compared(difference: 5, position: .aboveRange)
     #expect(reading.assessment.status == expected)
@@ -52,9 +61,9 @@ struct CalculateTodayPersonalBaselineTests {
     let history = (1 ... 21).map { restingHeartRate(Double(49 + $0), day: -$0) }
     let reading = calculator.restingHeartRate(history + [restingHeartRate(value)])
 
-    #expect(reading.baseline?.lowerBound == 52)
-    #expect(reading.baseline?.median == 60)
-    #expect(reading.baseline?.upperBound == 68)
+    #expect(reading.baseline?.range.lowerBound == 52)
+    #expect(reading.baseline?.range.median == 60)
+    #expect(reading.baseline?.range.upperBound == 68)
     #expect(reading.assessment.status == .compared(difference: value - 60, position: position))
   }
 
@@ -91,7 +100,12 @@ struct CalculateTodayPersonalBaselineTests {
 
     let reading = calculator.heartRateVariability(nights + mornings + current)
 
-    #expect(reading.baseline?.median == 40)
+    #expect(reading.baseline?.range.median == 40)
+    #expect(reading.baseline?.period == 1)
+    #expect(reading.baseline?.validDays == 26)
+    #expect(reading.baseline?.recordingDuration == latest.duration)
+    #expect(reading.baseline?.sourceIdentifier == latest.sourceIdentifier)
+    #expect(reading.baseline?.deviceIdentifier == latest.deviceIdentifier)
     #expect(reading.latest == latest.sample)
     #expect(reading.assessment.todayValue == (hasNightReading ? 54 : nil))
     let expected: TodayBaselineAssessment.Status = hasNightReading ?
@@ -108,7 +122,7 @@ struct CalculateTodayPersonalBaselineTests {
 
     for ordered in [samples, Array(samples.reversed())] {
       let reading = calculator.heartRateVariability(ordered)
-      #expect(reading.baseline?.median == 45)
+      #expect(reading.baseline?.range.median == 45)
       #expect(reading.assessment.status == .noCurrentReading)
     }
   }
@@ -122,9 +136,9 @@ struct CalculateTodayPersonalBaselineTests {
     #expect(reading.latest == history.first?.sample)
     #expect(reading.assessment.todayValue == nil)
     #expect(reading.assessment.status == .noCurrentReading)
-    #expect(reading.baseline?.lowerBound == 60)
-    #expect(reading.baseline?.median == 60)
-    #expect(reading.baseline?.upperBound == 60)
+    #expect(reading.baseline?.range.lowerBound == 60)
+    #expect(reading.baseline?.range.median == 60)
+    #expect(reading.baseline?.range.upperBound == 60)
   }
 
   @Test func `window boundaries fall on local midnights across daylight saving time`() throws {

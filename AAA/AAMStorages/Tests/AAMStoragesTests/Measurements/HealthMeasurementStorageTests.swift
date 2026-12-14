@@ -3,64 +3,56 @@ import AANModels
 import Foundation
 import Testing
 
-struct HeartRateMeasurementStorageTests {
+struct HealthMeasurementStorageTests {
   private let directory = TemporaryStoreDirectory()
   private let window = DateInterval(start: Date(timeIntervalSinceReferenceDate: 1000), duration: 60)
 
-  @Test func `cardiac measurements do not count as sleep summaries`() async throws {
-    let store = HealthDataStore(directory: directory.url)
-    for metric in [TodayHealthMetric.heartRate, .heartRateVariability] {
-      try await store.replaceMeasurements([sample(metric, at: window.start)], for: metric, in: window)
-    }
-    #expect(try await store.sleepSummaryCount() == 0)
-  }
-
-  @Test(arguments: [TodayHealthMetric.heartRate, .heartRateVariability])
+  @Test(arguments: TodayHealthMetric.allCases)
   func `reopening preserves original measurements in deterministic order`(metric: TodayHealthMetric) async throws {
     let firstID = try #require(UUID(uuidString: "00000000-0000-4000-8000-000000000001"))
     let secondID = try #require(UUID(uuidString: "00000000-0000-4000-8000-000000000002"))
     let tie = window.start.addingTimeInterval(10.5)
-    let first = sample(metric, at: tie, id: firstID, ordinal: 2, value: 72.25, device: nil)
-    let second = sample(metric, at: tie, id: firstID, ordinal: 10, value: 71)
-    let third = sample(metric, at: tie, id: secondID, value: 73)
+    let first = sample(metric, at: tie, id: firstID, ordinal: 2, value: 0.9725, device: nil)
+    let second = sample(metric, at: tie, id: firstID, ordinal: 10, value: 0.971)
+    let third = sample(metric, at: tie, id: secondID, value: 0.973)
     let oldest = sample(metric, at: window.start, duration: 5, source: "other.source")
     let newest = sample(metric, at: window.end.addingTimeInterval(-0.25), duration: 8.5)
 
     do {
-      let store = HealthDataStore(directory: directory.url)
-      try await store.replaceMeasurements([oldest, third, newest, second, first], for: metric, in: window)
+      let store = HealthMeasurementStore(storage: .init(directory: directory.url))
+      try await store.replace([oldest, third, newest, second, first], for: metric, in: window)
     }
-    let reopened = HealthDataStore(directory: directory.url)
+    let reopened = HealthMeasurementStore(storage: .init(directory: directory.url))
     #expect(try await reopened.measurements(for: metric, in: window) == [newest, first, second, third, oldest])
     let beforeTie = DateInterval(start: window.start, end: tie)
     #expect(try await reopened.measurements(for: metric, in: beforeTie) == [oldest])
   }
 
   @Test func `replacement and clearing affect only the selected metric and half-open window`() async throws {
-    let store = HealthDataStore(directory: directory.url)
+    let store = HealthMeasurementStore(storage: .init(directory: directory.url))
     let previous = sample(.heartRate, at: window.start.addingTimeInterval(-1))
     let first = sample(.heartRate, at: window.start)
     let removed = sample(.heartRate, at: window.end.addingTimeInterval(-1))
     let following = sample(.heartRate, at: window.end)
     let hrv = sample(.heartRateVariability, at: window.start, id: first.healthKitUUID, value: 0)
     let full = DateInterval(start: previous.endDate, end: following.endDate.addingTimeInterval(1))
-    try await store.replaceMeasurements([previous, first, removed, following], for: .heartRate, in: full)
-    try await store.replaceMeasurements([hrv], for: .heartRateVariability, in: window)
+    try await store.replace([previous, first, removed, following], for: .heartRate, in: full)
+    try await store.replace([hrv], for: .heartRateVariability, in: window)
 
     let corrected = sample(.heartRate, at: first.endDate, id: first.healthKitUUID, value: 85)
     for _ in 0 ..< 2 {
-      try await store.replaceMeasurements([corrected], for: .heartRate, in: window)
+      try await store.replace([corrected], for: .heartRate, in: window)
     }
     #expect(try await store.measurements(for: .heartRate, in: full) == [following, corrected, previous])
-    try await store.replaceMeasurements([], for: .heartRate, in: window)
+    try await store.replace([], for: .heartRate, in: window)
     #expect(try await store.measurements(for: .heartRate, in: full) == [following, previous])
     #expect(try await store.measurements(for: .heartRateVariability, in: full) == [hrv])
   }
 
   @Test func `invalid batches and cancelled replacements preserve the prior window`() async throws {
-    let store = HealthDataStore(directory: directory.url)
+    let store = HealthMeasurementStore(storage: .init(directory: directory.url))
     let original = sample(.heartRate, at: window.start)
-    try await store.replaceMeasurements([original], for: .heartRate, in: window)
+    try await store.replace([original], for: .heartRate, in: window)
     let time = window.start.addingTimeInterval(3)
     let fresh = sample(.heartRate, at: time, ordinal: 1)
     let duplicate = sample(.heartRate, at: time.addingTimeInterval(1), id: fresh.healthKitUUID, ordinal: 1)
@@ -73,12 +65,12 @@ struct HeartRateMeasurementStorageTests {
       sample(.heartRate, at: window.end),
       sample(.heartRateVariability, at: time),
     ] {
-      await #expect(throws: HealthDataStore.StoreError.invalidMeasurement) {
-        try await store.replaceMeasurements([fresh, invalid], for: .heartRate, in: window)
+      await #expect(throws: HealthMeasurementStore.StoreError.invalidMeasurement) {
+        try await store.replace([fresh, invalid], for: .heartRate, in: window)
       }
     }
-    await #expect(throws: HealthDataStore.StoreError.invalidMeasurement) {
-      try await store.replaceMeasurements(
+    await #expect(throws: HealthMeasurementStore.StoreError.invalidMeasurement) {
+      try await store.replace(
         [sample(.heartRateVariability, at: time, value: -1)], for: .heartRateVariability, in: window
       )
     }
@@ -86,44 +78,49 @@ struct HeartRateMeasurementStorageTests {
       group.cancelAll()
       group.addTask {
         await #expect(throws: CancellationError.self) {
-          try await store.replaceMeasurements([], for: .heartRate, in: window)
+          try await store.replace([], for: .heartRate, in: window)
         }
       }
     }
-    let reopened = HealthDataStore(directory: directory.url)
+    let reopened = HealthMeasurementStore(storage: .init(directory: directory.url))
     #expect(try await reopened.measurements(for: .heartRate, in: window) == [original])
   }
 
-  @Test func `other measurement types are rejected even for an empty window replacement`() async {
-    let store = HealthDataStore(directory: directory.url)
-    for metric in [TodayHealthMetric.restingHeartRate, .bloodOxygen, .respiratoryRate] {
-      await #expect(throws: HealthDataStore.StoreError.unsupportedMetric) {
-        try await store.replaceMeasurements([], for: metric, in: window)
+  @Test func `new metrics reject values in the wrong units or outside their range`() async throws {
+    let store = HealthMeasurementStore(storage: .init(directory: directory.url))
+    for (metric, invalid) in [
+      (TodayHealthMetric.bloodOxygen, 98.0), (.bloodOxygen, -0.1), (.restingHeartRate, 0.0), (.respiratoryRate, -1.0),
+    ] {
+      let original = sample(metric, at: window.start)
+      try await store.replace([original], for: metric, in: window)
+      await #expect(throws: HealthMeasurementStore.StoreError.invalidMeasurement) {
+        try await store.replace([sample(metric, at: window.start, value: invalid)], for: metric, in: window)
       }
-      await #expect(throws: HealthDataStore.StoreError.unsupportedMetric) {
-        try await store.measurements(for: metric, in: window)
-      }
+      #expect(try await store.measurements(for: metric, in: window) == [original])
+      try await store.replace([], for: metric, in: window)
+      #expect(try await store.measurements(for: metric, in: window).isEmpty)
     }
   }
 
   @Test func `a non-finite interval is rejected before a read or replacement`() async {
-    let store = HealthDataStore(directory: directory.url)
+    let store = HealthMeasurementStore(storage: .init(directory: directory.url))
     let unbounded = DateInterval(start: window.start, duration: .infinity)
-    await #expect(throws: HealthDataStore.StoreError.invalidInterval) {
+    await #expect(throws: HealthMeasurementStore.StoreError.invalidInterval) {
       try await store.measurements(for: .heartRate, in: unbounded)
     }
-    await #expect(throws: HealthDataStore.StoreError.invalidInterval) {
-      try await store.replaceMeasurements([], for: .heartRate, in: unbounded)
+    await #expect(throws: HealthMeasurementStore.StoreError.invalidInterval) {
+      try await store.replace([], for: .heartRate, in: unbounded)
     }
   }
 
   private func sample(
     _ metric: TodayHealthMetric, at end: Date, id: UUID = UUID(), ordinal: Int = 0,
-    value: Double = 70, duration: TimeInterval = 0, source: String = "test.source", device: String? = "test.device"
+    value: Double? = nil, duration: TimeInterval = 0, source: String = "test.source", device: String? = "test.device"
   ) -> HealthMeasurement {
     HealthMeasurement(
       metric: metric, healthKitUUID: id, ordinal: ordinal, startDate: end.addingTimeInterval(-duration),
-      endDate: end, value: value, sourceIdentifier: source, deviceIdentifier: device
+      endDate: end, value: value ?? (metric == .bloodOxygen ? 0.98 : 70), sourceIdentifier: source,
+      deviceIdentifier: device
     )
   }
 }

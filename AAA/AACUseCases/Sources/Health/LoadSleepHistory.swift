@@ -1,5 +1,4 @@
 import AAJServices
-import AAKHealthKit
 import AARFoundation
 import Dependencies
 import Foundation
@@ -17,7 +16,7 @@ public actor LoadSleepHistory: AsyncLaunchTask {
     }
   }
 
-  @Dependency(\.appleHealthClient) private var appleHealth
+  @Dependency(\.healthAuthorizationRepository) private var authorization
   @Dependency(\.sleepSummaryRepository) private var sleepSummaryRepository
   private var importedDay: WakeDay?
 
@@ -28,7 +27,7 @@ public actor LoadSleepHistory: AsyncLaunchTask {
     guard importedDay != WakeDay(), try await !sleepSummaryRepository.hasThirtyDaysOfSleepHistory() else {
       return false
     }
-    return try await !appleHealth.needsAuthorizationRequest(for: .sleep)
+    return try await !authorization.needsAuthorizationRequest(for: .sleep)
   }
 
   public func run() async throws {

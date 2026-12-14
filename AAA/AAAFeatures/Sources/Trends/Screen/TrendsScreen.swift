@@ -21,6 +21,8 @@ struct TrendsScreen: View {
   @State private var period = Period.thirtyDays
 
   let model: TrendsViewModel
+  let connect: () -> Void
+  let reload: () -> Void
 
   var body: some View {
     let loadID = scenePhase == .background ? nil : model.loadID
@@ -41,7 +43,7 @@ struct TrendsScreen: View {
                 interval: interval,
                 calendar: snapshot.calendar,
                 isLoading: model.isLoading,
-                retry: model.reload
+                retry: reload
               )
             }
           } else {
@@ -75,7 +77,7 @@ struct TrendsScreen: View {
       .toolbar {
         if case .ready = model.phase {
           ToolbarItem(placement: .topBarTrailing) {
-            Button(action: model.reload) {
+            Button(action: reload) {
               Label(.todayHealthRefresh, systemImage: "arrow.clockwise")
                 .labelStyle(.iconOnly)
             }
@@ -91,12 +93,6 @@ struct TrendsScreen: View {
       }
       await model.load(id: loadID)
     }
-    .onAppear {
-      if model.phase.rechecksAccessOnAppearance {
-        model.revalidate()
-      }
-    }
-    .onDisappear(perform: model.cancelConnection)
   }
 
   private var status: some View {
@@ -109,7 +105,7 @@ struct TrendsScreen: View {
           }
         case .needsConnection:
           Text(.trendsConnectDescription)
-          Button(action: model.connect) {
+          Button(action: connect) {
             Text(.todayHealthConnect)
           }
           .buttonStyle(.borderedProminent)
@@ -119,7 +115,7 @@ struct TrendsScreen: View {
           Text(.todayHealthRestricted)
         case .failed:
           Text(.todayHealthFailed)
-          Button(action: model.reload) {
+          Button(action: reload) {
             Text(.todayHealthRetry)
           }
           .buttonStyle(.bordered)

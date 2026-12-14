@@ -15,10 +15,10 @@ struct SleepSummaryRepositoryTests {
     }
 
     do {
-      let store = HealthDataStore(directory: directory)
-      let repository = SleepSummaryRepository(healthDataStore: store)
+      let store = SleepSummaryStore(storage: .init(directory: directory))
+      let repository = SleepSummaryRepository(store: store)
       #expect(try await !repository.hasThirtyDaysOfSleepHistory())
-      try await store.replaceSummaries(
+      try await store.replace(
         Array(nights.prefix(29)), from: nights[0].endDate, through: nights[28].endDate, timeZone: .gmt
       )
       #expect(try await !repository.hasThirtyDaysOfSleepHistory())
@@ -30,10 +30,10 @@ struct SleepSummaryRepositoryTests {
       #expect(try await repository.hasThirtyDaysOfSleepHistory())
     }
 
-    let reopened = HealthDataStore(directory: directory)
-    let repository = SleepSummaryRepository(healthDataStore: reopened)
+    let reopened = SleepSummaryStore(storage: .init(directory: directory))
+    let repository = SleepSummaryRepository(store: reopened)
     #expect(try await repository.hasThirtyDaysOfSleepHistory())
-    try await reopened.replaceSummaries([], from: nights[29].endDate, through: nights[30].endDate, timeZone: .gmt)
+    try await reopened.replace([], from: nights[29].endDate, through: nights[30].endDate, timeZone: .gmt)
     #expect(try await !repository.hasThirtyDaysOfSleepHistory())
   }
 
@@ -41,7 +41,7 @@ struct SleepSummaryRepositoryTests {
     let file = URL.temporaryDirectory.appending(path: UUID().uuidString)
     try Data().write(to: file)
     defer { #expect(throws: Never.self) { try FileManager.default.removeItem(at: file) } }
-    let repository = SleepSummaryRepository(healthDataStore: HealthDataStore(directory: file))
+    let repository = SleepSummaryRepository(store: SleepSummaryStore(storage: .init(directory: file)))
     await #expect(throws: CocoaError.self) {
       try await repository.hasThirtyDaysOfSleepHistory()
     }
@@ -49,7 +49,7 @@ struct SleepSummaryRepositoryTests {
 
   @Test func `cancelled startup and Today reads propagate cancellation before opening the store`() async {
     let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
-    let repository = SleepSummaryRepository(healthDataStore: HealthDataStore(directory: directory))
+    let repository = SleepSummaryRepository(store: SleepSummaryStore(storage: .init(directory: directory)))
     await withTaskGroup(of: Void.self) { group in
       group.cancelAll()
       group.addTask {
@@ -66,7 +66,7 @@ struct SleepSummaryRepositoryTests {
 
   @Test func `invalid dates cannot start a history query or change local summaries`() async {
     let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
-    let repository = SleepSummaryRepository(healthDataStore: HealthDataStore(directory: directory))
+    let repository = SleepSummaryRepository(store: SleepSummaryStore(storage: .init(directory: directory)))
     let invalidDate = Date(timeIntervalSinceReferenceDate: .infinity)
     await #expect(throws: AppleHealthError.queryFailed) {
       try await repository.last30Days(now: invalidDate)

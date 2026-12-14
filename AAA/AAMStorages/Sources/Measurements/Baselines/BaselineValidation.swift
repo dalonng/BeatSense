@@ -1,0 +1,33 @@
+import AANModels
+import Foundation
+
+enum BaselineValidation {
+  static func validate(
+    _ baseline: PersonalHealthBaseline, for window: MeasurementWindow, measurementCount: Int
+  ) throws {
+    guard baseline.history.start >= window.interval.start, baseline.history.duration > 0,
+          baseline.history.end <= window.interval.end, baseline.calculatedAt == window.interval.end,
+          baseline.validDays <= measurementCount,
+          (PersonalHealthBaseline.minimumValidDays ... PersonalHealthBaseline.historyDays).contains(baseline.validDays),
+          baseline.isValid(for: window.metric)
+    else {
+      throw HealthMeasurementStore.StoreError.invalidBaseline
+    }
+  }
+}
+
+private extension PersonalHealthBaseline {
+  func isValid(for metric: TodayHealthMetric) -> Bool {
+    switch metric {
+    case .restingHeartRate:
+      return range.lowerBound > 0 && period == nil && recordingDuration == nil
+    case .heartRateVariability:
+      guard let period, let recordingDuration, recordingDuration.isFinite else {
+        return false
+      }
+      return range.lowerBound >= 0 && (0 ..< 12).contains(period) && recordingDuration >= 0
+    case .heartRate, .bloodOxygen, .respiratoryRate:
+      return false
+    }
+  }
+}

@@ -7,4 +7,5 @@
 - `Sources/Queries/` 包含独立的心率和睡眠查询。最近一次心率以 BPM 返回。睡眠查询保留跨界样本的原始起止时间和分期，过滤卧床记录。
 - `AppleHealthClient.sleepSessions(wakingSince:now:calendar:)` 从首个醒来日的前一个本地日零点到指定时刻一次查询睡眠样本，通过 `MainSleepSession` 合并重叠分期。每天选实际睡眠最长的一段，时长相同时取较晚醒来的一段。返回的 `SleepSession` 包含去重后的分期片段和摘要，按本地醒来日升序排列，跳过没有可见主睡眠的日期。
 - `AppleHealthClient.measurements(for:in:)` 直接读取指定指标的可见样本。查询下界取请求起点与系统限时授权起点的较晚值。先读取与区间重叠的父样本，再展开数量序列，保留结束时间落在左闭右开区间内的测量。结果按结束时间降序，同时间按父 UUID、序号升序。
+- `AppleHealthClient.measurementChanges(for:in:since:)` 通过独立锚点和稳定谓词分页读取变更。区分空增量与无可见样本的完整窗口。锚点归档和解档留在本包，变化只携带领域值和父 UUID。
 - 修改查询、单位或授权类型后运行 `AAKHealthKit` 包测试。时间限制、撤回读取权限和合并心率样本按 [README](../../README.md#verify-apple-health-on-a-device) 在真机验收。

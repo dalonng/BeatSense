@@ -8,9 +8,9 @@ import Observation
 @MainActor
 @Observable
 final class AppViewModel {
-  private(set) var healthChangeID: UUID?
   private(set) var currentDay = Calendar.current.dateInterval(of: .day, for: .now)
 
+  let history: HealthRefreshCoordinator
   let today: TodayViewModel
   let trends = TrendsViewModel()
   private var timeZoneID = Calendar.current.timeZone.identifier
@@ -19,7 +19,22 @@ final class AppViewModel {
 
   init(launchManager: LaunchManager) {
     self.launchManager = launchManager
-    today = TodayViewModel(launchManager: launchManager)
+    history = HealthRefreshCoordinator(launchManager: launchManager)
+    today = TodayViewModel(refresh: history)
+  }
+
+  /// A single foreground task drives both tabs, even when neither tab is on screen.
+  func refresh(id: UUID) async {
+    await history.load(id: id) { update in
+      today.apply(update)
+      trends.apply(update)
+    }
+  }
+
+  func revalidateReadings() {
+    trends.hideReadings()
+    today.hideReadings()
+    history.revalidate()
   }
 
   func observeForeground() async {
@@ -43,7 +58,7 @@ final class AppViewModel {
           guard !Task.isCancelled else {
             break
           }
-          await self.receiveHealthChange()
+          await self.history.receiveHealthChange()
         }
       }
     } catch {
@@ -51,11 +66,6 @@ final class AppViewModel {
         AppLogging.logger(category: "App").error("Health observation failed with code \((error as NSError).code).")
       }
     }
-  }
-
-  private func receiveHealthChange() {
-    healthChangeID = UUID()
-    trends.receiveHealthChange()
   }
 
   private func observeCalendarChanges() async {
@@ -97,7 +107,7 @@ final class AppViewModel {
     }
     currentDay = day
     timeZoneID = calendar.timeZone.identifier
-    trends.revalidate()
+    revalidateReadings()
     return true
   }
 }

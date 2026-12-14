@@ -13,9 +13,9 @@ struct HeartRateVariabilityHistoryTests {
     let original = try history(21, endingAt: today, hour: 4, value: 50)
     let extra = try history(26, endingAt: today, hour: 2, value: 90)
     let read = try #require(ReadTodayHealth(now: now, calendar: calendar))
-    #expect(read(metric, from: original).baseline?.median == 50)
-    #expect(read(metric, from: original + extra).baseline?.median == 90)
-    #expect(read(metric, from: original + extra.prefix(20)).baseline?.median == 50)
+    #expect(read(metric, from: original).baseline?.range.median == 50)
+    #expect(read(metric, from: original + extra).baseline?.range.median == 90)
+    #expect(read(metric, from: original + extra.prefix(20)).baseline?.range.median == 50)
     #expect(read(metric, from: Array(original.prefix(20))).baseline == nil)
   }
 
@@ -37,7 +37,7 @@ struct HeartRateVariabilityHistoryTests {
     #expect(latest == HeartRateVariabilitySample(sdnnMilliseconds: 70, date: latestDate))
     #expect(assessment.todayValue == 60)
     #expect(assessment.status == .compared(difference: 20, position: .aboveRange))
-    #expect(result.baseline?.median == 40)
+    #expect(result.baseline?.range.median == 40)
   }
 
   private func history(_ days: Int, endingAt today: Date, hour: Int, value: Double) throws -> [HealthMeasurement] {

@@ -1,0 +1,52 @@
+@testable import AAJServices
+import AAKHealthKit
+@testable import AAMStorages
+import AANModels
+import Foundation
+import Testing
+
+struct HealthMeasurementRepositoryTests {
+  @Test func `persisted history alone does not grant access to charts on a new launch`() async throws {
+    let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { #expect(throws: Never.self) { try FileManager.default.removeItem(at: directory) } }
+    let store = HealthMeasurementStore(storage: .init(directory: directory))
+    let day = Calendar.current.startOfDay(for: .now)
+    let interval = DateInterval(start: day, duration: 3600)
+    let sample = HealthMeasurement(
+      metric: .heartRate, healthKitUUID: UUID(), ordinal: 0, startDate: day, endDate: day,
+      value: 65, sourceIdentifier: "test", deviceIdentifier: nil
+    )
+    let changes = HealthMeasurementChanges(scope: .fullWindow, measurements: [sample], cursor: nil)
+    try await store.apply(changes, for: .heartRate, in: interval) { _ in
+      HealthTrend(readings: [DailyHealthValue(day: day, value: 65)], baseline: nil)
+    }
+    let repository = HealthMeasurementRepository(store: store)
+    #expect(try await store.trend(for: .heartRate).readings.count == 1)
+    #expect(try await repository.measurements(for: .heartRate, in: interval).isEmpty)
+    await #expect(throws: AppleHealthError.queryFailed) {
+      try await repository.trend(for: .heartRate, in: interval, calendar: .current)
+    }
+  }
+
+  @Test func `cancelled and invalid requests stop before opening the store or querying HealthKit`() async {
+    let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    let repository = HealthMeasurementRepository(store: HealthMeasurementStore(storage: .init(directory: directory)))
+    let interval = DateInterval(start: .now, duration: 0)
+    await #expect(throws: AppleHealthError.queryFailed) {
+      try await repository.synchronize(.heartRate, in: interval, calendar: .current) { _ in
+        HealthTrend(readings: [], baseline: nil)
+      }
+    }
+    await withTaskGroup(of: Void.self) { group in
+      group.cancelAll()
+      group.addTask {
+        await #expect(throws: CancellationError.self) {
+          try await repository.synchronize(.heartRate, in: interval, calendar: .current) { _ in
+            HealthTrend(readings: [], baseline: nil)
+          }
+        }
+      }
+    }
+    #expect(!FileManager.default.fileExists(atPath: directory.path()))
+  }
+}

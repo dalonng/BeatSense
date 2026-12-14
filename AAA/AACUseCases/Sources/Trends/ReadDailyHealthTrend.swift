@@ -2,11 +2,6 @@ import AANModels
 import Foundation
 
 struct ReadDailyHealthTrend: Sendable {
-  struct Result {
-    let readings: [DailyHealthValue]
-    let baseline: HealthBaselineRange?
-  }
-
   private struct Mean {
     var value = 0.0
     var count = 0
@@ -36,8 +31,8 @@ struct ReadDailyHealthTrend: Sendable {
     self.calendar = calendar
   }
 
-  /// HealthKit returns measurements newest first, including a stable ordering for equal end dates.
-  func callAsFunction(_ metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> Result {
+  /// The merged window supplies measurements newest first, including a stable ordering for equal end dates.
+  func callAsFunction(_ metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> HealthTrend {
     let values: [Date: Double] = switch metric {
     case .heartRate:
       dailyHeartRate(from: measurements)
@@ -55,11 +50,11 @@ struct ReadDailyHealthTrend: Sendable {
       }
     }
     let readings = values.sorted { $0.key < $1.key }.map { DailyHealthValue(day: $0.key, value: $0.value) }
-    let baseline: HealthBaselineRange? = switch metric {
+    let baseline: PersonalHealthBaseline? = switch metric {
     case .restingHeartRate, .heartRateVariability: readToday(metric, from: measurements).baseline
     case .heartRate, .bloodOxygen, .respiratoryRate: nil
     }
-    return Result(readings: readings, baseline: baseline)
+    return HealthTrend(readings: readings, baseline: baseline)
   }
 
   private func dailyHeartRate(from measurements: [HealthMeasurement]) -> [Date: Double] {

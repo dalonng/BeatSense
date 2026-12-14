@@ -8,7 +8,7 @@ import Testing
 @MainActor
 struct TodayViewModelTests {
   private func makeModel() -> TodayViewModel {
-    TodayViewModel(launchManager: LaunchManager(syncTasks: []))
+    AppViewModel(launchManager: LaunchManager(syncTasks: [])).today
   }
 
   @Test func `each window keeps its own Today model across repeated accesses`() {
@@ -39,7 +39,7 @@ struct TodayViewModelTests {
     #expect(model.measurement(for: .heartRate) == .empty)
     #expect(model.measurement(for: .respiratoryRate) == .failed)
     #expect(model.refreshID(for: .respiratoryRate) == nil)
-    #expect(model.refreshID(for: .bloodOxygen) == model.loadID)
+    #expect(model.refreshID(for: .bloodOxygen) == model.refresh.loadID)
     model.apply(.sleepFailed)
     #expect(model.sleepState == .failed)
     model.apply(.sleep(nil))
@@ -72,12 +72,16 @@ struct TodayViewModelTests {
 
   @Test func `revalidation refreshes charts even when a card value is unchanged`() {
     let model = makeModel()
-    let reading = RefreshTodayHealth.Update.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.97, date: .now)))
+    let reading = RefreshHealthHistory.Update.measurement(
+      .bloodOxygen,
+      .bloodOxygen(.init(saturation: 0.97, date: .now))
+    )
     model.apply(.readingMeasurements)
     model.apply(reading)
     let original = model.refreshID(for: .bloodOxygen)
     let card = model.measurement(for: .bloodOxygen)
-    model.revalidateReadings()
+    model.hideReadings()
+    model.refresh.revalidate()
     #expect(model.measurement(for: .bloodOxygen) == .loading)
     #expect(model.refreshID(for: .bloodOxygen) == nil)
     model.apply(reading)
@@ -86,25 +90,6 @@ struct TodayViewModelTests {
     model.hideReadings()
     #expect(model.measurement(for: .bloodOxygen) == .loading)
     #expect(model.refreshID(for: .bloodOxygen) == nil)
-    #expect(!model.isLoading)
-  }
-
-  @Test func `only the latest foreground notification schedules a refresh`() async throws {
-    let model = makeModel()
-    model.hideReadings()
-    model.apply(.readingMeasurements)
-    let originalID = model.loadID
-    model.receiveHealthChange()
-    let earlier = try #require(model.healthChangeID)
-    model.receiveHealthChange()
-    let latest = try #require(model.healthChangeID)
-    await model.refreshAfterHealthChange(id: earlier, debounce: .zero)
-    #expect(model.loadID == originalID)
-    await model.refreshAfterHealthChange(id: latest, debounce: .zero)
-    #expect(model.loadID != originalID)
-    #expect(model.healthChangeID == nil)
-    await model.load(id: originalID)
-    #expect(model.isLoading)
   }
 
   @Test func `authorization loss clears visible readings`() {
@@ -113,7 +98,6 @@ struct TodayViewModelTests {
     model.apply(.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.97, date: .now))))
     model.apply(.needsAuthorization)
     #expect(model.phase == .needsConnection)
-    #expect(!model.canObserveHealthChanges)
     #expect(model.measurement(for: .bloodOxygen) == .loading)
     #expect(model.refreshID(for: .bloodOxygen) == nil)
   }

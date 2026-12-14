@@ -1,20 +1,14 @@
 import Foundation
 import SwiftData
 
-/// Stores sleep summaries, heart rate and heart rate variability on this device.
-public actor HealthDataStore {
-  public enum StoreError: Error, Equatable {
-    case invalidSummary
-    case invalidWakeDate
-    case invalidInterval
-    case invalidMeasurement
-    case unsupportedMetric
-  }
+/// Lazily opens one protected database shared by all domain stores.
+actor HealthDataStore {
+  static let shared = HealthDataStore()
 
   private let directory: URL
   private var database: HealthDatabase?
 
-  public init() {
+  private init() {
     // V1 installations already store their sleep data at this location.
     self.init(directory: URL.applicationSupportDirectory.appending(path: "SleepSummaries", directoryHint: .isDirectory))
   }
@@ -28,7 +22,7 @@ public actor HealthDataStore {
       return database
     }
     let container = try ProtectedModelContainer.make(
-      schema: Schema(versionedSchema: HealthDataSchemaV2.self),
+      schema: Schema(versionedSchema: HealthDataSchemaV4.self),
       migrationPlan: HealthDataMigrationPlan.self,
       directory: directory,
       filename: "SleepSummaries.store"

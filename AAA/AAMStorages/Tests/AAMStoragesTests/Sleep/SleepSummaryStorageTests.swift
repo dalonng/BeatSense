@@ -17,14 +17,14 @@ struct SleepSummaryStorageTests {
     )
     let revised = summary(ending: wakeTime.addingTimeInterval(3600), stages: [.core: 1800.5, .awake: 0])
     do {
-      let store = HealthDataStore(directory: directory)
+      let store = SleepSummaryStore(storage: .init(directory: directory))
       try await store.save(first, timeZone: .gmt)
       try await store.save(next, timeZone: .gmt)
       try await store.save(revised, timeZone: .gmt)
       try await store.save(revised, timeZone: .gmt)
     }
 
-    let reopened = HealthDataStore(directory: directory)
+    let reopened = SleepSummaryStore(storage: .init(directory: directory))
     #expect(try await reopened.summary(forWakeDayContaining: wakeTime, timeZone: .gmt) == revised)
     #expect(try await reopened.summary(forWakeDayContaining: next.endDate, timeZone: .gmt) == next)
     #expect(try directory.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
@@ -36,7 +36,7 @@ struct SleepSummaryStorageTests {
     let end = try Date("2026-11-01T15:30:00Z", strategy: .iso8601) // November 1, 07:30 PST
     let late = try Date("2026-11-02T07:30:00Z", strategy: .iso8601) // November 1, 23:30 PST
     let night = SleepSummary(startDate: start, endDate: end, stageDurations: [.asleep: end.timeIntervalSince(start)])
-    let store = HealthDataStore(directory: storeDirectory.url)
+    let store = SleepSummaryStore(storage: .init(directory: storeDirectory.url))
     try await store.save(night, timeZone: zone)
 
     #expect(try await store.summary(forWakeDayContaining: start, timeZone: zone) == nil)
@@ -50,7 +50,7 @@ struct SleepSummaryStorageTests {
   }
 
   @Test func `invalid durations and reversed intervals leave the saved day intact`() async throws {
-    let store = HealthDataStore(directory: storeDirectory.url)
+    let store = SleepSummaryStore(storage: .init(directory: storeDirectory.url))
     let valid = summary(ending: wakeTime, stages: [.asleep: 1800])
     try await store.save(valid, timeZone: .gmt)
 
@@ -61,7 +61,7 @@ struct SleepSummaryStorageTests {
       summary(ending: wakeTime, stages: [.deep: 5 * 3600, .core: 4 * 3600]),
       SleepSummary(startDate: wakeTime.addingTimeInterval(60), endDate: wakeTime, stageDurations: [:]),
     ] {
-      await #expect(throws: HealthDataStore.StoreError.invalidSummary) {
+      await #expect(throws: SleepSummaryStore.StoreError.invalidSummary) {
         try await store.save(invalid, timeZone: .gmt)
       }
     }
@@ -76,13 +76,13 @@ struct SleepSummaryStorageTests {
       group.cancelAll()
       group.addTask {
         try #require(Task.isCancelled)
-        let store = HealthDataStore(directory: directory)
+        let store = SleepSummaryStore(storage: .init(directory: directory))
         try await store.save(expected, timeZone: .gmt)
         #expect(try await store.summary(forWakeDayContaining: expected.endDate, timeZone: .gmt) == expected)
       }
       try await group.waitForAll()
     }
-    let reopened = HealthDataStore(directory: directory)
+    let reopened = SleepSummaryStore(storage: .init(directory: directory))
     #expect(try await reopened.summary(forWakeDayContaining: wakeTime, timeZone: .gmt) == expected)
   }
 
@@ -96,26 +96,26 @@ struct SleepSummaryStorageTests {
     let last = summary(ending: first.addingTimeInterval(3 * day - 1), stages: [.rem: 480])
     let following = summary(ending: first.addingTimeInterval(3 * day), stages: [.asleep: 600])
     let revised = summary(ending: first.addingTimeInterval(300), stages: [.awake: 30, .core: 180])
-    let store = HealthDataStore(directory: storeDirectory.url)
+    let store = SleepSummaryStore(storage: .init(directory: storeDirectory.url))
     for night in [previous, original, missing, following] {
       try await store.save(night, timeZone: zone)
     }
 
     for _ in 0 ..< 2 {
-      try await store.replaceSummaries(
+      try await store.replace(
         [last, revised],
         from: first,
         through: first.addingTimeInterval(2 * day),
         timeZone: zone
       )
     }
-    let reopened = HealthDataStore(directory: storeDirectory.url)
+    let reopened = SleepSummaryStore(storage: .init(directory: storeDirectory.url))
     for night in [previous, revised, last, following] {
       #expect(try await reopened.summary(forWakeDayContaining: night.endDate, timeZone: zone) == night)
     }
     #expect(try await reopened.summary(forWakeDayContaining: missing.endDate, timeZone: zone) == nil)
 
-    try await reopened.replaceSummaries([], from: first, through: last.endDate, timeZone: zone)
+    try await reopened.replace([], from: first, through: last.endDate, timeZone: zone)
     for night in [revised, last] {
       #expect(try await reopened.summary(forWakeDayContaining: night.endDate, timeZone: zone) == nil)
     }
@@ -125,7 +125,7 @@ struct SleepSummaryStorageTests {
   }
 
   @Test func `invalid or cancelled reconciliations preserve the previously saved window`() async throws {
-    let store = HealthDataStore(directory: storeDirectory.url)
+    let store = SleepSummaryStore(storage: .init(directory: storeDirectory.url))
     let original = summary(ending: wakeTime, stages: [.asleep: 240])
     let corrected = summary(ending: wakeTime, stages: [.rem: 180])
     try await store.save(original, timeZone: .gmt)
@@ -134,12 +134,12 @@ struct SleepSummaryStorageTests {
       [corrected, summary(ending: wakeTime.addingTimeInterval(24 * 3600), stages: [.core: 60])],
       [corrected, summary(ending: wakeTime, stages: [.awake: .nan])],
     ] {
-      await #expect(throws: HealthDataStore.StoreError.invalidSummary) {
-        try await store.replaceSummaries(rejected, from: wakeTime, through: wakeTime, timeZone: .gmt)
+      await #expect(throws: SleepSummaryStore.StoreError.invalidSummary) {
+        try await store.replace(rejected, from: wakeTime, through: wakeTime, timeZone: .gmt)
       }
     }
-    await #expect(throws: HealthDataStore.StoreError.invalidWakeDate) {
-      try await store.replaceSummaries(
+    await #expect(throws: SleepSummaryStore.StoreError.invalidWakeDate) {
+      try await store.replace(
         [],
         from: wakeTime,
         through: wakeTime.addingTimeInterval(-24 * 3600),
@@ -150,7 +150,7 @@ struct SleepSummaryStorageTests {
       group.cancelAll()
       group.addTask {
         await #expect(throws: CancellationError.self) {
-          try await store.replaceSummaries([], from: wakeTime, through: wakeTime, timeZone: .gmt)
+          try await store.replace([], from: wakeTime, through: wakeTime, timeZone: .gmt)
         }
       }
     }

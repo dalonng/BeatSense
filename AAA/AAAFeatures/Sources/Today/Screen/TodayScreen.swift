@@ -8,17 +8,10 @@ enum TodayDestination: Hashable {
 }
 
 struct TodayScreen: View {
-  @Environment(\.scenePhase) private var scenePhase
-
   let model: TodayViewModel
-  let healthChangeID: UUID?
   let today: DateInterval?
 
   var body: some View {
-    let loadID = scenePhase == .background ? nil : model.loadID
-    let shouldObserve = scenePhase == .active && model.canObserveHealthChanges
-    let healthChangeID = shouldObserve ? model.healthChangeID : nil
-
     NavigationStack {
       ScrollView {
         VStack(spacing: AppSpacing.regular) {
@@ -52,41 +45,6 @@ struct TodayScreen: View {
           TodayMetricDetailScreen(metric: metric, model: model, day: today)
         }
       }
-    }
-    .task(id: loadID) {
-      guard let loadID else {
-        return
-      }
-      await model.load(id: loadID)
-    }
-    .task(id: healthChangeID) {
-      guard let healthChangeID else {
-        return
-      }
-      await model.refreshAfterHealthChange(id: healthChangeID)
-    }
-    .onChange(of: self.healthChangeID) {
-      if scenePhase == .active {
-        model.receiveHealthChange()
-      }
-    }
-    .onChange(of: today) {
-      if scenePhase == .active {
-        model.revalidateReadings()
-      }
-    }
-    .onChange(of: scenePhase) { _, phase in
-      if phase == .active {
-        model.revalidateReadings()
-      } else if phase == .background {
-        model.hideReadings()
-      } else {
-        model.discardPendingHealthRefresh()
-      }
-    }
-    .onDisappear {
-      model.discardPendingAuthorization()
-      model.discardPendingHealthRefresh()
     }
   }
 }

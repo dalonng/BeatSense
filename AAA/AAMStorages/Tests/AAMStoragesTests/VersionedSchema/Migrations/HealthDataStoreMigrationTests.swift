@@ -1,0 +1,63 @@
+@testable import AAMStorages
+import AANModels
+import Foundation
+import SwiftData
+import Testing
+
+struct HealthDataStoreMigrationTests {
+  private let storeDirectory = TemporaryStoreDirectory()
+
+  @Test(arguments: [1, 2, 3])
+  func `upgrading to V4 preserves sleep and measurements without inventing a cursor`(version: Int) async throws {
+    let directory = storeDirectory.url
+    let wakeTime = try Date("2026-01-02T07:00:00Z", strategy: .iso8601)
+    let sleep = SleepSummary(
+      startDate: wakeTime.addingTimeInterval(-8 * 3600), endDate: wakeTime,
+      stageDurations: [.awake: 120, .rem: 1800, .core: 14400, .deep: 3600]
+    )
+    let interval = DateInterval(start: wakeTime, duration: 3600)
+    let reading = HealthMeasurement(
+      metric: .heartRate, healthKitUUID: UUID(), ordinal: 0, startDate: wakeTime, endDate: wakeTime,
+      value: 68, sourceIdentifier: "test", deviceIdentifier: nil
+    )
+    do {
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      let schema = switch version {
+      case 1: Schema(versionedSchema: HealthDataSchemaV1.self)
+      case 2: Schema(versionedSchema: HealthDataSchemaV2.self)
+      default: Schema(versionedSchema: HealthDataSchemaV3.self)
+      }
+      let configuration = ModelConfiguration(
+        schema: schema, url: directory.appending(path: "SleepSummaries.store"), cloudKitDatabase: .none
+      )
+      let container = try ModelContainer(for: schema, configurations: configuration)
+      let context = ModelContext(container)
+      context.insert(HealthDataSchemaV1.Record(wakeDay: "2026-01-02", summary: sleep))
+      if version >= 2 {
+        context.insert(HealthDataSchemaV2.CardiacMeasurement(reading))
+      }
+      try context.save()
+    }
+
+    do {
+      let upgraded = HealthDataStore(directory: directory)
+      let summaries = SleepSummaryStore(storage: upgraded)
+      let store = HealthMeasurementStore(storage: upgraded)
+      #expect(try await summaries.summary(forWakeDayContaining: wakeTime, timeZone: .gmt) == sleep)
+      if version >= 2 {
+        #expect(try await store.measurements(for: .heartRate, in: interval) == [reading])
+      } else {
+        try await store.replace([reading], for: .heartRate, in: interval)
+      }
+      #expect(try await store.cursor(for: .heartRate) == nil)
+      #expect(try await store.trend(for: .heartRate).readings.isEmpty)
+      #expect(try await store.baseline(for: .restingHeartRate) == nil)
+    }
+
+    let reopened = HealthDataStore(directory: directory)
+    #expect(try await SleepSummaryStore(storage: reopened)
+      .summary(forWakeDayContaining: wakeTime, timeZone: .gmt) == sleep)
+    #expect(try await HealthMeasurementStore(storage: reopened)
+      .measurements(for: .heartRate, in: interval) == [reading])
+  }
+}

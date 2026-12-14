@@ -1,17 +1,18 @@
-import AAKHealthKit
+import AAJServices
 import AANModels
 import Dependencies
 import Foundation
 import OSLog
 
-public struct RefreshTodayHealth: Sendable {
+public struct RefreshHealthHistory: Sendable {
   public enum Request: Sendable, Equatable {
     case automatic
     case refresh
-    case connect(AppleHealthReadScope)
+    case connect(HealthReadScope)
 
-    fileprivate var authorization: AppleHealthReadScope? {
-      guard case let .connect(scope) = self else {
+    /// Sleep-only requests belong to ReadTodaySleep. The measurement pass only checks status in that case.
+    var measurementAuthorization: HealthReadScope? {
+      guard case let .connect(scope) = self, scope != .sleep else {
         return nil
       }
       return scope
@@ -24,6 +25,7 @@ public struct RefreshTodayHealth: Sendable {
     case restricted
     case failed
     case readingMeasurements
+    case synchronized(Set<TodayHealthMetric>)
     case sleepNeedsAuthorization
     case sleep(SleepSession?)
     case sleepFailed
@@ -40,14 +42,14 @@ public struct RefreshTodayHealth: Sendable {
     case failed
   }
 
-  private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "BeatSense", category: "Today")
-  @Dependency(\.appleHealthClient) private var appleHealth
+  private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "BeatSense", category: "HealthHistory")
+  @Dependency(\.healthMeasurementRepository) private var repository
   private let prepareRead = PrepareHealthRead()
   private let readTodaySleep = ReadTodaySleep()
 
   public init() {}
 
-  /// Each selected chart interval uses the samples currently visible in HealthKit.
+  /// Use only the measurements saved by a successful foreground sync.
   @concurrent public func readTimeline(
     for metric: TodayHealthMetric,
     in interval: DateInterval
@@ -56,7 +58,7 @@ public struct RefreshTodayHealth: Sendable {
     guard interval.start < end else {
       return []
     }
-    let samples = try await appleHealth.measurements(for: metric, in: DateInterval(start: interval.start, end: end))
+    let samples = try await repository.measurements(for: metric, in: DateInterval(start: interval.start, end: end))
     try Task.checkCancellation()
     var timeline = IntradayHealthTimeline(interval: interval)
     for sample in samples {
@@ -74,9 +76,7 @@ public struct RefreshTodayHealth: Sendable {
     guard !Task.isCancelled, isCurrent() else {
       return
     }
-    let scope = request.authorization
-    let historyAuthorization = scope == .sleep ? nil : scope
-    let status = await prepareRead(requesting: historyAuthorization)
+    let status = await prepareRead(requesting: request.measurementAuthorization)
     guard !Task.isCancelled, isCurrent() else {
       return
     }
@@ -88,42 +88,66 @@ public struct RefreshTodayHealth: Sendable {
       return
     }
 
-    guard let projection = ReadTodayHealth(now: .now, calendar: .current) else {
+    let now = Date.now
+    let calendar = Calendar.current
+    guard let projection = ReadTodayHealth(now: now, calendar: calendar),
+          let history = ReadDailyHealthTrend(now: now, calendar: calendar)
+    else {
       onUpdate(.failed)
       return
     }
     onUpdate(.readingMeasurements)
     async let sleep: Void = refreshSleep(for: request, isCurrent: isCurrent, onUpdate: onUpdate)
-    await withTaskGroup(of: Update.self) { group in
+    await withTaskGroup(of: MetricResult.self) { group in
+      var synchronized: Set<TodayHealthMetric> = []
       for metric in TodayHealthMetric.allCases {
-        group.addTask { await measurementUpdate(for: metric, using: projection) }
+        group.addTask { await measurementUpdate(for: metric, using: projection, history: history) }
       }
-      for await update in group {
+      for await result in group {
         guard !Task.isCancelled, isCurrent() else {
           group.cancelAll()
           return
         }
-        onUpdate(update)
+        if result.saved {
+          synchronized.insert(result.metric)
+        }
+        onUpdate(.measurement(result.metric, result.reading))
+      }
+      if !Task.isCancelled, isCurrent() {
+        onUpdate(.synchronized(synchronized))
       }
     }
     await sleep
   }
 
+  private struct MetricResult: Sendable {
+    let metric: TodayHealthMetric
+    let reading: Reading
+    let saved: Bool
+  }
+
   @concurrent private func measurementUpdate(
     for metric: TodayHealthMetric,
-    using projection: ReadTodayHealth
-  ) async -> Update {
+    using projection: ReadTodayHealth,
+    history: ReadDailyHealthTrend
+  ) async -> MetricResult {
+    var saved = false
     do {
-      let samples = try await appleHealth.measurements(for: metric, in: projection.queryInterval(for: metric))
+      try await repository.synchronize(metric, in: history.queryInterval, calendar: history.calendar) { samples in
+        history(metric, from: samples)
+      }
+      // A failure reading Today's raw samples must not hide a successfully committed trend.
+      saved = true
+      let samples = try await repository.measurements(for: metric, in: projection.queryInterval(for: metric))
       try Task.checkCancellation()
-      return .measurement(metric, projection(metric, from: samples).reading)
+      return MetricResult(metric: metric, reading: projection(metric, from: samples).reading, saved: true)
     } catch {
       if !Task.isCancelled {
         let code = (error as NSError).code
         Self.logger
           .error("Metric read failed for \(metric.rawValue, privacy: .public), code \(code, privacy: .public).")
       }
-      return .measurement(metric, .failed)
+      return MetricResult(metric: metric, reading: .failed, saved: saved)
     }
   }
 

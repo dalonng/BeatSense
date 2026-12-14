@@ -7,11 +7,11 @@ import Foundation
 public actor SleepSummaryRepository {
   private static let historyDays = 30
   @Dependency(\.appleHealthClient) private var appleHealth
-  private let healthDataStore: HealthDataStore
+  private let store: SleepSummaryStore
   private var pendingRefresh: Task<[SleepSession], any Error>?
 
-  public init(healthDataStore: HealthDataStore = HealthDataStore()) {
-    self.healthDataStore = healthDataStore
+  public init(store: SleepSummaryStore = .shared) {
+    self.store = store
   }
 
   /// Returns the main sleep ending today, saving only its summary.
@@ -21,7 +21,7 @@ public actor SleepSummaryRepository {
 
   /// Checks whether at least 30 distinct wake days have a summary on this device.
   public func hasThirtyDaysOfSleepHistory() async throws -> Bool {
-    try await healthDataStore.sleepSummaryCount() >= Self.historyDays
+    try await store.count() >= Self.historyDays
   }
 
   /// Reads and saves the last 30 local wake dates, returning visible summaries oldest first.
@@ -46,7 +46,7 @@ private extension SleepSummaryRepository {
       try Task.checkCancellation()
       let sessions = try await appleHealth.sleepSessions(wakingSince: firstDay, now: now, calendar: calendar)
       try Task.checkCancellation()
-      try await healthDataStore.replaceSummaries(
+      try await store.replace(
         sessions.map(\.summary),
         from: firstDay,
         through: now,

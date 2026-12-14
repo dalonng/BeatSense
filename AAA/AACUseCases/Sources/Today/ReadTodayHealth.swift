@@ -3,10 +3,11 @@ import Foundation
 
 struct ReadTodayHealth: Sendable {
   struct Result: Sendable {
-    let reading: RefreshTodayHealth.Reading
-    var baseline: HealthBaselineRange?
+    let reading: RefreshHealthHistory.Reading
+    var baseline: PersonalHealthBaseline?
   }
 
+  let calendar: Calendar
   private let recentInterval: DateInterval
   private let calculateBaseline: CalculateTodayPersonalBaseline
 
@@ -18,6 +19,7 @@ struct ReadTodayHealth: Sendable {
     guard let calculateBaseline = CalculateTodayPersonalBaseline(recentInterval: interval, calendar: calendar) else {
       return nil
     }
+    self.calendar = calendar
     recentInterval = interval
     self.calculateBaseline = calculateBaseline
   }
@@ -29,7 +31,7 @@ struct ReadTodayHealth: Sendable {
     }
   }
 
-  /// The HealthKit query supplies a single metric in descending end-date order.
+  /// The stored window supplies a single metric in descending end-date order.
   func callAsFunction(_ metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> Result {
     switch metric {
     case .heartRate:
@@ -37,7 +39,7 @@ struct ReadTodayHealth: Sendable {
       for sample in measurements {
         accumulator.add(beatsPerMinute: sample.value, date: sample.endDate)
       }
-      return Result(reading: accumulator.summary.map(RefreshTodayHealth.Reading.heartRate) ?? .empty)
+      return Result(reading: accumulator.summary.map(RefreshHealthHistory.Reading.heartRate) ?? .empty)
     case .bloodOxygen, .respiratoryRate:
       guard let sample = measurements.first(where: {
         $0.value.isFinite && $0.endDate >= recentInterval.start && $0.endDate < recentInterval.end

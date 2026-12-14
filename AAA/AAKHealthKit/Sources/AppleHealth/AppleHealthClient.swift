@@ -69,4 +69,11 @@ public extension AppleHealthClient {
   func measurements(for metric: TodayHealthMetric, in interval: DateInterval) async throws -> [HealthMeasurement] {
     try await source.measurements(for: metric, in: interval)
   }
+
+  /// Returns a full window for the first import, then additions and deleted parent identities.
+  func measurementChanges(
+    for metric: TodayHealthMetric, in interval: DateInterval, since cursor: HealthMeasurementCursor?
+  ) async throws -> HealthMeasurementChanges {
+    try await source.measurementChanges(for: metric, in: interval, since: cursor)
+  }
 }

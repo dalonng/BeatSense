@@ -90,9 +90,9 @@ struct RefreshHealthTrendsTests {
     let variability = days.map { measurement(.heartRateVariability, value: 45, date: $0, duration: 60) }
 
     let expected = try #require(HealthBaselineRange(lowerBound: 53, median: 61, upperBound: 69))
-    #expect(projection(.restingHeartRate, from: resting).baseline == expected)
+    #expect(projection(.restingHeartRate, from: resting).baseline?.range == expected)
     #expect(projection(.heartRateVariability, from: Array(variability.dropLast())).baseline == nil)
     let variabilityRange = try #require(HealthBaselineRange(lowerBound: 45, median: 45, upperBound: 45))
-    #expect(projection(.heartRateVariability, from: variability).baseline == variabilityRange)
+    #expect(projection(.heartRateVariability, from: variability).baseline?.range == variabilityRange)
   }
 }

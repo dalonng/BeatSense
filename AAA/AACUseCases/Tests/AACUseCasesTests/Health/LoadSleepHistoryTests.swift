@@ -17,7 +17,7 @@ struct LoadSleepHistoryTests {
       return SleepSummary(startDate: wake.addingTimeInterval(-3600), endDate: wake, stageDurations: [.asleep: 3600])
     }
     let last = try #require(nights.last)
-    try await HealthDataStore(directory: directory).replaceSummaries(
+    try await SleepSummaryStore(storage: .init(directory: directory)).replace(
       nights,
       from: first,
       through: last.endDate,
@@ -25,7 +25,7 @@ struct LoadSleepHistoryTests {
     )
 
     let shouldRun = try await withDependencies {
-      $0.sleepSummaryRepository = SleepSummaryRepository(healthDataStore: HealthDataStore(directory: directory))
+      $0.sleepSummaryRepository = SleepSummaryRepository(store: SleepSummaryStore(storage: .init(directory: directory)))
     } operation: {
       try await LoadSleepHistory().shouldRun()
     }
@@ -39,7 +39,7 @@ struct LoadSleepHistoryTests {
 
     await #expect(throws: CocoaError.self) {
       try await withDependencies {
-        $0.sleepSummaryRepository = SleepSummaryRepository(healthDataStore: HealthDataStore(directory: file))
+        $0.sleepSummaryRepository = SleepSummaryRepository(store: SleepSummaryStore(storage: .init(directory: file)))
       } operation: {
         try await LoadSleepHistory().shouldRun()
       }

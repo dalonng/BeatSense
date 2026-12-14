@@ -2,7 +2,13 @@
 
 ## 当前决策
 
-授权、监听、查询、单位转换和系统错误映射统一归 `AAKHealthKit`。窗口、业务用例和睡眠仓库通过 `@Dependency(\.appleHealthClient)` 取得客户端，生产环境共用同一个 HealthKit store。客户端通过 `MainSleepSession` 计算每个醒来日的主睡眠，返回包含分期片段和摘要的 `SleepSession`。`AAJServices.SleepSummaryRepository` 只按醒来日保存 `SleepSummary`。定量指标的读取与睡眠摘要的存储见[健康样本与个人基线](0003-health-history-and-personal-baselines.md)。
+`AACUseCases` 读取、同步或持久化健康数据时，必须通过 `AAJServices` 的 Repository。用例根据仓库提供的领域值计算日值和基线，由仓库协调 HealthKit 查询与本地存储。
+
+授权和不携带样本的变更通知可以直接使用 `AAKHealthKit`。当前用例通过 `HealthAuthorizationRepository` 检查或请求授权，窗口的 `AppViewModel` 直接订阅前台变更信号。收到信号后，实际数据仍由仓库读取。授权请求完成不能证明样本可读。
+
+`AAKHealthKit` 负责系统授权、监听、查询、单位转换和系统错误映射。生产环境共用同一个 HealthKit store。
+
+客户端通过 `MainSleepSession` 计算每个醒来日的主睡眠，返回包含分期片段和摘要的 `SleepSession`。`AAJServices.SleepSummaryRepository` 只按醒来日保存 `SleepSummary`。`AAJServices.HealthMeasurementRepository` 在同一事务保存测量、每日趋势、个人基线和同步锚点。存储策略见[健康样本与个人基线](0003-health-history-and-personal-baselines.md)。
 
 以下记录最初采用服务包时的背景和取舍。
 
