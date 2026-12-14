@@ -28,19 +28,57 @@ public struct HealthMeasurementStore: Sendable {
     }
   }
 
-  public func cursor(for metric: TodayHealthMetric) async throws -> HealthMeasurementCursor? {
+  public func cursor(
+    for metric: TodayHealthMetric, scope: HistorySyncScope = .recent
+  ) async throws -> HealthMeasurementCursor? {
     try Task.checkCancellation()
     return try await storage.open().read { context in
-      try MeasurementCursorPersistence.cursor(for: metric, in: context)
+      try MeasurementCursorPersistence.cursor(for: metric, scope: scope, in: context)
     }
   }
 
-  /// The cursor advances only if the measurements and both derived results commit together.
+  /// Commit a page of older series immediately. The chart and baseline are owned
+  /// exclusively by the recent sync, so no archive-wide staging or projection is needed.
+  public func applyOlderPage(
+    _ changes: HealthMeasurementChanges, for metric: TodayHealthMetric, before cutoff: Date, timeZone: TimeZone
+  ) async throws {
+    guard let cursor = changes.cursor, !cursor.anchor.isEmpty, cursor.window.end == cutoff,
+          cursor.window.start < cutoff, cursor.predicateStart == cursor.window.start,
+          case let .incremental(parents) = changes.scope,
+          changes.measurements.allSatisfy({ parents.contains($0.healthKitUUID) })
+    else {
+      throw StoreError.invalidCursor
+    }
+    let window = try MeasurementWindow(metric: metric, interval: cursor.window)
+    try await storage.open().commit { context in
+      if !parents.isEmpty {
+        _ = try MeasurementReconciliation.apply(changes, in: window, projectingFrom: cutoff, context: context)
+      }
+      try MeasurementCursorPersistence.replace(
+        cursor, for: metric, timeZone: timeZone, scope: .older, in: context
+      )
+      try Task.checkCancellation()
+    }
+  }
+
+  /// A partially received window has its own checkpoint. Never expose it to a chart read.
+  public func resumeCursor(for metric: TodayHealthMetric) async throws -> HealthMeasurementCursor? {
+    try Task.checkCancellation()
+    return try await storage.open().read { context in
+      try MeasurementImport.cursor(for: metric, in: context) ?? MeasurementCursorPersistence.cursor(
+        for: metric,
+        in: context
+      )
+    }
+  }
+
+  /// The published cursor advances only when the final page and the projections commit together.
   public func apply(
     _ changes: HealthMeasurementChanges,
     for metric: TodayHealthMetric,
     in interval: DateInterval,
     timeZone: TimeZone = .current,
+    projectingFrom firstDay: Date? = nil,
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws {
     let window = try MeasurementWindow(metric: metric, interval: interval)
@@ -49,17 +87,26 @@ public struct HealthMeasurementStore: Sendable {
         throw StoreError.invalidCursor
       }
     }
+    let start = firstDay ?? interval.start
+    guard start >= interval.start, start <= interval.end else {
+      throw StoreError.invalidInterval
+    }
     try await storage.open().commit { context in
       try Task.checkCancellation()
+      if changes.hasMore {
+        try MeasurementImport.stage(changes, in: window, context: context)
+        return
+      }
+      let complete = try MeasurementImport.finish(changes, in: window, context: context)
       // An empty delta leaves every local day unchanged. A new day or time zone still needs regrouping.
-      if case let .incremental(parents) = changes.scope, parents.isEmpty, changes.measurements.isEmpty,
+      if case let .incremental(parents) = complete.scope, parents.isEmpty, complete.measurements.isEmpty,
          try MeasurementCursorPersistence.canReuseProjection(for: window, timeZone: timeZone, in: context)
       {
-        try MeasurementCursorPersistence.replace(changes.cursor, for: metric, timeZone: timeZone, in: context)
+        try MeasurementCursorPersistence.replace(complete.cursor, for: metric, timeZone: timeZone, in: context)
         try Task.checkCancellation()
         return
       }
-      let merged = try MeasurementReconciliation.apply(changes, in: window, context: context)
+      let merged = try MeasurementReconciliation.apply(complete, in: window, projectingFrom: start, context: context)
       try Task.checkCancellation()
       let trend = project(merged.sorted(using: [
         SortDescriptor(\.endDate, order: .reverse), SortDescriptor(\.healthKitUUID), SortDescriptor(\.ordinal),
@@ -69,7 +116,7 @@ public struct HealthMeasurementStore: Sendable {
       }
       try BaselinePersistence.replace(trend.baseline, for: metric, in: context)
       try DailyTrendPersistence.replace(trend.readings, in: window, context: context)
-      try MeasurementCursorPersistence.replace(changes.cursor, for: metric, timeZone: timeZone, in: context)
+      try MeasurementCursorPersistence.replace(complete.cursor, for: metric, timeZone: timeZone, in: context)
       try Task.checkCancellation()
     }
   }

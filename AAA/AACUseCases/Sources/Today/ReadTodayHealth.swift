@@ -3,7 +3,7 @@ import Foundation
 
 struct ReadTodayHealth: Sendable {
   struct Result: Sendable {
-    let reading: RefreshHealthHistory.Reading
+    let reading: TodayHealthReading
     var baseline: PersonalHealthBaseline?
   }
 
@@ -39,7 +39,7 @@ struct ReadTodayHealth: Sendable {
       for sample in measurements {
         accumulator.add(beatsPerMinute: sample.value, date: sample.endDate)
       }
-      return Result(reading: accumulator.summary.map(RefreshHealthHistory.Reading.heartRate) ?? .empty)
+      return Result(reading: accumulator.summary.map(TodayHealthReading.heartRate) ?? .empty)
     case .bloodOxygen, .respiratoryRate:
       guard let sample = measurements.first(where: {
         $0.value.isFinite && $0.endDate >= recentInterval.start && $0.endDate < recentInterval.end

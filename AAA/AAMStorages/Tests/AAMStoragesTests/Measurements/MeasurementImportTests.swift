@@ -1,0 +1,187 @@
+@testable import AAMStorages
+import AANModels
+import Foundation
+import Testing
+
+struct MeasurementImportTests {
+  private let directory = TemporaryStoreDirectory()
+  private let metric = TodayHealthMetric.heartRate
+  private let window = DateInterval(start: Date(timeIntervalSince1970: 1_700_000_000), duration: 90 * 86400)
+  private var firstChartDay: Date {
+    window.start.addingTimeInterval(60 * 86400)
+  }
+
+  @Test func `reopen between pages keeps the old projection until the final transaction succeeds`() async throws {
+    let old = sample(day: 80)
+    let older = sample(day: 5)
+    let removed = sample(day: 75)
+    let recent = sample(day: 89)
+    let lastGood = HealthMeasurementChanges(scope: .fullWindow, measurements: [old], cursor: cursor(1))
+    let first = HealthMeasurementChanges(
+      scope: .fullWindow, measurements: [older, removed], cursor: cursor(2), hasMore: true
+    )
+    let second = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [removed.healthKitUUID]), measurements: [], cursor: cursor(3), hasMore: true
+    )
+    do {
+      let store = open()
+      try await apply(lastGood, to: store)
+      try await apply(first, to: store)
+      #expect(try await store.resumeCursor(for: metric) == first.cursor)
+      #expect(try await store.cursor(for: metric) == lastGood.cursor)
+      #expect(try await store.resumeCursor(for: .bloodOxygen) == nil)
+    }
+    do {
+      let store = open()
+      #expect(try await store.resumeCursor(for: metric) == first.cursor)
+      try await apply(second, to: store)
+      #expect(try await store.measurements(for: metric, in: window) == [old])
+      #expect(try await store.trend(for: metric).readings.map(\.day) == [old.endDate])
+    }
+    let last = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [recent.healthKitUUID]), measurements: [recent], cursor: cursor(4)
+    )
+    do {
+      let store = open()
+      await #expect(throws: HealthMeasurementStore.StoreError.invalidTrend) {
+        try await store.apply(last, for: metric, in: window, projectingFrom: firstChartDay) { _ in
+          HealthTrend(readings: [DailyHealthValue(day: window.end, value: .nan)], baseline: nil)
+        }
+      }
+      #expect(try await store.resumeCursor(for: metric) == second.cursor)
+      #expect(try await store.cursor(for: metric) == lastGood.cursor)
+      try await apply(last, to: store)
+    }
+    let reopened = open()
+    #expect(try await reopened.resumeCursor(for: metric) == last.cursor)
+    #expect(try await reopened.cursor(for: metric) == last.cursor)
+    #expect(try await reopened.measurements(for: metric, in: window) == [recent, older])
+    #expect(try await reopened.trend(for: metric).readings.map(\.day) == [recent.endDate])
+    try await apply(HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [older.healthKitUUID]), measurements: [], cursor: cursor(5)
+    ), to: reopened)
+    #expect(try await reopened.measurements(for: metric, in: window) == [recent])
+    #expect(try await reopened.trend(for: metric).readings.map(\.day) == [recent.endDate])
+  }
+
+  @Test func `an invalidated anchor discards unfinished pages and a later delta cannot resurrect them`() async throws {
+    let store = open()
+    let first = HealthMeasurementChanges(
+      scope: .fullWindow,
+      measurements: [sample(day: 2)],
+      cursor: cursor(1),
+      hasMore: true
+    )
+    try await apply(first, to: store)
+    try await apply(.init(scope: .fullWindow, measurements: [], cursor: nil), to: store)
+    #expect(try await store.resumeCursor(for: metric) == nil)
+    #expect(try await store.measurements(for: metric, in: window).isEmpty)
+    let recent = sample(day: 82)
+    try await apply(.init(scope: .fullWindow, measurements: [recent], cursor: cursor(3)), to: store)
+    let late = sample(day: 12)
+    let delta = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [late.healthKitUUID]), measurements: [late], cursor: cursor(4), hasMore: true
+    )
+    try await apply(delta, to: store)
+    try await apply(.init(scope: .incremental(replacedParents: []), measurements: [], cursor: cursor(5)), to: store)
+    #expect(try await store.measurements(for: metric, in: window) == [recent, late])
+    #expect(try await store.trend(for: metric).readings.map(\.day) == [recent.endDate])
+  }
+
+  @Test func `a resumed import and later empty delta respect the moving chart window`() async throws {
+    let expired = sample(day: 0)
+    let edge = sample(day: 61)
+    let recent = sample(day: 89)
+    try await apply(.init(
+      scope: .fullWindow, measurements: [expired, edge, recent], cursor: cursor(1), hasMore: true
+    ), to: open())
+
+    let store = open()
+    for offset in 1 ... 2 {
+      let shift = Double(offset * 86400)
+      let next = DateInterval(start: window.start.addingTimeInterval(shift), duration: window.duration)
+      let anchor = HealthMeasurementCursor(
+        anchor: Data([UInt8(offset + 1)]), predicateStart: window.start, window: next
+      )
+      let delta = HealthMeasurementChanges(scope: .incremental(replacedParents: []), measurements: [], cursor: anchor)
+      try await store.apply(delta, for: metric, in: next, projectingFrom: firstChartDay.addingTimeInterval(shift)) {
+        HealthTrend(readings: $0.map { DailyHealthValue(day: $0.endDate, value: $0.value) }, baseline: nil)
+      }
+      let days = try await store.trend(for: metric).readings.map(\.day).sorted()
+      #expect(days == (offset == 1 ? [edge.endDate, recent.endDate] : [recent.endDate]))
+      #expect(try await store.measurements(for: metric, in: window) == [recent, edge])
+      #expect(try await store.resumeCursor(for: metric) == anchor)
+    }
+  }
+
+  @Test func `older pages resume after reopening without replacing current readings or the recent cursor`(
+  ) async throws {
+    let recent = sample(day: 89)
+    let oldest = sample(day: -370)
+    let archive = DateInterval(start: window.start.addingTimeInterval(-400 * 86400), end: window.start)
+    let first = HealthMeasurementCursor(anchor: Data([7]), predicateStart: archive.start, window: archive)
+    let second = HealthMeasurementCursor(anchor: Data([8]), predicateStart: archive.start, window: archive)
+    let page = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [oldest.healthKitUUID]), measurements: [oldest], cursor: first, hasMore: true
+    )
+    do {
+      let store = open()
+      try await apply(.init(scope: .fullWindow, measurements: [recent], cursor: cursor(1)), to: store)
+      try await store.applyOlderPage(page, for: metric, before: window.start, timeZone: .gmt)
+    }
+    let store = open()
+    #expect(try await store.cursor(for: metric, scope: .older) == first)
+    #expect(try await store.resumeCursor(for: metric) == cursor(1))
+    #expect(try await store.cursor(for: .bloodOxygen, scope: .older) == nil)
+    try await store.applyOlderPage(page, for: metric, before: window.start, timeZone: .gmt)
+    let boundary = sample(day: 0)
+    let invalid = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [oldest.healthKitUUID, boundary.healthKitUUID]),
+      measurements: [boundary], cursor: second
+    )
+    await #expect(throws: HealthMeasurementStore.StoreError.invalidMeasurement) {
+      try await store.applyOlderPage(invalid, for: metric, before: window.start, timeZone: .gmt)
+    }
+    #expect(try await store.cursor(for: metric, scope: .older) == first)
+    #expect(try await store.measurements(for: metric, in: archive) == [oldest])
+    let deletion = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [oldest.healthKitUUID, recent.healthKitUUID]),
+      measurements: [], cursor: second
+    )
+    try await store.applyOlderPage(deletion, for: metric, before: window.start, timeZone: .gmt)
+    #expect(try await store.measurements(for: metric, in: archive).isEmpty)
+    #expect(try await store.cursor(for: metric, scope: .older) == second)
+    #expect(try await store.measurements(for: metric, in: window) == [recent])
+    #expect(try await store.trend(for: metric).readings.map(\.day) == [recent.endDate])
+    #expect(try await store.cursor(for: metric) == cursor(1))
+  }
+
+  private func open() -> HealthMeasurementStore {
+    HealthMeasurementStore(storage: .init(directory: directory.url))
+  }
+
+  private func cursor(_ number: UInt8) -> HealthMeasurementCursor {
+    HealthMeasurementCursor(anchor: Data([number]), predicateStart: window.start, window: window)
+  }
+
+  private func sample(day: Int) -> HealthMeasurement {
+    let date = window.start.addingTimeInterval(Double(day * 86400))
+    return HealthMeasurement(
+      metric: metric,
+      healthKitUUID: UUID(),
+      ordinal: 0,
+      startDate: date,
+      endDate: date,
+      value: 60,
+      sourceIdentifier: "test",
+      deviceIdentifier: nil
+    )
+  }
+
+  private func apply(_ changes: HealthMeasurementChanges, to store: HealthMeasurementStore) async throws {
+    try await store.apply(changes, for: metric, in: window, projectingFrom: firstChartDay) { samples in
+      #expect(!changes.hasMore)
+      return HealthTrend(readings: samples.map { DailyHealthValue(day: $0.endDate, value: $0.value) }, baseline: nil)
+    }
+  }
+}

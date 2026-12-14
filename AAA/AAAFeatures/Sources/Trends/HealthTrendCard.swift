@@ -53,9 +53,7 @@ struct HealthTrendCard: View {
           )
         }
         if baseline == nil, metric == .restingHeartRate || metric == .heartRateVariability {
-          Text(.todayBaselineBuilding)
-            .font(.footnote)
-            .foregroundStyle(AppColors.secondaryText)
+          BaselineInfoButton(metric: metric)
         }
       case .failed:
         Text(.todayHealthMetricFailed)

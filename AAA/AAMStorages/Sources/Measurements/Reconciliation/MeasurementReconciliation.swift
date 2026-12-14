@@ -10,11 +10,11 @@ enum MeasurementReconciliation {
   }
 
   static func apply(
-    _ changes: HealthMeasurementChanges, in window: MeasurementWindow, context: ModelContext
+    _ changes: HealthMeasurementChanges, in window: MeasurementWindow, projectingFrom start: Date, context: ModelContext
   ) throws -> [HealthMeasurement] {
     try Task.checkCancellation()
     var incoming: [EntryID: HealthMeasurement] = [:]
-    var merged = changes.measurements
+    var merged = changes.measurements.filter { $0.endDate >= start }
     for reading in changes.measurements {
       try Task.checkCancellation()
       try window.validate(reading)
@@ -24,7 +24,10 @@ enum MeasurementReconciliation {
       }
     }
 
-    let rows = try context.fetch(FetchDescriptor(predicate: MeasurementQuery.predicate(for: window)))
+    // A delta only needs the chart window and the older series it actually modifies.
+    let rows = try context.fetch(FetchDescriptor(predicate: MeasurementQuery.predicate(
+      for: window, scope: changes.scope, projectingFrom: start
+    )))
     // Most samples are unchanged between foreground refreshes. Avoid rewriting those rows.
     for row in rows {
       try Task.checkCancellation()
@@ -34,7 +37,9 @@ enum MeasurementReconciliation {
           incoming.removeValue(forKey: id)
         }
       } else if case let .incremental(replaced) = changes.scope, !replaced.contains(row.healthKitUUID) {
-        merged.append(row.measurement(for: window.metric))
+        if row.endDate >= start {
+          merged.append(row.measurement(for: window.metric))
+        }
       } else {
         context.delete(row)
       }

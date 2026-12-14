@@ -21,10 +21,7 @@ struct TodaySleepCard: View {
   }
 
   private var canOpenDetail: Bool {
-    switch model.sleepState {
-    case .session, .empty: true
-    case .loading, .needsConnection, .failed: false
-    }
+    model.sleepSummary != nil || model.sleepState == .empty
   }
 
   private var content: some View {
@@ -39,9 +36,9 @@ struct TodaySleepCard: View {
             .accessibilityHidden(true)
         }
       }
-      if case let .session(session) = model.sleepState {
+      if let summary = model.sleepSummary {
         Divider()
-        TodaySleepStages(stageDurations: session.summary.stageDurations)
+        TodaySleepStages(stageDurations: summary.stageDurations)
       }
     }
     .fontDesign(.rounded)
@@ -76,10 +73,16 @@ struct TodaySleepCard: View {
   }
 
   @ViewBuilder private var reading: some View {
+    if let summary = model.sleepSummary {
+      TodaySleepMetrics(summary: summary)
+    } else {
+      sleepStatus
+    }
+  }
+
+  @ViewBuilder private var sleepStatus: some View {
     switch model.sleepState {
-    case let .session(session):
-      TodaySleepMetrics(summary: session.summary)
-    case .loading:
+    case .loading, .session:
       ProgressView()
         .accessibilityLabel(Text(.todayHealthLoading))
     case .needsConnection:

@@ -7,8 +7,8 @@ import Testing
 struct HealthDataStoreMigrationTests {
   private let storeDirectory = TemporaryStoreDirectory()
 
-  @Test(arguments: [1, 2, 3])
-  func `upgrading to V4 preserves sleep and measurements without inventing a cursor`(version: Int) async throws {
+  @Test(arguments: [1, 2, 3, 4, 5])
+  func `upgrading to V6 preserves sleep and measurements without inventing a cursor`(version: Int) async throws {
     let directory = storeDirectory.url
     let wakeTime = try Date("2026-01-02T07:00:00Z", strategy: .iso8601)
     let sleep = SleepSummary(
@@ -20,28 +20,16 @@ struct HealthDataStoreMigrationTests {
       metric: .heartRate, healthKitUUID: UUID(), ordinal: 0, startDate: wakeTime, endDate: wakeTime,
       value: 68, sourceIdentifier: "test", deviceIdentifier: nil
     )
-    do {
-      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      let schema = switch version {
-      case 1: Schema(versionedSchema: HealthDataSchemaV1.self)
-      case 2: Schema(versionedSchema: HealthDataSchemaV2.self)
-      default: Schema(versionedSchema: HealthDataSchemaV3.self)
-      }
-      let configuration = ModelConfiguration(
-        schema: schema, url: directory.appending(path: "SleepSummaries.store"), cloudKitDatabase: .none
-      )
-      let container = try ModelContainer(for: schema, configurations: configuration)
-      let context = ModelContext(container)
-      context.insert(HealthDataSchemaV1.Record(wakeDay: "2026-01-02", summary: sleep))
-      if version >= 2 {
-        context.insert(HealthDataSchemaV2.CardiacMeasurement(reading))
-      }
-      try context.save()
-    }
+    try seed(version: version, sleep: sleep, reading: reading)
 
     do {
       let upgraded = HealthDataStore(directory: directory)
       let summaries = SleepSummaryStore(storage: upgraded)
+      let previewCount = try await upgraded.open().read { context in
+        try context.fetchCount(FetchDescriptor<HealthDataSchemaV5.TodaySnapshot>())
+      }
+      #expect(previewCount == 0)
+      #expect(try await summaries.cursor() == nil)
       let store = HealthMeasurementStore(storage: upgraded)
       #expect(try await summaries.summary(forWakeDayContaining: wakeTime, timeZone: .gmt) == sleep)
       if version >= 2 {
@@ -59,5 +47,32 @@ struct HealthDataStoreMigrationTests {
       .summary(forWakeDayContaining: wakeTime, timeZone: .gmt) == sleep)
     #expect(try await HealthMeasurementStore(storage: reopened)
       .measurements(for: .heartRate, in: interval) == [reading])
+  }
+
+  private func seed(version: Int, sleep: SleepSummary, reading: HealthMeasurement) throws {
+    let directory = storeDirectory.url
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let schema = switch version {
+    case 1: Schema(versionedSchema: HealthDataSchemaV1.self)
+    case 2: Schema(versionedSchema: HealthDataSchemaV2.self)
+    case 3: Schema(versionedSchema: HealthDataSchemaV3.self)
+    case 4: Schema(versionedSchema: HealthDataSchemaV4.self)
+    default: Schema(versionedSchema: HealthDataSchemaV5.self)
+    }
+    let configuration = ModelConfiguration(
+      schema: schema, url: directory.appending(path: "SleepSummaries.store"), cloudKitDatabase: .none
+    )
+    let container = try ModelContainer(for: schema, configurations: configuration)
+    let context = ModelContext(container)
+    context.insert(HealthDataSchemaV1.Record(wakeDay: "2026-01-02", summary: sleep))
+    if version >= 2 {
+      context.insert(HealthDataSchemaV2.CardiacMeasurement(reading))
+    }
+    if version == 5 {
+      context.insert(HealthDataSchemaV5.TodaySnapshot(
+        asOf: sleep.endDate, timeZone: .gmt, readings: Data([1]), includeSleep: true
+      ))
+    }
+    try context.save()
   }
 }

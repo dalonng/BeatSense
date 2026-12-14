@@ -101,4 +101,52 @@ struct TodayViewModelTests {
     #expect(model.measurement(for: .bloodOxygen) == .loading)
     #expect(model.refreshID(for: .bloodOxygen) == nil)
   }
+
+  @Test func `a preview populates cards only until confirmed data arrives`() {
+    let model = makeModel()
+    let date = Date.now
+    let sample = BloodOxygenSample(saturation: 0.97, date: date)
+    let summary = SleepSummary(
+      startDate: date.addingTimeInterval(-3600), endDate: date, stageDurations: [.core: 3600]
+    )
+    let snapshot = TodayHealthSnapshot(
+      readings: [.bloodOxygen: .bloodOxygen(sample), .heartRate: .empty], sleep: summary
+    )
+    model.apply(.snapshot(snapshot))
+    #expect(model.phase == .ready)
+    #expect(model.sleepSummary == summary)
+    #expect(model.sleepState == .loading)
+    #expect(model.refreshID(for: .bloodOxygen) == nil)
+    #expect(model.measurement(for: .bloodOxygen) == .sample(value: 0.97, date: date))
+
+    model.apply(.readingMeasurements)
+    #expect(model.sleepSummary == summary)
+    model.apply(.measurement(.bloodOxygen, .bloodOxygen(sample)))
+    #expect(model.refreshID(for: .bloodOxygen) == model.refresh.loadID)
+    model.apply(.measurement(.heartRate, .failed))
+    model.apply(.sleep(nil))
+    model.apply(.snapshot(snapshot))
+    #expect(model.measurement(for: .heartRate) == .failed)
+    #expect(model.sleepSummary == nil)
+    #expect(model.sleepState == .empty)
+    model.apply(.measurement(.bloodOxygen, .empty))
+    #expect(model.measurement(for: .bloodOxygen) == .empty)
+  }
+
+  @Test func `background and authorization loss clear the preview`() {
+    for background in [true, false] {
+      let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+      let summary = SleepSummary(startDate: .now.addingTimeInterval(-600), endDate: .now, stageDurations: [.rem: 600])
+      let snapshot = TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: summary)
+      app.today.apply(.snapshot(snapshot))
+      if background {
+        app.suspend()
+      } else {
+        app.today.apply(.needsAuthorization)
+        #expect(app.today.phase == .needsConnection)
+      }
+      #expect(app.today.sleepSummary == nil)
+      #expect(app.today.measurement(for: .heartRate) == .loading)
+    }
+  }
 }

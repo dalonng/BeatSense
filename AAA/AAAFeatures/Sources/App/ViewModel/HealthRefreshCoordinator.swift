@@ -1,4 +1,5 @@
 import AACUseCases
+import AANModels
 import AARFoundation
 import Foundation
 import Observation
@@ -12,11 +13,17 @@ final class HealthRefreshCoordinator {
   private(set) var canObserveHealthChanges = false
   private(set) var healthChangeID: UUID?
   @ObservationIgnored private var activeLoadToken: UUID?
-  @ObservationIgnored private var pendingRequest = RefreshHealthHistory.Request.automatic
-  @ObservationIgnored private var pendingHealthRefresh = false
+  @ObservationIgnored private(set) var pendingRequest = RefreshHealthHistory.Request.automatic
+  private var trigger = TodayLoadPerformance.Trigger.initial
+  @ObservationIgnored private var pendingChanges: Set<HealthChange> = []
 
+  private let windowStart = ContinuousClock.now
   private let refreshHealthHistory = RefreshHealthHistory()
   private let launchManager: LaunchManager
+
+  var isInitialLoad: Bool {
+    isLoading && trigger == .initial
+  }
 
   init(launchManager: LaunchManager) {
     self.launchManager = launchManager
@@ -24,24 +31,29 @@ final class HealthRefreshCoordinator {
 
   func revalidate() {
     discardPendingHealthRefresh()
+    if case .changes = pendingRequest {
+      pendingRequest = .automatic
+    }
+    trigger = .revalidation
     isLoading = true
     loadID = UUID()
   }
 
   func suspend() {
     activeLoadToken = nil
+    trigger = .revalidation
     isLoading = false
     canObserveHealthChanges = false
     discardPendingHealthRefresh()
-    if case .connect = pendingRequest {
-      pendingRequest = .automatic
-    }
+    pendingRequest = .automatic
+    refreshHealthHistory.discardReadings()
   }
 
-  func receiveHealthChange() {
-    guard canObserveHealthChanges, !Task.isCancelled else {
+  func receiveHealthChange(_ changes: Set<HealthChange>) {
+    guard canObserveHealthChanges, !Task.isCancelled, !changes.isEmpty else {
       return
     }
+    pendingChanges.formUnion(changes)
     healthChangeID = UUID()
   }
 
@@ -55,16 +67,12 @@ final class HealthRefreshCoordinator {
       return
     }
     healthChangeID = nil
-    if activeLoadToken != nil {
-      pendingHealthRefresh = true
-    } else {
-      reload(.automatic)
-    }
+    schedulePendingChanges()
   }
 
   func discardPendingHealthRefresh() {
     healthChangeID = nil
-    pendingHealthRefresh = false
+    pendingChanges.removeAll()
   }
 
   func load(id: UUID, onUpdate: @MainActor (RefreshHealthHistory.Update) -> Void) async {
@@ -73,8 +81,11 @@ final class HealthRefreshCoordinator {
     }
     let token = UUID()
     activeLoadToken = token
-    pendingHealthRefresh = false
-    defer { finishLoad(id: id, token: token) }
+    var performance = TodayLoadPerformance(id: token, trigger: trigger)
+    defer {
+      performance.finish(windowStart: windowStart, isCurrent: id == loadID && token == activeLoadToken)
+      finishLoad(id: id, token: token)
+    }
 
     let request = pendingRequest
     // Activation after the permission sheet can supersede this read. Carry the user's
@@ -86,10 +97,13 @@ final class HealthRefreshCoordinator {
 
     await refreshHealthHistory(
       request,
+      loadID: token,
+      restoreSnapshot: trigger == .initial,
       isCurrent: { id == loadID && token == activeLoadToken },
       onUpdate: { update in
         apply(update)
         onUpdate(update)
+        performance.record(update)
       }
     )
   }
@@ -103,16 +117,20 @@ final class HealthRefreshCoordinator {
       discardPendingHealthRefresh()
     case .sleep, .sleepFailed:
       recheckSleepHistoryIfRequested()
-    case .measurement, .synchronized, .sleepNeedsAuthorization:
+    case .snapshot, .measurement, .synchronized, .sleepNeedsAuthorization:
       break
     }
   }
 
   private func recheckSleepHistoryIfRequested() {
-    guard pendingRequest == .refresh else {
+    switch pendingRequest {
+    case .refresh:
+      pendingRequest = .automatic
+    case let .changes(changes) where changes.contains(.sleep):
+      break
+    default:
       return
     }
-    pendingRequest = .automatic
     launchManager.recheck(LoadSleepHistory.self)
   }
 
@@ -121,6 +139,11 @@ final class HealthRefreshCoordinator {
       return
     }
     pendingRequest = request
+    trigger = switch request {
+    case .automatic, .changes: .healthChange
+    case .refresh: .manual
+    case .connect: .connect
+    }
     isLoading = true
     loadID = UUID()
   }
@@ -135,12 +158,18 @@ final class HealthRefreshCoordinator {
     }
     isLoading = false
     pendingRequest = .automatic
-    guard pendingHealthRefresh else {
+    schedulePendingChanges()
+  }
+
+  /// Keep the union while a sync is in flight. Losing a type here would strand its anchor until activation.
+  private func schedulePendingChanges() {
+    guard !isLoading, healthChangeID == nil, canObserveHealthChanges,
+          !pendingChanges.isEmpty, !Task.isCancelled
+    else {
       return
     }
-    pendingHealthRefresh = false
-    if healthChangeID == nil, canObserveHealthChanges, !Task.isCancelled {
-      reload(.automatic)
-    }
+    let changes = pendingChanges
+    pendingChanges.removeAll()
+    reload(.changes(changes))
   }
 }

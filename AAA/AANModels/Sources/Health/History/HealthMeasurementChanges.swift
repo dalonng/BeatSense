@@ -23,10 +23,18 @@ public struct HealthMeasurementChanges: Sendable {
   public let scope: Scope
   public let measurements: [HealthMeasurement]
   public let cursor: HealthMeasurementCursor?
+  /// Intermediate pages are durable checkpoints, never a complete chart or baseline.
+  public let hasMore: Bool
 
-  public init(scope: Scope, measurements: [HealthMeasurement], cursor: HealthMeasurementCursor?) {
+  public init(
+    scope: Scope,
+    measurements: [HealthMeasurement],
+    cursor: HealthMeasurementCursor?,
+    hasMore: Bool = false
+  ) {
     self.scope = scope
     self.measurements = measurements
     self.cursor = cursor
+    self.hasMore = hasMore
   }
 }

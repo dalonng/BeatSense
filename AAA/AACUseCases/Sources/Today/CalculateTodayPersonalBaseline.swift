@@ -1,23 +1,6 @@
 import AANModels
 import Foundation
 
-public struct TodayBaselineAssessment: Equatable, Sendable {
-  public enum Position: Equatable, Sendable {
-    case belowRange
-    case withinRange
-    case aboveRange
-  }
-
-  public enum Status: Equatable, Sendable {
-    case building
-    case noCurrentReading
-    case compared(difference: Double, position: Position)
-  }
-
-  public let todayValue: Double?
-  public let status: Status
-}
-
 struct CalculateTodayPersonalBaseline: Sendable {
   struct Reading<Sample: Sendable>: Sendable {
     let latest: Sample?

@@ -9,6 +9,8 @@ import Observation
 @Observable
 final class AppViewModel {
   private(set) var currentDay = Calendar.current.dateInterval(of: .day, for: .now)
+  private(set) var isSuspended = false
+  @ObservationIgnored private var hasActivated = false
 
   let history: HealthRefreshCoordinator
   let today: TodayViewModel
@@ -16,6 +18,10 @@ final class AppViewModel {
   private var timeZoneID = Calendar.current.timeZone.identifier
   @ObservationIgnored @Dependency(\.appleHealthClient) private var appleHealth
   private let launchManager: LaunchManager
+
+  var showsLaunchScreen: Bool {
+    history.isInitialLoad && today.phase == .loading
+  }
 
   init(launchManager: LaunchManager) {
     self.launchManager = launchManager
@@ -31,7 +37,25 @@ final class AppViewModel {
     }
   }
 
-  func revalidateReadings() {
+  func activate() {
+    // The initial task can already be running while the scene is inactive.
+    // Only subsequent activations need a new identity (including a return from Settings).
+    let needsRefresh = hasActivated || isSuspended
+    hasActivated = true
+    isSuspended = false
+    if !updateCalendar(), needsRefresh {
+      revalidateReadings()
+    }
+  }
+
+  func suspend() {
+    isSuspended = true
+    history.suspend()
+    today.hideReadings()
+    trends.hideReadings()
+  }
+
+  private func revalidateReadings() {
     trends.hideReadings()
     today.hideReadings()
     history.revalidate()
@@ -54,12 +78,7 @@ final class AppViewModel {
   private func observeHealthChanges() async {
     do {
       try await appleHealth.observeSampleChanges { changes in
-        for await _ in changes {
-          guard !Task.isCancelled else {
-            break
-          }
-          await self.history.receiveHealthChange()
-        }
+        await self.history.receiveHealthChange(changes)
       }
     } catch {
       if !Task.isCancelled {
@@ -87,8 +106,6 @@ final class AppViewModel {
       continuation.finish()
     }
 
-    // Catch calendar changes that occurred while the scene was inactive.
-    _ = updateCalendar()
     for await _ in changes {
       guard !Task.isCancelled else {
         return

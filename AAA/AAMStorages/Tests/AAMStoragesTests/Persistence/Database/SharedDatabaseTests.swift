@@ -48,7 +48,12 @@ struct SharedDatabaseTests {
     await #expect(throws: CancellationError.self) {
       try await database.commit { context in
         let changes = HealthMeasurementChanges(scope: .fullWindow, measurements: [], cursor: nil)
-        _ = try MeasurementReconciliation.apply(changes, in: selection, context: context)
+        _ = try MeasurementReconciliation.apply(
+          changes,
+          in: selection,
+          projectingFrom: selection.interval.start,
+          context: context
+        )
         throw CancellationError()
       }
     }

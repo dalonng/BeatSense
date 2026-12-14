@@ -22,11 +22,12 @@ actor HealthDataStore {
       return database
     }
     let container = try ProtectedModelContainer.make(
-      schema: Schema(versionedSchema: HealthDataSchemaV4.self),
+      schema: Schema(versionedSchema: HealthDataSchemaV6.self),
       migrationPlan: HealthDataMigrationPlan.self,
       directory: directory,
       filename: "SleepSummaries.store"
     )
+    try HealthDataMigrationPlan.removeRetiredPreview(from: container)
     let database = HealthDatabase(modelContainer: container)
     self.database = database
     return database

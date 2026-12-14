@@ -36,7 +36,7 @@ final class TrendsViewModel {
     case .unavailable: reset(to: .unavailable)
     case .restricted: reset(to: .restricted)
     case .failed: reset(to: .failed)
-    case .measurement, .sleepNeedsAuthorization, .sleep, .sleepFailed: break
+    case .snapshot, .measurement, .sleepNeedsAuthorization, .sleep, .sleepFailed: break
     }
   }
 

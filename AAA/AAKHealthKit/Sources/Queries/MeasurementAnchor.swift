@@ -6,7 +6,7 @@ struct MeasurementAnchor {
   let start: Date
   let value: HKQueryAnchor
 
-  /// A rolling 30-day display window can move forward without changing the original predicate.
+  /// A rolling history window can move forward without changing the original predicate.
   /// Rebuild if the new window needs older entries, the clock moved back, or access narrowed.
   static func resume(
     _ cursor: HealthMeasurementCursor?, in window: DateInterval, earliest: Date?

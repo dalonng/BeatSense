@@ -51,6 +51,8 @@ final class TodayViewModel {
 
   private(set) var phase = Phase.loading
   private(set) var sleepState = SleepState.loading
+  /// The card can show a summary while the detail still waits for verified session intervals.
+  private(set) var sleepSummary: SleepSummary?
   let refresh: HealthRefreshCoordinator
   var isLoading: Bool {
     refresh.isLoading
@@ -119,13 +121,15 @@ final class TodayViewModel {
       showStatus(.failed)
     case .synchronized:
       break
-    case .readingMeasurements:
-      phase = .ready
+    case .snapshot, .readingMeasurements:
+      showCards(for: update)
     case .sleepNeedsAuthorization:
+      sleepSummary = nil
       sleepState = .needsConnection
     case let .sleep(session):
-      sleepState = session.map(SleepState.session) ?? .empty
+      applySleep(session)
     case .sleepFailed:
+      sleepSummary = nil
       sleepState = .failed
     case let .measurement(metric, reading):
       apply(reading, for: metric)
@@ -134,7 +138,31 @@ final class TodayViewModel {
 }
 
 private extension TodayViewModel {
+  func showCards(for update: RefreshHealthHistory.Update) {
+    if case let .snapshot(snapshot) = update {
+      guard phase == .loading else {
+        return
+      }
+      sleepSummary = snapshot.sleep
+      for (metric, reading) in snapshot.readings {
+        // A preview never unlocks detail queries or supplies a refresh identity.
+        measurements[metric]?.state = measurementState(for: reading)
+      }
+    }
+    if phase != .ready {
+      phase = .ready
+    }
+  }
+
+  func applySleep(_ session: SleepSession?) {
+    if sleepSummary != session?.summary {
+      sleepSummary = session?.summary
+    }
+    sleepState = session.map(SleepState.session) ?? .empty
+  }
+
   func clearReadings() {
+    sleepSummary = nil
     sleepState = .loading
     for measurement in measurements.values {
       measurement.refreshID = nil
@@ -142,7 +170,7 @@ private extension TodayViewModel {
     }
   }
 
-  func apply(_ reading: RefreshHealthHistory.Reading, for metric: TodayHealthMetric) {
+  func apply(_ reading: TodayHealthReading, for metric: TodayHealthMetric) {
     guard let measurement = measurements[metric] else {
       return
     }
@@ -158,7 +186,7 @@ private extension TodayViewModel {
     clearReadings()
   }
 
-  func measurementState(for reading: RefreshHealthHistory.Reading) -> MeasurementState {
+  func measurementState(for reading: TodayHealthReading) -> MeasurementState {
     switch reading {
     case .empty: .empty
     case .failed: .failed

@@ -6,6 +6,33 @@ import Foundation
 import Testing
 
 struct HealthMeasurementRepositoryTests {
+  @Test(.timeLimit(.minutes(1))) func `older imports yield to other types and coalesce queued refreshes`() async {
+    let backfill = HealthHistoryBackfill()
+    let (events, output) = AsyncStream.makeStream(of: String.self)
+    await backfill.schedule(.init(type: .measurement(.heartRate)) { allowRestart in
+      guard allowRestart else {
+        output.yield("continued")
+        output.finish()
+        return false
+      }
+      output.yield("first")
+      await backfill.schedule(.init(type: .sleep) { _ in
+        output.yield("superseded")
+        return false
+      })
+      await backfill.schedule(.init(type: .sleep) { _ in
+        output.yield("sleep")
+        return false
+      })
+      return true
+    })
+    var order: [String] = []
+    for await event in events {
+      order.append(event)
+    }
+    #expect(order == ["first", "sleep", "continued"])
+  }
+
   @Test func `persisted history alone does not grant access to charts on a new launch`() async throws {
     let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { #expect(throws: Never.self) { try FileManager.default.removeItem(at: directory) } }

@@ -15,7 +15,7 @@ struct ReadDailyHealthTrend: Sendable {
   let interval: DateInterval
   let calendar: Calendar
   let queryInterval: DateInterval
-  private let readToday: ReadTodayHealth
+  let readToday: ReadTodayHealth
 
   init?(now: Date, calendar: Calendar) {
     guard let today = calendar.dateInterval(of: .day, for: now),

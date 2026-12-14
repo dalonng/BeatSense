@@ -5,10 +5,9 @@ import Dependencies
 import Foundation
 
 public actor SleepSummaryRepository {
-  private static let historyDays = 30
   @Dependency(\.appleHealthClient) private var appleHealth
   private let store: SleepSummaryStore
-  private var pendingRefresh: Task<[SleepSession], any Error>?
+  private var pendingRefresh: Task<SleepSession?, any Error>?
 
   public init(store: SleepSummaryStore = .shared) {
     self.store = store
@@ -16,34 +15,57 @@ public actor SleepSummaryRepository {
 
   /// Returns the main sleep ending today, saving only its summary.
   public func today(now: Date = .now, calendar: Calendar = .current) async throws -> SleepSession? {
-    try await readAndSave(wakeDays: 1, now: now, calendar: calendar).first
+    try await readAndSave(.today, now: now, calendar: calendar)
   }
 
-  /// Checks whether at least 30 distinct wake days have a summary on this device.
-  public func hasThirtyDaysOfSleepHistory() async throws -> Bool {
-    try await store.count() >= Self.historyDays
-  }
-
-  /// Reads and saves the last 30 local wake dates, returning visible summaries oldest first.
-  public func last30Days(now: Date = .now, calendar: Calendar = .current) async throws -> [SleepSummary] {
-    try await readAndSave(wakeDays: Self.historyDays, now: now, calendar: calendar).map(\.summary)
+  /// Advance the history anchor even when the user has fewer than 90 nights.
+  public func synchronizeHistory(now: Date = .now, calendar: Calendar = .current) async throws {
+    _ = try await readAndSave(.history, now: now, calendar: calendar)
   }
 }
 
 private extension SleepSummaryRepository {
-  func readAndSave(wakeDays: Int, now: Date, calendar: Calendar) async throws -> [SleepSession] {
+  enum Scope { case today, history }
+
+  func scheduleBackfill(before cutoff: Date, calendar: Calendar) async {
+    await HealthHistoryBackfill.shared.schedule(.init(type: .sleep) { [appleHealth, store] allowRestart in
+      let previous = try await store.cursor(scope: .older)
+      guard let page = try await appleHealth.olderSleep(
+        before: cutoff, calendar: calendar, since: previous, allowRestart: allowRestart
+      ) else {
+        return false
+      }
+      try Task.checkCancellation()
+      try await store.apply(page.changes, timeZone: calendar.timeZone, scope: .older)
+      return page.hasMore
+    })
+  }
+
+  func readAndSave(_ scope: Scope, now: Date, calendar: Calendar) async throws -> SleepSession? {
     try Task.checkCancellation()
-    guard now.timeIntervalSinceReferenceDate.isFinite,
-          let firstDay = calendar.date(byAdding: .day, value: 1 - wakeDays, to: calendar.startOfDay(for: now))
-    else {
+    guard now.timeIntervalSinceReferenceDate.isFinite else {
       throw AppleHealthError.queryFailed
     }
     // Across windows a slower query could otherwise overwrite a more recent correction for the same wake day.
     let previous = pendingRefresh
-    let refresh = Task {
+    let refresh = Task<SleepSession?, any Error> {
       // Each caller receives its own result, including any error.
       _ = await previous?.result
       try Task.checkCancellation()
+      if scope == .history {
+        guard let history = HealthHistory.interval(through: now, calendar: calendar) else {
+          throw AppleHealthError.queryFailed
+        }
+        let previousCursor = try await store.cursor()
+        let changes = try await appleHealth.sleepChanges(in: history, calendar: calendar, since: previousCursor)
+        if !changes.batches.isEmpty || changes.cursor != previousCursor {
+          try await store.apply(changes, timeZone: calendar.timeZone)
+        }
+        try Task.checkCancellation()
+        await scheduleBackfill(before: history.start, calendar: calendar)
+        return nil
+      }
+      let firstDay = calendar.startOfDay(for: now)
       let sessions = try await appleHealth.sleepSessions(wakingSince: firstDay, now: now, calendar: calendar)
       try Task.checkCancellation()
       try await store.replace(
@@ -52,7 +74,7 @@ private extension SleepSummaryRepository {
         through: now,
         timeZone: calendar.timeZone
       )
-      return sessions
+      return sessions.first
     }
     pendingRefresh = refresh
     defer {

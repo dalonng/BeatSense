@@ -18,7 +18,11 @@ public enum AppTarget {
         "CFBundleLocalizations": .array(AppSettings.localizations.map { .string($0) }),
         "NSHealthShareUsageDescription": .string(healthShareUsageDescription),
         "OpenObserveClientToken": .string(Environment.openobserveClientToken.getString(default: "")),
-        "UILaunchScreen": .dictionary([:]),
+        "UILaunchScreen": .dictionary([
+          "UIColorName": .string("LaunchBackground"),
+          "UIImageName": .string("LaunchMark"),
+          "UIImageRespectsSafeAreaInsets": .boolean(false),
+        ]),
       ]),
       sources: ["BeatSense/Sources/**"],
       resources: ["BeatSense/Resources/**"],

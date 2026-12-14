@@ -24,13 +24,13 @@ extension HealthKitDataSource {
         return Self.emptyWindow
       }
       let visible = DateInterval(start: start, end: window.end)
+      // An empty scope only needs a visibility probe, even on launches without a saved anchor.
+      var probe = Self.measurementQuery(for: metric, in: visible)
+      probe.limit = 1
+      guard try await !probe.result(for: store).isEmpty else {
+        return Self.emptyWindow
+      }
       if let anchor = MeasurementAnchor.resume(cursor, in: window, earliest: earliest) {
-        // A delta with no changes cannot distinguish unchanged history from loss of read access.
-        var probe = Self.measurementQuery(for: metric, in: visible)
-        probe.limit = 1
-        guard try await !probe.result(for: store).isEmpty else {
-          return Self.emptyWindow
-        }
         do {
           return try await anchoredChanges(for: metric, in: window, visible: visible, after: anchor, store: store)
         } catch let error as HKError where error.code == .errorInvalidArgument {
@@ -53,17 +53,13 @@ extension HealthKitDataSource {
     after previous: MeasurementAnchor?, store: HKHealthStore
   ) async throws -> HealthMeasurementChanges {
     let start = previous?.start ?? visible.start
-    let predicate = HKQuery.predicateForSamples(withStart: start, end: nil)
-    let type = HealthKitTypes.quantityType(for: metric)
     let limit = 512
-    var query = HKAnchoredObjectQueryDescriptor<HKQuantitySample>(
-      predicates: [.quantitySample(type: type, predicate: predicate)], anchor: previous?.value, limit: limit
-    )
-
+    var query = Self.anchoredQuery(for: metric, start: start, anchor: previous?.value, limit: limit)
     var replaced: Set<UUID> = []
     var entries: [UUID: [HealthMeasurement]] = [:]
     var next = previous
     var hasFutureEntries = false
+    var hasMore = false
     while true {
       try Task.checkCancellation()
       guard let page = try await Self.page(for: query, store: store) else {
@@ -93,15 +89,28 @@ extension HealthKitDataSource {
       guard count >= limit else {
         break
       }
+      // Once a future parent is encountered we cannot persist a later anchor. Finish that tail
+      // in memory and replay it on the next refresh, as advancing would skip future entries.
+      if !hasFutureEntries {
+        hasMore = true
+        break
+      }
       query.anchor = page.newAnchor
     }
     try Task.checkCancellation()
-    if previous == nil, entries.isEmpty {
-      return Self.emptyWindow
-    }
     return try HealthMeasurementChanges(
       scope: previous == nil ? .fullWindow : .incremental(replacedParents: replaced),
-      measurements: entries.values.flatMap(\.self), cursor: next?.cursor(in: window)
+      measurements: entries.values.flatMap(\.self), cursor: next?.cursor(in: window), hasMore: hasMore
+    )
+  }
+
+  private static func anchoredQuery(
+    for metric: TodayHealthMetric, start: Date, anchor: HKQueryAnchor?, limit: Int
+  ) -> HKAnchoredObjectQueryDescriptor<HKQuantitySample> {
+    let predicate = HKQuery.predicateForSamples(withStart: start, end: nil)
+    let type = HealthKitTypes.quantityType(for: metric)
+    return HKAnchoredObjectQueryDescriptor(
+      predicates: [.quantitySample(type: type, predicate: predicate)], anchor: anchor, limit: limit
     )
   }
 

@@ -1,0 +1,127 @@
+@testable import AAMStorages
+import AANModels
+import CryptoKit
+import Foundation
+import Testing
+
+struct TodaySnapshotStoreTests {
+  private let directory = TemporaryStoreDirectory()
+  private let name = "test.today." + UUID().uuidString
+
+  private var store: TodaySnapshotStore {
+    TodaySnapshotStore(name: name, directory: directory.url)
+  }
+
+  private var keyURL: URL {
+    directory.url.appending(path: name + ".key")
+  }
+
+  private var preview: TodayHealthSnapshot {
+    TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: nil)
+  }
+
+  private let now = Date(timeIntervalSince1970: 1_800_000_000)
+  private var calendar: Calendar {
+    var result = Calendar(identifier: .gregorian)
+    result.timeZone = .gmt
+    return result
+  }
+
+  @Test func `one sealed binary plist restores every card without a database`() async throws {
+    defer { UserDefaults.standard.removeObject(forKey: name) }
+    #expect(try await store.read(now: now, calendar: calendar) == nil)
+    let date = now.addingTimeInterval(-60)
+    let summary = SleepSummary(
+      startDate: date.addingTimeInterval(-3600), endDate: date, stageDurations: [
+        .awake: 30,
+        .core: 1800,
+        .asleep: 0,
+        .rem: 600,
+        .deep: 900,
+      ]
+    )
+    let readings: [TodayHealthMetric: TodayHealthReading] = [
+      .heartRate: .heartRate(.init(
+        latest: .init(beatsPerMinute: 80, date: date), averageBPM: 80, minimumBPM: 80, maximumBPM: 80,
+        buckets: [.init(lowerBoundBPM: 80, upperBoundBPM: 100, count: 1)]
+      )),
+      .bloodOxygen: .bloodOxygen(.init(saturation: 0.97, date: date)),
+      .respiratoryRate: .respiratoryRate(.init(breathsPerMinute: 14, date: date)),
+      .heartRateVariability: .heartRateVariability(
+        .init(sdnnMilliseconds: 27, date: date),
+        assessment: .init(todayValue: 22, status: .compared(difference: -5, position: .belowRange))
+      ),
+      .restingHeartRate: .restingHeartRate(nil, assessment: .init(todayValue: nil, status: .building)),
+    ]
+    let snapshot = TodayHealthSnapshot(readings: readings, sleep: summary)
+    try await store.replace(snapshot, asOf: now, timeZone: .gmt)
+    let data = try #require(UserDefaults.standard.data(forKey: name))
+    let key = try SymmetricKey(data: Data(contentsOf: keyURL))
+    let plaintext = try AES.GCM.open(AES.GCM.SealedBox(combined: data), using: key)
+    #expect(plaintext.starts(with: "bplist00".utf8))
+    let reopened = TodaySnapshotStore(name: name, directory: directory.url)
+    #expect(try await reopened.read(now: now, calendar: calendar) == snapshot)
+  }
+
+  @Test func `failed readings replace older cards and clearing revokes the key`() async throws {
+    defer { UserDefaults.standard.removeObject(forKey: name) }
+    let summary = SleepSummary(
+      startDate: now.addingTimeInterval(-3600), endDate: now, stageDurations: [.deep: 3600]
+    )
+    let sleepOnly = TodayHealthSnapshot(readings: [:], sleep: summary)
+    try await store.replace(sleepOnly, asOf: now, timeZone: .gmt)
+    #expect(try await store.read(now: now, calendar: calendar) == sleepOnly)
+    let partial = TodayHealthSnapshot(readings: [.heartRate: .empty, .bloodOxygen: .failed], sleep: nil)
+    try await store.replace(partial, asOf: now, timeZone: .gmt)
+    #expect(try await store.read(now: now, calendar: calendar) == preview)
+    try await store.replace(.init(readings: [:], sleep: nil), asOf: now, timeZone: .gmt)
+    #expect(UserDefaults.standard.data(forKey: name) == nil)
+    #expect(!FileManager.default.fileExists(atPath: keyURL.path))
+    #expect(try await store.read(now: now, calendar: calendar) == nil)
+  }
+
+  @Test func `a preview expires across midnight clock rollback zone changes and the seven day limit`() async throws {
+    defer { UserDefaults.standard.removeObject(forKey: name) }
+    let old = try #require(calendar.date(byAdding: .day, value: -7, to: now))
+    let snapshot = TodayHealthSnapshot(
+      readings: [.respiratoryRate: .respiratoryRate(.init(breathsPerMinute: 15, date: old))], sleep: nil
+    )
+    try await store.replace(snapshot, asOf: now, timeZone: .gmt)
+    #expect(try await store.read(now: now, calendar: calendar) != nil)
+    #expect(try await store.read(now: now.addingTimeInterval(1), calendar: calendar) == nil)
+    try await store.replace(preview, asOf: now, timeZone: .gmt)
+    var other = calendar
+    other.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
+    #expect(try await store.read(now: now, calendar: other) == nil)
+    #expect(try await store.read(now: now.addingTimeInterval(-1), calendar: calendar) == nil)
+    let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: now))
+    #expect(try await store.read(now: tomorrow, calendar: calendar) == nil)
+  }
+
+  @Test func `tampering and a purged key do not expose or poison a preview`() async throws {
+    defer { UserDefaults.standard.removeObject(forKey: name) }
+    try await store.replace(preview, asOf: now, timeZone: .gmt)
+    var data = try #require(UserDefaults.standard.data(forKey: name))
+    data[0] ^= 1
+    UserDefaults.standard.set(data, forKey: name)
+    await #expect(throws: CryptoKitError.self) { try await store.read(now: now, calendar: calendar) }
+    #expect(UserDefaults.standard.data(forKey: name) == nil)
+    try await store.replace(preview, asOf: now, timeZone: .gmt)
+    try FileManager.default.removeItem(at: keyURL)
+    #expect(try await store.read(now: now, calendar: calendar) == nil)
+    try await store.replace(preview, asOf: now, timeZone: .gmt)
+    #expect(try await store.read(now: now, calendar: calendar) == preview)
+  }
+
+  @Test func `equal cards keep the same ciphertext until the day changes`() async throws {
+    defer { UserDefaults.standard.removeObject(forKey: name) }
+    try await store.replace(preview, asOf: now, timeZone: .gmt)
+    let initial = try #require(UserDefaults.standard.data(forKey: name))
+    try await store.replace(preview, asOf: now.addingTimeInterval(60), timeZone: .gmt)
+    #expect(UserDefaults.standard.data(forKey: name) == initial)
+    let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: now))
+    try await store.replace(preview, asOf: tomorrow, timeZone: .gmt)
+    #expect(UserDefaults.standard.data(forKey: name) != initial)
+    #expect(try await store.read(now: tomorrow, calendar: calendar) == preview)
+  }
+}

@@ -2,6 +2,7 @@ import AANModels
 import Foundation
 import HealthKit
 import OSLog
+import Synchronization
 
 actor HealthKitDataSource {
   private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "BeatSense", category: "AppleHealth")
@@ -49,10 +50,17 @@ actor HealthKitDataSource {
     }
   }
 
-  func observeSampleChanges(_ consume: @Sendable (AsyncStream<Void>) async -> Void) async throws {
+  func observeSampleChanges(_ consume: @Sendable (Set<HealthChange>) async -> Void) async throws {
     let store = try availableSession().store
     let (changes, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
-    let queries = AppleHealthReadScope.all.readTypes.map { type in
+    // Coalesce bursts before waking the consumer. A single buffered event must not evict another type.
+    let pending = Mutex<Set<HealthChange>>([])
+    var types = TodayHealthMetric.allCases.map { (
+      HealthKitTypes.quantityType(for: $0) as HKSampleType,
+      HealthChange.measurement($0)
+    ) }
+    types.append((HealthKitTypes.sleepAnalysis, .sleep))
+    let queries = types.map { type, change in
       HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
         defer { completion() }
         if let error {
@@ -60,6 +68,7 @@ actor HealthKitDataSource {
           Self.logger.error("Apple Health observer failed, code \(code, privacy: .public).")
           return
         }
+        pending.withLock { _ = $0.insert(change) }
         continuation.yield()
       }
     }
@@ -69,7 +78,18 @@ actor HealthKitDataSource {
       continuation.finish()
       queries.forEach(store.stop)
     }
-    await consume(changes)
+    for await _ in changes {
+      guard !Task.isCancelled else {
+        return
+      }
+      let batch = pending.withLock { values in
+        defer { values.removeAll() }
+        return values
+      }
+      if !batch.isEmpty {
+        await consume(batch)
+      }
+    }
   }
 
   func availableSession() throws -> Session {

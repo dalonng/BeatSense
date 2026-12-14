@@ -24,18 +24,65 @@ public actor HealthMeasurementRepository {
   ) async throws {
     try Task.checkCancellation()
     guard interval.start.timeIntervalSinceReferenceDate.isFinite,
-          interval.end.timeIntervalSinceReferenceDate.isFinite, interval.duration.isFinite, interval.duration > 0
+          interval.end.timeIntervalSinceReferenceDate.isFinite, interval.duration.isFinite, interval.duration > 0,
+          let history = HealthHistory.interval(through: interval.end, calendar: calendar),
+          interval.start >= history.start
     else {
       throw AppleHealthError.queryFailed
     }
     await acquire(metric)
     defer { release(metric) }
     try Task.checkCancellation()
-    let cursor = try await store.cursor(for: metric)
-    let changes = try await appleHealth.measurementChanges(for: metric, in: interval, since: cursor)
-    try Task.checkCancellation()
-    try await store.apply(changes, for: metric, in: interval, timeZone: calendar.timeZone, project: project)
+    var cursor = try await store.resumeCursor(for: metric)
+    // The 90-day history and 30-day projection have different lifetimes. A V4/V5 30-day
+    // cursor cannot cover the earlier start, so HealthKit rebuilds that metric once.
+    var started = false
+    while true {
+      try Task.checkCancellation()
+      let changes = try await appleHealth.measurementChanges(for: metric, in: history, since: cursor)
+      try Task.checkCancellation()
+      if changes.hasMore {
+        guard let next = changes.cursor, next.anchor != cursor?.anchor else {
+          throw AppleHealthError.queryFailed
+        }
+        // A rejected anchor may restart once per refresh, never indefinitely in the paging loop.
+        if case .fullWindow = changes.scope, started {
+          throw AppleHealthError.queryFailed
+        }
+        cursor = next
+        started = true
+      }
+      try await store.apply(
+        changes,
+        for: metric,
+        in: history,
+        timeZone: calendar.timeZone,
+        projectingFrom: interval.start,
+        project: project
+      )
+      if !changes.hasMore {
+        break
+      }
+    }
     verified[metric] = (interval, calendar.timeZone)
+    await scheduleBackfill(for: metric, before: history.start, timeZone: calendar.timeZone)
+  }
+
+  private func scheduleBackfill(for metric: TodayHealthMetric, before cutoff: Date, timeZone: TimeZone) async {
+    await HealthHistoryBackfill.shared.schedule(.init(type: .measurement(metric)) { [appleHealth, store] allowRestart in
+      let previous = try await store.cursor(for: metric, scope: .older)
+      guard let page = try await appleHealth.olderMeasurements(
+        for: metric,
+        before: cutoff,
+        since: previous,
+        allowRestart: allowRestart
+      ) else {
+        return false
+      }
+      try Task.checkCancellation()
+      try await store.applyOlderPage(page, for: metric, before: cutoff, timeZone: timeZone)
+      return page.hasMore
+    })
   }
 
   /// The chart reads the persisted projection only after this session has checked its visibility.

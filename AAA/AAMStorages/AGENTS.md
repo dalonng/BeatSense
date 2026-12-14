@@ -6,10 +6,10 @@
 
 - [Sleep](Sources/Sleep/) 的公开入口是 `SleepSummaryStore`。[Measurements](Sources/Measurements/) 的公开入口是 `HealthMeasurementStore`。各自维护 Queries、Validation 和 Reconciliation，错误由所属 Store 定义。新增独立领域时，在对应目录提供具体的 Store，仓库只依赖它使用的 Store。
 - [Baselines](Sources/Measurements/Baselines/) 负责个人基线校验、读取和替换。基线随测量窗口一起提交，不能由外部单独写入。
-- [Trends](Sources/Measurements/Trends/) 管理每日趋势，[Sync](Sources/Measurements/Sync/) 管理每项指标的同步游标。`HealthMeasurementStore.apply(_:for:in:timeZone:project:)` 一次提交测量、日值、基线和游标。空增量保留历史，完整空窗口清除对应数据。通过 `trend(for:)` 在一次读取中取得日值和基线。
+- [Trends](Sources/Measurements/Trends/) 管理每日趋势，[Sync](Sources/Measurements/Sync/) 管理每项指标的同步游标。`HealthMeasurementStore.apply(_:for:in:timeZone:projectingFrom:project:)` 暂存未完成的页和锚点，最后一次提交测量、日值、基线和游标。空增量保留历史，完整空窗口清除对应数据。通过 `trend(for:)` 在一次读取中取得日值和基线。
 - [Persistence/Database](Sources/Persistence/Database/) 只处理共享数据库的生命周期和事务。内部 `HealthDataStore` 延迟打开数据库，`HealthDatabase` 在同一个 ModelActor 上执行同步读取和提交，发生错误时回滚。领域查询和写入不要挂到这两个类型的扩展上。SwiftData 模型与上下文留在事务内。
 - [Persistence/Container](Sources/Persistence/Container/) 设置完整文件保护、排除备份并关闭 CloudKit。保持已发布的存储路径。
-- [VersionedSchema](Sources/VersionedSchema/) 按 V1、V2、V3、V4 分目录维护版本模型，[Migrations](Sources/VersionedSchema/Migrations/) 管理版本顺序和迁移阶段。更新 schema 时保留已发布版本，并测试从现有文件升级。
+- [VersionedSchema](Sources/VersionedSchema/) 按 V1 至 V6 分目录维护版本模型，[Migrations](Sources/VersionedSchema/Migrations/) 管理版本顺序和迁移阶段。更新 schema 时保留已发布版本，并测试从现有文件升级。
 
 ## 数据与验证
 

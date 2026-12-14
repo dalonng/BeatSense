@@ -16,13 +16,21 @@ struct TodayHealthMetricCard: View {
           Divider()
             .padding(.horizontal, AppPadding.regular)
         }
+        let measurement = model.measurement(for: metric)
         NavigationLink(value: TodayDestination.metric(metric)) {
-          TodayHealthMetricRow(metric: metric, model: model, today: today)
-            .padding(AppPadding.regular)
+          TodayHealthMetricRow(metric: metric, measurement: measurement, today: today)
+            .padding([.horizontal, .top], AppPadding.regular)
+            .padding(.bottom, measurement.isBuildingBaseline ? 0 : AppPadding.regular)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        // Keep the info action separate from the row's navigation and combined VoiceOver label.
+        if measurement.isBuildingBaseline {
+          BaselineInfoButton(metric: metric)
+            .padding(.horizontal, AppPadding.regular)
+            .padding(.bottom, AppPadding.tiny)
+        }
       }
     }
     .fontDesign(.rounded)
@@ -31,13 +39,21 @@ struct TodayHealthMetricCard: View {
   }
 }
 
+private extension TodayViewModel.MeasurementState {
+  var isBuildingBaseline: Bool {
+    if case .baselineSample(_, _, _, .building) = self {
+      return true
+    }
+    return false
+  }
+}
+
 private struct TodayHealthMetricRow: View {
   let metric: TodayHealthMetric
-  let model: TodayViewModel
+  let measurement: TodayViewModel.MeasurementState
   let today: DateInterval?
 
   var body: some View {
-    let measurement = model.measurement(for: metric)
     TodayMetricRow(
       title: metric.localizedTitle,
       systemImage: metric.titleSystemImage,
@@ -92,7 +108,14 @@ private struct TodayBaselineStatusView: View {
   let status: TodayBaselineAssessment.Status
 
   var body: some View {
-    if case let .compared(difference, _) = status {
+    switch status {
+    case .building:
+      EmptyView()
+    case .noCurrentReading:
+      Text(metric == .heartRateVariability ? .todayBaselineNoComparableReading : .todayBaselineNoCurrentReading)
+        .font(.footnote.weight(.medium))
+        .foregroundStyle(AppColors.secondaryText)
+    case let .compared(difference, position):
       let number = (abs(difference) <= 0.05 ? 0 : difference).formatted(
         .number.precision(.fractionLength(0 ... 1)).sign(strategy: .always(includingZero: false)).locale(locale)
       )
@@ -100,27 +123,17 @@ private struct TodayBaselineStatusView: View {
         .todayBaselineHeartRateDifference(number) : .todayBaselineHeartRateVariabilityDifference(number))
         .font(.footnote.monospacedDigit())
         .foregroundStyle(AppColors.secondaryText)
-    }
-    Text(label)
-      .font(.footnote.weight(.medium))
-      .foregroundStyle(statusColor)
-  }
-
-  private var label: LocalizedStringResource {
-    switch status {
-    case .building: .todayBaselineBuilding
-    case .noCurrentReading:
-      metric == .heartRateVariability ? .todayBaselineNoComparableReading : .todayBaselineNoCurrentReading
-    case .compared(_, .belowRange): .todayBaselineBelowRange
-    case .compared(_, .withinRange): .todayBaselineWithinRange
-    case .compared(_, .aboveRange): .todayBaselineAboveRange
+      Text(label(for: position))
+        .font(.footnote.weight(.medium))
+        .foregroundStyle(AppColors.primaryText)
     }
   }
 
-  private var statusColor: Color {
-    switch status {
-    case .building, .noCurrentReading: AppColors.secondaryText
-    case .compared: AppColors.primaryText
+  private func label(for position: TodayBaselineAssessment.Position) -> LocalizedStringResource {
+    switch position {
+    case .belowRange: .todayBaselineBelowRange
+    case .withinRange: .todayBaselineWithinRange
+    case .aboveRange: .todayBaselineAboveRange
     }
   }
 }

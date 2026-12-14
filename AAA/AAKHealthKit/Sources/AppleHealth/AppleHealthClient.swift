@@ -37,8 +37,15 @@ public extension AppleHealthClient {
   }
 
   /// Observes sample changes for the lifetime of `consume`. Cancellation stops observation.
-  func observeSampleChanges(_ consume: @Sendable (AsyncStream<Void>) async -> Void) async throws {
+  func observeSampleChanges(_ consume: @Sendable (Set<HealthChange>) async -> Void) async throws {
     try await source.observeSampleChanges(consume)
+  }
+
+  /// Initial wake-day summaries and subsequent corrections share an independent sleep anchor.
+  func sleepChanges(
+    in history: DateInterval, calendar: Calendar, since cursor: SleepHistoryCursor?
+  ) async throws -> SleepHistoryChanges {
+    try await source.sleepChanges(in: history, calendar: calendar, since: cursor)
   }
 
   /// Returns visible sleep and wake intervals with their original endpoints.
@@ -70,10 +77,23 @@ public extension AppleHealthClient {
     try await source.measurements(for: metric, in: interval)
   }
 
-  /// Returns a full window for the first import, then additions and deleted parent identities.
+  /// Read one page. Persist the returned cursor before requesting the next page.
   func measurementChanges(
     for metric: TodayHealthMetric, in interval: DateInterval, since cursor: HealthMeasurementCursor?
   ) async throws -> HealthMeasurementChanges {
     try await source.measurementChanges(for: metric, in: interval, since: cursor)
+  }
+
+  /// Read a bounded page outside the foreground projection, using a separate anchor per type.
+  func olderMeasurements(
+    for metric: TodayHealthMetric, before cutoff: Date, since cursor: HealthMeasurementCursor?, allowRestart: Bool
+  ) async throws -> HealthMeasurementChanges? {
+    try await source.olderMeasurements(for: metric, before: cutoff, since: cursor, allowRestart: allowRestart)
+  }
+
+  func olderSleep(
+    before cutoff: Date, calendar: Calendar, since cursor: SleepHistoryCursor?, allowRestart: Bool
+  ) async throws -> (changes: SleepHistoryChanges, hasMore: Bool)? {
+    try await source.olderSleep(before: cutoff, calendar: calendar, since: cursor, allowRestart: allowRestart)
   }
 }
