@@ -1,6 +1,6 @@
 # AAMStorages
 
-通用约定见[仓库根 AGENTS.md](../../AGENTS.md)。[HealthDataStore](Sources/HealthDataStore.swift) 是本地存储入口。[Sleep](Sources/Sleep/) 维护睡眠摘要读写，[HeartRate](Sources/HeartRate/) 维护心率与 HRV 读写。[Persistence](Sources/Persistence/) 负责数据库事务与文件保护，所有版本的模型和迁移计划集中在 [VersionedSchema](Sources/Persistence/VersionedSchema/)。
+通用约定见[仓库根 AGENTS.md](../../AGENTS.md)。[HealthDataStore](Sources/HealthDataStore.swift) 是本地存储入口。[Sleep](Sources/Sleep/) 维护睡眠摘要读写，[HeartRate](Sources/HeartRate/) 维护心率与 HRV 读写。[Persistence](Sources/Persistence/) 负责数据库事务与文件保护。[VersionedSchema](Sources/VersionedSchema/) 集中维护各版本的模型和迁移计划。
 
 [包测试](Tests/AAMStoragesTests/) 按 Sleep、HeartRate 和 Persistence 分组，临时数据库目录由 Support 管理。
 
