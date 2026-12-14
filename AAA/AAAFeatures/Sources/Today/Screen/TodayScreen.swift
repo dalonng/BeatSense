@@ -2,6 +2,11 @@ import AANModels
 import AAODesignSystem
 import SwiftUI
 
+enum TodayDestination: Hashable {
+  case sleep
+  case metric(TodayHealthMetric)
+}
+
 struct TodayScreen: View {
   @Environment(\.scenePhase) private var scenePhase
 
@@ -39,8 +44,13 @@ struct TodayScreen: View {
           TodayHealthRefreshButton(model: model)
         }
       }
-      .navigationDestination(for: TodayHealthMetric.self) { metric in
-        TodayMetricDetailScreen(metric: metric, model: model, day: today)
+      .navigationDestination(for: TodayDestination.self) { destination in
+        switch destination {
+        case .sleep:
+          TodaySleepDetailScreen(model: model)
+        case let .metric(metric):
+          TodayMetricDetailScreen(metric: metric, model: model, day: today)
+        }
       }
     }
     .task(id: loadID) {

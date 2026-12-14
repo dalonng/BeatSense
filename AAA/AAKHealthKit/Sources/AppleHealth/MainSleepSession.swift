@@ -2,36 +2,48 @@ import AANModels
 import Foundation
 
 enum MainSleepSession {
-  static func summaries(
+  static func sessions(
     from samples: [SleepSample],
     in interval: DateInterval,
     wakingSince firstDayStart: Date,
     calendar: Calendar
-  ) -> [SleepSummary] {
-    var sessions: [Session] = []
-    var active: [SleepSample.State: Int] = [:]
-    var previous = interval.start
+  ) -> [SleepSession] {
+    var results: [SleepSession] = []
+    let stages = resolvedStages(from: samples, in: interval)
+    var sessionStart: Int?
+    var lastSleep: Int?
 
-    for boundary in boundaries(for: samples, in: interval) {
-      if boundary.date > previous, let state = resolvedState(active) {
-        record(state, from: previous, to: boundary.date, in: &sessions)
+    func finishSession() {
+      // Only explicit awakenings between the first and last sleep intervals belong to the session.
+      guard let sessionStart, let lastSleep,
+            stages[sessionStart].interval.start >= interval.start, stages[lastSleep].interval.end >= firstDayStart,
+            let session = SleepSession(stages: Array(stages[sessionStart ... lastSleep]))
+      else {
+        return
       }
-      active[boundary.state, default: 0] += boundary.change
-      previous = boundary.date
-    }
-
-    var results: [SleepSummary] = []
-    for session in sessions where session.startDate >= interval.start && session.endDate >= firstDayStart {
-      let summary = session.summary
-      if let last = results.indices.last, calendar.isDate(results[last].endDate, inSameDayAs: summary.endDate) {
+      if let last = results.indices.last,
+         calendar.isDate(results[last].summary.endDate, inSameDayAs: session.summary.endDate)
+      {
         // Sessions are chronological, so replacing on a tie selects the later wake time.
-        if summary.asleepDuration >= results[last].asleepDuration {
-          results[last] = summary
+        if session.summary.asleepDuration >= results[last].summary.asleepDuration {
+          results[last] = session
         }
       } else {
-        results.append(summary)
+        results.append(session)
       }
     }
+
+    for index in stages.indices where stages[index].state != .awake {
+      if let lastSleep, stages[index].interval.start.timeIntervalSince(stages[lastSleep].interval.end) > maximumGap {
+        finishSession()
+        sessionStart = nil
+      }
+      if sessionStart == nil {
+        sessionStart = index
+      }
+      lastSleep = index
+    }
+    finishSession()
     return results
   }
 }
@@ -43,41 +55,27 @@ private extension MainSleepSession {
     let change: Int
   }
 
-  struct Session {
-    let startDate: Date
-    var endDate: Date
-    var durations: [SleepSample.State: TimeInterval] = [:]
-    var pendingAwake: TimeInterval = 0
-
-    var summary: SleepSummary {
-      SleepSummary(startDate: startDate, endDate: endDate, stageDurations: durations)
-    }
-  }
-
   /// HealthKit supplies stages without a session ID. Keep short awakenings in the same session.
   static let maximumGap: TimeInterval = 90 * 60
 
-  static func record(_ state: SleepSample.State, from start: Date, to end: Date, in sessions: inout [Session]) {
-    let duration = end.timeIntervalSince(start)
-    let last = sessions.indices.last
-    if state == .awake {
-      // Count this only if another sleep span later places it inside the same session.
-      if let last {
-        sessions[last].pendingAwake += duration
+  static func resolvedStages(from samples: [SleepSample], in interval: DateInterval) -> [SleepSample] {
+    var stages: [SleepSample] = []
+    var active: [SleepSample.State: Int] = [:]
+    var previous = interval.start
+    for boundary in boundaries(for: samples, in: interval) {
+      if boundary.date > previous, let state = resolvedState(active) {
+        var start = previous
+        // Duplicate sources can add boundaries without changing the stage. Preserve any real gaps.
+        if let last = stages.last, last.state == state, last.interval.end == previous {
+          start = last.interval.start
+          stages.removeLast()
+        }
+        stages.append(SleepSample(interval: DateInterval(start: start, end: boundary.date), state: state))
       }
-      return
+      active[boundary.state, default: 0] += boundary.change
+      previous = boundary.date
     }
-    guard let last, start.timeIntervalSince(sessions[last].endDate) <= maximumGap else {
-      sessions.append(Session(startDate: start, endDate: end, durations: [state: duration]))
-      return
-    }
-    let awake = sessions[last].pendingAwake
-    if awake > 0 {
-      sessions[last].durations[.awake, default: 0] += awake
-      sessions[last].pendingAwake = 0
-    }
-    sessions[last].durations[state, default: 0] += duration
-    sessions[last].endDate = end
+    return stages
   }
 
   static func boundaries(for samples: [SleepSample], in interval: DateInterval) -> [Boundary] {

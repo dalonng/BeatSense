@@ -47,6 +47,29 @@ struct TodayViewModelTests {
     #expect(model.measurement(for: .bloodOxygen) == .sample(value: 0.97, date: date))
   }
 
+  @Test func `a stage correction updates the chart even when the sleep summary is unchanged`() throws {
+    let model = makeModel()
+    model.apply(.readingMeasurements)
+    let first = DateInterval(start: Date(timeIntervalSinceReferenceDate: 0), duration: 3600)
+    let second = DateInterval(start: first.end, duration: 3600)
+    let night = try #require(SleepSession(stages: [
+      SleepSample(interval: first, state: .deep), SleepSample(interval: second, state: .core),
+    ]))
+    let corrected = try #require(SleepSession(stages: [
+      SleepSample(interval: first, state: .core), SleepSample(interval: second, state: .deep),
+    ]))
+    #expect(night.summary == corrected.summary)
+    model.apply(.sleep(night))
+    #expect(model.sleepState == .session(night))
+    model.apply(.sleep(corrected))
+    #expect(model.sleepState == .session(corrected))
+    model.hideReadings()
+    #expect(model.sleepState == .loading)
+    model.apply(.sleep(corrected))
+    model.apply(.sleep(nil))
+    #expect(model.sleepState == .empty)
+  }
+
   @Test func `revalidation refreshes charts even when a card value is unchanged`() {
     let model = makeModel()
     let reading = RefreshTodayHealth.Update.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.97, date: .now)))

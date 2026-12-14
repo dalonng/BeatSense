@@ -8,14 +8,14 @@ public actor SleepSummaryRepository {
   private static let historyDays = 30
   @Dependency(\.appleHealthClient) private var appleHealth
   private let healthDataStore: HealthDataStore
-  private var pendingRefresh: Task<[SleepSummary], any Error>?
+  private var pendingRefresh: Task<[SleepSession], any Error>?
 
   public init(healthDataStore: HealthDataStore = HealthDataStore()) {
     self.healthDataStore = healthDataStore
   }
 
-  /// Reads and saves the main sleep ending on the local day containing `now`.
-  public func today(now: Date = .now, calendar: Calendar = .current) async throws -> SleepSummary? {
+  /// Returns the main sleep ending today, saving only its summary.
+  public func today(now: Date = .now, calendar: Calendar = .current) async throws -> SleepSession? {
     try await readAndSave(wakeDays: 1, now: now, calendar: calendar).first
   }
 
@@ -26,12 +26,12 @@ public actor SleepSummaryRepository {
 
   /// Reads and saves the last 30 local wake dates, returning visible summaries oldest first.
   public func last30Days(now: Date = .now, calendar: Calendar = .current) async throws -> [SleepSummary] {
-    try await readAndSave(wakeDays: Self.historyDays, now: now, calendar: calendar)
+    try await readAndSave(wakeDays: Self.historyDays, now: now, calendar: calendar).map(\.summary)
   }
 }
 
 private extension SleepSummaryRepository {
-  func readAndSave(wakeDays: Int, now: Date, calendar: Calendar) async throws -> [SleepSummary] {
+  func readAndSave(wakeDays: Int, now: Date, calendar: Calendar) async throws -> [SleepSession] {
     try Task.checkCancellation()
     guard now.timeIntervalSinceReferenceDate.isFinite,
           let firstDay = calendar.date(byAdding: .day, value: 1 - wakeDays, to: calendar.startOfDay(for: now))
@@ -44,10 +44,15 @@ private extension SleepSummaryRepository {
       // Each caller receives its own result, including any error.
       _ = await previous?.result
       try Task.checkCancellation()
-      let summaries = try await appleHealth.sleepSummaries(wakingSince: firstDay, now: now, calendar: calendar)
+      let sessions = try await appleHealth.sleepSessions(wakingSince: firstDay, now: now, calendar: calendar)
       try Task.checkCancellation()
-      try await healthDataStore.replaceSummaries(summaries, from: firstDay, through: now, timeZone: calendar.timeZone)
-      return summaries
+      try await healthDataStore.replaceSummaries(
+        sessions.map(\.summary),
+        from: firstDay,
+        through: now,
+        timeZone: calendar.timeZone
+      )
+      return sessions
     }
     pendingRefresh = refresh
     defer {

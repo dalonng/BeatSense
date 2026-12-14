@@ -13,8 +13,8 @@ public struct ReadTodaySleep: Sendable {
 
   public init() {}
 
-  /// Returns the saved summary for today's main sleep, or nil when no main sleep is visible.
-  public func callAsFunction(requestAuthorization: Bool = false) async throws -> SleepSummary? {
+  /// Returns today's main sleep after saving its summary, or nil when no main sleep is visible.
+  public func callAsFunction(requestAuthorization: Bool = false) async throws -> SleepSession? {
     if requestAuthorization {
       try await appleHealth.requestReadAuthorization(for: .sleep)
     }

@@ -16,7 +16,7 @@ struct TodayHealthMetricCard: View {
           Divider()
             .padding(.horizontal, AppPadding.regular)
         }
-        NavigationLink(value: metric) {
+        NavigationLink(value: TodayDestination.metric(metric)) {
           TodayHealthMetricRow(metric: metric, model: model, today: today)
             .padding(AppPadding.regular)
             .frame(maxWidth: .infinity, alignment: .leading)

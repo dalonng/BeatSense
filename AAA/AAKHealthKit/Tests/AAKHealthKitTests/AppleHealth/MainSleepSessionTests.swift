@@ -48,6 +48,37 @@ struct MainSleepSessionTests {
     }
   }
 
+  @Test func `a resolved session cannot contain overlaps or begin or end awake`() {
+    #expect(SleepSession(stages: []) == nil)
+    #expect(SleepSession(stages: [sample(0, 20), sample(10, 30, .deep)]) == nil)
+    #expect(SleepSession(stages: [sample(0, 10, .awake), sample(10, 30)]) == nil)
+    #expect(SleepSession(stages: [sample(0, 10), sample(10, 30, .awake)]) == nil)
+  }
+
+  @Test func `the chart shows only the selected night and never bridges a gap`() throws {
+    let samples = [
+      sample(-90, -70, .awake), sample(-60, 100), sample(-60, 10, .core), sample(-50, 0, .core),
+      sample(0, 30, .rem), sample(15, 20, .awake), sample(80, 100, .deep), sample(110, 140, .deep),
+      sample(140, 155, .awake), sample(300, 330, .core),
+    ]
+    let expected = [
+      sample(-60, 0, .core), sample(0, 10), sample(10, 15, .rem), sample(15, 20, .awake),
+      sample(20, 30, .rem), sample(30, 80), sample(80, 100, .deep), sample(110, 140, .deep),
+    ]
+    for order in [samples, Array(samples.reversed())] {
+      let night = try #require(session(order))
+      #expect(night.stages == expected)
+      #expect(night.summary.asleepDuration == 185 * 60)
+      #expect(night.summary.stageDurations[.awake] == 300.0)
+    }
+  }
+
+  @Test func `unspecified sleep remains unclassified and includes only measured intervals`() throws {
+    let night = try #require(session([sample(-100, 10), sample(5, 20), sample(30, 50)]))
+    #expect(night.stages == [sample(-100, 20), sample(30, 50)])
+    #expect(night.summary.stageDurations == [.asleep: 140 * 60])
+  }
+
   @Test func `reports only observed awakenings inside the selected session`() throws {
     let result = try #require(summary([
       sample(25, 35, .awake), sample(30, 60, .deep), sample(55, 80, .awake),
@@ -79,10 +110,10 @@ struct MainSleepSessionTests {
       sample(29 * day - 90, 29 * day + 60, .core),
       sample(29 * day + 680, 29 * day + 730), sample(30 * day, 30 * day + 120),
     ]
-    let results = MainSleepSession.summaries(
+    let results = MainSleepSession.sessions(
       from: samples.reversed(), in: interval, wakingSince: midnight, calendar: calendar
     )
-    #expect(results == [
+    #expect(results.map(\.summary) == [
       SleepSummary(startDate: date(-300), endDate: midnight, stageDurations: [.deep: 300 * 60]),
       SleepSummary(startDate: date(day + 600), endDate: date(day + 660), stageDurations: [.rem: 60 * 60]),
       SleepSummary(startDate: date(29 * day - 90), endDate: date(29 * day + 60), stageDurations: [.core: 150 * 60]),
@@ -99,12 +130,12 @@ struct MainSleepSessionTests {
       start: Date("2026-11-01T06:30:00Z", strategy: .iso8601), // 23:30 PDT
       end: Date("2026-11-01T15:30:00Z", strategy: .iso8601) // 07:30 PST
     )
-    let results = MainSleepSession.summaries(
+    let results = MainSleepSession.sessions(
       from: [SleepSample(interval: nap, state: .core), SleepSample(interval: night, state: .deep)],
       in: DateInterval(start: firstDay.addingTimeInterval(-24 * 3600), end: night.end),
       wakingSince: firstDay, calendar: calendar
     )
-    #expect(results == [
+    #expect(results.map(\.summary) == [
       SleepSummary(startDate: nap.start, endDate: nap.end, stageDurations: [.core: 3600]),
       SleepSummary(startDate: night.start, endDate: night.end, stageDurations: [.deep: 9 * 3600]),
     ])
@@ -121,9 +152,13 @@ private extension MainSleepSessionTests {
   }
 
   func summary(_ samples: [SleepSample]) -> SleepSummary? {
+    session(samples)?.summary
+  }
+
+  func session(_ samples: [SleepSample]) -> SleepSession? {
     let interval = DateInterval(start: date(-1440), end: date(1080))
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt
-    return MainSleepSession.summaries(from: samples, in: interval, wakingSince: midnight, calendar: calendar).first
+    return MainSleepSession.sessions(from: samples, in: interval, wakingSince: midnight, calendar: calendar).first
   }
 }

@@ -15,7 +15,7 @@ struct AppleHealthSleepTests {
     let now = Date(timeIntervalSinceReferenceDate: 0)
     let future = now.addingTimeInterval(3 * 24 * 3600)
     await #expect(throws: AppleHealthError.queryFailed) {
-      try await AppleHealthClient().sleepSummaries(wakingSince: future, now: now, calendar: .current)
+      try await AppleHealthClient().sleepSessions(wakingSince: future, now: now, calendar: .current)
     }
   }
 
@@ -28,7 +28,7 @@ struct AppleHealthSleepTests {
           try await client.sleepSamples(in: empty)
         }
         await #expect(throws: CancellationError.self) {
-          try await client.sleepSummary()
+          try await client.sleepSessions(wakingSince: .now, now: .now, calendar: .current)
         }
       }
     }

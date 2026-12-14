@@ -11,14 +11,14 @@ public struct TodaySleepStages: View {
 
   public var body: some View {
     VStack(alignment: .leading, spacing: AppSpacing.small) {
-      stage(.awake, title: .todaySleepStageAwake, color: .orange)
+      stage(.awake)
       if let seconds = stageDurations[.asleep], seconds > 30 * 60 {
-        SleepStageRow(title: .todaySleepStageUnspecified, color: .secondary, seconds: seconds)
+        SleepStageRow(state: .asleep, seconds: seconds)
       }
       if stageDurations[.rem] != nil || stageDurations[.core] != nil || stageDurations[.deep] != nil {
-        stage(.rem, title: .todaySleepStageRem, color: .cyan)
-        stage(.core, title: .todaySleepStageCore, color: .blue)
-        stage(.deep, title: .todaySleepStageDeep, color: .indigo)
+        stage(.rem)
+        stage(.core)
+        stage(.deep)
       } else {
         Text(.todaySleepStageUnavailable)
           .foregroundStyle(AppColors.secondaryText)
@@ -27,44 +27,61 @@ public struct TodaySleepStages: View {
     .font(.subheadline)
   }
 
-  @ViewBuilder private func stage(
-    _ state: SleepSample.State,
-    title: LocalizedStringResource,
-    color: Color
-  ) -> some View {
+  @ViewBuilder private func stage(_ state: SleepSample.State) -> some View {
     if let seconds = stageDurations[state] {
-      SleepStageRow(title: title, color: color, seconds: seconds)
+      SleepStageRow(state: state, seconds: seconds)
     }
   }
 }
 
-private struct SleepStageRow: View {
-  let title: LocalizedStringResource
-  let color: Color
+extension SleepSample.State {
+  var title: LocalizedStringResource {
+    switch self {
+    case .awake: .todaySleepStageAwake
+    case .asleep: .todaySleepStageUnspecified
+    case .rem: .todaySleepStageRem
+    case .core: .todaySleepStageCore
+    case .deep: .todaySleepStageDeep
+    }
+  }
+
+  var color: Color {
+    switch self {
+    case .awake: .orange
+    case .asleep: .secondary
+    case .rem: .cyan
+    case .core: .blue
+    case .deep: .indigo
+    }
+  }
+}
+
+struct SleepStageRow: View {
+  let state: SleepSample.State
   let seconds: TimeInterval
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: AppSpacing.small) {
       Circle()
-        .fill(color)
+        .fill(state.color)
         .frame(width: 8, height: 8)
         .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
         .accessibilityHidden(true)
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .firstTextBaseline) {
-          Text(title).fixedSize()
+          Text(state.title).fixedSize()
           Spacer(minLength: AppSpacing.small)
           duration(width: .abbreviated).fixedSize()
         }
         VStack(alignment: .leading, spacing: AppSpacing.micro) {
-          Text(title)
+          Text(state.title)
           duration(width: .abbreviated)
         }
       }
     }
     .monospacedDigit()
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(title))
+    .accessibilityLabel(Text(state.title))
     .accessibilityValue(duration(width: .wide))
   }
 

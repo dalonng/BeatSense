@@ -25,7 +25,7 @@ public struct RefreshTodayHealth: Sendable {
     case failed
     case readingMeasurements
     case sleepNeedsAuthorization
-    case sleep(SleepSummary?)
+    case sleep(SleepSession?)
     case sleepFailed
     case measurement(TodayHealthMetric, Reading)
   }
@@ -134,8 +134,8 @@ public struct RefreshTodayHealth: Sendable {
   ) async {
     let update: Update
     do {
-      let summary = try await readTodaySleep(requestAuthorization: request == .connect(.sleep))
-      update = .sleep(summary)
+      let session = try await readTodaySleep(requestAuthorization: request == .connect(.sleep))
+      update = .sleep(session)
     } catch ReadTodaySleep.ReadError.needsAuthorization {
       update = .sleepNeedsAuthorization
     } catch is CancellationError where request == .connect(.sleep) {

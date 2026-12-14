@@ -20,7 +20,7 @@ final class TodayViewModel {
     case loading
     case needsConnection
     case empty
-    case summary(SleepSummary)
+    case session(SleepSession)
     case failed
   }
 
@@ -195,8 +195,8 @@ final class TodayViewModel {
       phase = .ready
     case .sleepNeedsAuthorization:
       sleepState = .needsConnection
-    case let .sleep(summary):
-      let state = summary.map(SleepState.summary) ?? .empty
+    case let .sleep(session):
+      let state = session.map(SleepState.session) ?? .empty
       if sleepState != state {
         sleepState = state
       }

@@ -3,9 +3,6 @@ import AAODesignSystem
 import SwiftUI
 
 public struct TodaySleepMetrics: View {
-  @Environment(\.locale) private var locale
-  @Environment(\.timeZone) private var timeZone
-
   private let summary: SleepSummary
 
   public init(summary: SleepSummary) {
@@ -48,11 +45,8 @@ public struct TodaySleepMetrics: View {
       format: .measurement(width: .wide, usage: .asProvided, numberFormatStyle: precision)
     ))
 
-    let clock = Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone)
-    let start = summary.startDate.formatted(clock)
-    let end = summary.endDate.formatted(clock)
     Label {
-      Text(.todaySleepTimeRange(start, end))
+      SleepTimeRange(summary: summary)
     } icon: {
       Image(systemName: "moon.zzz.fill")
         .foregroundStyle(.indigo)
@@ -61,9 +55,27 @@ public struct TodaySleepMetrics: View {
     .padding(.vertical, AppPadding.tiny)
     .background(.indigo.opacity(0.15), in: Capsule())
     .accessibilityLabel(Text(.todaySleepPeriod))
-    .accessibilityValue(Text(
-      summary.startDate ..< summary.endDate,
-      format: .interval.month(.abbreviated).day().hour().minute()
-    ))
+    .accessibilityValue(summary.spokenPeriod)
+  }
+}
+
+struct SleepTimeRange: View {
+  @Environment(\.locale) private var locale
+  @Environment(\.timeZone) private var timeZone
+
+  let summary: SleepSummary
+
+  var body: some View {
+    let clock = Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, timeZone: timeZone)
+    let start = summary.startDate.formatted(clock)
+    let end = summary.endDate.formatted(clock)
+    Text(.todaySleepTimeRange(start, end))
+      .accessibilityLabel(summary.spokenPeriod)
+  }
+}
+
+private extension SleepSummary {
+  var spokenPeriod: Text {
+    Text(startDate ..< endDate, format: .interval.month(.abbreviated).day().hour().minute())
   }
 }

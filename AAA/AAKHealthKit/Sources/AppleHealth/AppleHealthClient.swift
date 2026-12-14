@@ -46,14 +46,9 @@ public extension AppleHealthClient {
     try await source.sleepSamples(in: interval)
   }
 
-  /// Returns the main sleep ending on the local day containing `now`, or nil if none is visible.
-  func sleepSummary(now: Date = .now, calendar: Calendar = .current) async throws -> SleepSummary? {
-    try await sleepSummaries(wakingSince: now, now: now, calendar: calendar).first
-  }
-
   /// Returns one visible main sleep per local wake day, from the day containing `firstWakeDay`
   /// through `now`, in chronological order. Days without visible sleep are omitted.
-  func sleepSummaries(wakingSince firstWakeDay: Date, now: Date, calendar: Calendar) async throws -> [SleepSummary] {
+  func sleepSessions(wakingSince firstWakeDay: Date, now: Date, calendar: Calendar) async throws -> [SleepSession] {
     try Task.checkCancellation()
     guard firstWakeDay.timeIntervalSinceReferenceDate.isFinite, now.timeIntervalSinceReferenceDate.isFinite else {
       throw AppleHealthError.queryFailed
@@ -67,7 +62,7 @@ public extension AppleHealthClient {
     let interval = DateInterval(start: previousDayStart, end: now)
     let samples = try await sleepSamples(in: interval)
     try Task.checkCancellation()
-    return MainSleepSession.summaries(from: samples, in: interval, wakingSince: firstDayStart, calendar: calendar)
+    return MainSleepSession.sessions(from: samples, in: interval, wakingSince: firstDayStart, calendar: calendar)
   }
 
   /// Visible readings ending in [start, end), newest first, with condensed samples expanded.
