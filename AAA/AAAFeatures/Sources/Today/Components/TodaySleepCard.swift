@@ -17,7 +17,7 @@ struct TodaySleepCard: View {
         content
       }
     }
-    .background(AppColors.groupedSurface, in: .rect(cornerRadius: 16))
+    .healthCardSurface()
   }
 
   private var canOpenDetail: Bool {
@@ -95,15 +95,11 @@ struct TodaySleepCard: View {
       Text(.todaySleepEmpty)
         .foregroundStyle(AppColors.secondaryText)
     case .failed:
-      VStack(alignment: .leading, spacing: AppSpacing.small) {
-        Text(.todayHealthMetricFailed)
-          .foregroundStyle(AppColors.secondaryText)
-        Button(action: model.reload) {
-          Text(.todayHealthRetry)
-        }
-        .buttonStyle(.bordered)
-        .disabled(model.isLoading)
-      }
+      HealthRetryView(
+        message: Text(.todayHealthMetricFailed).foregroundStyle(AppColors.secondaryText),
+        isLoading: model.isLoading,
+        retry: model.reload
+      )
     }
   }
 }

@@ -1,28 +1,17 @@
 import AACUseCases
+import AAGComponents
 import AANModels
 import AAODesignSystem
 import SwiftUI
 
 struct TrendsScreen: View {
-  private enum Period: Int, CaseIterable {
-    case sevenDays = 7
-    case thirtyDays = 30
-
-    var label: LocalizedStringResource {
-      switch self {
-      case .sevenDays: .trendsSevenDays
-      case .thirtyDays: .trendsThirtyDays
-      }
-    }
-  }
-
   @Environment(\.locale) private var locale
   @Environment(\.scenePhase) private var scenePhase
-  @State private var period = Period.thirtyDays
+  @State private var period = TrendsPeriod.thirtyDays
 
   let model: TrendsViewModel
-  let connect: () -> Void
-  let reload: () -> Void
+  let connect: @MainActor () -> Void
+  let reload: @MainActor () -> Void
 
   var body: some View {
     let loadID = scenePhase == .background ? nil : model.loadID
@@ -46,30 +35,22 @@ struct TrendsScreen: View {
                 retry: reload
               )
             }
-          } else {
-            status
+          } else if let connectionStatus {
+            HealthConnectionStatusView(connectionStatus)
           }
         }
-        .frame(maxWidth: 560, alignment: .leading)
-        .padding(AppPadding.regular)
-        .frame(maxWidth: .infinity)
+        .healthPageContent(alignment: .leading)
       }
       .safeAreaInset(edge: .top, spacing: 0) {
         Picker(selection: $period) {
-          ForEach(Period.allCases, id: \.self) { period in
+          ForEach(TrendsPeriod.allCases, id: \.self) { period in
             Text(period.label)
               .tag(period)
           }
         } label: {
           Text(.trendsDateRange)
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .frame(maxWidth: 560)
-        .padding(.horizontal, AppPadding.regular)
-        .padding(.vertical, AppPadding.small)
-        .frame(maxWidth: .infinity)
-        .background(AppColors.groupedBackground)
+        .healthPeriodPickerStyle()
       }
       .background(AppColors.groupedBackground)
       .navigationTitle(Text(.tabTrends))
@@ -95,33 +76,14 @@ struct TrendsScreen: View {
     }
   }
 
-  private var status: some View {
-    GroupBox {
-      VStack(alignment: .leading, spacing: AppSpacing.medium) {
-        switch model.phase {
-        case .loading, .ready:
-          ProgressView {
-            Text(.todayHealthLoading)
-          }
-        case .needsConnection:
-          Text(.trendsConnectDescription)
-          Button(action: connect) {
-            Text(.todayHealthConnect)
-          }
-          .buttonStyle(.borderedProminent)
-        case .unavailable:
-          Text(.todayHealthUnavailable)
-        case .restricted:
-          Text(.todayHealthRestricted)
-        case .failed:
-          Text(.todayHealthFailed)
-          Button(action: reload) {
-            Text(.todayHealthRetry)
-          }
-          .buttonStyle(.bordered)
-        }
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
+  private var connectionStatus: HealthConnectionStatus? {
+    switch model.phase {
+    case .loading: .loading(.todayHealthLoading)
+    case .needsConnection: .needsConnection(description: .trendsConnectDescription, connect: connect)
+    case .unavailable: .unavailable
+    case .restricted: .restricted
+    case .failed: .failed(retry: reload)
+    case .ready: nil
     }
   }
 

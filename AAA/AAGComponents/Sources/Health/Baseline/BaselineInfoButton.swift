@@ -2,11 +2,15 @@ import AANModels
 import AAODesignSystem
 import SwiftUI
 
-struct BaselineInfoButton: View {
-  let metric: TodayHealthMetric
+public struct BaselineInfoButton: View {
   @State private var showsRules = false
+  private let metric: TodayHealthMetric
 
-  var body: some View {
+  public init(metric: TodayHealthMetric) {
+    self.metric = metric
+  }
+
+  public var body: some View {
     Button {
       showsRules = true
     } label: {

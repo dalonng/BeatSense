@@ -14,9 +14,7 @@ struct TodaySleepDetailScreen: View {
           sleepContent
         }
       }
-      .frame(maxWidth: 560)
-      .padding(AppPadding.regular)
-      .frame(maxWidth: .infinity)
+      .healthPageContent()
     }
     .scrollIndicators(.never, axes: .vertical)
     .background(AppColors.groupedBackground)
@@ -30,7 +28,7 @@ struct TodaySleepDetailScreen: View {
       TodaySleepChart(session: session)
         .fontDesign(.rounded)
         .padding(AppPadding.regular)
-        .background(AppColors.groupedSurface, in: .rect(cornerRadius: 16))
+        .healthCardSurface()
     case .empty:
       ContentUnavailableView {
         Label(.todaySleepEmpty, systemImage: "bed.double")

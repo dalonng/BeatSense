@@ -333,6 +333,6 @@ private extension RefreshHealthHistory {
 
 private extension Duration {
   var logMilliseconds: String {
-    String(format: "%.2f", self / .milliseconds(1))
+    String(format: "%.2f", millisecondsValue)
   }
 }

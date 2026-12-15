@@ -88,9 +88,7 @@ public struct TodayRespiratoryRateReadings: View {
 
   private func card(@ViewBuilder content: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: AppSpacing.small, content: content)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(AppPadding.regular)
-      .background(AppColors.groupedSurface, in: .rect(cornerRadius: 16))
+      .healthCardContent()
   }
 }
 
@@ -129,9 +127,7 @@ public struct TodayRespiratoryRateAbout: View {
           .tint(AppColors.link)
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(AppPadding.regular)
-      .background(AppColors.groupedSurface, in: .rect(cornerRadius: 16))
+      .healthCardContent()
     }
     .padding(.top, AppPadding.small)
   }

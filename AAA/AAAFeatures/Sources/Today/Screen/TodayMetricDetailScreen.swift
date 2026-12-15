@@ -2,6 +2,7 @@ import AACUseCases
 import AAGComponents
 import AANModels
 import AAODesignSystem
+import AARFoundation
 import SwiftUI
 
 struct TodayMetricDetailScreen: View {
@@ -22,7 +23,7 @@ struct TodayMetricDetailScreen: View {
         } else if let day {
           chart(for: day)
         } else {
-          TodayMetricReadError(model: model)
+          readError
         }
         if metric == .heartRate {
           TodayHeartRateAbout()
@@ -30,9 +31,7 @@ struct TodayMetricDetailScreen: View {
           TodayRespiratoryRateAbout(title: metric.localizedTitle)
         }
       }
-      .frame(maxWidth: 560)
-      .padding(AppPadding.regular)
-      .frame(maxWidth: .infinity)
+      .healthPageContent()
     }
     .scrollIndicators(.never, axes: .vertical)
     .safeAreaInset(edge: .top, spacing: 0) {
@@ -56,13 +55,7 @@ struct TodayMetricDetailScreen: View {
     } label: {
       Text(.todayChartTimeRange)
     }
-    .pickerStyle(.segmented)
-    .labelsHidden()
-    .frame(maxWidth: 560)
-    .padding(.horizontal, AppPadding.regular)
-    .padding(.vertical, AppPadding.small)
-    .frame(maxWidth: .infinity)
-    .background(AppColors.groupedBackground)
+    .healthPeriodPickerStyle()
   }
 
   private func spokenLabel(for period: TodayChartPeriod) -> Text {
@@ -87,7 +80,7 @@ struct TodayMetricDetailScreen: View {
       }
     } else if period == .day {
       chartSection(in: day)
-    } else if let latest = model.measurement(for: metric).timestamp, (day.start ..< day.end).contains(latest) {
+    } else if let latest = model.measurement(for: metric).timestamp, day.halfOpenRange.contains(latest) {
       chartSection(in: period.interval(in: day, anchoredAt: latest, calendar: calendar))
     } else {
       TimelineView(.everyMinute) { context in
@@ -102,7 +95,7 @@ struct TodayMetricDetailScreen: View {
         .font(.headline)
         .accessibilityAddTraits(.isHeader)
       if period != .day {
-        Text((interval.start ..< interval.end).formatted(
+        Text(interval.halfOpenRange.formatted(
           Date.IntervalFormatStyle(
             date: .omitted,
             time: .shortened,
@@ -121,9 +114,11 @@ struct TodayMetricDetailScreen: View {
         )
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(AppPadding.regular)
-    .background(AppColors.groupedSurface, in: .rect(cornerRadius: 16))
+    .healthCardContent()
+  }
+
+  private var readError: some View {
+    HealthRetryView(message: Text(.todayHealthMetricFailed), isLoading: model.isLoading, retry: model.reload)
   }
 
   @ViewBuilder private func readings(
@@ -131,7 +126,7 @@ struct TodayMetricDetailScreen: View {
     @ViewBuilder content: @escaping (IntradayHealthReadings) -> some View
   ) -> some View {
     if model.measurement(for: metric) == .failed {
-      TodayMetricReadError(model: model)
+      readError
     } else if let refreshID = model.refreshID(for: metric) {
       TodayMetricDayReadings(
         metric: metric, interval: interval, refreshID: refreshID, model: model, content: content
@@ -139,63 +134,6 @@ struct TodayMetricDetailScreen: View {
       .id(interval)
     } else {
       ProgressView(.todayHealthLoading)
-    }
-  }
-}
-
-private struct TodayMetricDayReadings<Content: View>: View {
-  enum Phase: Equatable {
-    case loading
-    case readings(IntradayHealthReadings)
-    case failed
-  }
-
-  @State private var phase = Phase.loading
-
-  let metric: TodayHealthMetric
-  let interval: DateInterval
-  let refreshID: UUID
-  let model: TodayViewModel
-  let content: (IntradayHealthReadings) -> Content
-
-  var body: some View {
-    Group {
-      switch phase {
-      case .loading:
-        ProgressView(.todayHealthLoading)
-      case let .readings(readings):
-        content(readings)
-      case .failed:
-        TodayMetricReadError(model: model)
-      }
-    }
-    .task(id: refreshID) {
-      do {
-        let next: Phase = try await .readings(model.readTimeline(for: metric, in: interval, refreshID: refreshID))
-        if phase != next {
-          phase = next
-        }
-      } catch {
-        guard !Task.isCancelled else {
-          return
-        }
-        phase = .failed
-      }
-    }
-  }
-}
-
-private struct TodayMetricReadError: View {
-  let model: TodayViewModel
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: AppSpacing.small) {
-      Text(.todayHealthMetricFailed)
-      Button(action: model.reload) {
-        Text(.todayHealthRetry)
-      }
-      .buttonStyle(.bordered)
-      .disabled(model.isLoading)
     }
   }
 }

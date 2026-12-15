@@ -70,7 +70,7 @@ struct TodayLoadPerformance {
     }
     timings.append(("total", start.duration(to: end)))
     timings.append(("window", windowStart.duration(to: end)))
-    let fields = timings.map { "\($0.name)Ms=\(Int($0.elapsed / .milliseconds(1)))" }.joined(separator: " ")
+    let fields = timings.map { "\($0.name)Ms=\(Int($0.elapsed.millisecondsValue))" }.joined(separator: " ")
     return "id=\(id) trigger=\(trigger.rawValue) outcome=\(outcome(isCurrent: isCurrent)) \(fields)"
   }
 

@@ -2,6 +2,7 @@ import AACUseCases
 import AAGComponents
 import AANModels
 import AAODesignSystem
+import AARFoundation
 import SwiftUI
 
 struct HealthTrendCard: View {
@@ -11,7 +12,7 @@ struct HealthTrendCard: View {
   let interval: DateInterval
   let calendar: Calendar
   let isLoading: Bool
-  let retry: () -> Void
+  let retry: @MainActor () -> Void
 
   var body: some View {
     VStack(alignment: .leading, spacing: AppSpacing.small) {
@@ -34,7 +35,7 @@ struct HealthTrendCard: View {
 
       switch series {
       case let .readings(readings):
-        let visibleReadings = readings.filter { interval.start <= $0.day && $0.day < interval.end }
+        let visibleReadings = readings.filter { interval.halfOpenRange.contains($0.day) }
         if visibleReadings.isEmpty {
           Text(.trendsEmpty)
             .foregroundStyle(AppColors.secondaryText)
@@ -56,19 +57,15 @@ struct HealthTrendCard: View {
           BaselineInfoButton(metric: metric)
         }
       case .failed:
-        Text(.todayHealthMetricFailed)
-          .foregroundStyle(AppColors.secondaryText)
-        Button(action: retry) {
-          Text(.todayHealthRetry)
-        }
-        .buttonStyle(.bordered)
-        .disabled(isLoading)
+        HealthRetryView(
+          message: Text(.todayHealthMetricFailed).foregroundStyle(AppColors.secondaryText),
+          isLoading: isLoading,
+          retry: retry
+        )
       }
     }
     .fontDesign(.rounded)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(AppPadding.regular)
-    .background(AppColors.groupedSurface, in: .rect(cornerRadius: 16))
+    .healthCardContent()
     .tint(metric.tintColor)
   }
 
