@@ -34,7 +34,7 @@ struct StoredTodaySnapshot: Codable, Equatable {
 
   func preview(now: Date, calendar: Calendar) throws -> TodayHealthSnapshot? {
     guard isCurrent(now: now, calendar: calendar),
-          let start = calendar.date(byAdding: .day, value: -7, to: now)
+          let start = HealthHistory.recentReadingStart(at: now, calendar: calendar)
     else {
       return nil
     }

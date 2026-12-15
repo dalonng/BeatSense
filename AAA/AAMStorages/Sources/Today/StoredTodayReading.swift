@@ -1,4 +1,5 @@
 import AANModels
+import AARFoundation
 import Foundation
 
 /// A disposable projection of card values only. Never encode sample identifiers, sessions or view state.
@@ -7,8 +8,8 @@ enum StoredTodayReading: Codable, Equatable {
     let value: Double
     let date: Date
 
-    func valid(in interval: DateInterval) -> Bool {
-      value.isFinite && date >= interval.start && date < interval.end
+    func valid(for metric: TodayHealthMetric, in interval: DateInterval) -> Bool {
+      metric.isValidMeasurementValue(value) && interval.halfOpenRange.contains(date)
     }
   }
 
@@ -84,43 +85,55 @@ enum StoredTodayReading: Codable, Equatable {
     case .empty: return .empty
     case let .latest(sample):
       // Older previews used this case for a single respiratory reading. Only blood oxygen still uses it.
-      guard metric == .bloodOxygen, sample.valid(in: interval), (0 ... 1).contains(sample.value) else {
+      guard metric == .bloodOxygen, sample.valid(for: metric, in: interval) else {
         return nil
       }
       return .bloodOxygen(.init(saturation: sample.value, date: sample.date))
     case let .respiratoryRateAverage(day, value):
-      guard metric == .respiratoryRate, day == dayStart, value.isFinite, value > 0 else {
+      guard metric == .respiratoryRate, day == dayStart, metric.isValidMeasurementValue(value) else {
         return nil
       }
       return .respiratoryRateAverage(.init(day: day, value: value))
     case let .baseline(sample, todayValue, comparison):
       return baselineReading(for: metric, in: interval, sample: sample, todayValue: todayValue, comparison: comparison)
     case let .heart(sample, average, minimum, maximum, buckets):
-      guard metric == .heartRate, sample.valid(in: interval),
+      guard metric == .heartRate, sample.valid(for: metric, in: interval),
             minimum > 0, maximum.isFinite, minimum <= average, average <= maximum,
-            minimum <= sample.value, sample.value <= maximum, !buckets.isEmpty, buckets.count <= 13,
-            Set(buckets.map(\.lower)).count == buckets.count,
-            buckets.allSatisfy({ bucket in
-              (0 ... 240).contains(bucket.lower) && bucket.lower.isMultiple(of: 20) &&
-                bucket.upper == (bucket.lower == 240 ? nil : bucket.lower + 20) &&
-                bucket.count > 0 && bucket.count <= Int.max / buckets.count
-            })
+            minimum <= sample.value, sample.value <= maximum, let validated = Self.validatedBuckets(buckets)
       else {
         return nil
       }
       return .heartRate(.init(
         latest: .init(beatsPerMinute: sample.value, date: sample.date),
-        averageBPM: average, minimumBPM: minimum, maximumBPM: maximum,
-        buckets: buckets.map { .init(lowerBoundBPM: $0.lower, upperBoundBPM: $0.upper, count: $0.count) }
+        averageBPM: average, minimumBPM: minimum, maximumBPM: maximum, buckets: validated
       ))
     }
+  }
+
+  private static func validatedBuckets(_ stored: [Bucket]) -> [HeartRateSummary.Bucket]? {
+    guard !stored.isEmpty, stored.count <= HeartRateSummary.Bucket.maximumBucketCount,
+          Set(stored.map(\.lower)).count == stored.count
+    else {
+      return nil
+    }
+    var buckets: [HeartRateSummary.Bucket] = []
+    for entry in stored {
+      guard entry.count <= Int.max / stored.count,
+            let bucket = HeartRateSummary.Bucket(lowerBoundBPM: entry.lower, count: entry.count),
+            bucket.upperBoundBPM == entry.upper
+      else {
+        return nil
+      }
+      buckets.append(bucket)
+    }
+    return buckets
   }
 
   private func baselineReading(
     for metric: TodayHealthMetric, in interval: DateInterval,
     sample: Sample?, todayValue: Double?, comparison: Comparison
   ) -> TodayHealthReading? {
-    if let sample, !sample.valid(in: interval) || sample.value < 0 {
+    if let sample, !sample.valid(for: metric, in: interval) {
       return nil
     }
     if let todayValue, !todayValue.isFinite || todayValue < 0 {
@@ -131,7 +144,7 @@ enum StoredTodayReading: Codable, Equatable {
       return nil
     }
     switch metric {
-    case .restingHeartRate where sample?.value != 0:
+    case .restingHeartRate:
       return .restingHeartRate(
         sample.map { RestingHeartRateSample(beatsPerMinute: $0.value, date: $0.date) }, assessment: assessment
       )

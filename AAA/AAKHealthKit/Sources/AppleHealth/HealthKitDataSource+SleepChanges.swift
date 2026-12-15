@@ -8,26 +8,23 @@ extension HealthKitDataSource {
   ) async throws -> SleepHistoryChanges {
     let store = try availableSession().store
     let type = HealthKitTypes.sleepAnalysis
-    let firstNight = calendar.startOfDay(for: history.start.addingTimeInterval(-1))
+    let firstNight = calendar.startOfDay(before: history.start)
     let window = DateInterval(start: firstNight, end: history.end)
     let empty = SleepHistoryChanges(
       batches: [.init(wakeDays: history.start ... history.end, summaries: [])], cursor: nil
     )
     do {
-      let earliest = try await store.earliestAuthorizedSampleDate(for: [type])[type]
-      let start = max(firstNight, earliest ?? firstNight)
-      guard start < history.end else {
+      guard let access = try await queryWindow(for: type, in: window, store: store) else {
         return empty
       }
-      let visible = HKQuery.predicateForSamples(withStart: start, end: history.end)
-      let probe = HKSampleQueryDescriptor(
-        predicates: [.categorySample(type: type, predicate: visible)], sortDescriptors: [], limit: 1
-      )
-      guard try await !probe.result(for: store).isEmpty else {
+      let start = access.visible.start
+      let visible = HKQuery.predicateForSamples(withStart: start, end: access.visible.end)
+      let probe = HKSamplePredicate<HKCategorySample>.categorySample(type: type, predicate: visible)
+      guard try await hasVisibleSamples(matching: probe, store: store) else {
         return empty
       }
       let previous = cursor?.timeZone == calendar.timeZone ? cursor : nil
-      let anchor = MeasurementAnchor.resume(previous?.query, in: window, earliest: earliest)
+      let anchor = MeasurementAnchor.resume(previous?.query, in: window, earliest: access.earliestAuthorized)
       let predicateStart = anchor?.start ?? start
       let result: HKAnchoredObjectQueryDescriptor<HKCategorySample>.Result
       do {
@@ -73,7 +70,7 @@ extension HealthKitDataSource {
     since previous: SleepHistoryCursor?, history: DateInterval, predicateStart: Date, calendar: Calendar
   ) async throws -> SleepHistoryChanges {
     try Task.checkCancellation()
-    let firstNight = calendar.startOfDay(for: history.start.addingTimeInterval(-1))
+    let firstNight = calendar.startOfDay(before: history.start)
     let window = DateInterval(start: firstNight, end: history.end)
     let conversion = try SleepSampleQuery(in: window)
     var index = previous?.sampleDays.filter { $0.value >= firstNight } ?? [:]
@@ -123,7 +120,7 @@ extension HealthKitDataSource {
     var batches: [SleepHistoryChanges.Batch] = []
     for days in try Self.affectedWakeDays(changed, in: history, calendar: calendar) {
       try Task.checkCancellation()
-      let first = calendar.startOfDay(for: days.lowerBound.addingTimeInterval(-1))
+      let first = calendar.startOfDay(before: days.lowerBound)
       guard let afterLast = calendar.date(byAdding: .day, value: 2, to: days.upperBound) else {
         throw AppleHealthError.queryFailed
       }
@@ -152,12 +149,12 @@ extension HealthKitDataSource {
       guard let next = calendar.dateInterval(of: .day, for: day)?.end else {
         throw AppleHealthError.queryFailed
       }
-      let start = max(history.start, calendar.startOfDay(for: day.addingTimeInterval(-1)))
+      let start = max(history.start, calendar.startOfDay(before: day))
       let end = min(last, next)
       guard start <= end else {
         continue
       }
-      if let prior = ranges.last, calendar.startOfDay(for: start.addingTimeInterval(-1)) <= prior.upperBound {
+      if let prior = ranges.last, calendar.startOfDay(before: start) <= prior.upperBound {
         ranges[ranges.count - 1] = prior.lowerBound ... max(end, prior.upperBound)
       } else {
         ranges.append(start ... end)

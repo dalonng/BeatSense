@@ -330,9 +330,3 @@ private extension RefreshHealthHistory {
     return MetricReadOutput(reading: reading, read: readStart.duration(to: loaded), project: loaded.duration(to: .now))
   }
 }
-
-private extension Duration {
-  var logMilliseconds: String {
-    String(format: "%.2f", millisecondsValue)
-  }
-}

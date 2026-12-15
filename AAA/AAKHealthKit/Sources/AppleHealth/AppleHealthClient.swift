@@ -65,7 +65,7 @@ public extension AppleHealthClient {
       throw AppleHealthError.queryFailed
     }
     // Include the preceding local night so the first wake day's main sleep can cross midnight.
-    let previousDayStart = calendar.startOfDay(for: firstDayStart.addingTimeInterval(-1))
+    let previousDayStart = calendar.startOfDay(before: firstDayStart)
     let interval = DateInterval(start: previousDayStart, end: now)
     let samples = try await sleepSamples(in: interval)
     try Task.checkCancellation()

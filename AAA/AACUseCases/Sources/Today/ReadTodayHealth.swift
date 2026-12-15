@@ -1,4 +1,5 @@
 import AANModels
+import AARFoundation
 import Foundation
 
 struct ReadTodayHealth: Sendable {
@@ -12,7 +13,7 @@ struct ReadTodayHealth: Sendable {
   private let calculateBaseline: CalculateTodayPersonalBaseline
 
   init?(now: Date, calendar: Calendar) {
-    guard let recentStart = calendar.date(byAdding: .day, value: -7, to: now) else {
+    guard let recentStart = HealthHistory.recentReadingStart(at: now, calendar: calendar) else {
       return nil
     }
     let interval = DateInterval(start: recentStart, end: now)
@@ -44,8 +45,8 @@ struct ReadTodayHealth: Sendable {
     case .respiratoryRate:
       let interval = queryInterval(for: metric)
       var mean = MeasurementMean()
-      for sample in measurements where sample.endDate >= interval.start && sample.endDate < interval.end
-        && sample.value.isFinite && sample.value > 0
+      for sample in measurements where interval.halfOpenRange.contains(sample.endDate)
+        && metric.isUsableForProjection(sample.value)
       {
         mean.add(sample.value)
       }
@@ -55,7 +56,7 @@ struct ReadTodayHealth: Sendable {
       return Result(reading: .respiratoryRateAverage(DailyHealthValue(day: interval.start, value: value)))
     case .bloodOxygen:
       guard let sample = measurements.first(where: {
-        $0.value.isFinite && $0.endDate >= recentInterval.start && $0.endDate < recentInterval.end
+        metric.isUsableForProjection($0.value) && recentInterval.halfOpenRange.contains($0.endDate)
       }) else {
         return Result(reading: .empty)
       }

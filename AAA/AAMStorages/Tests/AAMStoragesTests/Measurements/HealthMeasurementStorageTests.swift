@@ -17,13 +17,16 @@ struct HealthMeasurementStorageTests {
     let third = sample(metric, at: tie, id: secondID, value: 0.973)
     let oldest = sample(metric, at: window.start, duration: 5, source: "other.source")
     let newest = sample(metric, at: window.end.addingTimeInterval(-0.25), duration: 8.5)
+    let batch = [oldest, third, newest, second, first]
+    let expected = [newest, first, second, third, oldest]
 
+    #expect(batch.sorted(using: HealthMeasurement.newestFirst) == expected)
     do {
       let store = HealthMeasurementStore(storage: .init(directory: directory.url))
-      try await store.replace([oldest, third, newest, second, first], for: metric, in: window)
+      try await store.replace(batch, for: metric, in: window)
     }
     let reopened = HealthMeasurementStore(storage: .init(directory: directory.url))
-    #expect(try await reopened.measurements(for: metric, in: window) == [newest, first, second, third, oldest])
+    #expect(try await reopened.measurements(for: metric, in: window) == expected)
     let beforeTie = DateInterval(start: window.start, end: tie)
     #expect(try await reopened.measurements(for: metric, in: beforeTie) == [oldest])
   }

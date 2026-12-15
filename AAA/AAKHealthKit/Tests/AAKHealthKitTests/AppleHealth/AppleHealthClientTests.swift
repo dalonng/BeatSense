@@ -66,8 +66,10 @@ struct AppleHealthClientTests {
     let start = Date(timeIntervalSinceReferenceDate: 100)
     let end = start.addingTimeInterval(10)
     for (metric, identifier) in types {
-      let query = HealthKitDataSource.measurementQuery(for: metric, in: DateInterval(start: start, end: end))
-      let samplePredicate = try #require(query.predicates.first)
+      let samplePredicate = HealthKitDataSource.measurementPredicate(
+        for: metric,
+        in: DateInterval(start: start, end: end)
+      )
       #expect(samplePredicate.sampleType == HKQuantityType(identifier))
       let predicate = try #require(samplePredicate.nsPredicate)
       #expect(predicate.evaluate(with: makeOxygen(start: start.addingTimeInterval(-1), end: end.addingTimeInterval(1))))

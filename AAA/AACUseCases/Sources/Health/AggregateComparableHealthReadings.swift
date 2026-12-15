@@ -1,13 +1,6 @@
 import AANModels
 import Foundation
 
-struct ComparableHealthReference {
-  let sourceIdentifier: String
-  let deviceIdentifier: String?
-  var period: Int?
-  let duration: TimeInterval?
-}
-
 /// Selects compatible samples for Today's personal baselines and daily trend values.
 struct AggregateComparableHealthReadings<Sample: Sendable> {
   enum Method {
@@ -22,14 +15,12 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
 
   func isUsable(_ reading: SourcedHealthSample<Sample>) -> Bool {
     let measurement = reading.sample[keyPath: value]
-    guard measurement.isFinite else {
-      return false
-    }
     switch method {
     case .latest:
-      return measurement > 0
+      return TodayHealthMetric.restingHeartRate.isValidMeasurementValue(measurement)
     case .medianInComparablePeriod:
-      return measurement >= 0 && reading.duration.isFinite && reading.duration >= 0
+      return TodayHealthMetric.heartRateVariability.isValidMeasurementValue(measurement)
+        && reading.duration.isFinite && reading.duration >= 0
     }
   }
 
@@ -81,27 +72,6 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
   }
 
   func period(for reading: SourcedHealthSample<Sample>) -> Int {
-    calendar.component(.hour, from: reading.sample[keyPath: date]) / 2
-  }
-}
-
-func healthPercentile(_ fraction: Double, of sorted: [Double]) -> Double? {
-  guard !sorted.isEmpty else {
-    return nil
-  }
-  let rank = fraction * Double(sorted.count - 1)
-  let index = Int(rank)
-  let next = sorted[min(index + 1, sorted.count - 1)]
-  return sorted[index] + (next - sorted[index]) * (rank - Double(index))
-}
-
-extension HealthMeasurement {
-  func sourced<Sample: Sendable>(_ sample: Sample) -> SourcedHealthSample<Sample> {
-    SourcedHealthSample(
-      sample: sample,
-      sourceIdentifier: sourceIdentifier,
-      deviceIdentifier: deviceIdentifier,
-      duration: endDate.timeIntervalSince(startDate)
-    )
+    PersonalHealthBaseline.period(for: reading.sample[keyPath: date], calendar: calendar)
   }
 }

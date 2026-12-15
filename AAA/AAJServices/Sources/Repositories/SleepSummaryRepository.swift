@@ -129,10 +129,10 @@ private extension SleepSummaryRepository {
     healthKit: Duration,
     commit: Duration
   ) {
-    let waitMs = String(format: "%.2f", wait / .milliseconds(1))
-    let cursorMs = String(format: "%.2f", cursor / .milliseconds(1))
-    let hkMs = String(format: "%.2f", healthKit / .milliseconds(1))
-    let commitMs = String(format: "%.2f", commit / .milliseconds(1))
+    let waitMs = wait.logMilliseconds
+    let cursorMs = cursor.logMilliseconds
+    let hkMs = healthKit.logMilliseconds
+    let commitMs = commit.logMilliseconds
     performance.info(
       "SleepSync scope=\(scope) waitMs=\(waitMs) cursorMs=\(cursorMs) hkMs=\(hkMs) commitMs=\(commitMs)"
     )

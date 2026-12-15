@@ -1,4 +1,5 @@
 import AANModels
+import AARFoundation
 import Foundation
 import SwiftData
 
@@ -16,7 +17,7 @@ enum DailyTrendPersistence {
   ) throws {
     var pending: [Date: DailyHealthValue] = [:]
     for reading in readings {
-      guard reading.day >= window.interval.start, reading.day < window.interval.end, reading.value.isFinite,
+      guard window.interval.halfOpenRange.contains(reading.day), reading.value.isFinite,
             pending.updateValue(reading, forKey: reading.day) == nil
       else {
         throw HealthMeasurementStore.StoreError.invalidTrend

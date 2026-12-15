@@ -1,6 +1,7 @@
 import AAKHealthKit
 import AAMStorages
 import AANModels
+import AARFoundation
 import Dependencies
 import Foundation
 
@@ -33,8 +34,7 @@ public actor HealthMeasurementRepository {
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> SyncTiming {
     try Task.checkCancellation()
-    guard interval.start.timeIntervalSinceReferenceDate.isFinite,
-          interval.end.timeIntervalSinceReferenceDate.isFinite, interval.duration.isFinite, interval.duration > 0,
+    guard interval.hasFiniteBounds, interval.duration > 0,
           let history = HealthHistory.interval(through: interval.end, calendar: calendar),
           interval.start >= history.start
     else {
@@ -153,7 +153,7 @@ public actor HealthMeasurementRepository {
     try Task.checkCancellation()
     guard let previous = verified[metric], previous.timeZone == calendar.timeZone,
           previous.window.start == interval.start,
-          previous.window.end >= interval.start, previous.window.end < interval.end
+          interval.halfOpenRange.contains(previous.window.end)
     else {
       throw AppleHealthError.queryFailed
     }

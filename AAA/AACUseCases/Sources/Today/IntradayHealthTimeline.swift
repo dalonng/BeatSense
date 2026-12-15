@@ -1,4 +1,5 @@
 import AANModels
+import AARFoundation
 import Foundation
 
 /// Publish the summary and chart together so a refresh never pairs them from different reads.
@@ -37,24 +38,12 @@ struct IntradayHealthTimeline: Sendable {
   }
 
   mutating func add(_ sample: HealthMeasurement) {
-    guard sample.endDate >= interval.start, sample.endDate < interval.end, sample.value.isFinite else {
+    guard interval.halfOpenRange.contains(sample.endDate), sample.metric.isUsableForProjection(sample.value) else {
       return
     }
-    switch sample.metric {
-    case .heartRate, .restingHeartRate, .respiratoryRate:
-      guard sample.value > 0 else {
-        return
-      }
-      if sample.metric == .respiratoryRate {
-        // The extrema retained for drawing do not represent the frequency of each value.
-        respiratoryRateMean.add(sample.value)
-      }
-    case .heartRateVariability:
-      guard sample.value >= 0 else {
-        return
-      }
-    case .bloodOxygen:
-      break
+    if sample.metric == .respiratoryRate {
+      // The extrema retained for drawing do not represent the frequency of each value.
+      respiratoryRateMean.add(sample.value)
     }
 
     let point = IntradayHealthPoint(date: sample.endDate, value: sample.value)

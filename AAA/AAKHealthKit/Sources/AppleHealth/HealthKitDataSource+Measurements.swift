@@ -16,15 +16,12 @@ extension HealthKitDataSource {
     let store = try availableSession().store
     let type = HealthKitTypes.quantityType(for: metric)
     do {
-      let earliest = try await store.earliestAuthorizedSampleDate(for: [type])[type]
-      try Task.checkCancellation()
-      let start = max(interval.start, earliest ?? interval.start)
-      guard start < interval.end else {
+      guard let window = try await queryWindow(for: type, in: interval, store: store) else {
         return []
       }
-      let visibleInterval = DateInterval(start: start, end: interval.end)
-      let samples = try await Self.measurementQuery(for: metric, in: visibleInterval).result(for: store)
-      return try await Self.measurements(for: metric, samples: samples, in: visibleInterval, store: store)
+      let predicate = Self.measurementPredicate(for: metric, in: window.visible)
+      let samples = try await HKSampleQueryDescriptor(predicates: [predicate], sortDescriptors: []).result(for: store)
+      return try await Self.measurements(for: metric, samples: samples, in: window.visible, store: store)
     } catch where Task.isCancelled {
       throw CancellationError()
     } catch let error as HKError where error.code == .errorNoData {
@@ -34,16 +31,13 @@ extension HealthKitDataSource {
     }
   }
 
-  static func measurementQuery(
+  static func measurementPredicate(
     for metric: TodayHealthMetric,
     in interval: DateInterval
-  ) -> HKSampleQueryDescriptor<HKQuantitySample> {
+  ) -> HKSamplePredicate<HKQuantitySample> {
     // A condensed parent can span either boundary. Filter its individual entries after expansion.
     let predicate = HKQuery.predicateForSamples(withStart: interval.start, end: interval.end)
-    return HKSampleQueryDescriptor(
-      predicates: [.quantitySample(type: HealthKitTypes.quantityType(for: metric), predicate: predicate)],
-      sortDescriptors: []
-    )
+    return .quantitySample(type: HealthKitTypes.quantityType(for: metric), predicate: predicate)
   }
 
   static func measurements(
@@ -61,11 +55,7 @@ extension HealthKitDataSource {
       try await appendMeasurements(for: metric, samples: batch, in: interval, store: store, to: &result)
     }
     try Task.checkCancellation()
-    result.sort(using: [
-      SortDescriptor(\.endDate, order: .reverse),
-      SortDescriptor(\.healthKitUUID),
-      SortDescriptor(\.ordinal),
-    ])
+    result.sort(using: HealthMeasurement.newestFirst)
     try Task.checkCancellation()
     return result
   }
@@ -80,7 +70,7 @@ extension HealthKitDataSource {
     // Preserve the detailed interval for single-entry heart rate series as well.
     let series = samples.filter { metric == .heartRate || $0.count > 1 }
     var details = try await seriesEntries(for: metric, samples: series, store: store)
-    let unit = metric.unit
+    let unit = metric.healthKitUnit
     for sample in samples {
       try Task.checkCancellation()
       let entries: [QuantityEntry]
@@ -124,7 +114,7 @@ extension HealthKitDataSource {
       options: .includeSample
     )
     var entries: [UUID: [QuantityEntry]] = [:]
-    let unit = metric.unit
+    let unit = metric.healthKitUnit
     do {
       for try await result in query.results(for: store) {
         guard let parent = result.sample, ids.contains(parent.uuid) else {
@@ -173,15 +163,5 @@ private struct QuantityEntry {
       sourceIdentifier: sample.sourceRevision.source.bundleIdentifier,
       deviceIdentifier: sample.device?.localIdentifier ?? sample.sourceRevision.productType
     )
-  }
-}
-
-private extension TodayHealthMetric {
-  var unit: HKUnit {
-    switch self {
-    case .heartRate, .respiratoryRate, .restingHeartRate: HKUnit.count().unitDivided(by: .minute())
-    case .bloodOxygen: .percent()
-    case .heartRateVariability: .secondUnit(with: .milli)
-    }
   }
 }

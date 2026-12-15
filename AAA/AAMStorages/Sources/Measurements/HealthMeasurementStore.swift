@@ -113,9 +113,7 @@ public struct HealthMeasurementStore: Sendable {
       }
       let merged = try MeasurementReconciliation.apply(complete, in: window, projectingFrom: start, context: context)
       try Task.checkCancellation()
-      let trend = project(merged.sorted(using: [
-        SortDescriptor(\.endDate, order: .reverse), SortDescriptor(\.healthKitUUID), SortDescriptor(\.ordinal),
-      ]))
+      let trend = project(merged.sorted(using: HealthMeasurement.newestFirst))
       if let baseline = trend.baseline {
         try BaselineValidation.validate(baseline, for: window, measurementCount: merged.count)
       }

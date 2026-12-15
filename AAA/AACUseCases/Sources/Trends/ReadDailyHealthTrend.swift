@@ -1,4 +1,5 @@
 import AANModels
+import AARFoundation
 import Foundation
 
 struct ReadDailyHealthTrend: Sendable {
@@ -25,12 +26,12 @@ struct ReadDailyHealthTrend: Sendable {
   func callAsFunction(_ metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> HealthTrend {
     let values: [Date: Double] = switch metric {
     case .heartRate, .respiratoryRate:
-      dailyMeans(from: measurements)
+      dailyMeans(for: metric, from: measurements)
     case .heartRateVariability:
       dailyHeartRateVariability(from: measurements)
     case .restingHeartRate, .bloodOxygen:
       measurements.reduce(into: [:]) { values, sample in
-        guard sample.value.isFinite, metric != .restingHeartRate || sample.value > 0 else {
+        guard metric.isUsableForProjection(sample.value) else {
           return
         }
         let day = calendar.startOfDay(for: sample.endDate)
@@ -47,10 +48,9 @@ struct ReadDailyHealthTrend: Sendable {
     return HealthTrend(readings: readings, baseline: baseline)
   }
 
-  private func dailyMeans(from measurements: [HealthMeasurement]) -> [Date: Double] {
+  private func dailyMeans(for metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> [Date: Double] {
     let means = measurements.reduce(into: [Date: MeasurementMean]()) { means, sample in
-      guard sample.endDate >= queryInterval.start, sample.endDate < queryInterval.end,
-            sample.value.isFinite, sample.value > 0
+      guard queryInterval.halfOpenRange.contains(sample.endDate), metric.isUsableForProjection(sample.value)
       else {
         return
       }

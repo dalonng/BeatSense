@@ -106,17 +106,6 @@ extension HealthKitDataSource {
     let hasMore: Bool
   }
 
-  private func hasOlderSamples(
-    matching predicate: HKSamplePredicate<some HKSample>, store: HKHealthStore
-  ) async throws -> Bool {
-    let probe = HKSampleQueryDescriptor(predicates: [predicate], sortDescriptors: [], limit: 1)
-    do {
-      return try await !probe.result(for: store).isEmpty
-    } catch let error as HKError where error.code == .errorNoData {
-      return false
-    }
-  }
-
   /// Keep a stable, open-ended predicate so a late addition or deletion is delivered
   /// even after its day has aged out of the rolling foreground window.
   private func olderPage<Sample: HKSample>(
@@ -139,7 +128,7 @@ extension HealthKitDataSource {
         throw AppleHealthError.queryFailed
       }
       let probe = matching(HKQuery.predicateForSamples(withStart: start, end: cutoff))
-      guard try await hasOlderSamples(matching: probe, store: store) else {
+      guard try await hasVisibleSamples(matching: probe, store: store) else {
         return nil
       }
     }

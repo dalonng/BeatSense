@@ -8,7 +8,7 @@ public enum HeartRateReadError: Error {
 }
 
 public struct LatestHeartRateQuery: Sendable {
-  private static let beatsPerMinute = HKUnit.count().unitDivided(by: .minute())
+  private static let beatsPerMinute = TodayHealthMetric.heartRate.healthKitUnit
 
   public init() {}
 
@@ -48,7 +48,7 @@ public struct LatestHeartRateQuery: Sendable {
       throw HeartRateReadError.invalidMeasurement
     }
     let value = quantity.doubleValue(for: beatsPerMinute)
-    guard value.isFinite, value > 0 else {
+    guard TodayHealthMetric.heartRate.isValidMeasurementValue(value) else {
       throw HeartRateReadError.invalidMeasurement
     }
     return HeartRateSample(beatsPerMinute: value, date: interval.end)

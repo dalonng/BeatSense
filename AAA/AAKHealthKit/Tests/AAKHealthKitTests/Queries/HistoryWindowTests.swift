@@ -5,6 +5,36 @@ import HealthKit
 import Testing
 
 struct HistoryWindowTests {
+  @Test func `foreground queries clip visibility without replacing the original access date`() throws {
+    let start = Date(timeIntervalSinceReferenceDate: 1000)
+    let requested = DateInterval(start: start, duration: 3600)
+    func window(_ earliest: Date?) -> HealthKitDataSource.QueryWindow? {
+      HealthKitDataSource.QueryWindow(in: requested, earliestAuthorized: earliest)
+    }
+
+    #expect(window(nil)?.visible == requested)
+    let earlier = start.addingTimeInterval(-60)
+    let full = try #require(window(earlier))
+    #expect(full.visible == requested)
+    #expect(full.earliestAuthorized == earlier)
+    let limited = start.addingTimeInterval(60)
+    #expect(window(limited)?.visible == DateInterval(start: limited, end: requested.end))
+    #expect(window(requested.end) == nil)
+    #expect(window(requested.end.addingTimeInterval(1)) == nil)
+  }
+
+  @Test func `sleep corrections include the preceding local day across both daylight saving transitions`() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    for (midnight, hours) in [("2026-03-09T07:00:00Z", 23), ("2026-11-02T08:00:00Z", 25)] {
+      let day = try Date(midnight, strategy: .iso8601)
+      let previous = day.addingTimeInterval(-Double(hours) * 3600)
+      let history = DateInterval(start: previous.addingTimeInterval(-86400), end: day)
+      let ranges = try HealthKitDataSource.affectedWakeDays([day], in: history, calendar: calendar)
+      #expect(ranges == [previous ... day])
+    }
+  }
+
   @Test func `upgrade expands the import once and later launches reuse the 90 day predicate across DST`() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))

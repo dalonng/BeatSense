@@ -1,4 +1,5 @@
 import AANModels
+import AARFoundation
 import Foundation
 
 struct CalculateTodayPersonalBaseline: Sendable {
@@ -46,7 +47,7 @@ struct CalculateTodayPersonalBaseline: Sendable {
     let date = aggregation.date
     let usable = samples.filter {
       let end = $0.sample[keyPath: date]
-      return end >= queryInterval.start && end < queryInterval.end && aggregation.isUsable($0)
+      return queryInterval.halfOpenRange.contains(end) && aggregation.isUsable($0)
     }
     guard let reference = aggregation.latest(in: usable) else {
       return Reading(latest: nil, assessment: .init(todayValue: nil, status: .building), baseline: nil)
@@ -82,7 +83,7 @@ struct CalculateTodayPersonalBaseline: Sendable {
     in usable: [SourcedHealthSample<Sample>],
     using aggregation: AggregateComparableHealthReadings<Sample>
   ) -> ComparableHealthReference {
-    var daysByPeriod = Array(repeating: Set<Date>(), count: 12)
+    var daysByPeriod = Array(repeating: Set<Date>(), count: PersonalHealthBaseline.periodCount)
     for reading in usable {
       let end = reading.sample[keyPath: aggregation.date]
       guard end < todayStart else {

@@ -33,9 +33,9 @@ actor HealthDataStore {
     let opened = ContinuousClock.now
     try HealthDataMigrationPlan.removeRetiredPreview(from: container)
     let end = ContinuousClock.now
-    let containerMs = String(format: "%.2f", start.duration(to: opened) / .milliseconds(1))
-    let cleanupMs = String(format: "%.2f", opened.duration(to: end) / .milliseconds(1))
-    let totalMs = String(format: "%.2f", start.duration(to: end) / .milliseconds(1))
+    let containerMs = start.duration(to: opened).logMilliseconds
+    let cleanupMs = opened.duration(to: end).logMilliseconds
+    let totalMs = start.duration(to: end).logMilliseconds
     Self.logger.info("HealthDatabase open containerMs=\(containerMs) cleanupMs=\(cleanupMs) totalMs=\(totalMs)")
     let database = HealthDatabase(modelContainer: container)
     self.database = database

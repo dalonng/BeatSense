@@ -17,20 +17,16 @@ extension HealthKitDataSource {
     let store = try availableSession().store
     let type = HealthKitTypes.quantityType(for: metric)
     do {
-      let earliest = try await store.earliestAuthorizedSampleDate(for: [type])[type]
-      try Task.checkCancellation()
-      let start = max(window.start, earliest ?? window.start)
-      guard start < window.end else {
+      guard let access = try await queryWindow(for: type, in: window, store: store) else {
         return Self.emptyWindow
       }
-      let visible = DateInterval(start: start, end: window.end)
+      let visible = access.visible
       // An empty scope only needs a visibility probe, even on launches without a saved anchor.
-      var probe = Self.measurementQuery(for: metric, in: visible)
-      probe.limit = 1
-      guard try await !probe.result(for: store).isEmpty else {
+      let probe = Self.measurementPredicate(for: metric, in: visible)
+      guard try await hasVisibleSamples(matching: probe, store: store) else {
         return Self.emptyWindow
       }
-      if let anchor = MeasurementAnchor.resume(cursor, in: window, earliest: earliest) {
+      if let anchor = MeasurementAnchor.resume(cursor, in: window, earliest: access.earliestAuthorized) {
         do {
           return try await anchoredChanges(for: metric, in: window, visible: visible, after: anchor, store: store)
         } catch let error as HKError where error.code == .errorInvalidArgument {
