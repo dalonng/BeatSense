@@ -2,16 +2,6 @@ import AANModels
 import Foundation
 
 struct ReadDailyHealthTrend: Sendable {
-  private struct Mean {
-    var value = 0.0
-    var count = 0
-
-    mutating func add(_ reading: Double) {
-      count += 1
-      value += (reading - value) / Double(count)
-    }
-  }
-
   let interval: DateInterval
   let calendar: Calendar
   let queryInterval: DateInterval
@@ -34,11 +24,11 @@ struct ReadDailyHealthTrend: Sendable {
   /// The merged window supplies measurements newest first, including a stable ordering for equal end dates.
   func callAsFunction(_ metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> HealthTrend {
     let values: [Date: Double] = switch metric {
-    case .heartRate:
-      dailyHeartRate(from: measurements)
+    case .heartRate, .respiratoryRate:
+      dailyMeans(from: measurements)
     case .heartRateVariability:
       dailyHeartRateVariability(from: measurements)
-    case .restingHeartRate, .bloodOxygen, .respiratoryRate:
+    case .restingHeartRate, .bloodOxygen:
       measurements.reduce(into: [:]) { values, sample in
         guard sample.value.isFinite, metric != .restingHeartRate || sample.value > 0 else {
           return
@@ -57,14 +47,16 @@ struct ReadDailyHealthTrend: Sendable {
     return HealthTrend(readings: readings, baseline: baseline)
   }
 
-  private func dailyHeartRate(from measurements: [HealthMeasurement]) -> [Date: Double] {
-    let means = measurements.reduce(into: [Date: Mean]()) { means, sample in
-      guard sample.value.isFinite, sample.value > 0 else {
+  private func dailyMeans(from measurements: [HealthMeasurement]) -> [Date: Double] {
+    let means = measurements.reduce(into: [Date: MeasurementMean]()) { means, sample in
+      guard sample.endDate >= queryInterval.start, sample.endDate < queryInterval.end,
+            sample.value.isFinite, sample.value > 0
+      else {
         return
       }
-      means[calendar.startOfDay(for: sample.endDate), default: Mean()].add(sample.value)
+      means[calendar.startOfDay(for: sample.endDate), default: MeasurementMean()].add(sample.value)
     }
-    return means.mapValues(\.value)
+    return means.compactMapValues(\.value)
   }
 
   private func dailyHeartRateVariability(from measurements: [HealthMeasurement]) -> [Date: Double] {

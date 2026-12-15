@@ -4,6 +4,72 @@ import Foundation
 import Testing
 
 struct IntradayHealthTimelineTests {
+  @Test func `all three respiratory averages use original measurements before chart downsampling`() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "Asia/Kathmandu"))
+    let now = try Date("2026-11-20T06:00:00Z", strategy: .iso8601)
+    let day = try #require(calendar.dateInterval(of: .day, for: now))
+    let today = try #require(ReadTodayHealth(now: now, calendar: calendar))
+    let trends = try #require(ReadDailyHealthTrend(now: now, calendar: calendar))
+    let metric = TodayHealthMetric.respiratoryRate
+    #expect(today.queryInterval(for: metric) == DateInterval(start: day.start, end: now))
+
+    let samples = (0 ..< 200).reversed().map { index in
+      measurement(metric, value: index == 199 ? 24 : 12, date: day.start.addingTimeInterval(Double(index)))
+    }
+    var timeline = IntradayHealthTimeline(interval: day)
+    for sample in samples {
+      timeline.add(sample)
+    }
+    let detail = timeline.readings
+    #expect(detail.points.map(\.value) == [12, 24])
+    let average = try #require(detail.respiratoryRateAverage)
+    #expect(abs(average - 12.06) < 0.000001)
+    let expected = DailyHealthValue(day: day.start, value: average)
+    #expect(today(metric, from: samples).reading == .respiratoryRateAverage(expected))
+    #expect(trends(metric, from: samples).readings == [expected])
+  }
+
+  @Test func `respiratory averages use local end dates and ignore invalid and out-of-window readings`() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
+    let now = try Date("2026-11-01T08:00:00Z", strategy: .iso8601)
+    let day = try #require(calendar.dateInterval(of: .day, for: now))
+    let today = try #require(ReadTodayHealth(now: now, calendar: calendar))
+    let trends = try #require(ReadDailyHealthTrend(now: now, calendar: calendar))
+    let metric = TodayHealthMetric.respiratoryRate
+    let previous = day.start.addingTimeInterval(-1)
+    let invalid = [0.0, -1, Double.nan, .infinity].map { measurement(metric, value: $0, date: day.start) }
+    let other = [
+      measurement(metric, value: 30, date: now),
+      measurement(metric, value: 18, date: previous),
+    ] + invalid
+    var timeline = IntradayHealthTimeline(interval: today.queryInterval(for: metric))
+    for sample in other {
+      timeline.add(sample)
+    }
+    #expect(timeline.readings.points.isEmpty)
+    #expect(timeline.readings.respiratoryRateAverage == nil)
+    #expect(today(metric, from: other).reading == .empty)
+
+    let valid = try [
+      measurement(metric, value: 16, date: Date("2026-11-01T06:30:00Z", strategy: .iso8601)),
+      measurement(metric, value: 14, date: Date("2026-11-01T05:30:00Z", strategy: .iso8601)),
+      measurement(metric, value: 12, date: day.start, duration: 60),
+    ]
+    for sample in valid {
+      timeline.add(sample)
+    }
+    let samples = (other + valid).sorted { $0.endDate > $1.endDate }
+    let expected = DailyHealthValue(day: day.start, value: 14)
+    #expect(today(metric, from: samples).reading == .respiratoryRateAverage(expected))
+    #expect(timeline.readings.respiratoryRateAverage == expected.value)
+    #expect(timeline.readings.points.map(\.value) == [12, 14, 16])
+    #expect(trends(metric, from: samples).readings == [
+      DailyHealthValue(day: calendar.startOfDay(for: previous), value: 18), expected,
+    ])
+  }
+
   @Test func `keeps sparse readings and both occurrences of a repeated local hour`() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))

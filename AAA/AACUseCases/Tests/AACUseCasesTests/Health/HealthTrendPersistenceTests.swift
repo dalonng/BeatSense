@@ -88,6 +88,50 @@ struct HealthTrendPersistenceTests {
     #expect(try await store.measurements(for: metric, in: window).isEmpty)
   }
 
+  @Test func `empty deltas rebuild legacy respiratory readings as daily means and then reuse them`() async throws {
+    let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { #expect(throws: Never.self) { try FileManager.default.removeItem(at: directory) } }
+    let metric = TodayHealthMetric.respiratoryRate
+    let projection = try projection()
+    let firstDay = projection.queryInterval.start
+    let history = try #require(HealthHistory.interval(
+      through: projection.queryInterval.end,
+      calendar: projection.calendar
+    ))
+    let samples = [
+      sample(metric, at: firstDay.addingTimeInterval(60), value: 18),
+      sample(metric, at: firstDay, value: 12),
+      sample(metric, at: firstDay.addingTimeInterval(-1), value: 16),
+    ]
+    let legacy = DailyHealthValue(day: firstDay, value: 18)
+    do {
+      let store = HealthMeasurementStore(storage: .init(directory: directory))
+      let initial = HealthMeasurementChanges(scope: .fullWindow, measurements: samples, cursor: cursor(1, in: history))
+      try await store.apply(initial, for: metric, in: history, timeZone: .gmt, projectingFrom: firstDay) { _ in
+        HealthTrend(readings: [legacy], baseline: nil)
+      }
+    }
+
+    let reopened = HealthMeasurementStore(storage: .init(directory: directory))
+    #expect(try await reopened.trend(for: metric).readings == [legacy])
+    let empty = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: []), measurements: [], cursor: cursor(2, in: history)
+    )
+    let rebuilt = try await reopened.apply(
+      empty, for: metric, in: history, timeZone: .gmt, projectingFrom: firstDay, allowProjectionReuse: false
+    ) { projection(metric, from: $0) }
+    #expect(rebuilt)
+    let expected = DailyHealthValue(day: firstDay, value: 15)
+    #expect(try await reopened.trend(for: metric).readings == [expected])
+    let changed = try await reopened.apply(empty, for: metric, in: history, timeZone: .gmt, projectingFrom: firstDay) {
+      projection(metric, from: $0)
+    }
+    #expect(!changed)
+    #expect(try await reopened.trend(for: metric).readings == [expected])
+    #expect(try await reopened.measurements(for: metric, in: history) == samples)
+    #expect(try await reopened.cursor(for: metric) == empty.cursor)
+  }
+
   @Test func `midnight advances the local projection even with no incoming samples`() async throws {
     let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { #expect(throws: Never.self) { try FileManager.default.removeItem(at: directory) } }
@@ -160,7 +204,9 @@ struct HealthTrendPersistenceTests {
     HealthMeasurementCursor(anchor: Data([number]), predicateStart: window.start, window: window)
   }
 
-  private func sample(at date: Date, value: Double, parent: UUID = UUID(), ordinal: Int = 0) -> HealthMeasurement {
+  private func sample(
+    _ metric: TodayHealthMetric = .heartRate, at date: Date, value: Double, parent: UUID = UUID(), ordinal: Int = 0
+  ) -> HealthMeasurement {
     HealthMeasurement(
       metric: metric, healthKitUUID: parent, ordinal: ordinal, startDate: date, endDate: date,
       value: value, sourceIdentifier: "test", deviceIdentifier: nil

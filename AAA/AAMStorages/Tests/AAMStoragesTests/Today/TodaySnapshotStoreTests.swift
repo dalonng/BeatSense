@@ -46,7 +46,7 @@ struct TodaySnapshotStoreTests {
         buckets: [.init(lowerBoundBPM: 80, upperBoundBPM: 100, count: 1)]
       )),
       .bloodOxygen: .bloodOxygen(.init(saturation: 0.97, date: date)),
-      .respiratoryRate: .respiratoryRate(.init(breathsPerMinute: 14, date: date)),
+      .respiratoryRate: .respiratoryRateAverage(.init(day: calendar.startOfDay(for: now), value: 14.125)),
       .heartRateVariability: .heartRateVariability(
         .init(sdnnMilliseconds: 27, date: date),
         assessment: .init(todayValue: 22, status: .compared(difference: -5, position: .belowRange))
@@ -61,6 +61,42 @@ struct TodaySnapshotStoreTests {
     #expect(plaintext.starts(with: "bplist00".utf8))
     let reopened = TodaySnapshotStore(name: name, directory: directory.url)
     #expect(try await reopened.read(now: now, calendar: calendar) == snapshot)
+  }
+
+  @Test func `a legacy latest respiratory reading is ignored without losing the other cards`() throws {
+    let date = calendar.startOfDay(for: now)
+    let legacy: [String: Any] = [
+      "asOf": now,
+      "timeZoneIdentifier": calendar.timeZone.identifier,
+      "readings": [
+        "respiratoryRate": ["latest": ["_0": ["value": 14.0, "date": date]]],
+        "bloodOxygen": ["latest": ["_0": ["value": 0.97, "date": date]]],
+      ],
+    ]
+    let data = try PropertyListSerialization.data(fromPropertyList: legacy, format: .binary, options: 0)
+    let stored = try PropertyListDecoder().decode(StoredTodaySnapshot.self, from: data)
+    let snapshot = try #require(try stored.preview(now: now, calendar: calendar))
+    #expect(snapshot.readings == [.bloodOxygen: .bloodOxygen(.init(saturation: 0.97, date: date))])
+  }
+
+  @Test func `only a positive finite respiratory average for the local day start is restored`() throws {
+    var local = calendar
+    local.timeZone = try #require(TimeZone(identifier: "Asia/Kathmandu"))
+    let day = local.startOfDay(for: now)
+    func restored(day: Date, value: Double) throws -> TodayHealthSnapshot? {
+      let snapshot = TodayHealthSnapshot(
+        readings: [.respiratoryRate: .respiratoryRateAverage(.init(day: day, value: value))], sleep: nil
+      )
+      let stored = try #require(try StoredTodaySnapshot(snapshot, asOf: now, timeZone: local.timeZone))
+      return try stored.preview(now: now, calendar: local)
+    }
+
+    #expect(try restored(day: day, value: 14.125) != nil)
+    #expect(try restored(day: day.addingTimeInterval(-86400), value: 14) == nil)
+    #expect(try restored(day: day.addingTimeInterval(1), value: 14) == nil)
+    for value in [0.0, -1, Double.infinity, Double.nan] {
+      #expect(try restored(day: day, value: value) == nil)
+    }
   }
 
   @Test func `failed readings replace older cards and clearing revokes the key`() async throws {
@@ -84,7 +120,7 @@ struct TodaySnapshotStoreTests {
     defer { UserDefaults.standard.removeObject(forKey: name) }
     let old = try #require(calendar.date(byAdding: .day, value: -7, to: now))
     let snapshot = TodayHealthSnapshot(
-      readings: [.respiratoryRate: .respiratoryRate(.init(breathsPerMinute: 15, date: old))], sleep: nil
+      readings: [.bloodOxygen: .bloodOxygen(.init(saturation: 0.97, date: old))], sleep: nil
     )
     try await store.replace(snapshot, asOf: now, timeZone: .gmt)
     #expect(try await store.read(now: now, calendar: calendar) != nil)

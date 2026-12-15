@@ -48,6 +48,7 @@ enum StoredTodayReading: Codable, Equatable {
 
   case empty
   case latest(Sample)
+  case respiratoryRateAverage(day: Date, value: Double)
   case baseline(Sample?, Double?, Comparison)
   case heart(Sample, average: Double, minimum: Double, maximum: Double, buckets: [Bucket])
 
@@ -57,8 +58,8 @@ enum StoredTodayReading: Codable, Equatable {
     case .empty: self = .empty
     case let .bloodOxygen(value):
       self = .latest(Sample(value: value.saturation, date: value.date))
-    case let .respiratoryRate(value):
-      self = .latest(Sample(value: value.breathsPerMinute, date: value.date))
+    case let .respiratoryRateAverage(average):
+      self = .respiratoryRateAverage(day: average.day, value: average.value)
     case let .restingHeartRate(sample, assessment):
       self = .baseline(
         sample.map { Sample(value: $0.beatsPerMinute, date: $0.date) },
@@ -78,20 +79,20 @@ enum StoredTodayReading: Codable, Equatable {
     }
   }
 
-  func reading(for metric: TodayHealthMetric, in interval: DateInterval) -> TodayHealthReading? {
+  func reading(for metric: TodayHealthMetric, in interval: DateInterval, dayStart: Date) -> TodayHealthReading? {
     switch self {
     case .empty: return .empty
     case let .latest(sample):
-      guard sample.valid(in: interval) else {
+      // Older previews used this case for a single respiratory reading. Only blood oxygen still uses it.
+      guard metric == .bloodOxygen, sample.valid(in: interval), (0 ... 1).contains(sample.value) else {
         return nil
       }
-      switch metric {
-      case .bloodOxygen where (0 ... 1).contains(sample.value):
-        return .bloodOxygen(.init(saturation: sample.value, date: sample.date))
-      case .respiratoryRate where sample.value > 0:
-        return .respiratoryRate(.init(breathsPerMinute: sample.value, date: sample.date))
-      default: return nil
+      return .bloodOxygen(.init(saturation: sample.value, date: sample.date))
+    case let .respiratoryRateAverage(day, value):
+      guard metric == .respiratoryRate, day == dayStart, value.isFinite, value > 0 else {
+        return nil
       }
+      return .respiratoryRateAverage(.init(day: day, value: value))
     case let .baseline(sample, todayValue, comparison):
       return baselineReading(for: metric, in: interval, sample: sample, todayValue: todayValue, comparison: comparison)
     case let .heart(sample, average, minimum, maximum, buckets):

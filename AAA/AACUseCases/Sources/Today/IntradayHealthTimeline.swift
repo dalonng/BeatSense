@@ -1,6 +1,12 @@
 import AANModels
 import Foundation
 
+/// Publish the summary and chart together so a refresh never pairs them from different reads.
+public struct IntradayHealthReadings: Equatable, Sendable {
+  public let points: [IntradayHealthPoint]
+  public let respiratoryRateAverage: Double?
+}
+
 /// Keeps sparse intervals intact. Dense intervals retain measured extrema per time bucket and the latest reading.
 struct IntradayHealthTimeline: Sendable {
   private struct Extrema: Sendable {
@@ -23,6 +29,7 @@ struct IntradayHealthTimeline: Sendable {
   private var sparsePoints: [IntradayHealthPoint]? = []
   private var extrema: [Int: Extrema] = [:]
   private var latest: IntradayHealthPoint?
+  private var respiratoryRateMean = MeasurementMean()
 
   init(interval: DateInterval) {
     self.interval = interval
@@ -34,15 +41,19 @@ struct IntradayHealthTimeline: Sendable {
       return
     }
     switch sample.metric {
-    case .heartRate, .restingHeartRate:
+    case .heartRate, .restingHeartRate, .respiratoryRate:
       guard sample.value > 0 else {
         return
+      }
+      if sample.metric == .respiratoryRate {
+        // The extrema retained for drawing do not represent the frequency of each value.
+        respiratoryRateMean.add(sample.value)
       }
     case .heartRateVariability:
       guard sample.value >= 0 else {
         return
       }
-    case .bloodOxygen, .respiratoryRate:
+    case .bloodOxygen:
       break
     }
 
@@ -57,6 +68,10 @@ struct IntradayHealthTimeline: Sendable {
     let position = point.date.timeIntervalSince(interval.start) / bucketDuration
     let index = min(Int(position), Self.bucketCount - 1)
     extrema[index, default: Extrema(minimum: point, maximum: point)].include(point)
+  }
+
+  var readings: IntradayHealthReadings {
+    IntradayHealthReadings(points: points, respiratoryRateAverage: respiratoryRateMean.value)
   }
 
   var points: [IntradayHealthPoint] {

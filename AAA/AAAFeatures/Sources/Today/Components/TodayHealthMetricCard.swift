@@ -55,7 +55,7 @@ private struct TodayHealthMetricRow: View {
 
   var body: some View {
     TodayMetricRow(
-      title: metric.localizedTitle,
+      title: metric == .respiratoryRate ? .todayHealthRespiratoryRateAverage : metric.localizedTitle,
       systemImage: metric.titleSystemImage,
       timestamp: measurement.timestamp,
       today: today
@@ -65,7 +65,7 @@ private struct TodayHealthMetricRow: View {
         ProgressView()
           .accessibilityLabel(Text(.todayHealthLoading))
       case .empty:
-        Text(.todayHealthEmpty)
+        Text(metric == .respiratoryRate ? .todayHealthEmptyToday : .todayHealthEmpty)
           .foregroundStyle(AppColors.secondaryText)
       case .failed:
         Text(.todayHealthMetricFailed)
@@ -74,6 +74,13 @@ private struct TodayHealthMetricRow: View {
         TodayHeartRateSummary(summary: summary)
       case let .sample(value, _):
         TodayMetricValue(metric: metric, value: value, style: .prominent)
+      case let .respiratoryRateAverage(average):
+        if average.day == today?.start {
+          TodayMetricValue(metric: metric, value: average.value, style: .prominent)
+        } else {
+          // The previous day's verified cards may still be mounted while a date change refreshes.
+          ProgressView(.todayHealthLoading)
+        }
       case let .baselineSample(value, _, referenceMedian, status):
         if let value {
           if metric == .heartRateVariability {

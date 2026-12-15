@@ -4,75 +4,118 @@ import Charts
 import SwiftUI
 
 struct RespiratoryRateTimeline {
-  struct Point {
+  struct Point: Identifiable {
     let reading: IntradayHealthPoint
     let segment: Int
 
-    var referenceLabel: LocalizedStringResource {
-      // Compare at the precision displayed by TodayMetricValue. This is a general adult reference,
-      // since the sample carries neither an age nor a resting-state determination.
-      switch (reading.value * 10).rounded(.toNearestOrEven) / 10 {
-      case ..<12: .todayRespiratoryRateBelowRange
-      case 12 ... 20: .todayRespiratoryRateWithinRange
-      default: .todayRespiratoryRateAboveRange
-      }
+    var id: Date {
+      reading.date
     }
   }
+
+  private static let minimumSpacing: TimeInterval = 10 * 60
 
   let points: [Point]
   let interval: DateInterval
 
   init(day: DateInterval, points: [IntradayHealthPoint], calendar: Calendar) {
-    // The verified timeline is time-ordered. Keep the full day query, but fit the chart to the last measured hour.
-    var previousHour: DateInterval?
+    // Walk the time-ordered readings backwards to keep the latest measurement, even across hour boundaries.
+    var visible: [Point] = []
+    var newerHour: DateInterval?
     var segment = 0
-    self.points = points.compactMap { reading in
-      guard (day.start ..< day.end).contains(reading.date) else {
-        return nil
+    for point in points.reversed() where (day.start ..< day.end).contains(point.date) {
+      if let newer = visible.last, newer.reading.date.timeIntervalSince(point.date) < Self.minimumSpacing {
+        continue
       }
-      let hour = calendar.dateInterval(of: .hour, for: reading.date)
-      // An hour with no readings breaks the line, including on days with a repeated local hour.
-      if let previousHour, let hour, previousHour.end < hour.start {
+      let hour = calendar.dateInterval(of: .hour, for: point.date)
+      // Do not draw through an entire unmeasured hour, including on days when a local hour repeats.
+      if let newerHour, let hour, hour.end < newerHour.start {
         segment += 1
       }
-      previousHour = hour
-      return Point(reading: reading, segment: segment)
+      visible.append(Point(reading: point, segment: segment))
+      newerHour = hour
     }
-    interval = DateInterval(start: day.start, end: min(previousHour?.end ?? day.end, day.end))
+    self.points = visible.reversed()
+    let lastHour = visible.first.flatMap { calendar.dateInterval(of: .hour, for: $0.reading.date) }
+    interval = DateInterval(start: day.start, end: min(lastHour?.end ?? day.end, day.end))
+  }
+
+  func nearestReading(to date: Date) -> IntradayHealthPoint? {
+    points.min {
+      abs($0.reading.date.timeIntervalSince(date)) < abs($1.reading.date.timeIntervalSince(date))
+    }?.reading
   }
 }
 
-struct TodayRespiratoryRateChart: View {
+struct TodayRespiratoryRateChart<Heading: View>: View {
   @Environment(\.calendar) private var calendar
   @Environment(\.locale) private var locale
   @Environment(\.timeZone) private var timeZone
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .caption) private var chartHeight = 108.0
+  @State private var selectedDate: Date?
 
   let timeline: RespiratoryRateTimeline
   let emptyLabel: LocalizedStringResource
+  let heading: Heading
 
   var body: some View {
     let time = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: timeZone).hour()
     let interval = timeline.interval
     let clockRepeats = timeZone.secondsFromGMT(for: interval.start) > timeZone.secondsFromGMT(for: interval.end)
-    let readingTime = clockRepeats ? time.minute().timeZone() : time.minute()
+    let minutes = time.hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits)
+    let readingTime = clockRepeats ? minutes.timeZone() : minutes
     let points = timeline.points
-    Chart(points.enumerated(), id: \.offset) { _, point in
-      let reading = point.reading
-      let date = PlottableValue.value(.todayDayChartTime, reading.date)
-      let value = PlottableValue.value(.todayDayChartBreathsPerMinute, reading.value)
-      LineMark(x: date, y: value, series: .value(.todayRespiratoryRateTimeline, point.segment))
-        .foregroundStyle(AppColors.secondaryText.opacity(0.4))
-        .lineStyle(StrokeStyle(lineWidth: 2))
-        .accessibilityHidden(true)
-      PointMark(x: date, y: value)
-        .foregroundStyle(AppColors.tint)
-        .symbolSize(48)
-        .accessibilityLabel(Text(reading.date, format: readingTime))
-        .accessibilityValue(TodayMetricValue.label(
-          metric: .respiratoryRate, value: reading.value, locale: locale, spoken: true
-        ))
+    let selection = points.first { $0.id == selectedDate }?.reading
+
+    if let selection {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: AppSpacing.small) {
+          heading
+          Spacer(minLength: 0)
+          selectionLabel(for: selection, time: readingTime)
+        }
+        VStack(alignment: .leading, spacing: AppSpacing.small) {
+          heading
+          selectionLabel(for: selection, time: readingTime)
+        }
+      }
+    } else {
+      heading
+    }
+
+    Chart {
+      ForEach(points) { point in
+        let reading = point.reading
+        let date = PlottableValue.value(.todayDayChartTime, reading.date)
+        let value = PlottableValue.value(.todayDayChartBreathsPerMinute, reading.value)
+        LineMark(x: date, y: value, series: .value(.todayRespiratoryRateTimeline, point.segment))
+          .foregroundStyle(AppColors.secondaryText.opacity(0.4))
+          .lineStyle(StrokeStyle(lineWidth: 2))
+          .accessibilityHidden(true)
+        PointMark(x: date, y: value)
+          .foregroundStyle(AppColors.tint)
+          .symbolSize(point.id == selectedDate ? 52 : 28)
+          .accessibilityLabel(Text(reading.date, format: readingTime))
+          .accessibilityValue(TodayMetricValue.label(
+            metric: .respiratoryRate, value: reading.value, locale: locale, spoken: true
+          ))
+      }
+      if let selection {
+        RuleMark(x: .value(.todayDayChartTime, selection.date))
+          .foregroundStyle(AppColors.tint)
+          .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
+          .annotation(
+            position: .bottom,
+            spacing: AppSpacing.tiny,
+            overflowResolution: .init(x: .fit(to: .plot), y: .disabled)
+          ) {
+            Text(selection.date, format: readingTime)
+              .font(.caption2.monospacedDigit())
+              .foregroundStyle(AppColors.secondaryText)
+          }
+          .accessibilityHidden(true)
+      }
     }
     .chartXScale(domain: interval.start ... interval.end)
     .chartYScale(domain: .automatic(includesZero: true, dataType: Double.self) { domain in
@@ -95,6 +138,7 @@ struct TodayRespiratoryRateChart: View {
         if let date = mark.as(Date.self) {
           AxisValueLabel(centered: false, anchor: anchor, offsetsMarks: false, horizontalSpacing: 0) {
             Text(date, format: time)
+              .opacity(selection == nil ? 1 : 0)
           }
         }
       }
@@ -107,6 +151,26 @@ struct TodayRespiratoryRateChart: View {
         }
       }
     }
+    .chartOverlay { proxy in
+      GeometryReader { geometry in
+        Rectangle()
+          .fill(.clear)
+          .contentShape(.rect)
+          .onTapGesture { location in
+            guard let frame = proxy.plotFrame else {
+              return
+            }
+            let plot = geometry[frame]
+            guard plot.contains(location), let date: Date = proxy.value(atX: location.x - plot.minX) else {
+              selectedDate = nil
+              return
+            }
+            let nearest = timeline.nearestReading(to: date)?.date
+            selectedDate = nearest == selectedDate ? nil : nearest
+          }
+          .accessibilityHidden(true)
+      }
+    }
     .frame(height: chartHeight)
     .accessibilityLabel(Text(.todayRespiratoryRateTimeline))
     .accessibilityHidden(points.isEmpty)
@@ -117,6 +181,26 @@ struct TodayRespiratoryRateChart: View {
           .multilineTextAlignment(.center)
       }
     }
+  }
+
+  private func selectionLabel(for reading: IntradayHealthPoint, time: Date.FormatStyle) -> some View {
+    VStack(spacing: 0) {
+      TodayMetricValue.label(metric: .respiratoryRate, value: reading.value, locale: locale)
+        .fontWeight(.semibold)
+      Text(TodayRespiratoryRateReadings.referenceLabel(for: reading.value, compact: true))
+    }
+    .font(.caption2.monospacedDigit())
+    .multilineTextAlignment(.center)
+    .fixedSize(horizontal: false, vertical: true)
+    .foregroundStyle(.white)
+    .padding(.horizontal, AppPadding.small)
+    .background {
+      RoundedRectangle(cornerRadius: 5)
+        .fill(AppColors.tint.mix(with: .black, by: 0.15))
+        .padding(.vertical, -AppPadding.micro)
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityValue(Text(reading.date, format: time))
   }
 
   private var axisTimes: [Date] {

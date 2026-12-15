@@ -1,3 +1,4 @@
+import AACUseCases
 import AAGComponents
 import AANModels
 import AAODesignSystem
@@ -74,13 +75,14 @@ struct TodayMetricDetailScreen: View {
 
   @ViewBuilder private func chart(for day: DateInterval) -> some View {
     if metric == .respiratoryRate {
-      readings(in: day) { points in
+      readings(in: day) { readings in
         TodayRespiratoryRateReadings(
-          title: metric.localizedTitle,
+          title: .todayHealthRespiratoryRateAverage,
           systemImage: metric.titleSystemImage,
           day: day,
-          points: points,
-          emptyLabel: .todayHealthPeriodEmpty
+          average: readings.respiratoryRateAverage,
+          points: readings.points,
+          emptyLabel: .todayHealthEmptyToday
         )
       }
     } else if period == .day {
@@ -112,9 +114,9 @@ struct TodayMetricDetailScreen: View {
         .font(.subheadline)
         .foregroundStyle(AppColors.secondaryText)
       }
-      readings(in: interval) { points in
+      readings(in: interval) { readings in
         TodayMetricDayChart(
-          metric: metric, interval: interval, showsFullDay: period == .day, points: points,
+          metric: metric, interval: interval, showsFullDay: period == .day, points: readings.points,
           emptyLabel: .todayHealthPeriodEmpty
         )
       }
@@ -126,7 +128,7 @@ struct TodayMetricDetailScreen: View {
 
   @ViewBuilder private func readings(
     in interval: DateInterval,
-    @ViewBuilder content: @escaping ([IntradayHealthPoint]) -> some View
+    @ViewBuilder content: @escaping (IntradayHealthReadings) -> some View
   ) -> some View {
     if model.measurement(for: metric) == .failed {
       TodayMetricReadError(model: model)
@@ -144,7 +146,7 @@ struct TodayMetricDetailScreen: View {
 private struct TodayMetricDayReadings<Content: View>: View {
   enum Phase: Equatable {
     case loading
-    case readings([IntradayHealthPoint])
+    case readings(IntradayHealthReadings)
     case failed
   }
 
@@ -154,15 +156,15 @@ private struct TodayMetricDayReadings<Content: View>: View {
   let interval: DateInterval
   let refreshID: UUID
   let model: TodayViewModel
-  let content: ([IntradayHealthPoint]) -> Content
+  let content: (IntradayHealthReadings) -> Content
 
   var body: some View {
     Group {
       switch phase {
       case .loading:
         ProgressView(.todayHealthLoading)
-      case let .readings(points):
-        content(points)
+      case let .readings(readings):
+        content(readings)
       case .failed:
         TodayMetricReadError(model: model)
       }

@@ -27,7 +27,8 @@ struct ReadTodayHealth: Sendable {
   func queryInterval(for metric: TodayHealthMetric) -> DateInterval {
     switch metric {
     case .restingHeartRate, .heartRateVariability: calculateBaseline.queryInterval
-    case .heartRate, .bloodOxygen, .respiratoryRate: recentInterval
+    case .heartRate, .bloodOxygen: recentInterval
+    case .respiratoryRate: DateInterval(start: calendar.startOfDay(for: recentInterval.end), end: recentInterval.end)
     }
   }
 
@@ -40,15 +41,25 @@ struct ReadTodayHealth: Sendable {
         accumulator.add(beatsPerMinute: sample.value, date: sample.endDate)
       }
       return Result(reading: accumulator.summary.map(TodayHealthReading.heartRate) ?? .empty)
-    case .bloodOxygen, .respiratoryRate:
+    case .respiratoryRate:
+      let interval = queryInterval(for: metric)
+      var mean = MeasurementMean()
+      for sample in measurements where sample.endDate >= interval.start && sample.endDate < interval.end
+        && sample.value.isFinite && sample.value > 0
+      {
+        mean.add(sample.value)
+      }
+      guard let value = mean.value else {
+        return Result(reading: .empty)
+      }
+      return Result(reading: .respiratoryRateAverage(DailyHealthValue(day: interval.start, value: value)))
+    case .bloodOxygen:
       guard let sample = measurements.first(where: {
         $0.value.isFinite && $0.endDate >= recentInterval.start && $0.endDate < recentInterval.end
       }) else {
         return Result(reading: .empty)
       }
-      return metric == .bloodOxygen ?
-        Result(reading: .bloodOxygen(.init(saturation: sample.value, date: sample.endDate))) :
-        Result(reading: .respiratoryRate(.init(breathsPerMinute: sample.value, date: sample.endDate)))
+      return Result(reading: .bloodOxygen(.init(saturation: sample.value, date: sample.endDate)))
     case .restingHeartRate:
       let readings = measurements.map { $0.sourced(RestingHeartRateSample(beatsPerMinute: $0.value, date: $0.endDate)) }
       let result = calculateBaseline.restingHeartRate(readings)

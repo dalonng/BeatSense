@@ -55,10 +55,10 @@ public final class RefreshHealthHistory {
   @concurrent public func readTimeline(
     for metric: TodayHealthMetric,
     in interval: DateInterval
-  ) async throws -> [IntradayHealthPoint] {
+  ) async throws -> IntradayHealthReadings {
     let end = min(interval.end, .now)
     guard interval.start < end else {
-      return []
+      return IntradayHealthReadings(points: [], respiratoryRateAverage: nil)
     }
     let samples = try await repository.measurements(for: metric, in: DateInterval(start: interval.start, end: end))
     try Task.checkCancellation()
@@ -66,7 +66,7 @@ public final class RefreshHealthHistory {
     for sample in samples {
       timeline.add(sample)
     }
-    return timeline.points
+    return timeline.readings
   }
 
   /// Deliver incremental updates and check the caller's refresh identity on the same actor.

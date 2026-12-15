@@ -27,6 +27,7 @@ final class TodayViewModel {
     case loading
     case empty
     case sample(value: Double, date: Date)
+    case respiratoryRateAverage(DailyHealthValue)
     case baselineSample(value: Double?, date: Date?, referenceMedian: Double?, status: TodayBaselineAssessment.Status)
     case heartRate(HeartRateSummary)
     case failed
@@ -36,7 +37,7 @@ final class TodayViewModel {
       case let .heartRate(summary): summary.latest.date
       case let .sample(_, date): date
       case let .baselineSample(_, date, _, _): date
-      case .loading, .empty, .failed: nil
+      case .loading, .empty, .failed, .respiratoryRateAverage: nil
       }
     }
   }
@@ -83,12 +84,12 @@ final class TodayViewModel {
     for metric: TodayHealthMetric,
     in interval: DateInterval,
     refreshID: UUID
-  ) async throws -> [IntradayHealthPoint] {
-    let points = try await refreshHealthHistory.readTimeline(for: metric, in: interval)
+  ) async throws -> IntradayHealthReadings {
+    let readings = try await refreshHealthHistory.readTimeline(for: metric, in: interval)
     guard !Task.isCancelled, self.refreshID(for: metric) == refreshID else {
       throw CancellationError()
     }
-    return points
+    return readings
   }
 
   func connect() {
@@ -195,7 +196,7 @@ private extension TodayViewModel {
     case .failed: .failed
     case let .heartRate(summary): .heartRate(summary)
     case let .bloodOxygen(sample): .sample(value: sample.saturation, date: sample.date)
-    case let .respiratoryRate(sample): .sample(value: sample.breathsPerMinute, date: sample.date)
+    case let .respiratoryRateAverage(average): .respiratoryRateAverage(average)
     case let .restingHeartRate(sample, assessment):
       .baselineSample(
         value: sample?.beatsPerMinute,

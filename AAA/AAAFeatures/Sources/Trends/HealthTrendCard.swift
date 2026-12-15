@@ -74,9 +74,9 @@ struct HealthTrendCard: View {
 
   private var aggregation: LocalizedStringResource {
     switch metric {
-    case .heartRate: .trendsDailyAverage
+    case .heartRate, .respiratoryRate: .trendsDailyAverage
     case .heartRateVariability: .trendsDailyMedian
-    case .restingHeartRate, .bloodOxygen, .respiratoryRate: .trendsDailyLatest
+    case .restingHeartRate, .bloodOxygen: .trendsDailyLatest
     }
   }
 }

@@ -11,6 +11,20 @@ struct TodayViewModelTests {
     AppViewModel(launchManager: LaunchManager(syncTasks: [])).today
   }
 
+  @Test func `a daily respiratory mean has no individual sample timestamp and waits for verification`() {
+    let model = makeModel()
+    let average = DailyHealthValue(day: Calendar.current.startOfDay(for: .now), value: 14.125)
+    let reading = TodayHealthReading.respiratoryRateAverage(average)
+    model.apply(.snapshot(.init(readings: [.respiratoryRate: reading], sleep: nil)))
+    #expect(model.measurement(for: .respiratoryRate) == .respiratoryRateAverage(average))
+    #expect(model.measurement(for: .respiratoryRate).timestamp == nil)
+    #expect(model.refreshID(for: .respiratoryRate) == nil)
+    model.apply(.measurement(.respiratoryRate, reading))
+    #expect(model.refreshID(for: .respiratoryRate) == model.refresh.loadID)
+    model.apply(.measurement(.respiratoryRate, .empty))
+    #expect(model.measurement(for: .respiratoryRate) == .empty)
+  }
+
   @Test func `each window keeps its own Today model across repeated accesses`() {
     let launchManager = LaunchManager(syncTasks: [])
     let firstWindow = AppViewModel(launchManager: launchManager)

@@ -73,6 +73,7 @@ public struct HealthMeasurementStore: Sendable {
   }
 
   /// The published cursor advances only when the final page and the projections commit together.
+  /// Disable projection reuse when an empty delta must still apply a new aggregation to saved measurements.
   /// Returns `false` when an empty delta reuses the existing local projection without modifying measurements.
   @discardableResult
   public func apply(
@@ -81,6 +82,7 @@ public struct HealthMeasurementStore: Sendable {
     in interval: DateInterval,
     timeZone: TimeZone = .current,
     projectingFrom firstDay: Date? = nil,
+    allowProjectionReuse: Bool = true,
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> Bool {
     let window = try MeasurementWindow(metric: metric, interval: interval)
@@ -101,7 +103,8 @@ public struct HealthMeasurementStore: Sendable {
       }
       let complete = try MeasurementImport.finish(changes, in: window, context: context)
       // An empty delta leaves every local day unchanged. A new day or time zone still needs regrouping.
-      if case let .incremental(parents) = complete.scope, parents.isEmpty, complete.measurements.isEmpty,
+      if allowProjectionReuse, case let .incremental(parents) = complete.scope,
+         parents.isEmpty, complete.measurements.isEmpty,
          try MeasurementCursorPersistence.canReuseProjection(for: window, timeZone: timeZone, in: context)
       {
         try MeasurementCursorPersistence.replace(complete.cursor, for: metric, timeZone: timeZone, in: context)

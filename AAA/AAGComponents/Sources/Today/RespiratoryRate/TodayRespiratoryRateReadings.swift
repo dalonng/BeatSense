@@ -10,6 +10,7 @@ public struct TodayRespiratoryRateReadings: View {
   private let title: LocalizedStringResource
   private let systemImage: String
   private let day: DateInterval
+  private let average: Double?
   private let points: [IntradayHealthPoint]
   private let emptyLabel: LocalizedStringResource
 
@@ -17,12 +18,14 @@ public struct TodayRespiratoryRateReadings: View {
     title: LocalizedStringResource,
     systemImage: String,
     day: DateInterval,
+    average: Double?,
     points: [IntradayHealthPoint],
     emptyLabel: LocalizedStringResource
   ) {
     self.title = title
     self.systemImage = systemImage
     self.day = day
+    self.average = average
     self.points = points
     self.emptyLabel = emptyLabel
   }
@@ -30,11 +33,12 @@ public struct TodayRespiratoryRateReadings: View {
   public var body: some View {
     let timeline = RespiratoryRateTimeline(day: day, points: points, calendar: localCalendar)
     VStack(alignment: .leading, spacing: AppSpacing.small) {
-      if let latest = timeline.points.last {
-        card(title) {
-          TodayMetricValue(metric: .respiratoryRate, value: latest.reading.value, style: .prominent)
+      if let average {
+        card {
+          heading(title)
+          TodayMetricValue(metric: .respiratoryRate, value: average, style: .prominent)
             .fixedSize(horizontal: false, vertical: true)
-          Text(latest.referenceLabel)
+          Text(Self.referenceLabel(for: average))
             .font(.subheadline.weight(.medium))
             .foregroundStyle(AppColors.tint)
             .fixedSize(horizontal: false, vertical: true)
@@ -42,11 +46,24 @@ public struct TodayRespiratoryRateReadings: View {
         .accessibilityElement(children: .combine)
       }
 
-      card(.todayRespiratoryRateTimeline) {
-        TodayRespiratoryRateChart(timeline: timeline, emptyLabel: emptyLabel)
+      card {
+        TodayRespiratoryRateChart(
+          timeline: timeline,
+          emptyLabel: emptyLabel,
+          heading: heading(.todayRespiratoryRateTimeline)
+        )
       }
     }
     .fontDesign(.rounded)
+  }
+
+  nonisolated static func referenceLabel(for value: Double, compact: Bool = false) -> LocalizedStringResource {
+    // Match the displayed precision. Measurements do not establish whether the person was at rest.
+    switch (value * 10).rounded(.toNearestOrEven) / 10 {
+    case ..<12: compact ? .todayRespiratoryRatePointBelowRange : .todayRespiratoryRateBelowRange
+    case 12 ... 20: compact ? .todayRespiratoryRatePointWithinRange : .todayRespiratoryRateWithinRange
+    default: compact ? .todayRespiratoryRatePointAboveRange : .todayRespiratoryRateAboveRange
+    }
   }
 
   private var localCalendar: Calendar {
@@ -55,24 +72,25 @@ public struct TodayRespiratoryRateReadings: View {
     return local
   }
 
-  private func card(_ heading: LocalizedStringResource, @ViewBuilder content: () -> some View) -> some View {
-    VStack(alignment: .leading, spacing: AppSpacing.small) {
-      HStack(spacing: AppSpacing.small) {
-        Image(systemName: systemImage)
-          .foregroundStyle(.tint)
-          .frame(width: iconHeight * 1.25, height: iconHeight)
-          .background(.tint.opacity(0.16), in: .rect(cornerRadius: iconHeight / 3))
-          .accessibilityHidden(true)
-        Text(heading)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityAddTraits(.isHeader)
-      }
-      .font(.headline)
-      content()
+  private func heading(_ title: LocalizedStringResource) -> some View {
+    HStack(spacing: AppSpacing.small) {
+      Image(systemName: systemImage)
+        .foregroundStyle(.tint)
+        .frame(width: iconHeight * 1.25, height: iconHeight)
+        .background(.tint.opacity(0.16), in: .rect(cornerRadius: iconHeight / 3))
+        .accessibilityHidden(true)
+      Text(title)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityAddTraits(.isHeader)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(AppPadding.regular)
-    .background(AppColors.groupedSurface, in: .rect(cornerRadius: 16))
+    .font(.headline)
+  }
+
+  private func card(@ViewBuilder content: () -> some View) -> some View {
+    VStack(alignment: .leading, spacing: AppSpacing.small, content: content)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(AppPadding.regular)
+      .background(AppColors.groupedSurface, in: .rect(cornerRadius: 16))
   }
 }
 

@@ -76,7 +76,8 @@ public struct TodayMetricValue: View {
     locale: Locale,
     spoken: Bool
   ) -> LocalizedStringResource? {
-    let number = value.formatted(.number.precision(.fractionLength(0 ... 1)).locale(locale))
+    let digits = metric == .respiratoryRate ? 1 ... 1 : 0 ... 1
+    let number = value.formatted(.number.precision(.fractionLength(digits)).locale(locale))
     switch metric {
     case .heartRate, .restingHeartRate:
       return spoken ? .todayHeartRateSpokenValue(number) : .todayHeartRateValue(number)

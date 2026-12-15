@@ -39,9 +39,10 @@ struct StoredTodaySnapshot: Codable, Equatable {
       return nil
     }
     let recent = DateInterval(start: start, end: asOf)
+    let dayStart = calendar.startOfDay(for: asOf)
     var cards: [TodayHealthMetric: TodayHealthReading] = [:]
     for metric in TodayHealthMetric.allCases {
-      cards[metric] = readings[metric.rawValue]?.reading(for: metric, in: recent)
+      cards[metric] = readings[metric.rawValue]?.reading(for: metric, in: recent, dayStart: dayStart)
     }
 
     var summary: SleepSummary?

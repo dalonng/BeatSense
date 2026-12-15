@@ -74,6 +74,9 @@ public actor HealthMeasurementRepository {
     let cursorStart = ContinuousClock.now
     var cursor = try await store.resumeCursor(for: metric)
     let cursorDuration = cursorStart.duration(to: .now)
+    // Older builds stored the last respiratory rate each day. Recompute from local samples on the
+    // first verified sync per launch until a persisted projection version can distinguish daily means.
+    let allowProjectionReuse = metric != .respiratoryRate || verified[metric] != nil
     // The 90-day history and 30-day projection have different lifetimes. A V4/V5 30-day
     // cursor cannot cover the earlier start, so HealthKit rebuilds that metric once.
     var started = false
@@ -106,6 +109,7 @@ public actor HealthMeasurementRepository {
         in: history,
         timeZone: timeZone,
         projectingFrom: interval.start,
+        allowProjectionReuse: allowProjectionReuse,
         project: project
       )
       didChange = didChange || pageChanged

@@ -950,37 +950,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Atemfrequenz gibt an, wie oft man pro Minute atmet. Bei Erwachsenen in Ruhe sind 12 bis 20 Atemzüge pro Minute üblich.\n\nAngst, Asthma oder eine Lungenentzündung können die Atemfrequenz verändern. Ein einzelner Messwert reicht für eine Diagnose nicht aus."
+            "value" : "Die Atemfrequenz gibt an, wie oft man pro Minute atmet. Bei Erwachsenen in Ruhe sind 12 bis 20 Atemzüge pro Minute üblich.\n\nDer heutige Durchschnitt berücksichtigt alle Messwerte seit Mitternacht. Angst, Asthma oder eine Lungenentzündung können die Atemfrequenz verändern. Aus dem Durchschnitt allein lässt sich keine Diagnose ableiten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respiratory rate is the number of breaths you take per minute. Adults at rest typically take 12 to 20 breaths per minute.\n\nAnxiety, asthma, and pneumonia can affect your breathing rate. A single reading can’t establish a diagnosis."
+            "value" : "Respiratory rate is the number of breaths you take per minute. Adults at rest typically take 12 to 20 breaths per minute.\n\nToday’s average includes all readings since midnight. Anxiety, asthma, and pneumonia can affect breathing. The average alone can’t establish a diagnosis."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La frecuencia respiratoria indica cuántas veces respiras por minuto. En adultos en reposo, lo habitual es de 12 a 20 respiraciones por minuto.\n\nLa ansiedad, el asma y la neumonía pueden afectar a la frecuencia respiratoria. Una sola medición no basta para hacer un diagnóstico."
+            "value" : "La frecuencia respiratoria indica cuántas veces respiras por minuto. En adultos en reposo, lo habitual es de 12 a 20 respiraciones por minuto.\n\nLa media de hoy incluye todas las mediciones desde la medianoche. La ansiedad, el asma y la neumonía pueden afectar a la frecuencia respiratoria. La media por sí sola no basta para hacer un diagnóstico."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence respiratoire indique le nombre de respirations par minute. Chez l’adulte au repos, elle se situe généralement entre 12 et 20 respirations par minute.\n\nL’anxiété, l’asthme et la pneumonie peuvent modifier la fréquence respiratoire. Une seule mesure ne suffit pas pour poser un diagnostic."
+            "value" : "La fréquence respiratoire indique le nombre de respirations par minute. Chez l’adulte au repos, elle se situe généralement entre 12 et 20 respirations par minute.\n\nLa moyenne du jour tient compte de toutes les mesures depuis minuit. L’anxiété, l’asthme et la pneumonie peuvent modifier la fréquence respiratoire. La moyenne seule ne suffit pas pour poser un diagnostic."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "呼吸数は、1分間に呼吸する回数です。成人の安静時の呼吸数は、通常1分間に12〜20回です。\n\n不安や喘息、肺炎などで呼吸数が変わることがあります。1回の測定値だけでは診断できません。"
+            "value" : "呼吸数は、1分間に呼吸する回数です。成人の安静時の呼吸数は、通常1分間に12〜20回です。\n\n今日の平均は、午前0時からのすべての測定値をもとに計算します。不安や喘息、肺炎などで呼吸数が変わることがあります。平均値だけでは診断できません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "呼吸频率是指每分钟呼吸的次数。成年人在静息状态下通常每分钟呼吸 12 至 20 次。\n\n焦虑、哮喘、肺炎等都可能影响呼吸频率。仅凭一次测量结果无法作出诊断。"
+            "value" : "呼吸频率是指每分钟呼吸的次数。成年人在静息状态下通常每分钟呼吸 12 至 20 次。\n\n今日平均值按本地时间零点以来的所有有效读数计算。焦虑、哮喘、肺炎等都可能影响呼吸频率。仅凭平均值无法作出诊断。"
           }
         }
       }
@@ -1104,6 +1104,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "低于成人静息参考范围"
+          }
+        }
+      }
+    },
+    "today.respiratoryRate.pointAboveRange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über dem Bereich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above range"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima del rango"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au-dessus de la plage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準範囲より高い"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高于参考范围"
+          }
+        }
+      }
+    },
+    "today.respiratoryRate.pointBelowRange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dem Bereich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below range"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por debajo del rango"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En dessous de la plage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準範囲より低い"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低于参考范围"
+          }
+        }
+      }
+    },
+    "today.respiratoryRate.pointWithinRange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Bereich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In range"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro del rango"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la plage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準範囲内"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参考范围内"
           }
         }
       }

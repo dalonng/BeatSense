@@ -15,7 +15,7 @@ public enum TodayHealthReading: Equatable, Sendable {
   case empty
   case heartRate(HeartRateSummary)
   case bloodOxygen(BloodOxygenSample)
-  case respiratoryRate(RespiratoryRateSample)
+  case respiratoryRateAverage(DailyHealthValue)
   case restingHeartRate(RestingHeartRateSample?, assessment: TodayBaselineAssessment)
   case heartRateVariability(HeartRateVariabilitySample?, assessment: TodayBaselineAssessment)
   case failed
