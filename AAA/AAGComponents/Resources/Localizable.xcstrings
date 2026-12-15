@@ -944,6 +944,252 @@
         }
       }
     },
+    "today.respiratoryRate.aboutBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Atemfrequenz gibt an, wie oft man pro Minute atmet. Bei Erwachsenen in Ruhe sind 12 bis 20 Atemzüge pro Minute üblich.\n\nAngst, Asthma oder eine Lungenentzündung können die Atemfrequenz verändern. Ein einzelner Messwert reicht für eine Diagnose nicht aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respiratory rate is the number of breaths you take per minute. Adults at rest typically take 12 to 20 breaths per minute.\n\nAnxiety, asthma, and pneumonia can affect your breathing rate. A single reading can’t establish a diagnosis."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia respiratoria indica cuántas veces respiras por minuto. En adultos en reposo, lo habitual es de 12 a 20 respiraciones por minuto.\n\nLa ansiedad, el asma y la neumonía pueden afectar a la frecuencia respiratoria. Una sola medición no basta para hacer un diagnóstico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fréquence respiratoire indique le nombre de respirations par minute. Chez l’adulte au repos, elle se situe généralement entre 12 et 20 respirations par minute.\n\nL’anxiété, l’asthme et la pneumonie peuvent modifier la fréquence respiratoire. Une seule mesure ne suffit pas pour poser un diagnostic."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸数は、1分間に呼吸する回数です。成人の安静時の呼吸数は、通常1分間に12〜20回です。\n\n不安や喘息、肺炎などで呼吸数が変わることがあります。1回の測定値だけでは診断できません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸频率是指每分钟呼吸的次数。成年人在静息状态下通常每分钟呼吸 12 至 20 次。\n\n焦虑、哮喘、肺炎等都可能影响呼吸频率。仅凭一次测量结果无法作出诊断。"
+          }
+        }
+      }
+    },
+    "today.respiratoryRate.aboutSource" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus"
+          }
+        }
+      }
+    },
+    "today.respiratoryRate.aboveRange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über dem Referenzbereich für Erwachsene in Ruhe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above the resting range for adults"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima del rango habitual en adultos en reposo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au-dessus de la plage habituelle chez l’adulte au repos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成人の安静時の基準範囲より高い"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高于成人静息参考范围"
+          }
+        }
+      }
+    },
+    "today.respiratoryRate.belowRange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dem Referenzbereich für Erwachsene in Ruhe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below the resting range for adults"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por debajo del rango habitual en adultos en reposo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En dessous de la plage habituelle chez l’adulte au repos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成人の安静時の基準範囲より低い"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低于成人静息参考范围"
+          }
+        }
+      }
+    },
+    "today.respiratoryRate.timeline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf der Atemfrequenz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respiratory Rate Timeline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evolución de la frecuencia respiratoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Évolution de la fréquence respiratoire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸数の推移"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸频率时间线"
+          }
+        }
+      }
+    },
+    "today.respiratoryRate.withinRange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Referenzbereich für Erwachsene in Ruhe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Within the resting range for adults"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro del rango habitual en adultos en reposo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la plage habituelle chez l’adulte au repos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成人の安静時の基準範囲内"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在成人静息参考范围内"
+          }
+        }
+      }
+    },
     "today.sleep.duration" : {
       "comment" : "VoiceOver label for the time spent asleep, excluding waking intervals.",
       "extractionState" : "manual",

@@ -119,10 +119,12 @@ private struct TodayBaselineStatusView: View {
       let number = (abs(difference) <= 0.05 ? 0 : difference).formatted(
         .number.precision(.fractionLength(0 ... 1)).sign(strategy: .always(includingZero: false)).locale(locale)
       )
-      Text(metric == .restingHeartRate ?
-        .todayBaselineHeartRateDifference(number) : .todayBaselineHeartRateVariabilityDifference(number))
-        .font(.footnote.monospacedDigit())
-        .foregroundStyle(AppColors.secondaryText)
+      Text(
+        metric == .restingHeartRate ?
+          .todayBaselineHeartRateDifference(number) : .todayBaselineHeartRateVariabilityDifference(number)
+      )
+      .font(.footnote.monospacedDigit())
+      .foregroundStyle(AppColors.secondaryText)
       Text(label(for: position))
         .font(.footnote.weight(.medium))
         .foregroundStyle(AppColors.primaryText)

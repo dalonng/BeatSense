@@ -7,10 +7,12 @@ actor HealthDatabase {
     try query(modelContext)
   }
 
-  func commit(_ changes: @Sendable (ModelContext) throws -> Void) throws {
+  @discardableResult
+  func commit<Value: Sendable>(_ changes: @Sendable (ModelContext) throws -> Value) throws -> Value {
     do {
-      try changes(modelContext)
+      let value = try changes(modelContext)
       try modelContext.save()
+      return value
     } catch {
       modelContext.rollback()
       throw error

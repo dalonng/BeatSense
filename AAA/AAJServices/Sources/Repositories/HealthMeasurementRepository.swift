@@ -6,6 +6,15 @@ import Foundation
 
 /// Serializes overlapping windows for the same metric while allowing different metrics to refresh independently.
 public actor HealthMeasurementRepository {
+  public struct SyncTiming: Sendable, Equatable {
+    public let acquire: Duration
+    public let cursor: Duration
+    public let healthKit: Duration
+    public let commit: Duration
+    public let pages: Int
+    public let didChange: Bool
+  }
+
   @Dependency(\.appleHealthClient) private var appleHealth
   private let store: HealthMeasurementStore
   private var waiting: [TodayHealthMetric: [CheckedContinuation<Void, Never>]] = [:]
@@ -16,12 +25,13 @@ public actor HealthMeasurementRepository {
   }
 
   /// HealthKit reads are serialized per metric, including the cursor read and its atomic commit.
+  @discardableResult
   public func synchronize(
     _ metric: TodayHealthMetric,
     in interval: DateInterval,
     calendar: Calendar,
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
-  ) async throws {
+  ) async throws -> SyncTiming {
     try Task.checkCancellation()
     guard interval.start.timeIntervalSinceReferenceDate.isFinite,
           interval.end.timeIntervalSinceReferenceDate.isFinite, interval.duration.isFinite, interval.duration > 0,
@@ -30,16 +40,53 @@ public actor HealthMeasurementRepository {
     else {
       throw AppleHealthError.queryFailed
     }
+    let acquireStart = ContinuousClock.now
     await acquire(metric)
     defer { release(metric) }
+    let acquireDuration = acquireStart.duration(to: .now)
+    let timing = try await syncPages(
+      metric,
+      in: history,
+      interval: interval,
+      timeZone: calendar.timeZone,
+      project: project
+    )
+    verified[metric] = (interval, calendar.timeZone)
+    await scheduleBackfill(for: metric, before: history.start, timeZone: calendar.timeZone)
+    return SyncTiming(
+      acquire: acquireDuration,
+      cursor: timing.cursor,
+      healthKit: timing.healthKit,
+      commit: timing.commit,
+      pages: timing.pages,
+      didChange: timing.didChange
+    )
+  }
+
+  private func syncPages(
+    _ metric: TodayHealthMetric,
+    in history: DateInterval,
+    interval: DateInterval,
+    timeZone: TimeZone,
+    project: @Sendable ([HealthMeasurement]) -> HealthTrend
+  ) async throws -> SyncTiming {
     try Task.checkCancellation()
+    let cursorStart = ContinuousClock.now
     var cursor = try await store.resumeCursor(for: metric)
+    let cursorDuration = cursorStart.duration(to: .now)
     // The 90-day history and 30-day projection have different lifetimes. A V4/V5 30-day
     // cursor cannot cover the earlier start, so HealthKit rebuilds that metric once.
     var started = false
+    var healthKitDuration: Duration = .zero
+    var commitDuration: Duration = .zero
+    var pages = 0
+    var didChange = false
     while true {
       try Task.checkCancellation()
+      let hkStart = ContinuousClock.now
       let changes = try await appleHealth.measurementChanges(for: metric, in: history, since: cursor)
+      healthKitDuration += hkStart.duration(to: .now)
+      pages += 1
       try Task.checkCancellation()
       if changes.hasMore {
         guard let next = changes.cursor, next.anchor != cursor?.anchor else {
@@ -52,20 +99,28 @@ public actor HealthMeasurementRepository {
         cursor = next
         started = true
       }
-      try await store.apply(
+      let commitStart = ContinuousClock.now
+      let pageChanged = try await store.apply(
         changes,
         for: metric,
         in: history,
-        timeZone: calendar.timeZone,
+        timeZone: timeZone,
         projectingFrom: interval.start,
         project: project
       )
+      didChange = didChange || pageChanged
+      commitDuration += commitStart.duration(to: .now)
       if !changes.hasMore {
-        break
+        return SyncTiming(
+          acquire: .zero,
+          cursor: cursorDuration,
+          healthKit: healthKitDuration,
+          commit: commitDuration,
+          pages: pages,
+          didChange: didChange
+        )
       }
     }
-    verified[metric] = (interval, calendar.timeZone)
-    await scheduleBackfill(for: metric, before: history.start, timeZone: calendar.timeZone)
   }
 
   private func scheduleBackfill(for metric: TodayHealthMetric, before cutoff: Date, timeZone: TimeZone) async {

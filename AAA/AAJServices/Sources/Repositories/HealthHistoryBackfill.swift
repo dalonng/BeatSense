@@ -1,12 +1,12 @@
 import AANModels
+import AARFoundation
 import Foundation
-import OSLog
 
 /// One utility task per process, yielding between durable pages. A large heart rate
 /// history must not starve other types or hold up the foreground refresh.
-actor HealthHistoryBackfill {
-  static let shared = HealthHistoryBackfill()
-  private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "BeatSense", category: "HealthHistory")
+public actor HealthHistoryBackfill {
+  public static let shared = HealthHistoryBackfill()
+  private static let logger = AppLogging.logger(category: "HealthHistory")
 
   struct Job: Sendable {
     let type: HealthChange
@@ -16,9 +16,23 @@ actor HealthHistoryBackfill {
 
   private var queue: [Job] = []
   private var worker: Task<Void, Never>?
+  private var foregroundRefreshes = 0
 
   deinit {
     worker?.cancel()
+  }
+
+  /// Holds new background pages in the queue while a foreground refresh is reading or writing the shared database.
+  public func beginForegroundRefresh() {
+    foregroundRefreshes += 1
+  }
+
+  public func endForegroundRefresh() {
+    guard foregroundRefreshes > 0 else {
+      return
+    }
+    foregroundRefreshes -= 1
+    startWorkerIfNeeded()
   }
 
   func schedule(_ job: Job) {
@@ -27,7 +41,11 @@ actor HealthHistoryBackfill {
     } else {
       queue.append(job)
     }
-    guard worker == nil else {
+    startWorkerIfNeeded()
+  }
+
+  private func startWorkerIfNeeded() {
+    guard worker == nil, foregroundRefreshes == 0, !queue.isEmpty else {
       return
     }
     worker = Task(priority: .utility) { [weak self] in
@@ -49,7 +67,7 @@ actor HealthHistoryBackfill {
   }
 
   private func next() -> Job? {
-    guard !queue.isEmpty else {
+    guard foregroundRefreshes == 0, !queue.isEmpty else {
       worker = nil
       return nil
     }

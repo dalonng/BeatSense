@@ -84,11 +84,15 @@ public final class LaunchManager {
         let added = group.addTaskUnlessCancelled {
           do {
             try Task.checkCancellation()
-            guard try await task.shouldRun() else {
+            let checkStart = ContinuousClock.now
+            let shouldRun = try await task.shouldRun()
+            let eligibility = checkStart.duration(to: .now).formatted(.units(allowed: [.milliseconds]))
+            guard shouldRun else {
+              logger.debug("Skipped async task \(task.name) after \(eligibility) eligibility check.")
               return
             }
             try Task.checkCancellation()
-            logger.debug("Starting async task \(task.name).")
+            logger.debug("Starting async task \(task.name) after \(eligibility) eligibility check.")
             let duration = try await ContinuousClock().measure { try await task.run() }
             logger.debug("Async task \(task.name) finished in \(duration.formatted(.units(allowed: [.milliseconds]))).")
           } catch {

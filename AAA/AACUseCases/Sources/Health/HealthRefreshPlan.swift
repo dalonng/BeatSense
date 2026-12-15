@@ -17,10 +17,14 @@ struct HealthRefreshPlan: Sendable {
   let metrics: Set<TodayHealthMetric>
   let includesSleep: Bool
   let retained: HealthRefreshState
+  /// Verified readings from the same local day and time zone that can be reused when HealthKit reports an empty delta.
+  let reusableReadings: [TodayHealthMetric: TodayHealthReading]
 
   init(request: RefreshHealthHistory.Request, previous: HealthRefreshState, now: Date, calendar: Calendar) {
     let day = calendar.startOfDay(for: now)
-    guard case let .changes(changes) = request, previous.day == day, previous.timeZone == calendar.timeZone else {
+    let sameWindow = previous.day == day && previous.timeZone == calendar.timeZone
+    reusableReadings = sameWindow ? previous.readings.filter { $0.value != .failed } : [:]
+    guard case let .changes(changes) = request, sameWindow else {
       metrics = Set(TodayHealthMetric.allCases)
       includesSleep = true
       retained = HealthRefreshState(day: day, timeZone: calendar.timeZone)

@@ -140,8 +140,10 @@ public struct HealthTrendChart: View {
       AxisMarks(values: .automatic(desiredCount: 3)) {
         AxisGridLine()
         if metric == .bloodOxygen {
-          AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent(locale: locale)
-            .precision(.fractionLength(0 ... 1)))
+          AxisValueLabel(
+            format: FloatingPointFormatStyle<Double>.Percent(locale: locale)
+              .precision(.fractionLength(0 ... 1))
+          )
         } else {
           AxisValueLabel()
         }

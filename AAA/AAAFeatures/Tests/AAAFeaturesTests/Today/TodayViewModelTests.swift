@@ -63,14 +63,11 @@ struct TodayViewModelTests {
     #expect(model.sleepState == .session(night))
     model.apply(.sleep(corrected))
     #expect(model.sleepState == .session(corrected))
-    model.hideReadings()
-    #expect(model.sleepState == .loading)
-    model.apply(.sleep(corrected))
     model.apply(.sleep(nil))
     #expect(model.sleepState == .empty)
   }
 
-  @Test func `revalidation refreshes charts even when a card value is unchanged`() {
+  @Test func `revalidation keeps visible readings while advancing the detail refresh identity`() {
     let model = makeModel()
     let reading = RefreshHealthHistory.Update.measurement(
       .bloodOxygen,
@@ -80,16 +77,12 @@ struct TodayViewModelTests {
     model.apply(reading)
     let original = model.refreshID(for: .bloodOxygen)
     let card = model.measurement(for: .bloodOxygen)
-    model.hideReadings()
     model.refresh.revalidate()
-    #expect(model.measurement(for: .bloodOxygen) == .loading)
-    #expect(model.refreshID(for: .bloodOxygen) == nil)
+    #expect(model.measurement(for: .bloodOxygen) == card)
+    #expect(model.refreshID(for: .bloodOxygen) == original)
     model.apply(reading)
     #expect(model.measurement(for: .bloodOxygen) == card)
     #expect(model.refreshID(for: .bloodOxygen) != original)
-    model.hideReadings()
-    #expect(model.measurement(for: .bloodOxygen) == .loading)
-    #expect(model.refreshID(for: .bloodOxygen) == nil)
   }
 
   @Test func `authorization loss clears visible readings`() {
@@ -133,20 +126,19 @@ struct TodayViewModelTests {
     #expect(model.measurement(for: .bloodOxygen) == .empty)
   }
 
-  @Test func `background and authorization loss clear the preview`() {
-    for background in [true, false] {
-      let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
-      let summary = SleepSummary(startDate: .now.addingTimeInterval(-600), endDate: .now, stageDurations: [.rem: 600])
-      let snapshot = TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: summary)
-      app.today.apply(.snapshot(snapshot))
-      if background {
-        app.suspend()
-      } else {
-        app.today.apply(.needsAuthorization)
-        #expect(app.today.phase == .needsConnection)
-      }
-      #expect(app.today.sleepSummary == nil)
-      #expect(app.today.measurement(for: .heartRate) == .loading)
-    }
+  @Test func `backgrounding preserves the preview while authorization loss clears it`() {
+    let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+    let summary = SleepSummary(startDate: .now.addingTimeInterval(-600), endDate: .now, stageDurations: [.rem: 600])
+    let snapshot = TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: summary)
+    app.today.apply(.snapshot(snapshot))
+
+    app.suspend()
+    #expect(app.today.sleepSummary == summary)
+    #expect(app.today.measurement(for: .heartRate) == .empty)
+
+    app.today.apply(.needsAuthorization)
+    #expect(app.today.phase == .needsConnection)
+    #expect(app.today.sleepSummary == nil)
+    #expect(app.today.measurement(for: .heartRate) == .loading)
   }
 }

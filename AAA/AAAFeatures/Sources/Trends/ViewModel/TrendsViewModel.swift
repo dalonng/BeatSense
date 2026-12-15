@@ -6,7 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class TrendsViewModel {
-  enum Phase {
+  enum Phase: Equatable {
     case loading
     case needsConnection
     case unavailable
@@ -40,11 +40,6 @@ final class TrendsViewModel {
     }
   }
 
-  func hideReadings() {
-    reset(to: .loading)
-    isLoading = true
-  }
-
   func load(id: UUID) async {
     guard id == loadID, !Task.isCancelled else {
       return
@@ -62,7 +57,9 @@ final class TrendsViewModel {
   }
 
   private func reset(to phase: Phase) {
-    self.phase = phase
+    if self.phase != phase {
+      self.phase = phase
+    }
     loadID = nil
     isLoading = false
     synchronized = []

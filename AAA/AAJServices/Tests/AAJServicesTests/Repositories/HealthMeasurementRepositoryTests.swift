@@ -33,6 +33,50 @@ struct HealthMeasurementRepositoryTests {
     #expect(order == ["first", "sleep", "continued"])
   }
 
+  @Test(.timeLimit(
+    .minutes(1)
+  )) func `older imports wait for active foreground refreshes and pause between pages`() async {
+    let backfill = HealthHistoryBackfill()
+    let (events, output) = AsyncStream.makeStream(of: String.self)
+    let (firstPageStarted, markFirstPageStarted) = AsyncStream.makeStream(of: Void.self)
+
+    await backfill.beginForegroundRefresh()
+    await backfill.beginForegroundRefresh()
+    await backfill.schedule(.init(type: .measurement(.heartRate)) { allowRestart in
+      if allowRestart {
+        output.yield("page1")
+        await backfill.beginForegroundRefresh()
+        markFirstPageStarted.yield()
+        markFirstPageStarted.finish()
+        return true
+      }
+      output.yield("page2")
+      output.finish()
+      return false
+    })
+
+    // Ending only one nested foreground refresh keeps backfill paused.
+    await backfill.endForegroundRefresh()
+    await Task.yield()
+    output.yield("stillPaused")
+
+    // Ending the last foreground refresh starts page 1, which re-enters foreground priority before page 2.
+    await backfill.endForegroundRefresh()
+    for await _ in firstPageStarted {}
+    await Task.yield()
+    output.yield("pausedBetweenPages")
+
+    await backfill.endForegroundRefresh()
+    // Extra end calls are safe no-ops.
+    await backfill.endForegroundRefresh()
+
+    var order: [String] = []
+    for await event in events {
+      order.append(event)
+    }
+    #expect(order == ["stillPaused", "page1", "pausedBetweenPages", "page2"])
+  }
+
   @Test func `persisted history alone does not grant access to charts on a new launch`() async throws {
     let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { #expect(throws: Never.self) { try FileManager.default.removeItem(at: directory) } }

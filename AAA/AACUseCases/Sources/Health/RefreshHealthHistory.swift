@@ -109,11 +109,13 @@ public final class RefreshHealthHistory {
     if !plan.metrics.isEmpty {
       onUpdate(.readingMeasurements)
     }
-    async let sleep = refreshSleep(for: request, plan: plan, isCurrent: isCurrent, onUpdate: onUpdate)
+    await HealthHistoryBackfill.shared.beginForegroundRefresh()
+    async let sleep = refreshSleep(for: request, plan: plan, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate)
     var next = await refreshMeasurements(
       plan: plan, history: history, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
     )
     next.sleep = await sleep
+    await HealthHistoryBackfill.shared.endForegroundRefresh()
     guard !Task.isCancelled, isCurrent() else {
       return
     }
@@ -162,7 +164,10 @@ public final class RefreshHealthHistory {
     }
     await withTaskGroup(of: MetricResult.self) { group in
       for metric in plan.metrics {
-        group.addTask { await self.measurementUpdate(for: metric, history: history, loadID: loadID) }
+        let cached = plan.reusableReadings[metric]
+        group.addTask {
+          await self.measurementUpdate(for: metric, history: history, reusable: cached, loadID: loadID)
+        }
       }
       for await result in group {
         guard !Task.isCancelled, isCurrent() else {
@@ -203,29 +208,38 @@ public final class RefreshHealthHistory {
   @concurrent private func measurementUpdate(
     for metric: TodayHealthMetric,
     history: ReadDailyHealthTrend,
+    reusable: TodayHealthReading?,
     loadID: UUID
   ) async -> MetricResult {
     let start = ContinuousClock.now
     var saved = false
     do {
-      try await repository.synchronize(metric, in: history.queryInterval, calendar: history.calendar) { samples in
+      let timing = try await repository.synchronize(
+        metric,
+        in: history.queryInterval,
+        calendar: history.calendar
+      ) { samples in
         history(metric, from: samples)
       }
       // A failure reading Today's raw samples must not hide a successfully committed trend.
       saved = true
       let synced = ContinuousClock.now
-      let samples = try await repository.measurements(for: metric, in: history.readToday.queryInterval(for: metric))
-      try Task.checkCancellation()
-      let loaded = ContinuousClock.now
-      let reading = history.readToday(metric, from: samples).reading
-      let end = ContinuousClock.now
+      let output = try await readTodayReading(
+        for: metric, history: history, timing: timing, reusable: reusable
+      )
       Self.performance.info("""
       TodayLoad id=\(loadID) metric=\(metric.rawValue) \
       syncMs=\(start.duration(to: synced).logMilliseconds) \
-      readMs=\(synced.duration(to: loaded).logMilliseconds) \
-      projectMs=\(loaded.duration(to: end).logMilliseconds)
+      acquireMs=\(timing.acquire.logMilliseconds) \
+      cursorMs=\(timing.cursor.logMilliseconds) \
+      hkMs=\(timing.healthKit.logMilliseconds) \
+      commitMs=\(timing.commit.logMilliseconds) \
+      pages=\(timing.pages) \
+      changed=\(timing.didChange) \
+      readMs=\(output.read.logMilliseconds) \
+      projectMs=\(output.project.logMilliseconds)
       """)
-      return MetricResult(metric: metric, reading: reading, saved: true)
+      return MetricResult(metric: metric, reading: output.reading, saved: true)
     } catch {
       let elapsed = start.duration(to: .now)
       let stage = saved ? "read" : "sync"
@@ -240,27 +254,39 @@ public final class RefreshHealthHistory {
       return MetricResult(metric: metric, reading: .failed, saved: saved)
     }
   }
+}
 
-  private func refreshSleep(
+private extension RefreshHealthHistory {
+  func refreshSleep(
     for request: Request,
     plan: HealthRefreshPlan,
+    loadID: UUID,
     isCurrent: @MainActor () -> Bool,
     onUpdate: @MainActor (Update) -> Void
   ) async -> SleepSummary? {
     guard plan.includesSleep else {
       return plan.retained.sleep
     }
+    let start = ContinuousClock.now
     let update: Update
+    let outcome: String
     do {
       let session = try await readTodaySleep(requestAuthorization: request == .connect(.sleep))
       update = .sleep(session)
+      outcome = session == nil ? "empty" : "loaded"
     } catch ReadTodaySleep.ReadError.needsAuthorization {
       update = .sleepNeedsAuthorization
+      outcome = "needsAuthorization"
     } catch is CancellationError where request == .connect(.sleep) {
       update = .sleepNeedsAuthorization
+      outcome = "needsAuthorization"
     } catch {
       update = .sleepFailed
+      outcome = Task.isCancelled ? "cancelled" : "failed"
     }
+    Self.performance.info(
+      "TodayLoad id=\(loadID) metric=sleep elapsedMs=\(start.duration(to: .now).logMilliseconds) outcome=\(outcome)"
+    )
     guard !Task.isCancelled, isCurrent() else {
       return nil
     }
@@ -270,9 +296,7 @@ public final class RefreshHealthHistory {
     }
     return nil
   }
-}
 
-private extension RefreshHealthHistory {
   func authorizationUpdate(for status: PrepareHealthRead.Status) -> Update? {
     switch status {
     case .ready, .cancelled: nil
@@ -281,6 +305,29 @@ private extension RefreshHealthHistory {
     case .restricted: .restricted
     case .failed: .failed
     }
+  }
+
+  struct MetricReadOutput: Sendable {
+    let reading: TodayHealthReading
+    let read: Duration
+    let project: Duration
+  }
+
+  @concurrent func readTodayReading(
+    for metric: TodayHealthMetric,
+    history: ReadDailyHealthTrend,
+    timing: HealthMeasurementRepository.SyncTiming,
+    reusable: TodayHealthReading?
+  ) async throws -> MetricReadOutput {
+    if !timing.didChange, let reusable {
+      return MetricReadOutput(reading: reusable, read: .zero, project: .zero)
+    }
+    let readStart = ContinuousClock.now
+    let samples = try await repository.measurements(for: metric, in: history.readToday.queryInterval(for: metric))
+    try Task.checkCancellation()
+    let loaded = ContinuousClock.now
+    let reading = history.readToday(metric, from: samples).reading
+    return MetricReadOutput(reading: reading, read: readStart.duration(to: loaded), project: loaded.duration(to: .now))
   }
 }
 

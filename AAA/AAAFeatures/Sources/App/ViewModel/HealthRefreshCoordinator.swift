@@ -16,6 +16,7 @@ final class HealthRefreshCoordinator {
   @ObservationIgnored private(set) var pendingRequest = RefreshHealthHistory.Request.automatic
   private var trigger = TodayLoadPerformance.Trigger.initial
   @ObservationIgnored private var pendingChanges: Set<HealthChange> = []
+  @ObservationIgnored private var observerFilter = HealthChangeDeliveryFilter()
 
   private let windowStart = ContinuousClock.now
   private let refreshHealthHistory = RefreshHealthHistory()
@@ -23,6 +24,17 @@ final class HealthRefreshCoordinator {
 
   var isInitialLoad: Bool {
     isLoading && trigger == .initial
+  }
+
+  /// Background revalidations and observer updates refresh silently without spinning the toolbar button.
+  var showsRefreshIndicator: Bool {
+    guard isLoading else {
+      return false
+    }
+    return switch trigger {
+    case .initial, .manual, .connect: true
+    case .revalidation, .healthChange: false
+    }
   }
 
   init(launchManager: LaunchManager) {
@@ -45,15 +57,23 @@ final class HealthRefreshCoordinator {
     isLoading = false
     canObserveHealthChanges = false
     discardPendingHealthRefresh()
+    observerFilter.reset()
     pendingRequest = .automatic
-    refreshHealthHistory.discardReadings()
+  }
+
+  func beginHealthObservation() {
+    observerFilter.beginObservation()
   }
 
   func receiveHealthChange(_ changes: Set<HealthChange>) {
-    guard canObserveHealthChanges, !Task.isCancelled, !changes.isEmpty else {
+    guard !Task.isCancelled, !changes.isEmpty else {
       return
     }
-    pendingChanges.formUnion(changes)
+    let actionable = observerFilter.actionableChanges(from: changes, canObserve: canObserveHealthChanges)
+    guard !actionable.isEmpty else {
+      return
+    }
+    pendingChanges.formUnion(actionable)
     healthChangeID = UUID()
   }
 
@@ -93,6 +113,7 @@ final class HealthRefreshCoordinator {
     if case .connect = pendingRequest {
       pendingRequest = .refresh
     }
+    observerFilter.beginRefresh(for: request)
     isLoading = true
 
     await refreshHealthHistory(
@@ -114,10 +135,16 @@ final class HealthRefreshCoordinator {
       canObserveHealthChanges = true
     case .needsAuthorization, .unavailable, .restricted, .failed:
       canObserveHealthChanges = false
+      observerFilter.endRefresh()
       discardPendingHealthRefresh()
     case .sleep, .sleepFailed:
+      observerFilter.complete(.sleep)
       recheckSleepHistoryIfRequested()
-    case .snapshot, .measurement, .synchronized, .sleepNeedsAuthorization:
+    case .sleepNeedsAuthorization:
+      observerFilter.complete(.sleep)
+    case let .measurement(metric, _):
+      observerFilter.complete(.measurement(metric))
+    case .snapshot, .synchronized:
       break
     }
   }
@@ -153,6 +180,7 @@ final class HealthRefreshCoordinator {
       return
     }
     activeLoadToken = nil
+    observerFilter.endRefresh()
     guard id == loadID else {
       return
     }
@@ -171,5 +199,69 @@ final class HealthRefreshCoordinator {
     let changes = pendingChanges
     pendingChanges.removeAll()
     reload(.changes(changes))
+  }
+}
+
+/// Filters the initial baseline callback that HealthKit sends when an HKObserverQuery starts.
+struct HealthChangeDeliveryFilter: Sendable {
+  private var inFlight: Set<HealthChange> = []
+  private var settled: Set<HealthChange> = []
+
+  mutating func beginObservation() {
+    settled.removeAll()
+  }
+
+  mutating func beginRefresh(for request: RefreshHealthHistory.Request) {
+    inFlight = Self.expectedChanges(for: request)
+  }
+
+  mutating func complete(_ change: HealthChange) {
+    inFlight.remove(change)
+  }
+
+  mutating func endRefresh() {
+    inFlight.removeAll()
+  }
+
+  mutating func reset() {
+    inFlight.removeAll()
+    settled.removeAll()
+  }
+
+  mutating func actionableChanges(
+    from incoming: Set<HealthChange>,
+    canObserve: Bool
+  ) -> Set<HealthChange> {
+    var actionable: Set<HealthChange> = []
+    for change in incoming {
+      // Absorb the first callback per observation session when the active refresh is still reading
+      // that type, while preserving later callbacks and never dropping the first event for an empty type.
+      let isInitialDelivery = settled.insert(change).inserted
+      guard canObserve else {
+        continue
+      }
+      if isInitialDelivery, inFlight.contains(change) {
+        continue
+      }
+      actionable.insert(change)
+    }
+    return actionable
+  }
+
+  private static func expectedChanges(for request: RefreshHealthHistory.Request) -> Set<HealthChange> {
+    switch request {
+    case .automatic, .refresh, .connect(.all):
+      var all = Set(TodayHealthMetric.allCases.map(HealthChange.measurement))
+      all.insert(.sleep)
+      return all
+    case .connect(.measurements):
+      return Set(TodayHealthMetric.allCases.map(HealthChange.measurement))
+    case .connect(.heartRate):
+      return [.measurement(.heartRate)]
+    case .connect(.sleep):
+      return [.sleep]
+    case let .changes(changes):
+      return changes
+    }
   }
 }

@@ -58,6 +58,10 @@ final class TodayViewModel {
     refresh.isLoading
   }
 
+  var showsRefreshIndicator: Bool {
+    refresh.showsRefreshIndicator
+  }
+
   /// Each card tracks its own reading independently.
   private let measurements = Dictionary(uniqueKeysWithValues: TodayHealthMetric.allCases.map { ($0, Measurement()) })
 
@@ -103,10 +107,6 @@ final class TodayViewModel {
 
   func reload() {
     refresh.reload(.refresh)
-  }
-
-  func hideReadings() {
-    clearReadings()
   }
 
   func apply(_ update: RefreshHealthHistory.Update) {
@@ -158,7 +158,10 @@ private extension TodayViewModel {
     if sleepSummary != session?.summary {
       sleepSummary = session?.summary
     }
-    sleepState = session.map(SleepState.session) ?? .empty
+    let nextState = session.map(SleepState.session) ?? .empty
+    if sleepState != nextState {
+      sleepState = nextState
+    }
   }
 
   func clearReadings() {

@@ -18,8 +18,10 @@ let package = Package(
       name: "AAGComponents",
       dependencies: ["AANModels", "AAODesignSystem"],
       path: ".",
+      exclude: ["Tests"],
       sources: ["Sources"],
       resources: [.process("Resources")]
     ),
+    .testTarget(name: "AAGComponentsTests", dependencies: ["AAGComponents", "AANModels"]),
   ]
 )

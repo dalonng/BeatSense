@@ -73,6 +73,8 @@ public struct HealthMeasurementStore: Sendable {
   }
 
   /// The published cursor advances only when the final page and the projections commit together.
+  /// Returns `false` when an empty delta reuses the existing local projection without modifying measurements.
+  @discardableResult
   public func apply(
     _ changes: HealthMeasurementChanges,
     for metric: TodayHealthMetric,
@@ -80,7 +82,7 @@ public struct HealthMeasurementStore: Sendable {
     timeZone: TimeZone = .current,
     projectingFrom firstDay: Date? = nil,
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
-  ) async throws {
+  ) async throws -> Bool {
     let window = try MeasurementWindow(metric: metric, interval: interval)
     if let cursor = changes.cursor {
       guard !cursor.anchor.isEmpty, cursor.window == interval, cursor.predicateStart < interval.end else {
@@ -91,11 +93,11 @@ public struct HealthMeasurementStore: Sendable {
     guard start >= interval.start, start <= interval.end else {
       throw StoreError.invalidInterval
     }
-    try await storage.open().commit { context in
+    return try await storage.open().commit { context in
       try Task.checkCancellation()
       if changes.hasMore {
         try MeasurementImport.stage(changes, in: window, context: context)
-        return
+        return true
       }
       let complete = try MeasurementImport.finish(changes, in: window, context: context)
       // An empty delta leaves every local day unchanged. A new day or time zone still needs regrouping.
@@ -104,7 +106,7 @@ public struct HealthMeasurementStore: Sendable {
       {
         try MeasurementCursorPersistence.replace(complete.cursor, for: metric, timeZone: timeZone, in: context)
         try Task.checkCancellation()
-        return
+        return false
       }
       let merged = try MeasurementReconciliation.apply(complete, in: window, projectingFrom: start, context: context)
       try Task.checkCancellation()
@@ -118,6 +120,7 @@ public struct HealthMeasurementStore: Sendable {
       try DailyTrendPersistence.replace(trend.readings, in: window, context: context)
       try MeasurementCursorPersistence.replace(complete.cursor, for: metric, timeZone: timeZone, in: context)
       try Task.checkCancellation()
+      return true
     }
   }
 

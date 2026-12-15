@@ -18,12 +18,12 @@ struct TrendsViewModelTests {
     #expect(model.loadID == nil)
   }
 
-  @Test func `a hidden window ignores an old refresh and discards partial work`() async throws {
+  @Test func `a new measurement round ignores an old refresh without clearing ready content`() async throws {
     let model = TrendsViewModel()
     model.apply(.readingMeasurements)
     model.apply(.synchronized([]))
     let id = try #require(model.loadID)
-    model.hideReadings()
+    model.apply(.readingMeasurements)
     await model.load(id: id)
     #expect(model.loadID == nil)
     #expect(model.isLoading)

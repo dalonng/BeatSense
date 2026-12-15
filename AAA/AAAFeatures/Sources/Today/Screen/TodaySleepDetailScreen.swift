@@ -3,16 +3,12 @@ import AAODesignSystem
 import SwiftUI
 
 struct TodaySleepDetailScreen: View {
-  @Environment(\.scenePhase) private var scenePhase
-
   let model: TodayViewModel
 
   var body: some View {
     ScrollView {
       Group {
-        if scenePhase == .background {
-          ProgressView(.todayHealthLoading)
-        } else if model.phase != .ready {
+        if model.phase != .ready {
           TodayAppleHealthSection(model: model)
         } else {
           sleepContent

@@ -29,7 +29,7 @@ struct TrendsScreen: View {
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: AppSpacing.regular) {
-          if case let .ready(snapshot) = model.phase, scenePhase != .background {
+          if case let .ready(snapshot) = model.phase {
             let interval = visibleInterval(in: snapshot)
             Text(dateRange(interval, calendar: snapshot.calendar))
               .font(.subheadline)

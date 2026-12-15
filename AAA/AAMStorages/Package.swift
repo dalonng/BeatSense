@@ -14,9 +14,10 @@ let package = Package(
   ],
   dependencies: [
     .package(path: "../AANModels"),
+    .package(path: "../AARFoundation"),
   ],
   targets: [
-    .target(name: "AAMStorages", dependencies: ["AANModels"]),
+    .target(name: "AAMStorages", dependencies: ["AANModels", "AARFoundation"]),
     .testTarget(name: "AAMStoragesTests", dependencies: ["AAMStorages", "AANModels"]),
   ]
 )

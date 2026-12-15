@@ -1,4 +1,5 @@
 @testable import AAAFeatures
+import AANModels
 import AARFoundation
 import Testing
 
@@ -39,9 +40,10 @@ struct HealthRefreshCoordinatorTests {
     #expect(!app.showsLaunchScreen)
   }
 
-  @Test func `first activation preserves the initial task while later activations revalidate exactly once`() {
+  @Test func `first activation preserves the initial task while later activations revalidate without clearing cards`() {
     let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
     let initial = app.history.loadID
+    #expect(app.history.showsRefreshIndicator)
     app.today.apply(.readingMeasurements)
     app.today.apply(.measurement(.heartRate, .empty))
     app.activate()
@@ -50,14 +52,18 @@ struct HealthRefreshCoordinatorTests {
     app.activate()
     let revalidated = app.history.loadID
     #expect(revalidated != initial)
-    #expect(app.today.measurement(for: .heartRate) == .loading)
+    #expect(app.today.measurement(for: .heartRate) == .empty)
+    #expect(!app.history.showsRefreshIndicator)
     app.suspend()
     #expect(app.isSuspended)
     #expect(!app.history.isLoading)
+    #expect(app.today.measurement(for: .heartRate) == .empty)
     app.activate()
     #expect(!app.isSuspended)
     #expect(app.history.loadID != revalidated)
     #expect(app.history.isLoading)
+    #expect(!app.history.showsRefreshIndicator)
+    #expect(app.today.measurement(for: .heartRate) == .empty)
   }
 
   @Test func `only the last foreground notification triggers a new synchronization`() async throws {
@@ -99,5 +105,53 @@ struct HealthRefreshCoordinatorTests {
     history.revalidate()
     #expect(history.isLoading)
     #expect(history.loadID != previous)
+  }
+
+  @Test func `initial observer callbacks during an in-flight refresh are absorbed while real changes pass through`() {
+    var filter = HealthChangeDeliveryFilter()
+    filter.beginObservation()
+    filter.beginRefresh(for: .automatic)
+
+    let allTypes = Set(TodayHealthMetric.allCases.map(HealthChange.measurement)).union([.sleep])
+    #expect(filter.actionableChanges(from: allTypes, canObserve: true).isEmpty)
+
+    // A second delivery for the same type during the same refresh represents a genuine new change.
+    #expect(filter.actionableChanges(from: [.measurement(.heartRate)], canObserve: true) == [.measurement(.heartRate)])
+  }
+
+  @Test func `a previously empty type still triggers a refresh when its first sample arrives later`() {
+    var filter = HealthChangeDeliveryFilter()
+    filter.beginObservation()
+    filter.beginRefresh(for: .automatic)
+
+    // Heart rate had data and sent an initial callback; blood oxygen was empty and sent nothing.
+    #expect(filter.actionableChanges(from: [.measurement(.heartRate)], canObserve: true).isEmpty)
+
+    // Blood oxygen finishes reading empty while the rest of the refresh is still running.
+    filter.complete(.measurement(.bloodOxygen))
+    #expect(
+      filter.actionableChanges(from: [.measurement(.bloodOxygen)], canObserve: true) == [.measurement(.bloodOxygen)]
+    )
+
+    // After the refresh ends, sleep also receives its first ever sample and must not be dropped.
+    filter.endRefresh()
+    #expect(filter.actionableChanges(from: [.sleep], canObserve: true) == [.sleep])
+  }
+
+  @Test func `an early observer callback before observation starts marks the type settled`() {
+    var filter = HealthChangeDeliveryFilter()
+    filter.beginObservation()
+    filter.beginRefresh(for: .automatic)
+
+    // Initial callback arrives while the snapshot preview is still being read (canObserve == false).
+    #expect(filter.actionableChanges(from: [.measurement(.heartRate)], canObserve: false).isEmpty)
+
+    // A later callback while still in flight is now a real change and must be preserved.
+    #expect(filter.actionableChanges(from: [.measurement(.heartRate)], canObserve: true) == [.measurement(.heartRate)])
+
+    // Re-registering observers on reactivation absorbs the new session's baseline callback again.
+    filter.beginObservation()
+    filter.beginRefresh(for: .automatic)
+    #expect(filter.actionableChanges(from: [.measurement(.heartRate)], canObserve: true).isEmpty)
   }
 }

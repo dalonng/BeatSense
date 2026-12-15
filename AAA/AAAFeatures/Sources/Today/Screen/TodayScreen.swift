@@ -78,7 +78,7 @@ private struct TodayHealthRefreshButton: View {
     .accessibilityLabel(Text(.todayHealthRefresh))
     .accessibilityValue(Text(.todayHealthLoading), isEnabled: isLoading)
     .disabled(model.phase != .ready || isLoading || isSpinning)
-    .onChange(of: isLoading && !reduceMotion, initial: true) { _, shouldSpin in
+    .onChange(of: model.showsRefreshIndicator && !reduceMotion, initial: true) { _, shouldSpin in
       if shouldSpin {
         isSpinning = true
       }

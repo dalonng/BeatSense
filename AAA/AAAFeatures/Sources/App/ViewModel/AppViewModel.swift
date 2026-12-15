@@ -51,13 +51,9 @@ final class AppViewModel {
   func suspend() {
     isSuspended = true
     history.suspend()
-    today.hideReadings()
-    trends.hideReadings()
   }
 
   private func revalidateReadings() {
-    trends.hideReadings()
-    today.hideReadings()
     history.revalidate()
   }
 
@@ -76,6 +72,7 @@ final class AppViewModel {
   }
 
   private func observeHealthChanges() async {
+    history.beginHealthObservation()
     do {
       try await appleHealth.observeSampleChanges { changes in
         await self.history.receiveHealthChange(changes)

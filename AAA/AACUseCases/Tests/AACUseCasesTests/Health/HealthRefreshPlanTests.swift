@@ -40,6 +40,23 @@ struct HealthRefreshPlanTests {
       #expect(plan.includesSleep)
       #expect(plan.retained.synchronized.isEmpty)
       #expect(plan.retained.readings.isEmpty)
+      #expect(plan.reusableReadings.isEmpty)
     }
+  }
+
+  @Test func `revalidation reuses verified non-failed readings from the same day and time zone`() {
+    let now = Date.now
+    let calendar = Calendar.current
+    let sample = BloodOxygenSample(saturation: 0.98, date: now)
+    let live = HealthRefreshState(
+      day: calendar.startOfDay(for: now),
+      timeZone: calendar.timeZone,
+      readings: [.bloodOxygen: .bloodOxygen(sample), .heartRate: .failed, .respiratoryRate: .empty],
+      synchronized: [.bloodOxygen, .respiratoryRate]
+    )
+
+    let plan = HealthRefreshPlan(request: .automatic, previous: live, now: now, calendar: calendar)
+    #expect(plan.metrics == Set(TodayHealthMetric.allCases))
+    #expect(plan.reusableReadings == [.bloodOxygen: .bloodOxygen(sample), .respiratoryRate: .empty])
   }
 }

@@ -13,6 +13,7 @@ let package = Package(
     .package(path: "../AAKHealthKit"),
     .package(path: "../AAMStorages"),
     .package(path: "../AANModels"),
+    .package(path: "../AARFoundation"),
   ],
   targets: [
     .target(
@@ -21,6 +22,7 @@ let package = Package(
         "AAKHealthKit",
         "AAMStorages",
         "AANModels",
+        "AARFoundation",
         .product(name: "Dependencies", package: "swift-dependencies"),
       ],
       path: "Sources"

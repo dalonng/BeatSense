@@ -6,7 +6,6 @@ import SwiftUI
 struct TodayMetricDetailScreen: View {
   @Environment(\.calendar) private var calendar
   @Environment(\.locale) private var locale
-  @Environment(\.scenePhase) private var scenePhase
   @Environment(\.timeZone) private var timeZone
   @State private var period = TodayChartPeriod.day
 
@@ -17,9 +16,7 @@ struct TodayMetricDetailScreen: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: AppSpacing.regular) {
-        if scenePhase == .background {
-          ProgressView(.todayHealthLoading)
-        } else if model.phase != .ready {
+        if model.phase != .ready {
           TodayAppleHealthSection(model: model)
         } else if let day {
           chart(for: day)
@@ -28,6 +25,8 @@ struct TodayMetricDetailScreen: View {
         }
         if metric == .heartRate {
           TodayHeartRateAbout()
+        } else if metric == .respiratoryRate {
+          TodayRespiratoryRateAbout(title: metric.localizedTitle)
         }
       }
       .frame(maxWidth: 560)
@@ -36,27 +35,33 @@ struct TodayMetricDetailScreen: View {
     }
     .scrollIndicators(.never, axes: .vertical)
     .safeAreaInset(edge: .top, spacing: 0) {
-      Picker(selection: $period) {
-        ForEach(TodayChartPeriod.allCases, id: \.self) { option in
-          Text(verbatim: option.rawValue)
-            .accessibilityLabel(spokenLabel(for: option))
-            .tag(option)
-        }
-      } label: {
-        Text(.todayChartTimeRange)
+      if metric != .respiratoryRate {
+        periodPicker
       }
-      .pickerStyle(.segmented)
-      .labelsHidden()
-      .frame(maxWidth: 560)
-      .padding(.horizontal, AppPadding.regular)
-      .padding(.vertical, AppPadding.small)
-      .frame(maxWidth: .infinity)
-      .background(AppColors.groupedBackground)
     }
     .background(AppColors.groupedBackground)
     .tint(metric.tintColor)
     .navigationTitle(Text(metric.localizedTitle))
     .navigationBarTitleDisplayMode(.inline)
+  }
+
+  private var periodPicker: some View {
+    Picker(selection: $period) {
+      ForEach(TodayChartPeriod.allCases, id: \.self) { option in
+        Text(verbatim: option.rawValue)
+          .accessibilityLabel(spokenLabel(for: option))
+          .tag(option)
+      }
+    } label: {
+      Text(.todayChartTimeRange)
+    }
+    .pickerStyle(.segmented)
+    .labelsHidden()
+    .frame(maxWidth: 560)
+    .padding(.horizontal, AppPadding.regular)
+    .padding(.vertical, AppPadding.small)
+    .frame(maxWidth: .infinity)
+    .background(AppColors.groupedBackground)
   }
 
   private func spokenLabel(for period: TodayChartPeriod) -> Text {
@@ -68,7 +73,17 @@ struct TodayMetricDetailScreen: View {
   }
 
   @ViewBuilder private func chart(for day: DateInterval) -> some View {
-    if period == .day {
+    if metric == .respiratoryRate {
+      readings(in: day) { points in
+        TodayRespiratoryRateReadings(
+          title: metric.localizedTitle,
+          systemImage: metric.titleSystemImage,
+          day: day,
+          points: points,
+          emptyLabel: .todayHealthPeriodEmpty
+        )
+      }
+    } else if period == .day {
       chartSection(in: day)
     } else if let latest = model.measurement(for: metric).timestamp, (day.start ..< day.end).contains(latest) {
       chartSection(in: period.interval(in: day, anchoredAt: latest, calendar: calendar))
@@ -97,30 +112,37 @@ struct TodayMetricDetailScreen: View {
         .font(.subheadline)
         .foregroundStyle(AppColors.secondaryText)
       }
-      if model.measurement(for: metric) == .failed {
-        TodayMetricReadError(model: model)
-      } else if let refreshID = model.refreshID(for: metric) {
-        TodayMetricDayReadings(
-          metric: metric,
-          interval: interval,
-          showsFullDay: period == .day,
-          refreshID: refreshID,
-          model: model
+      readings(in: interval) { points in
+        TodayMetricDayChart(
+          metric: metric, interval: interval, showsFullDay: period == .day, points: points,
+          emptyLabel: .todayHealthPeriodEmpty
         )
-        .id(interval)
-        .id(refreshID)
-      } else {
-        ProgressView(.todayHealthLoading)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(AppPadding.regular)
     .background(AppColors.groupedSurface, in: .rect(cornerRadius: 16))
   }
+
+  @ViewBuilder private func readings(
+    in interval: DateInterval,
+    @ViewBuilder content: @escaping ([IntradayHealthPoint]) -> some View
+  ) -> some View {
+    if model.measurement(for: metric) == .failed {
+      TodayMetricReadError(model: model)
+    } else if let refreshID = model.refreshID(for: metric) {
+      TodayMetricDayReadings(
+        metric: metric, interval: interval, refreshID: refreshID, model: model, content: content
+      )
+      .id(interval)
+    } else {
+      ProgressView(.todayHealthLoading)
+    }
+  }
 }
 
-private struct TodayMetricDayReadings: View {
-  enum Phase {
+private struct TodayMetricDayReadings<Content: View>: View {
+  enum Phase: Equatable {
     case loading
     case readings([IntradayHealthPoint])
     case failed
@@ -130,9 +152,9 @@ private struct TodayMetricDayReadings: View {
 
   let metric: TodayHealthMetric
   let interval: DateInterval
-  let showsFullDay: Bool
   let refreshID: UUID
   let model: TodayViewModel
+  let content: ([IntradayHealthPoint]) -> Content
 
   var body: some View {
     Group {
@@ -140,17 +162,17 @@ private struct TodayMetricDayReadings: View {
       case .loading:
         ProgressView(.todayHealthLoading)
       case let .readings(points):
-        TodayMetricDayChart(
-          metric: metric, interval: interval, showsFullDay: showsFullDay, points: points,
-          emptyLabel: .todayHealthPeriodEmpty
-        )
+        content(points)
       case .failed:
         TodayMetricReadError(model: model)
       }
     }
-    .task {
+    .task(id: refreshID) {
       do {
-        phase = try await .readings(model.readTimeline(for: metric, in: interval, refreshID: refreshID))
+        let next: Phase = try await .readings(model.readTimeline(for: metric, in: interval, refreshID: refreshID))
+        if phase != next {
+          phase = next
+        }
       } catch {
         guard !Task.isCancelled else {
           return
