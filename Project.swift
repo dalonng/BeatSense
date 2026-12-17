@@ -13,7 +13,7 @@ let project = Project(
     "DEVELOPMENT_TEAM": .string(AppSettings.teamId),
     "ENABLE_USER_SCRIPT_SANDBOXING": true,
     "STRING_CATALOG_GENERATE_SYMBOLS": true,
-  ].merging(AppSettings.developSettings)),
+  ]),
   targets: [AppTarget.make()],
   schemes: [AppSchemes.app],
   additionalFiles: [

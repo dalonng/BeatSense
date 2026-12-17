@@ -1,87 +1,85 @@
-#if AABDEVELOP
-  import AANModels
-  import Foundation
-  import Synchronization
+import AANModels
+import Foundation
+import Synchronization
 
-  /// Each foreground task owns a separate trace, inherited by its parallel queries and synchronous projections.
-  /// The app only installs a trace when a window has a diagnostics consumer.
-  public final class TodayLoadTrace: Sendable {
-    public typealias Timing = (name: String, elapsed: Duration)
+/// Each foreground task owns a separate trace, inherited by its parallel queries and synchronous projections.
+/// The app only installs a trace when a window has a diagnostics consumer.
+public final class TodayLoadTrace: Sendable {
+  public typealias Timing = (name: String, elapsed: Duration)
 
-    public struct Section: Sendable {
-      public let name: String
-      public let status: String?
-      public let timings: [Timing]
-    }
+  public struct Section: Sendable {
+    public let name: String
+    public let status: String?
+    public let timings: [Timing]
+  }
 
-    @TaskLocal public static var current: TodayLoadTrace?
-    @TaskLocal static var baselineStep: Step = .baseline
+  @TaskLocal public static var current: TodayLoadTrace?
+  @TaskLocal static var baselineStep: Step = .baseline
 
-    enum Scope: Hashable {
-      case refresh, snapshot, sleep
-      case measurement(TodayHealthMetric)
+  enum Scope: Hashable {
+    case refresh, snapshot, sleep
+    case measurement(TodayHealthMetric)
 
-      var name: String {
-        switch self {
-        case .refresh: "RefreshHealthHistory"
-        case .snapshot: "TodaySnapshotRepository"
-        case .sleep: "Sleep"
-        case let .measurement(metric): metric.rawValue
-        }
-      }
-    }
-
-    public enum Step: String, CaseIterable, Sendable {
-      case refresh = "RefreshHealthHistory"
-      case prepare = "PrepareHealthRead"
-      case snapshotRead, snapshotWrite
-      case sleep = "ReadTodaySleep"
-      case sleepAuthorization
-      case sleepSync = "SynchronizeSleepHistory"
-      case elapsed, sync = "SynchronizeMeasurementHistory"
-      case acquire, cursor, healthKit = "HealthKit", commit
-      case dailyTrend = "ReadDailyHealthTrend"
-      case trendReading = "ReadTodayHealth (trend)"
-      case trendBaseline = "CalculateTodayPersonalBaseline (trend)"
-      case read = "SwiftData"
-      case project = "ReadTodayHealth"
-      case baseline = "CalculateTodayPersonalBaseline"
-    }
-
-    private struct Measurements {
-      var durations: [Step: Duration] = [:]
-      var status: String?
-    }
-
-    private let measurements = Mutex<[Scope: Measurements]>([:])
-
-    public init() {}
-
-    func record(_ scope: Scope, _ step: Step, _ duration: Duration, status: String? = nil) {
-      measurements.withLock { values in
-        values[scope, default: Measurements()].durations[step, default: .zero] += duration
-        if let status {
-          values[scope]?.status = status
-        }
-      }
-    }
-
-    func recordBaseline(_ metric: TodayHealthMetric, since start: ContinuousClock.Instant) {
-      record(.measurement(metric), Self.baselineStep, start.duration(to: .now))
-    }
-
-    public var sections: [Section] {
-      let values = measurements.withLock { $0 }
-      let scopes: [Scope] = [.refresh, .snapshot, .sleep] + TodayHealthMetric.allCases.map(Scope.measurement)
-      return scopes.compactMap { scope -> Section? in
-        guard let value = values[scope] else {
-          return nil
-        }
-        let timings = Step.allCases.compactMap { step in
-          value.durations[step].map { (step.rawValue, $0) }
-        }
-        return .init(name: scope.name, status: value.status, timings: timings)
+    var name: String {
+      switch self {
+      case .refresh: "RefreshHealthHistory"
+      case .snapshot: "TodaySnapshotRepository"
+      case .sleep: "Sleep"
+      case let .measurement(metric): metric.rawValue
       }
     }
   }
-#endif
+
+  public enum Step: String, CaseIterable, Sendable {
+    case refresh = "RefreshHealthHistory"
+    case prepare = "PrepareHealthRead"
+    case snapshotRead, snapshotWrite
+    case sleep = "ReadTodaySleep"
+    case sleepAuthorization
+    case sleepSync = "SynchronizeSleepHistory"
+    case elapsed, sync = "SynchronizeMeasurementHistory"
+    case acquire, cursor, healthKit = "HealthKit", commit
+    case dailyTrend = "ReadDailyHealthTrend"
+    case trendReading = "ReadTodayHealth (trend)"
+    case trendBaseline = "CalculateTodayPersonalBaseline (trend)"
+    case read = "SwiftData"
+    case project = "ReadTodayHealth"
+    case baseline = "CalculateTodayPersonalBaseline"
+  }
+
+  private struct Measurements {
+    var durations: [Step: Duration] = [:]
+    var status: String?
+  }
+
+  private let measurements = Mutex<[Scope: Measurements]>([:])
+
+  public init() {}
+
+  func record(_ scope: Scope, _ step: Step, _ duration: Duration, status: String? = nil) {
+    measurements.withLock { values in
+      values[scope, default: Measurements()].durations[step, default: .zero] += duration
+      if let status {
+        values[scope]?.status = status
+      }
+    }
+  }
+
+  func recordBaseline(_ metric: TodayHealthMetric, since start: ContinuousClock.Instant) {
+    record(.measurement(metric), Self.baselineStep, start.duration(to: .now))
+  }
+
+  public var sections: [Section] {
+    let values = measurements.withLock { $0 }
+    let scopes: [Scope] = [.refresh, .snapshot, .sleep] + TodayHealthMetric.allCases.map(Scope.measurement)
+    return scopes.compactMap { scope -> Section? in
+      guard let value = values[scope] else {
+        return nil
+      }
+      let timings = Step.allCases.compactMap { step in
+        value.durations[step].map { (step.rawValue, $0) }
+      }
+      return .init(name: scope.name, status: value.status, timings: timings)
+    }
+  }
+}

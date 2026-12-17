@@ -18,8 +18,7 @@ public enum AppPackages {
 
   public static var projectPackages: [Package.Dependency] {
     packageNames.map { name in
-      // The app's compilation conditions do not propagate to package targets.
-      if name == "AAAFeatures", AppSettings.isDevelopEnabled {
+      if AppSettings.isDevelopEnabled {
         return .package(path: "AAA/\(name)", traits: ["AABDEVELOP"])
       }
       return .package(path: "AAA/\(name)")
