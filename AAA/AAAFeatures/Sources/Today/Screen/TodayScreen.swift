@@ -1,6 +1,9 @@
 import AAGComponents
 import AAODesignSystem
 import SwiftUI
+#if AABDEVELOP
+  import AABDevelop
+#endif
 
 struct TodayScreen: View {
   let model: TodayViewModel
@@ -25,19 +28,18 @@ struct TodayScreen: View {
       .scrollIndicators(.never, axes: .vertical)
       .background(AppColors.groupedBackground)
       .navigationTitle(Text(.tabToday))
-      .toolbar {
-        ToolbarItem(placement: .topBarTrailing) {
-          TodayHealthRefreshButton(model: model)
+      #if AABDEVELOP
+        .modifier(DevelopDashboardEntry())
+        .environment(model.refresh.performance.history)
+      #endif
+        .navigationDestination(for: TodayDestination.self) { destination in
+          switch destination {
+          case .sleep:
+            TodaySleepDetailScreen(model: model)
+          case let .metric(metric):
+            TodayMetricDetailScreen(metric: metric, model: model, day: today)
+          }
         }
-      }
-      .navigationDestination(for: TodayDestination.self) { destination in
-        switch destination {
-        case .sleep:
-          TodaySleepDetailScreen(model: model)
-        case let .metric(metric):
-          TodayMetricDetailScreen(metric: metric, model: model, day: today)
-        }
-      }
     }
   }
 }

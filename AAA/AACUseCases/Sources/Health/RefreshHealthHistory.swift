@@ -6,13 +6,14 @@ import Foundation
 
 @MainActor
 public final class RefreshHealthHistory {
+  public typealias Connection = HealthReadScope
+
   public enum Request: Sendable, Equatable {
     case automatic
-    case refresh
     case changes(Set<HealthChange>)
-    case connect(HealthReadScope)
+    case connect(Connection)
 
-    /// Sleep-only requests belong to ReadTodaySleep. The measurement pass only checks status in that case.
+    /// Sleep-only requests belong to SynchronizeSleepHistory. The measurement pass only checks status in that case.
     var measurementAuthorization: HealthReadScope? {
       guard case let .connect(scope) = self, scope != .sleep else {
         return nil
@@ -37,9 +38,10 @@ public final class RefreshHealthHistory {
 
   private nonisolated static let logger = AppLogging.logger(category: "HealthHistory")
   private nonisolated static let performance = AppLogging.logger(category: "TodayPerformance")
-  @Dependency(\.healthMeasurementRepository) private var repository
   @Dependency(\.todaySnapshotRepository) private var snapshots
   private let prepareRead = PrepareHealthRead()
+  private let synchronizeMeasurement = SynchronizeMeasurementHistory()
+  private let synchronizeSleep = SynchronizeSleepHistory()
   private let readTodaySleep = ReadTodaySleep()
 
   /// Scoped to this foreground coordinator. The launch preview never participates in a partial refresh.
@@ -49,24 +51,6 @@ public final class RefreshHealthHistory {
 
   public func discardReadings() {
     live = HealthRefreshState()
-  }
-
-  /// Use only the measurements saved by a successful foreground sync.
-  @concurrent public func readTimeline(
-    for metric: TodayHealthMetric,
-    in interval: DateInterval
-  ) async throws -> IntradayHealthReadings {
-    let end = min(interval.end, .now)
-    guard interval.start < end else {
-      return IntradayHealthReadings(points: [], respiratoryRateAverage: nil)
-    }
-    let samples = try await repository.measurements(for: metric, in: DateInterval(start: interval.start, end: end))
-    try Task.checkCancellation()
-    var timeline = IntradayHealthTimeline(interval: interval)
-    for sample in samples {
-      timeline.add(sample)
-    }
-    return timeline.readings
   }
 
   /// Deliver incremental updates and check the caller's refresh identity on the same actor.
@@ -81,6 +65,9 @@ public final class RefreshHealthHistory {
       return
     }
     let started = ContinuousClock.now
+    #if AABDEVELOP
+      defer { TodayLoadTrace.current?.record(.refresh, .refresh, started.duration(to: .now)) }
+    #endif
     async let preparation = prepareRead(requesting: request.measurementAuthorization)
     if restoreSnapshot, request == .automatic {
       await previewToday(loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate)
@@ -110,7 +97,9 @@ public final class RefreshHealthHistory {
       onUpdate(.readingMeasurements)
     }
     await HealthHistoryBackfill.shared.beginForegroundRefresh()
-    async let sleep = refreshSleep(for: request, plan: plan, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate)
+    async let sleep = refreshSleep(
+      plan: plan, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
+    )
     var next = await refreshMeasurements(
       plan: plan, history: history, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
     )
@@ -150,8 +139,19 @@ public final class RefreshHealthHistory {
   /// Separate repository work from the wait to deliver the preview on the main actor.
   @concurrent private func readSnapshot() async throws -> (TodayHealthSnapshot?, Duration) {
     let start = ContinuousClock.now
-    let snapshot = try await snapshots.snapshot()
-    return (snapshot, start.duration(to: .now))
+    do {
+      let snapshot = try await snapshots.snapshot()
+      let elapsed = start.duration(to: .now)
+      #if AABDEVELOP
+        TodayLoadTrace.current?.record(.snapshot, .snapshotRead, elapsed, status: snapshot == nil ? "miss" : "hit")
+      #endif
+      return (snapshot, elapsed)
+    } catch {
+      #if AABDEVELOP
+        TodayLoadTrace.current?.record(.snapshot, .snapshotRead, start.duration(to: .now), status: "readFailed")
+      #endif
+      throw error
+    }
   }
 
   private func refreshMeasurements(
@@ -164,9 +164,8 @@ public final class RefreshHealthHistory {
     }
     await withTaskGroup(of: MetricResult.self) { group in
       for metric in plan.metrics {
-        let cached = plan.reusableReadings[metric]
         group.addTask {
-          await self.measurementUpdate(for: metric, history: history, reusable: cached, loadID: loadID)
+          await self.measurementUpdate(for: metric, history: history, plan: plan, loadID: loadID)
         }
       }
       for await result in group {
@@ -174,11 +173,8 @@ public final class RefreshHealthHistory {
           group.cancelAll()
           return
         }
-        if result.saved {
-          next.synchronized.insert(result.metric)
-        }
-        next.readings[result.metric] = result.reading
-        onUpdate(.measurement(result.metric, result.reading))
+        next.measurements[result.metric] = result.measurement
+        onUpdate(.measurement(result.metric, result.measurement.reading))
       }
       if !Task.isCancelled, isCurrent() {
         onUpdate(.synchronized(next.synchronized))
@@ -190,75 +186,112 @@ public final class RefreshHealthHistory {
   private func saveSnapshot(
     _ snapshot: TodayHealthSnapshot, asOf: Date, timeZone: TimeZone, started: ContinuousClock.Instant
   ) async {
+    #if AABDEVELOP
+      let start = ContinuousClock.now
+    #endif
     do {
       try await snapshots.replace(snapshot, asOf: asOf, timeZone: timeZone, started: started)
+      #if AABDEVELOP
+        TodayLoadTrace.current?.record(.snapshot, .snapshotWrite, start.duration(to: .now))
+      #endif
     } catch {
+      #if AABDEVELOP
+        TodayLoadTrace.current?.record(.snapshot, .snapshotWrite, start.duration(to: .now), status: "writeFailed")
+      #endif
       if !Task.isCancelled {
         Self.logger.error("Today snapshot write failed with code \((error as NSError).code).")
       }
     }
   }
+}
 
-  private struct MetricResult: Sendable {
-    let metric: TodayHealthMetric
-    let reading: TodayHealthReading
-    let saved: Bool
-  }
+private extension RefreshHealthHistory {
+  typealias MetricResult = (metric: TodayHealthMetric, measurement: HealthRefreshState.Measurement)
 
-  @concurrent private func measurementUpdate(
+  @concurrent func measurementUpdate(
     for metric: TodayHealthMetric,
     history: ReadDailyHealthTrend,
-    reusable: TodayHealthReading?,
+    plan: HealthRefreshPlan,
     loadID: UUID
   ) async -> MetricResult {
     let start = ContinuousClock.now
-    var saved = false
+    var committed: (at: ContinuousClock.Instant, revision: UUID)?
     do {
-      let timing = try await repository.synchronize(
-        metric,
-        in: history.queryInterval,
-        calendar: history.calendar
-      ) { samples in
-        history(metric, from: samples)
-      }
+      let timing = try await synchronizeMeasurement(metric, trend: history)
       // A failure reading Today's raw samples must not hide a successfully committed trend.
-      saved = true
       let synced = ContinuousClock.now
-      let output = try await readTodayReading(
-        for: metric, history: history, timing: timing, reusable: reusable
-      )
+      committed = (synced, timing.revision)
+      try Task.checkCancellation()
+      let sync = start.duration(to: synced)
+      let cached = plan.reusableReading(for: metric, revision: timing.revision)
+      let measurement: HealthRefreshState.Measurement
+      let read: Duration
+      let project: Duration
+      if let cached {
+        measurement = cached
+        read = .zero
+        project = .zero
+      } else {
+        let output = try await history.readToday(metric)
+        measurement = .init(
+          reading: output.result.reading, revision: timing.revision,
+          firstExpiringSample: output.result.firstExpiringSample
+        )
+        read = output.read
+        project = output.project
+      }
+      #if AABDEVELOP
+        TodayLoadTrace.current?.record(
+          .measurement(metric), .elapsed, start.duration(to: .now), status: cached == nil ? nil : "reused"
+        )
+      #endif
       Self.performance.info("""
       TodayLoad id=\(loadID) metric=\(metric.rawValue) \
-      syncMs=\(start.duration(to: synced).logMilliseconds) \
+      syncMs=\(sync.logMilliseconds) \
       acquireMs=\(timing.acquire.logMilliseconds) \
       cursorMs=\(timing.cursor.logMilliseconds) \
       hkMs=\(timing.healthKit.logMilliseconds) \
       commitMs=\(timing.commit.logMilliseconds) \
       pages=\(timing.pages) \
       changed=\(timing.didChange) \
-      readMs=\(output.read.logMilliseconds) \
-      projectMs=\(output.project.logMilliseconds)
+      readMs=\(read.logMilliseconds) \
+      projectMs=\(project.logMilliseconds)
       """)
-      return MetricResult(metric: metric, reading: output.reading, saved: true)
+      return (metric, measurement)
     } catch {
-      let elapsed = start.duration(to: .now)
-      let stage = saved ? "read" : "sync"
-      Self.performance.info("""
-      TodayLoad id=\(loadID) metric=\(metric.rawValue) \
-      interruptedAt=\(stage) elapsedMs=\(elapsed.logMilliseconds)
-      """)
-      if !Task.isCancelled {
-        let code = (error as NSError).code
-        Self.logger.error("Metric read failed for \(metric.rawValue), code \(code).")
-      }
-      return MetricResult(metric: metric, reading: .failed, saved: saved)
+      return failedMeasurement(metric, loadID: loadID, start: start, committed: committed, error: error)
     }
+  }
+
+  nonisolated func failedMeasurement(
+    _ metric: TodayHealthMetric, loadID: UUID, start: ContinuousClock.Instant,
+    committed: (at: ContinuousClock.Instant, revision: UUID)?, error: any Error
+  ) -> MetricResult {
+    let end = ContinuousClock.now
+    let elapsed = start.duration(to: end)
+    let saved = committed != nil
+    let stage = saved ? "read" : "sync"
+    #if AABDEVELOP
+      if let committed {
+        TodayLoadTrace.current?.record(.measurement(metric), .read, committed.at.duration(to: end))
+      }
+      let status = Task.isCancelled ? "cancelled" : "\(stage)Failed"
+      TodayLoadTrace.current?.record(.measurement(metric), .elapsed, elapsed, status: status)
+    #endif
+    Self.performance.info("""
+    TodayLoad id=\(loadID) metric=\(metric.rawValue) \
+    interruptedAt=\(stage) elapsedMs=\(elapsed.logMilliseconds)
+    """)
+    if !Task.isCancelled {
+      let code = (error as NSError).code
+      Self.logger.error("Metric read failed for \(metric.rawValue), code \(code).")
+    }
+    return (metric, .init(reading: .failed, revision: committed?.revision))
   }
 }
 
 private extension RefreshHealthHistory {
   func refreshSleep(
-    for request: Request,
     plan: HealthRefreshPlan,
     loadID: UUID,
     isCurrent: @MainActor () -> Bool,
@@ -271,21 +304,31 @@ private extension RefreshHealthHistory {
     let update: Update
     let outcome: String
     do {
-      let session = try await readTodaySleep(requestAuthorization: request == .connect(.sleep))
+      try await synchronizeSleep(
+        now: plan.now, calendar: plan.calendar, requestAuthorization: plan.requestsSleepAuthorization
+      )
+      guard !Task.isCancelled, isCurrent() else {
+        return nil
+      }
+      let session = try await readTodaySleep(now: plan.now, calendar: plan.calendar)
       update = .sleep(session)
       outcome = session == nil ? "empty" : "loaded"
-    } catch ReadTodaySleep.ReadError.needsAuthorization {
+    } catch SynchronizeSleepHistory.Failure.needsAuthorization {
       update = .sleepNeedsAuthorization
       outcome = "needsAuthorization"
-    } catch is CancellationError where request == .connect(.sleep) {
+    } catch is CancellationError where plan.requestsSleepAuthorization {
       update = .sleepNeedsAuthorization
       outcome = "needsAuthorization"
     } catch {
       update = .sleepFailed
       outcome = Task.isCancelled ? "cancelled" : "failed"
     }
+    let elapsed = start.duration(to: .now)
+    #if AABDEVELOP
+      TodayLoadTrace.current?.record(.sleep, .elapsed, elapsed, status: outcome)
+    #endif
     Self.performance.info(
-      "TodayLoad id=\(loadID) metric=sleep elapsedMs=\(start.duration(to: .now).logMilliseconds) outcome=\(outcome)"
+      "TodayLoad id=\(loadID) metric=sleep elapsedMs=\(elapsed.logMilliseconds) outcome=\(outcome)"
     )
     guard !Task.isCancelled, isCurrent() else {
       return nil
@@ -305,28 +348,5 @@ private extension RefreshHealthHistory {
     case .restricted: .restricted
     case .failed: .failed
     }
-  }
-
-  struct MetricReadOutput: Sendable {
-    let reading: TodayHealthReading
-    let read: Duration
-    let project: Duration
-  }
-
-  @concurrent func readTodayReading(
-    for metric: TodayHealthMetric,
-    history: ReadDailyHealthTrend,
-    timing: HealthMeasurementRepository.SyncTiming,
-    reusable: TodayHealthReading?
-  ) async throws -> MetricReadOutput {
-    if !timing.didChange, let reusable {
-      return MetricReadOutput(reading: reusable, read: .zero, project: .zero)
-    }
-    let readStart = ContinuousClock.now
-    let samples = try await repository.measurements(for: metric, in: history.readToday.queryInterval(for: metric))
-    try Task.checkCancellation()
-    let loaded = ContinuousClock.now
-    let reading = history.readToday(metric, from: samples).reading
-    return MetricReadOutput(reading: reading, read: readStart.duration(to: loaded), project: loaded.duration(to: .now))
   }
 }

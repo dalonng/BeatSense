@@ -7,8 +7,8 @@ import Testing
 struct HealthDataStoreMigrationTests {
   private let storeDirectory = TemporaryStoreDirectory()
 
-  @Test(arguments: [1, 2, 3, 4, 5])
-  func `upgrading to V6 preserves sleep and measurements without inventing a cursor`(version: Int) async throws {
+  @Test(arguments: [1, 2, 3, 4, 5, 6])
+  func `upgrading to V7 preserves sleep and existing cursors`(version: Int) async throws {
     let directory = storeDirectory.url
     let wakeTime = try Date("2026-01-02T07:00:00Z", strategy: .iso8601)
     let sleep = SleepSummary(
@@ -29,7 +29,10 @@ struct HealthDataStoreMigrationTests {
         try context.fetchCount(FetchDescriptor<HealthDataSchemaV5.TodaySnapshot>())
       }
       #expect(previewCount == 0)
-      #expect(try await summaries.cursor() == nil)
+      let expectedAnchor: Data? = version == 6 ? Data([6]) : nil
+      #expect(try await summaries.cursor()?.query.anchor == expectedAnchor)
+      #expect(try await summaries.session(forWakeDayContaining: wakeTime, timeZone: .gmt) == nil)
+      #expect(try await summaries.needsSession(forWakeDayContaining: wakeTime, timeZone: .gmt))
       let store = HealthMeasurementStore(storage: upgraded)
       #expect(try await summaries.summary(forWakeDayContaining: wakeTime, timeZone: .gmt) == sleep)
       if version >= 2 {
@@ -57,7 +60,8 @@ struct HealthDataStoreMigrationTests {
     case 2: Schema(versionedSchema: HealthDataSchemaV2.self)
     case 3: Schema(versionedSchema: HealthDataSchemaV3.self)
     case 4: Schema(versionedSchema: HealthDataSchemaV4.self)
-    default: Schema(versionedSchema: HealthDataSchemaV5.self)
+    case 5: Schema(versionedSchema: HealthDataSchemaV5.self)
+    default: Schema(versionedSchema: HealthDataSchemaV6.self)
     }
     let configuration = ModelConfiguration(
       schema: schema, url: directory.appending(path: "SleepSummaries.store"), cloudKitDatabase: .none
@@ -71,6 +75,15 @@ struct HealthDataStoreMigrationTests {
     if version == 5 {
       context.insert(HealthDataSchemaV5.TodaySnapshot(
         asOf: sleep.endDate, timeZone: .gmt, readings: Data([1]), includeSleep: true
+      ))
+    }
+    if version == 6 {
+      let query = HealthMeasurementCursor(
+        anchor: Data([6]), predicateStart: sleep.startDate,
+        window: DateInterval(start: sleep.startDate, end: sleep.endDate)
+      )
+      try context.insert(HealthDataSchemaV6.SleepCursor(
+        cursor: query, timeZone: .gmt, sampleDays: PropertyListEncoder().encode([UUID: Date]())
       ))
     }
     try context.save()

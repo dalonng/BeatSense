@@ -1,12 +1,11 @@
 @testable import AAAFeatures
 import AANModels
-import AARFoundation
 import Testing
 
 @MainActor
 struct HealthRefreshCoordinatorTests {
   @Test func `a preview reveals Today while live readings are still loading`() {
-    let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+    let app = AppViewModel()
     #expect(app.showsLaunchScreen)
     app.activate()
     #expect(app.showsLaunchScreen)
@@ -16,21 +15,21 @@ struct HealthRefreshCoordinatorTests {
   }
 
   @Test func `a cache miss reveals live cards or an access or error state`() {
-    let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+    let app = AppViewModel()
     app.today.apply(.readingMeasurements)
     #expect(!app.showsLaunchScreen)
 
-    let firstRun = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+    let firstRun = AppViewModel()
     firstRun.today.apply(.needsAuthorization)
     #expect(!firstRun.showsLaunchScreen)
 
-    let failure = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+    let failure = AppViewModel()
     failure.today.apply(.failed)
     #expect(!failure.showsLaunchScreen)
   }
 
   @Test func `backgrounding before the first result never replays the launch screen`() {
-    let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+    let app = AppViewModel()
     app.activate()
     app.suspend()
     #expect(!app.showsLaunchScreen)
@@ -41,9 +40,9 @@ struct HealthRefreshCoordinatorTests {
   }
 
   @Test func `first activation preserves the initial task while later activations revalidate without clearing cards`() {
-    let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+    let app = AppViewModel()
     let initial = app.history.loadID
-    #expect(app.history.showsRefreshIndicator)
+    #expect(app.history.isInitialLoad)
     app.today.apply(.readingMeasurements)
     app.today.apply(.measurement(.heartRate, .empty))
     app.activate()
@@ -53,7 +52,7 @@ struct HealthRefreshCoordinatorTests {
     let revalidated = app.history.loadID
     #expect(revalidated != initial)
     #expect(app.today.measurement(for: .heartRate) == .empty)
-    #expect(!app.history.showsRefreshIndicator)
+    #expect(!app.history.isInitialLoad)
     app.suspend()
     #expect(app.isSuspended)
     #expect(!app.history.isLoading)
@@ -62,12 +61,12 @@ struct HealthRefreshCoordinatorTests {
     #expect(!app.isSuspended)
     #expect(app.history.loadID != revalidated)
     #expect(app.history.isLoading)
-    #expect(!app.history.showsRefreshIndicator)
+    #expect(!app.history.isInitialLoad)
     #expect(app.today.measurement(for: .heartRate) == .empty)
   }
 
   @Test func `only the last foreground notification triggers a new synchronization`() async throws {
-    let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+    let app = AppViewModel()
     let history = app.history
     #expect(history.isLoading)
     #expect(app.today.refresh === history)
@@ -89,7 +88,7 @@ struct HealthRefreshCoordinatorTests {
   }
 
   @Test func `suspending the scene or losing access discards delayed refreshes`() {
-    let history = HealthRefreshCoordinator(launchManager: LaunchManager(syncTasks: []))
+    let history = HealthRefreshCoordinator()
     history.apply(.readingMeasurements)
     history.receiveHealthChange([.measurement(.heartRate)])
     history.apply(.needsAuthorization)

@@ -31,19 +31,20 @@ public enum AppTarget {
       ]),
       scripts: [
         .pre(
-          path: "Scripts/format-and-lint.sh",
+          script: """
+          set -eu
+          cd "$SRCROOT"
+          export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"
+          mise --no-env exec -- swiftformat --lint --script-input --config .swiftformat --cache ignore
+          mise --no-env exec -- swiftlint lint --use-script-input-files --config .swiftlint.yml --no-cache
+          touch "$SCRIPT_OUTPUT_FILE_0"
+          """,
           name: "Check Swift Formatting and Lint",
-          inputPaths: [
-            "Scripts/format-and-lint.sh",
-            ".swiftformat",
-            ".swiftlint.yml",
-            "mise.toml",
-            "BeatSense/**/*.swift",
-            "Project.swift",
-            "Tuist.swift",
-            "Tuist/**/*.swift",
-          ],
-          basedOnDependencyAnalysis: false
+          inputPaths: ["BeatSense/**/*.swift", "Project.swift", "Tuist.swift", "Tuist/**/*.swift"],
+          // SwiftFormat treats every SCRIPT_INPUT_FILE as source, so track configuration separately.
+          inputFileListPaths: ["Tuist/SwiftCheckConfigs.xcfilelist"],
+          outputPaths: ["$(DERIVED_FILE_DIR)/SwiftChecks.stamp"],
+          basedOnDependencyAnalysis: true
         ),
       ],
       dependencies: AppPackages.targetDependencies,

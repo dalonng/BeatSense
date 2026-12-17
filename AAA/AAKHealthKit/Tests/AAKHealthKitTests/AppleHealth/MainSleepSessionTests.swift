@@ -97,6 +97,49 @@ struct MainSleepSessionTests {
     #expect(summary([sample(-180, 0)])?.endDate == midnight)
   }
 
+  @Test func `a recent full sync and a correction share the same local wake day chart`() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
+    let today = calendar.startOfDay(for: midnight)
+    let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: today))
+    let interval = DateInterval(start: date(-2400), end: midnight)
+    let stages = [sample(-660, -480, .deep), sample(-480, -180, .core)]
+    let night = try #require(SleepSession(stages: stages))
+    let visible = [sample(-2100, -1620), sample(-60, 60, .rem)] + stages
+
+    let full = MainSleepSession.batch(
+      from: visible, in: interval, wakeDays: yesterday ... midnight, calendar: calendar, retainingStagesFor: midnight
+    )
+    #expect(full.summaries.count == 2)
+    #expect(full.summaries.last == night.summary)
+    #expect(full.todaySession == night)
+
+    let corrected = MainSleepSession.batch(
+      from: visible, in: interval, wakeDays: today ... today, calendar: calendar, retainingStagesFor: midnight
+    )
+    #expect(corrected.summaries == [night.summary])
+    #expect(corrected.todaySession == night)
+  }
+
+  @Test func `historical batches never keep stages and a deleted night cannot inherit yesterday's chart`() {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    let yesterday = date(-1440)
+    let now = date(600)
+    let interval = DateInterval(start: date(-2880), end: now)
+    let visible = [sample(-1500, -1100, .deep)]
+    let older = MainSleepSession.batch(
+      from: visible, in: interval, wakeDays: yesterday ... yesterday, calendar: calendar, retainingStagesFor: nil
+    )
+    #expect(older.summaries.count == 1)
+    #expect(older.todaySession == nil)
+    let deletion = MainSleepSession.batch(
+      from: visible, in: interval, wakeDays: midnight ... midnight, calendar: calendar, retainingStagesFor: now
+    )
+    #expect(deletion.summaries.isEmpty)
+    #expect(deletion.todaySession == nil)
+  }
+
   @Test func `returns only visible main sleeps in a thirty day window in wake day order`() {
     let day = 24 * 60
     let now = date(29 * day + 12 * 60)

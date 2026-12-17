@@ -52,6 +52,9 @@ struct TrendsViewModelTests {
     }
     #expect(model.loadID == nil)
     #expect(!model.isLoading)
+    model.retryRead()
+    #expect(model.loadID == nil)
+    #expect(!model.isLoading)
     model.apply(.needsAuthorization)
     guard case .needsConnection = model.phase else {
       Issue.record("Authorization status should replace the previous snapshot.")

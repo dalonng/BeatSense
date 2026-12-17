@@ -24,8 +24,8 @@ public struct HealthConnectionStatusView: View {
           Text(.todayHealthUnavailable)
         case .restricted:
           Text(.todayHealthRestricted)
-        case let .failed(retry):
-          HealthRetryView(message: Text(.todayHealthFailed), spacing: AppSpacing.medium, retry: retry)
+        case .failed:
+          Text(.todayHealthFailed)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)

@@ -6,30 +6,75 @@ import Dependencies
 import Foundation
 
 public actor SleepSummaryRepository {
+  public struct SyncTiming: Sendable {
+    public let cursor: Duration
+    public let healthKit: Duration
+    public let commit: Duration
+  }
+
   private static let performance = AppLogging.logger(category: "TodayPerformance")
   @Dependency(\.appleHealthClient) private var appleHealth
   private let store: SleepSummaryStore
-  private var pendingRefresh: Task<SleepSession?, any Error>?
+  private let sync = HealthSyncQueue<SyncTiming>()
 
   public init(store: SleepSummaryStore = .shared) {
     self.store = store
   }
 
-  /// Returns the main sleep ending today, saving only its summary.
+  /// Both the card and the stage chart consume the same committed session.
   public func today(now: Date = .now, calendar: Calendar = .current) async throws -> SleepSession? {
-    try await readAndSave(.today, now: now, calendar: calendar)
+    try Task.checkCancellation()
+    guard now.timeIntervalSinceReferenceDate.isFinite else {
+      throw AppleHealthError.queryFailed
+    }
+    return try await store.session(forWakeDayContaining: now, timeZone: calendar.timeZone)
   }
 
-  /// Advance the history anchor even when the user has fewer than 90 nights.
-  public func synchronizeHistory(now: Date = .now, calendar: Calendar = .current) async throws {
-    _ = try await readAndSave(.history, now: now, calendar: calendar)
+  @discardableResult
+  public func synchronizeHistory(now: Date = .now, calendar: Calendar = .current) async throws -> SyncTiming {
+    try Task.checkCancellation()
+    guard let history = HealthHistory.interval(through: now, calendar: calendar) else {
+      throw AppleHealthError.queryFailed
+    }
+    return try await sync.run(.sleep, at: now, calendar: calendar) {
+      try await self.syncHistory(history, calendar: calendar)
+    }
   }
-}
 
-private extension SleepSummaryRepository {
-  enum Scope { case today, history }
+  private func syncHistory(_ history: DateInterval, calendar: Calendar) async throws -> SyncTiming {
+    let start = ContinuousClock.now
+    let previous = try await store.cursor()
+    // A V6 cursor may already cover today but have only a summary. Repair that day
+    // in the same reconciliation without invalidating a successful 90-day import.
+    let needsSession = if previous != nil {
+      try await store.needsSession(forWakeDayContaining: history.end, timeZone: calendar.timeZone)
+    } else {
+      false
+    }
+    let cursorLoaded = ContinuousClock.now
+    let changes = try await appleHealth.sleepChanges(
+      in: history, calendar: calendar, since: previous, refreshToday: needsSession
+    )
+    let hkLoaded = ContinuousClock.now
+    try Task.checkCancellation()
+    let newDay = previous.map { !calendar.isDate($0.query.window.end, inSameDayAs: history.end) } ?? true
+    if newDay || previous?.timeZone != calendar.timeZone || !changes.batches.isEmpty || changes.cursor != previous {
+      try await store.apply(changes, timeZone: calendar.timeZone, today: history.end)
+    }
+    let timing = SyncTiming(
+      cursor: start.duration(to: cursorLoaded), healthKit: cursorLoaded.duration(to: hkLoaded),
+      commit: hkLoaded.duration(to: .now)
+    )
+    Self.performance.info("""
+    SleepSync scope=history cursorMs=\(timing.cursor.logMilliseconds) \
+    hkMs=\(timing.healthKit.logMilliseconds) commitMs=\(timing.commit.logMilliseconds)
+    """)
+    try Task.checkCancellation()
+    await scheduleBackfill(before: history.start, calendar: calendar)
+    return timing
+  }
 
-  func scheduleBackfill(before cutoff: Date, calendar: Calendar) async {
+  private func scheduleBackfill(before cutoff: Date, calendar: Calendar) async {
     await HealthHistoryBackfill.shared.schedule(.init(type: .sleep) { [appleHealth, store] allowRestart in
       let previous = try await store.cursor(scope: .older)
       guard let page = try await appleHealth.olderSleep(
@@ -41,101 +86,6 @@ private extension SleepSummaryRepository {
       try await store.apply(page.changes, timeZone: calendar.timeZone, scope: .older)
       return page.hasMore
     })
-  }
-
-  func readAndSave(_ scope: Scope, now: Date, calendar: Calendar) async throws -> SleepSession? {
-    try Task.checkCancellation()
-    guard now.timeIntervalSinceReferenceDate.isFinite else {
-      throw AppleHealthError.queryFailed
-    }
-    // Across windows a slower query could otherwise overwrite a more recent correction for the same wake day.
-    let previous = pendingRefresh
-    let refresh = Task<SleepSession?, any Error> {
-      // Each caller receives its own result, including any error.
-      let waitStart = ContinuousClock.now
-      _ = await previous?.result
-      let waited = ContinuousClock.now
-      try Task.checkCancellation()
-      if scope == .history {
-        try await syncHistory(now: now, calendar: calendar, wait: waitStart.duration(to: waited))
-        return nil
-      }
-      return try await syncToday(now: now, calendar: calendar, wait: waitStart.duration(to: waited))
-    }
-    pendingRefresh = refresh
-    defer {
-      if pendingRefresh == refresh {
-        pendingRefresh = nil
-      }
-    }
-    return try await withTaskCancellationHandler {
-      try await refresh.value
-    } onCancel: {
-      refresh.cancel()
-    }
-  }
-
-  func syncHistory(now: Date, calendar: Calendar, wait: Duration) async throws {
-    guard let history = HealthHistory.interval(through: now, calendar: calendar) else {
-      throw AppleHealthError.queryFailed
-    }
-    let cursorStart = ContinuousClock.now
-    let previousCursor = try await store.cursor()
-    let cursorLoaded = ContinuousClock.now
-    let changes = try await appleHealth.sleepChanges(in: history, calendar: calendar, since: previousCursor)
-    let hkLoaded = ContinuousClock.now
-    if !changes.batches.isEmpty || changes.cursor != previousCursor {
-      try await store.apply(changes, timeZone: calendar.timeZone)
-    }
-    let committed = ContinuousClock.now
-    Self.logPerformance(
-      scope: "history",
-      wait: wait,
-      cursor: cursorStart.duration(to: cursorLoaded),
-      healthKit: cursorLoaded.duration(to: hkLoaded),
-      commit: hkLoaded.duration(to: committed)
-    )
-    try Task.checkCancellation()
-    await scheduleBackfill(before: history.start, calendar: calendar)
-  }
-
-  func syncToday(now: Date, calendar: Calendar, wait: Duration) async throws -> SleepSession? {
-    let hkStart = ContinuousClock.now
-    let firstDay = calendar.startOfDay(for: now)
-    let sessions = try await appleHealth.sleepSessions(wakingSince: firstDay, now: now, calendar: calendar)
-    let hkLoaded = ContinuousClock.now
-    try Task.checkCancellation()
-    try await store.replace(
-      sessions.map(\.summary),
-      from: firstDay,
-      through: now,
-      timeZone: calendar.timeZone
-    )
-    let committed = ContinuousClock.now
-    Self.logPerformance(
-      scope: "today",
-      wait: wait,
-      cursor: .zero,
-      healthKit: hkStart.duration(to: hkLoaded),
-      commit: hkLoaded.duration(to: committed)
-    )
-    return sessions.first
-  }
-
-  static func logPerformance(
-    scope: String,
-    wait: Duration,
-    cursor: Duration,
-    healthKit: Duration,
-    commit: Duration
-  ) {
-    let waitMs = wait.logMilliseconds
-    let cursorMs = cursor.logMilliseconds
-    let hkMs = healthKit.logMilliseconds
-    let commitMs = commit.logMilliseconds
-    performance.info(
-      "SleepSync scope=\(scope) waitMs=\(waitMs) cursorMs=\(cursorMs) hkMs=\(hkMs) commitMs=\(commitMs)"
-    )
   }
 }
 

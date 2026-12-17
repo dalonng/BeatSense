@@ -1,6 +1,6 @@
 import Foundation
 
-/// A main sleep and its resolved, non-overlapping intervals. Only the summary is persisted.
+/// A main sleep and its resolved, non-overlapping intervals.
 public struct SleepSession: Equatable, Sendable {
   public let stages: [SleepSample]
   public let summary: SleepSummary

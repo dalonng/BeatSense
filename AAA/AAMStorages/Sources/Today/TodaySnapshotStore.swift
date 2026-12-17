@@ -57,7 +57,7 @@ public actor TodaySnapshotStore {
           return
         }
       } catch {
-        // A manual refresh can be the first operation after corruption. Replace the invalid preview below.
+        // A foreground sync can replace a corrupt preview before the next cold launch reads it.
         UserDefaults.standard.removeObject(forKey: name)
       }
     }

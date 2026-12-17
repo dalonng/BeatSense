@@ -11,6 +11,7 @@ struct TodayMetricDayReadings<Content: View>: View {
   }
 
   @State private var phase = Phase.loading
+  @State private var readID = UUID()
 
   let metric: TodayHealthMetric
   let interval: DateInterval
@@ -26,10 +27,13 @@ struct TodayMetricDayReadings<Content: View>: View {
       case let .readings(readings):
         content(readings)
       case .failed:
-        HealthRetryView(message: Text(.todayHealthMetricFailed), isLoading: model.isLoading, retry: model.reload)
+        HealthRetryView(message: Text(.todayHealthMetricFailed)) {
+          phase = .loading
+          readID = UUID()
+        }
       }
     }
-    .task(id: refreshID) {
+    .task(id: [refreshID, readID]) {
       do {
         let next: Phase = try await .readings(model.readTimeline(for: metric, in: interval, refreshID: refreshID))
         if phase != next {

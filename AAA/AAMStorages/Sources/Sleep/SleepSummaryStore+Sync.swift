@@ -24,12 +24,12 @@ public extension SleepSummaryStore {
   }
 
   func apply(
-    _ changes: SleepHistoryChanges, timeZone: TimeZone, scope: HistorySyncScope = .recent
+    _ changes: SleepHistoryChanges, timeZone: TimeZone, scope: HistorySyncScope = .recent, today: Date = .now
   ) async throws {
     let key = scope.key(for: "sleep")
     if scope == .older {
       guard let cursor = changes.cursor,
-            changes.batches.allSatisfy({ $0.wakeDays.upperBound < cursor.query.window.end })
+            changes.batches.allSatisfy({ $0.todaySession == nil && $0.wakeDays.upperBound < cursor.query.window.end })
       else {
         throw StoreError.invalidWakeDate
       }
@@ -40,12 +40,16 @@ public extension SleepSummaryStore {
         $0.summaries,
         from: $0.wakeDays.lowerBound,
         through: $0.wakeDays.upperBound,
-        timeZone: timeZone
+        timeZone: timeZone,
+        todaySession: $0.todaySession
       )
     }
     try await storage.open().commit { context in
       for batch in batches {
         try batch.apply(to: context)
+      }
+      if scope == .recent {
+        try TodaySleepPersistence.reconcile(batches, today: today, timeZone: timeZone, in: context)
       }
       if let cursor = changes.cursor {
         guard cursor.timeZone == timeZone, !cursor.query.anchor.isEmpty,

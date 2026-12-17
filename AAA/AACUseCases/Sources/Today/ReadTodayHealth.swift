@@ -1,11 +1,21 @@
+import AAJServices
 import AANModels
 import AARFoundation
+import Dependencies
 import Foundation
 
 struct ReadTodayHealth: Sendable {
   struct Result: Sendable {
     let reading: TodayHealthReading
     var baseline: PersonalHealthBaseline?
+    /// The first sample whose expiry would change this card even without an incoming delta.
+    var firstExpiringSample: Date?
+  }
+
+  struct LocalReading: Sendable {
+    let result: Result
+    let read: Duration
+    let project: Duration
   }
 
   let calendar: Calendar
@@ -33,6 +43,24 @@ struct ReadTodayHealth: Sendable {
     }
   }
 
+  /// Only the local read needs a repository. Trend projection below also runs inside the sync transaction.
+  @concurrent func callAsFunction(_ metric: TodayHealthMetric) async throws -> LocalReading {
+    try Task.checkCancellation()
+    @Dependency(\.healthMeasurementRepository) var repository
+    let start = ContinuousClock.now
+    let samples = try await repository.measurements(for: metric, in: queryInterval(for: metric))
+    try Task.checkCancellation()
+    let loaded = ContinuousClock.now
+    let result = self(metric, from: samples)
+    let read = start.duration(to: loaded)
+    let project = loaded.duration(to: .now)
+    #if AABDEVELOP
+      TodayLoadTrace.current?.record(.measurement(metric), .read, read)
+      TodayLoadTrace.current?.record(.measurement(metric), .project, project)
+    #endif
+    return LocalReading(result: result, read: read, project: project)
+  }
+
   /// The stored window supplies a single metric in descending end-date order.
   func callAsFunction(_ metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> Result {
     switch metric {
@@ -41,40 +69,61 @@ struct ReadTodayHealth: Sendable {
       for sample in measurements {
         accumulator.add(beatsPerMinute: sample.value, date: sample.endDate)
       }
-      return Result(reading: accumulator.summary.map(TodayHealthReading.heartRate) ?? .empty)
+      return Result(
+        reading: accumulator.summary.map(TodayHealthReading.heartRate) ?? .empty,
+        firstExpiringSample: accumulator.earliest
+      )
     case .respiratoryRate:
-      let interval = queryInterval(for: metric)
-      var mean = MeasurementMean()
-      for sample in measurements where interval.halfOpenRange.contains(sample.endDate)
-        && metric.isUsableForProjection(sample.value)
-      {
-        mean.add(sample.value)
-      }
-      guard let value = mean.value else {
-        return Result(reading: .empty)
-      }
-      return Result(reading: .respiratoryRateAverage(DailyHealthValue(day: interval.start, value: value)))
+      return respiratoryRate(from: measurements)
     case .bloodOxygen:
       guard let sample = measurements.first(where: {
         metric.isUsableForProjection($0.value) && recentInterval.halfOpenRange.contains($0.endDate)
       }) else {
         return Result(reading: .empty)
       }
-      return Result(reading: .bloodOxygen(.init(saturation: sample.value, date: sample.endDate)))
+      return Result(
+        reading: .bloodOxygen(.init(saturation: sample.value, date: sample.endDate)),
+        firstExpiringSample: sample.endDate
+      )
     case .restingHeartRate:
       let readings = measurements.map { $0.sourced(RestingHeartRateSample(beatsPerMinute: $0.value, date: $0.endDate)) }
+      #if AABDEVELOP
+        let start = ContinuousClock.now
+        defer { TodayLoadTrace.current?.recordBaseline(metric, since: start) }
+      #endif
       let result = calculateBaseline.restingHeartRate(readings)
-      return Result(reading: .restingHeartRate(result.latest, assessment: result.assessment), baseline: result.baseline)
+      return Result(
+        reading: .restingHeartRate(result.latest, assessment: result.assessment),
+        baseline: result.baseline, firstExpiringSample: result.latest?.date
+      )
     case .heartRateVariability:
       let readings = measurements.map { $0.sourced(HeartRateVariabilitySample(
         sdnnMilliseconds: $0.value,
         date: $0.endDate
       )) }
+      #if AABDEVELOP
+        let start = ContinuousClock.now
+        defer { TodayLoadTrace.current?.recordBaseline(metric, since: start) }
+      #endif
       let result = calculateBaseline.heartRateVariability(readings)
       return Result(
         reading: .heartRateVariability(result.latest, assessment: result.assessment),
-        baseline: result.baseline
+        baseline: result.baseline, firstExpiringSample: result.latest?.date
       )
     }
+  }
+
+  private func respiratoryRate(from measurements: [HealthMeasurement]) -> Result {
+    let interval = queryInterval(for: .respiratoryRate)
+    var mean = MeasurementMean()
+    for sample in measurements where interval.halfOpenRange.contains(sample.endDate)
+      && TodayHealthMetric.respiratoryRate.isUsableForProjection(sample.value)
+    {
+      mean.add(sample.value)
+    }
+    guard let value = mean.value else {
+      return Result(reading: .empty)
+    }
+    return Result(reading: .respiratoryRateAverage(DailyHealthValue(day: interval.start, value: value)))
   }
 }

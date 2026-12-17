@@ -1,11 +1,14 @@
 import AACUseCases
 import AARFoundation
 import Foundation
+#if AABDEVELOP
+  import AABDevelop
+#endif
 
 /// One foreground read, including the time spent delivering results to the window's models.
 struct TodayLoadPerformance {
   enum Trigger: String {
-    case initial, revalidation, healthChange, manual, connect
+    case initial, revalidation, healthChange, connect
   }
 
   private static let logger = AppLogging.logger(category: "TodayPerformance")
@@ -54,11 +57,20 @@ struct TodayLoadPerformance {
     milestones.append((name, elapsed))
   }
 
-  func finish(windowStart: ContinuousClock.Instant, isCurrent: Bool) {
-    Self.logger.info("TodayLoad end \(summary(windowStart: windowStart, isCurrent: isCurrent))")
+  struct Summary {
+    let id: UUID
+    let trigger: String
+    let outcome: String
+    let total: Duration
+    let milestones: [(name: String, elapsed: Duration)]
+
+    var logMessage: String {
+      let fields = milestones.map { "\($0.name)Ms=\(Int($0.elapsed.millisecondsValue))" }.joined(separator: " ")
+      return "id=\(id) trigger=\(trigger) outcome=\(outcome) \(fields) totalMs=\(Int(total.millisecondsValue))"
+    }
   }
 
-  func summary(windowStart: ContinuousClock.Instant, isCurrent: Bool) -> String {
+  func report(windowStart: ContinuousClock.Instant, isCurrent: Bool) -> Summary {
     let end = ContinuousClock.now
     var timings = milestones
     if let snapshot = milestones.first(where: { $0.name == "snapshot" }) {
@@ -68,10 +80,11 @@ struct TodayLoadPerformance {
       timings.append(("firstResult", firstResult))
       timings.append(("spread", lastResult - firstResult))
     }
-    timings.append(("total", start.duration(to: end)))
     timings.append(("window", windowStart.duration(to: end)))
-    let fields = timings.map { "\($0.name)Ms=\(Int($0.elapsed.millisecondsValue))" }.joined(separator: " ")
-    return "id=\(id) trigger=\(trigger.rawValue) outcome=\(outcome(isCurrent: isCurrent)) \(fields)"
+    return Summary(
+      id: id, trigger: trigger.rawValue, outcome: outcome(isCurrent: isCurrent),
+      total: start.duration(to: end), milestones: timings
+    )
   }
 
   private func outcome(isCurrent: Bool) -> String {
@@ -85,5 +98,38 @@ struct TodayLoadPerformance {
       return failed ? "failed" : "stopped"
     }
     return failed ? "partialFailure" : "completed"
+  }
+}
+
+extension TodayLoadPerformance {
+  /// Starts with the window so a refresh that precedes TodayScreen is included.
+  @MainActor
+  struct Window {
+    private let start = ContinuousClock.now
+    #if AABDEVELOP
+      let history = TodayLoadHistory()
+    #endif
+
+    func measure(
+      id: UUID, trigger: Trigger, isCurrent: () -> Bool,
+      _ operation: @MainActor (inout TodayLoadPerformance) async -> Void
+    ) async {
+      var attempt = TodayLoadPerformance(id: id, trigger: trigger)
+      #if AABDEVELOP
+        let startedAt = Date.now
+        let trace = TodayLoadTrace()
+        await TodayLoadTrace.$current.withValue(trace) { await operation(&attempt) }
+      #else
+        await operation(&attempt)
+      #endif
+      let summary = attempt.report(windowStart: start, isCurrent: isCurrent())
+      logger.info("TodayLoad end \(summary.logMessage)")
+      #if AABDEVELOP
+        history.record(
+          attempt: (id, startedAt), result: (trigger.rawValue, summary.outcome),
+          total: summary.total, milestones: summary.milestones, trace: trace
+        )
+      #endif
+    }
   }
 }

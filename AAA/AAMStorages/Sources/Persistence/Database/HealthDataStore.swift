@@ -25,7 +25,7 @@ actor HealthDataStore {
     }
     let start = ContinuousClock.now
     let container = try ProtectedModelContainer.make(
-      schema: Schema(versionedSchema: HealthDataSchemaV6.self),
+      schema: Schema(versionedSchema: HealthDataSchemaV7.self),
       migrationPlan: HealthDataMigrationPlan.self,
       directory: directory,
       filename: "SleepSummaries.store"

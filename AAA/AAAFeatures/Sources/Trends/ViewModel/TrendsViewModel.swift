@@ -19,7 +19,7 @@ final class TrendsViewModel {
   private(set) var loadID: UUID?
   private(set) var isLoading = true
 
-  @ObservationIgnored private var synchronized: Set<TodayHealthMetric> = []
+  private(set) var synchronized: Set<TodayHealthMetric> = []
   private let refreshHealthTrends = RefreshHealthTrends()
 
   /// Publish one local read after all metrics settle. Sleep can finish independently.
@@ -53,7 +53,20 @@ final class TrendsViewModel {
     guard id == loadID, !Task.isCancelled else {
       return
     }
-    reset(to: result)
+    phase = result
+    loadID = nil
+    isLoading = false
+  }
+
+  /// Only a failed SwiftData read can be retried. HealthKit updates arrive through the coordinator.
+  func retryRead() {
+    guard !isLoading, case let .ready(snapshot) = phase,
+          synchronized.contains(where: { snapshot.series[$0] == .failed })
+    else {
+      return
+    }
+    isLoading = true
+    loadID = UUID()
   }
 
   private func reset(to phase: Phase) {

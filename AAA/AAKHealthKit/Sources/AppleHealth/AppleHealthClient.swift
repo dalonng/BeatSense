@@ -41,35 +41,16 @@ public extension AppleHealthClient {
     try await source.observeSampleChanges(consume)
   }
 
-  /// Initial wake-day summaries and subsequent corrections share an independent sleep anchor.
+  /// Rebuild today's missing stages during the same anchored read when upgrading a summary-only store.
   func sleepChanges(
-    in history: DateInterval, calendar: Calendar, since cursor: SleepHistoryCursor?
+    in history: DateInterval, calendar: Calendar, since cursor: SleepHistoryCursor?, refreshToday: Bool = false
   ) async throws -> SleepHistoryChanges {
-    try await source.sleepChanges(in: history, calendar: calendar, since: cursor)
+    try await source.sleepChanges(in: history, calendar: calendar, since: cursor, refreshToday: refreshToday)
   }
 
   /// Returns visible sleep and wake intervals with their original endpoints.
   func sleepSamples(in interval: DateInterval) async throws -> [SleepSample] {
     try await source.sleepSamples(in: interval)
-  }
-
-  /// Returns one visible main sleep per local wake day, from the day containing `firstWakeDay`
-  /// through `now`, in chronological order. Days without visible sleep are omitted.
-  func sleepSessions(wakingSince firstWakeDay: Date, now: Date, calendar: Calendar) async throws -> [SleepSession] {
-    try Task.checkCancellation()
-    guard firstWakeDay.timeIntervalSinceReferenceDate.isFinite, now.timeIntervalSinceReferenceDate.isFinite else {
-      throw AppleHealthError.queryFailed
-    }
-    let firstDayStart = calendar.startOfDay(for: firstWakeDay)
-    guard firstDayStart <= now else {
-      throw AppleHealthError.queryFailed
-    }
-    // Include the preceding local night so the first wake day's main sleep can cross midnight.
-    let previousDayStart = calendar.startOfDay(before: firstDayStart)
-    let interval = DateInterval(start: previousDayStart, end: now)
-    let samples = try await sleepSamples(in: interval)
-    try Task.checkCancellation()
-    return MainSleepSession.sessions(from: samples, in: interval, wakingSince: firstDayStart, calendar: calendar)
   }
 
   /// Visible readings ending in [start, end), newest first, with condensed samples expanded.

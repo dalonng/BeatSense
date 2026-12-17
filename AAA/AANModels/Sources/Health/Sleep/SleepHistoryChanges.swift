@@ -17,10 +17,13 @@ public struct SleepHistoryChanges: Sendable {
   public struct Batch: Sendable {
     public let wakeDays: ClosedRange<Date>
     public let summaries: [SleepSummary]
+    /// The main sleep for today's local wake day, when this batch reconciles it.
+    public let todaySession: SleepSession?
 
-    public init(wakeDays: ClosedRange<Date>, summaries: [SleepSummary]) {
+    public init(wakeDays: ClosedRange<Date>, summaries: [SleepSummary], todaySession: SleepSession? = nil) {
       self.wakeDays = wakeDays
       self.summaries = summaries
+      self.todaySession = todaySession
     }
   }
 

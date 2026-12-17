@@ -4,13 +4,13 @@
 
 `AACUseCases` 读取、同步或持久化健康数据时，必须通过 `AAJServices` 的 Repository。用例根据仓库提供的领域值计算日值和基线，由仓库协调 HealthKit 查询与本地存储。
 
-授权和不携带样本的变更通知可以直接使用 `AAKHealthKit`。当前用例通过 `HealthAuthorizationRepository` 检查或请求授权，窗口的 `AppViewModel` 直接订阅前台变更信号。收到信号后，实际数据仍由仓库读取。授权请求完成不能证明样本可读。
+授权和不携带样本的变更通知可以直接使用 `AAKHealthKit`。当前用例通过 `HealthAuthorizationRepository` 检查或请求授权，窗口的 `AppViewModel` 通过 `ObserveHealthChanges` 订阅前台变更类型。窗口合并通知后调用 `RefreshHealthHistory`，实际数据由仓库读取。授权请求完成不能证明样本可读。
 
 `AAKHealthKit` 负责系统授权、监听、查询、单位转换和系统错误映射。生产环境共用同一个 HealthKit store。
 
-客户端通过 `MainSleepSession` 计算每个醒来日的主睡眠，返回包含分期片段和摘要的 `SleepSession`。`AAJServices.SleepSummaryRepository` 只按醒来日保存 `SleepSummary`。`AAJServices.HealthMeasurementRepository` 在同一事务保存测量、每日趋势、个人基线和同步锚点。存储策略见[健康样本与个人基线](0003-health-history-and-personal-baselines.md)。
+客户端通过 `MainSleepSession` 计算每个醒来日的主睡眠。`AAJServices.SleepSummaryRepository` 按醒来日保存 `SleepSummary`，仅为当天的主睡眠保留分期片段。同步成功后，`ReadTodaySleep` 从本地读取 `SleepSession`，首页和详情共享这份结果。`AAJServices.HealthMeasurementRepository` 在同一事务保存测量、每日趋势、个人基线和同步锚点。存储策略见[健康样本与个人基线](0003-health-history-and-personal-baselines.md)。
 
-以下记录最初采用服务包时的背景和取舍。
+以下记录最初采用服务包时的背景和取舍。窗口级调度的现行方案见[应用启动与健康同步](0004-app-launch-lifecycle.md)。
 
 ## 背景
 
@@ -26,7 +26,7 @@ BeatSense 以 Apple Health 为健康数据源。Today 只读心率、静息心�
 
 复用现有 target 可以减少构建配置和依赖边界。目录边界靠代码组织维护。如果其他 target 需要单独引用 Apple Health 适配器，或服务开始需要独立的构建边界，可以保留调用契约并迁移实现。
 
-HealthKit 的读取授权结果按 Apple 的隐私语义处理。查询返回空时，Today 展示无可见样本。界面状态和查询逻辑可以单独测试，系统授权与真实数据读取需要签名真机验收。
+HealthKit 的读取授权结果按 Apple 的隐私语义处理。查询返回空时，Today 不展示任何样本。界面状态和查询逻辑可单独测试；系统授权与真实数据读取需签名真机验收。
 
 共享客户端合并同时发起的授权请求，系统管理弹窗的生命周期。刷新用例并发发起五个有界查询，分别回传结果并隔离错误。页面离开时取消调用方任务并丢弃过期结果，已提交给 HealthKit 的单次查询可能继续到系统完成。
 

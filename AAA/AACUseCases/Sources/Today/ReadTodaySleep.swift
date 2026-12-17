@@ -1,25 +1,17 @@
 import AAJServices
 import AANModels
 import Dependencies
+import Foundation
 
-public struct ReadTodaySleep: Sendable {
-  public enum ReadError: Error {
-    case needsAuthorization
-  }
+/// Only the verified local session is used by Today and its stage chart.
+struct ReadTodaySleep: Sendable {
+  @Dependency(\.sleepSummaryRepository) private var repository
 
-  @Dependency(\.healthAuthorizationRepository) private var authorization
-  @Dependency(\.sleepSummaryRepository) private var sleepSummaryRepository
-
-  public init() {}
-
-  /// Returns today's main sleep after saving its summary, or nil when no main sleep is visible.
-  public func callAsFunction(requestAuthorization: Bool = false) async throws -> SleepSession? {
-    if requestAuthorization {
-      try await authorization.requestReadAuthorization(for: .sleep)
-    }
-    if try await authorization.needsAuthorizationRequest(for: .sleep) {
-      throw ReadError.needsAuthorization
-    }
-    return try await sleepSummaryRepository.today()
+  func callAsFunction(now: Date, calendar: Calendar) async throws -> SleepSession? {
+    #if AABDEVELOP
+      let start = ContinuousClock.now
+      defer { TodayLoadTrace.current?.record(.sleep, .sleep, start.duration(to: .now)) }
+    #endif
+    return try await repository.today(now: now, calendar: calendar)
   }
 }

@@ -1,0 +1,368 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "dashboard.appVersion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Version"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version de l’app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリのバージョン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用版本"
+          }
+        }
+      }
+    },
+    "dashboard.buildNumber" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build-Nummer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build Number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de compilación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numéro de build"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビルド番号"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "构建号"
+          }
+        }
+      }
+    },
+    "dashboard.systemVersion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemversion"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión del sistema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version du système"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムバージョン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统版本"
+          }
+        }
+      }
+    },
+    "dashboard.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AABDevelop-Dashboard"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AABDevelop Dashboard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panel de AABDevelop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tableau de bord AABDevelop"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AABDevelop ダッシュボード"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AABDevelop 开发面板"
+          }
+        }
+      }
+    },
+    "dashboard.todayLoad.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Noch keine abgeschlossenen Ladevorgänge"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "No finished refreshes yet"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Aún no hay actualizaciones finalizadas"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Aucune actualisation terminée"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "完了した読み込みはまだありません"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂无已结束的刷新"}}
+      }
+    },
+    "dashboard.todayLoad.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Die Zeiten gelten ab dem Start der Aktualisierung, bei window und snapshotWindow ab dem Öffnen des Fensters. spread ist der Abstand zwischen dem ersten und dem letzten Ergebnis. Einzelne Schritte laufen parallel oder sind ineinander verschachtelt. Ihre Zeiten lassen sich daher nicht addieren."}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Milestones start at refresh, except window and snapshotWindow, which start at window creation. spread is the gap between the first and last results. Steps can overlap or include other steps, so their durations don’t add up to the total."}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Los tiempos se miden desde el inicio de la actualización, salvo window y snapshotWindow, que se miden desde que se crea la ventana. spread es el intervalo entre el primer y el último resultado. Las tareas se solapan o incluyen otras tareas, así que sus tiempos no se deben sumar."}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Les délais partent du début de l’actualisation, sauf window et snapshotWindow, qui partent de la création de la fenêtre. spread mesure l’écart entre le premier et le dernier résultat. Les étapes peuvent se chevaucher ou en inclure d’autres. Leurs durées ne s’additionnent pas."}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "各時点までの経過時間は更新開始から、window と snapshotWindow はウインドウの作成から計測します。spread は最初と最後の結果の時間差です。処理は並行して実行されたり、ほかの処理に含まれたりするため、各所要時間は合算できません。"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "各时间点从刷新开始计时，window 和 snapshotWindow 从窗口创建时计时。spread 是首个和最后一个结果的时间差。各步骤可能并行执行或相互包含，耗时不能直接相加。"}}
+      }
+    },
+    "dashboard.todayLoad.milestones" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Zeitpunkte und Abstände"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Milestones and Intervals"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Hitos e intervalos"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Étapes et intervalles"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "経過時間と時間差"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "时间点与间隔"}}
+      }
+    },
+    "dashboard.todayLoad.outcome" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Ergebnis"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Outcome"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Resultado"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Résultat"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "結果"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "结果"}}
+      }
+    },
+    "dashboard.todayLoad.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Startzeit"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Start Time"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Hora de inicio"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Heure de début"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "開始時刻"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "开始时间"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.baseline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Den heutigen Wert mit der persönlichen 28-Tage-Basislinie vergleichen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Compare today’s reading with the personal 28-day baseline"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Comparar la medición de hoy con la referencia personal de 28 días"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Comparer la mesure du jour à la référence personnelle des 28 jours précédents"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "今日の測定値を過去28日間の個人基準値と比較"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "将今日读数与过去 28 天的个人基线比较"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.dailyTrend" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Tageswerte der letzten 30 Tage berechnen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Calculate daily values for the last 30 days"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Calcular los valores diarios de los últimos 30 días"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Calculer les valeurs quotidiennes des 30 derniers jours"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "過去30日間の値を日ごとに集計"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "汇总近 30 天的每日指标值"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.prepare" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit-Lesezugriff prüfen oder anfordern"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Check or request read access to HealthKit"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Comprobar o solicitar acceso de lectura a HealthKit"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Vérifier ou demander l’accès en lecture à HealthKit"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit の読み取り権限を確認またはリクエスト"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "检查或请求 HealthKit 读取权限"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Geprüfte lokale Messwerte für die Karte „Heute“ zusammenfassen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Summarize verified local samples for this Today card"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Resumir las muestras locales verificadas para la tarjeta de Hoy"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Résumer les mesures locales vérifiées pour la carte du jour"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "確認済みのローカルデータを「今日」のカード用に集計"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "用已核对的本地样本生成首页卡片摘要"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.refresh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Gesundheitsdaten synchronisieren und Karten aktualisieren"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Sync health data and refresh Today’s cards"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Sincronizar los datos de salud y actualizar las tarjetas de Hoy"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Synchroniser les données de santé et actualiser les cartes du jour"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "健康データを同期し、「今日」のカードを更新"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "同步健康数据并刷新首页卡片"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.sleep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Heutigen Hauptschlaf und Phasen aus SwiftData lesen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Read today’s main sleep and stages from SwiftData"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Leer el sueño principal de hoy y sus fases en SwiftData"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Lire le sommeil principal du jour et ses phases dans SwiftData"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "今日の主な睡眠と各ステージを SwiftData から取得"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "从 SwiftData 读取今天醒来的主睡眠和分期"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.sleepSync" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Schlafänderungen mit HealthKit abgleichen und speichern"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Sync sleep changes from HealthKit and save the results"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Sincronizar los cambios de sueño de HealthKit y guardar los resultados"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Synchroniser et enregistrer les changements de sommeil depuis HealthKit"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit の睡眠データの変更を同期して保存"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "按 Anchor 同步 HealthKit 睡眠变化并保存到本地"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.sync" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Änderungen seit dem HealthKit-Anker dieses Messwerts in SwiftData speichern"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Save HealthKit changes since this metric’s anchor to SwiftData"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Guardar en SwiftData los cambios desde el ancla de HealthKit de esta métrica"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Enregistrer dans SwiftData les changements depuis l’ancre HealthKit de cet indicateur"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "この指標のアンカー以降の変更を HealthKit から取得し、SwiftData に保存"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "按当前指标的 Anchor 同步 HealthKit 变更并保存到 SwiftData"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.trendBaseline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Die Basislinie aus vergleichbaren Messwerten der letzten 28 Tage berechnen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Calculate the baseline from comparable readings over the prior 28 days"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Calcular la referencia con mediciones comparables de los 28 días anteriores"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Calculer la référence à partir des mesures comparables des 28 jours précédents"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "直近28日間の比較可能な測定値から基準値を算出"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "用过去 28 天的可比样本计算个人基线"}}
+      }
+    },
+    "dashboard.todayLoad.subtitle.trendReading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Die Trendbasis aus den zusammengeführten Messwerten ermitteln"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Derive the trend baseline from merged samples"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Obtener la referencia de la tendencia a partir de las muestras combinadas"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Déterminer la référence de la tendance à partir des mesures fusionnées"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "統合したサンプルからトレンド用の基準値を取得"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "从合并后的样本中提取趋势所需的基线"}}
+      }
+    },
+    "dashboard.todayLoad.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Ladezeiten für „Heute“"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Today Load Times"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Tiempos de carga de Hoy"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Temps de chargement d’Aujourd’hui"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "「今日」の読み込み時間"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "首页读取耗时"}}
+      }
+    },
+    "dashboard.todayLoad.total" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Gesamtdauer"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Total Time"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Tiempo total"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Durée totale"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "合計時間"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "总耗时"}}
+      }
+    },
+    "dashboard.todayLoad.trigger" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Auslöser"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Trigger"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Motivo"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Déclencheur"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "更新のきっかけ"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "触发原因"}}
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -8,6 +8,7 @@ let package = Package(
   products: [
     .library(name: "AACUseCases", targets: ["AACUseCases"]),
   ],
+  traits: ["AABDEVELOP"],
   dependencies: [
     .package(url: "https://github.com/pointfreeco/swift-dependencies.git", from: "1.17.2", traits: []),
     .package(path: "../AAJServices"),

@@ -1,14 +1,13 @@
 @testable import AAAFeatures
 import AACUseCases
 import AANModels
-import AARFoundation
 import Foundation
 import Testing
 
 @MainActor
 struct TodayViewModelTests {
   private func makeModel() -> TodayViewModel {
-    AppViewModel(launchManager: LaunchManager(syncTasks: [])).today
+    AppViewModel().today
   }
 
   @Test func `a daily respiratory mean has no individual sample timestamp and waits for verification`() {
@@ -26,9 +25,8 @@ struct TodayViewModelTests {
   }
 
   @Test func `each window keeps its own Today model across repeated accesses`() {
-    let launchManager = LaunchManager(syncTasks: [])
-    let firstWindow = AppViewModel(launchManager: launchManager)
-    let secondWindow = AppViewModel(launchManager: launchManager)
+    let firstWindow = AppViewModel()
+    let secondWindow = AppViewModel()
     let today = firstWindow.today
     today.apply(.needsAuthorization)
 
@@ -141,7 +139,7 @@ struct TodayViewModelTests {
   }
 
   @Test func `backgrounding preserves the preview while authorization loss clears it`() {
-    let app = AppViewModel(launchManager: LaunchManager(syncTasks: []))
+    let app = AppViewModel()
     let summary = SleepSummary(startDate: .now.addingTimeInterval(-600), endDate: .now, stageDurations: [.rem: 600])
     let snapshot = TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: summary)
     app.today.apply(.snapshot(snapshot))

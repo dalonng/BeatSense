@@ -1,15 +1,12 @@
 import AAODesignSystem
-import AARFoundation
 import SwiftUI
 
 public struct AppScreen: View {
   @Environment(\.scenePhase) private var scenePhase
-  @State private var model: AppViewModel
+  @State private var model = AppViewModel()
   @State private var launchTimedOut = false
 
-  public init(launchManager: LaunchManager) {
-    _model = State(initialValue: AppViewModel(launchManager: launchManager))
-  }
+  public init() {}
 
   public var body: some View {
     let loadID = scenePhase == .background || model.isSuspended ? nil : model.history.loadID
@@ -21,10 +18,7 @@ public struct AppScreen: View {
       }
 
       Tab(.tabTrends, systemImage: "chart.bar.fill") {
-        TrendsScreen(
-          model: model.trends, connect: { model.history.reload(.connect(.measurements)) },
-          reload: { model.history.reload(.refresh) }
-        )
+        TrendsScreen(model: model.trends, connect: { model.history.connect(.measurements) })
       }
 
       Tab(.tabLongevity, systemImage: "hourglass") {

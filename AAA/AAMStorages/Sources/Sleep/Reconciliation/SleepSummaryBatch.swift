@@ -6,8 +6,12 @@ struct SleepSummaryBatch: Sendable {
   private let first: String
   private let last: String
   private var summariesByDay: [String: SleepSummary] = [:]
+  let session: SleepSession?
 
-  init(_ summaries: [SleepSummary], from firstWakeDay: Date, through lastWakeDay: Date, timeZone: TimeZone) throws {
+  init(
+    _ summaries: [SleepSummary], from firstWakeDay: Date, through lastWakeDay: Date,
+    timeZone: TimeZone, todaySession: SleepSession? = nil
+  ) throws {
     first = try SleepSummaryValidation.wakeDay(containing: firstWakeDay, timeZone: timeZone)
     last = try SleepSummaryValidation.wakeDay(containing: lastWakeDay, timeZone: timeZone)
     guard first <= last else {
@@ -21,6 +25,14 @@ struct SleepSummaryBatch: Sendable {
       }
       summariesByDay[day] = summary
     }
+    if let todaySession, !summaries.contains(todaySession.summary) {
+      throw SleepSummaryStore.StoreError.invalidSummary
+    }
+    session = todaySession
+  }
+
+  func contains(_ day: String) -> Bool {
+    (first ... last).contains(day)
   }
 
   func apply(to context: ModelContext) throws {

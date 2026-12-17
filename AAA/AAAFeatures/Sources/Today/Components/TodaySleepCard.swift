@@ -95,11 +95,8 @@ struct TodaySleepCard: View {
       Text(.todaySleepEmpty)
         .foregroundStyle(AppColors.secondaryText)
     case .failed:
-      HealthRetryView(
-        message: Text(.todayHealthMetricFailed).foregroundStyle(AppColors.secondaryText),
-        isLoading: model.isLoading,
-        retry: model.reload
-      )
+      Text(.todayHealthReadFailedAutoRetry)
+        .foregroundStyle(AppColors.secondaryText)
     }
   }
 }

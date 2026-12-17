@@ -118,7 +118,8 @@ struct TodayMetricDetailScreen: View {
   }
 
   private var readError: some View {
-    HealthRetryView(message: Text(.todayHealthMetricFailed), isLoading: model.isLoading, retry: model.reload)
+    Text(.todayHealthReadFailedAutoRetry)
+      .foregroundStyle(AppColors.secondaryText)
   }
 
   @ViewBuilder private func readings(

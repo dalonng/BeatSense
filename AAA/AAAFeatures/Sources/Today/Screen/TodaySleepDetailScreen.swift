@@ -32,11 +32,6 @@ struct TodaySleepDetailScreen: View {
     case .empty:
       ContentUnavailableView {
         Label(.todaySleepEmpty, systemImage: "bed.double")
-      } actions: {
-        Button(action: model.reload) {
-          Text(.todayHealthRefresh)
-        }
-        .disabled(model.isLoading)
       }
     case .loading:
       ProgressView(.todayHealthLoading)

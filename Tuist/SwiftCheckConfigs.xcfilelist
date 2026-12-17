@@ -1,0 +1,3 @@
+$(SRCROOT)/.swiftformat
+$(SRCROOT)/.swiftlint.yml
+$(SRCROOT)/mise.toml

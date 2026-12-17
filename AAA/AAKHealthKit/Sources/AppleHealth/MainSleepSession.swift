@@ -2,6 +2,20 @@ import AANModels
 import Foundation
 
 enum MainSleepSession {
+  /// A correction reads neighboring nights for context. Replace only its wake days, keeping
+  /// the chart for the current local day from the same resolved intervals as its summary.
+  static func batch(
+    from samples: [SleepSample], in interval: DateInterval, wakeDays: ClosedRange<Date>,
+    calendar: Calendar, retainingStagesFor currentDay: Date?
+  ) -> SleepHistoryChanges.Batch {
+    let resolved = sessions(from: samples, in: interval, wakingSince: wakeDays.lowerBound, calendar: calendar)
+      .filter { wakeDays.contains(calendar.startOfDay(for: $0.summary.endDate)) }
+    let todaySession = currentDay.flatMap { day in
+      resolved.last { calendar.isDate($0.summary.endDate, inSameDayAs: day) }
+    }
+    return SleepHistoryChanges.Batch(wakeDays: wakeDays, summaries: resolved.map(\.summary), todaySession: todaySession)
+  }
+
   static func sessions(
     from samples: [SleepSample],
     in interval: DateInterval,

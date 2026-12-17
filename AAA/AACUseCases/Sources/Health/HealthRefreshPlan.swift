@@ -2,29 +2,65 @@ import AANModels
 import Foundation
 
 struct HealthRefreshState: Sendable {
+  struct Measurement: Sendable, Equatable {
+    let reading: TodayHealthReading
+    // A local read can fail after the trend has already committed.
+    let revision: UUID?
+    var firstExpiringSample: Date?
+  }
+
   var day: Date?
   var timeZone: TimeZone?
-  var readings: [TodayHealthMetric: TodayHealthReading] = [:]
-  var synchronized: Set<TodayHealthMetric> = []
+  var measurements: [TodayHealthMetric: Measurement] = [:]
   var sleep: SleepSummary?
 
+  var synchronized: Set<TodayHealthMetric> {
+    Set(measurements.compactMapValues(\.revision).keys)
+  }
+
   var snapshot: TodayHealthSnapshot {
-    TodayHealthSnapshot(readings: readings, sleep: sleep)
+    TodayHealthSnapshot(readings: measurements.mapValues(\.reading), sleep: sleep)
   }
 }
 
 struct HealthRefreshPlan: Sendable {
+  let now: Date
+  let calendar: Calendar
+  let requestsSleepAuthorization: Bool
   let metrics: Set<TodayHealthMetric>
   let includesSleep: Bool
   let retained: HealthRefreshState
-  /// Verified readings from the same local day and time zone that can be reused when HealthKit reports an empty delta.
-  let reusableReadings: [TodayHealthMetric: TodayHealthReading]
+  private let previousWindow: HealthRefreshState?
+
+  func reusableReading(for metric: TodayHealthMetric, revision: UUID) -> HealthRefreshState.Measurement? {
+    guard let previous = previousWindow?.measurements[metric], previous.revision == revision,
+          previous.reading != .failed
+    else {
+      return nil
+    }
+    // An unchanged anchor says nothing about samples leaving the rolling seven-day window.
+    if let date = previous.firstExpiringSample {
+      guard let start = HealthHistory.recentReadingStart(at: now, calendar: calendar), date >= start else {
+        return nil
+      }
+    }
+    return previous
+  }
 
   init(request: RefreshHealthHistory.Request, previous: HealthRefreshState, now: Date, calendar: Calendar) {
+    self.now = now
+    self.calendar = calendar
+    requestsSleepAuthorization = request == .connect(.sleep)
     let day = calendar.startOfDay(for: now)
     let sameWindow = previous.day == day && previous.timeZone == calendar.timeZone
-    reusableReadings = sameWindow ? previous.readings.filter { $0.value != .failed } : [:]
-    guard case let .changes(changes) = request, sameWindow else {
+    previousWindow = sameWindow ? previous : nil
+    let changes: Set<HealthChange>
+    switch request {
+    case let .changes(types) where sameWindow:
+      changes = types
+    case .connect(.sleep) where sameWindow:
+      changes = [.sleep]
+    default:
       metrics = Set(TodayHealthMetric.allCases)
       includesSleep = true
       retained = HealthRefreshState(day: day, timeZone: calendar.timeZone)
@@ -39,9 +75,8 @@ struct HealthRefreshPlan: Sendable {
     includesSleep = changes.contains(.sleep)
     var state = previous
     // An interrupted or failed metric must not inherit an earlier successful verification.
-    state.synchronized.subtract(metrics)
     for metric in metrics {
-      state.readings[metric] = nil
+      state.measurements[metric] = nil
     }
     if includesSleep {
       state.sleep = nil

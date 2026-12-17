@@ -8,6 +8,7 @@ enum HealthDataMigrationPlan: SchemaMigrationPlan {
     HealthDataSchemaV4.self,
     HealthDataSchemaV5.self,
     HealthDataSchemaV6.self,
+    HealthDataSchemaV7.self,
   ]
   static let stages: [MigrationStage] = [
     .lightweight(fromVersion: HealthDataSchemaV1.self, toVersion: HealthDataSchemaV2.self),
@@ -15,6 +16,7 @@ enum HealthDataMigrationPlan: SchemaMigrationPlan {
     .lightweight(fromVersion: HealthDataSchemaV3.self, toVersion: HealthDataSchemaV4.self),
     .lightweight(fromVersion: HealthDataSchemaV4.self, toVersion: HealthDataSchemaV5.self),
     .lightweight(fromVersion: HealthDataSchemaV5.self, toVersion: HealthDataSchemaV6.self),
+    .lightweight(fromVersion: HealthDataSchemaV6.self, toVersion: HealthDataSchemaV7.self),
   ]
 
   static func removeRetiredPreview(from container: ModelContainer) throws {

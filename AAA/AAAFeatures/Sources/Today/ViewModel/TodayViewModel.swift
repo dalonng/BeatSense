@@ -59,14 +59,10 @@ final class TodayViewModel {
     refresh.isLoading
   }
 
-  var showsRefreshIndicator: Bool {
-    refresh.showsRefreshIndicator
-  }
-
   /// Each card tracks its own reading independently.
   private let measurements = Dictionary(uniqueKeysWithValues: TodayHealthMetric.allCases.map { ($0, Measurement()) })
 
-  private let refreshHealthHistory = RefreshHealthHistory()
+  private let readHealthTimeline = ReadHealthTimeline()
 
   init(refresh: HealthRefreshCoordinator) {
     self.refresh = refresh
@@ -85,7 +81,7 @@ final class TodayViewModel {
     in interval: DateInterval,
     refreshID: UUID
   ) async throws -> IntradayHealthReadings {
-    let readings = try await refreshHealthHistory.readTimeline(for: metric, in: interval)
+    let readings = try await readHealthTimeline(for: metric, in: interval)
     guard !Task.isCancelled, self.refreshID(for: metric) == refreshID else {
       throw CancellationError()
     }
@@ -96,18 +92,14 @@ final class TodayViewModel {
     guard phase == .needsConnection else {
       return
     }
-    refresh.reload(.connect(.all))
+    refresh.connect(.all)
   }
 
   func connectSleep() {
     guard sleepState == .needsConnection, !isLoading else {
       return
     }
-    refresh.reload(.connect(.sleep))
-  }
-
-  func reload() {
-    refresh.reload(.refresh)
+    refresh.connect(.sleep)
   }
 
   func apply(_ update: RefreshHealthHistory.Update) {

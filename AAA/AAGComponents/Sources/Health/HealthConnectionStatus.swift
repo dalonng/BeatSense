@@ -5,5 +5,5 @@ public enum HealthConnectionStatus {
   case needsConnection(description: LocalizedStringResource, connect: @MainActor () -> Void)
   case unavailable
   case restricted
-  case failed(retry: @MainActor () -> Void)
+  case failed
 }

@@ -8,7 +8,7 @@ struct TodayLoadPerformanceTests {
     let start = ContinuousClock.now
     var load = TodayLoadPerformance(id: UUID(), trigger: .initial)
     load.record(.snapshot(.init(readings: [.heartRate: .empty], sleep: nil)))
-    let summary = load.summary(windowStart: start, isCurrent: true)
+    let summary = load.report(windowStart: start, isCurrent: true).logMessage
     #expect(summary.contains("snapshotMs="))
     #expect(summary.contains("snapshotWindowMs="))
     #expect(!summary.contains("firstResultMs="))
@@ -26,7 +26,7 @@ struct TodayLoadPerformanceTests {
     try await Task.sleep(for: .milliseconds(3))
     load.record(.sleep(nil))
 
-    let summary = load.summary(windowStart: start, isCurrent: true)
+    let summary = load.report(windowStart: start, isCurrent: true).logMessage
     #expect(summary.contains("trigger=initial outcome=completed"))
     let fields = summary.split(separator: " ")
     func milliseconds(_ name: String) throws -> Int {
@@ -48,21 +48,21 @@ struct TodayLoadPerformanceTests {
     let start = ContinuousClock.now
     var load = TodayLoadPerformance(id: UUID(), trigger: .revalidation)
     load.record(.needsAuthorization)
-    let stopped = load.summary(windowStart: start, isCurrent: true)
+    let stopped = load.report(windowStart: start, isCurrent: true).logMessage
     #expect(stopped.contains("outcome=stopped"))
     #expect(!stopped.contains("firstResultMs"))
     #expect(!stopped.contains("spreadMs"))
-    #expect(load.summary(windowStart: start, isCurrent: false).contains("outcome=superseded"))
+    #expect(load.report(windowStart: start, isCurrent: false).logMessage.contains("outcome=superseded"))
   }
 
   @Test func `a metric failure is preserved without logging readings`() {
     let start = ContinuousClock.now
-    var load = TodayLoadPerformance(id: UUID(), trigger: .manual)
+    var load = TodayLoadPerformance(id: UUID(), trigger: .healthChange)
     load.record(.readingMeasurements)
     load.record(.sleepNeedsAuthorization)
     load.record(.measurement(.heartRate, .failed))
     load.record(.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.98765, date: .now))))
-    let summary = load.summary(windowStart: start, isCurrent: true)
+    let summary = load.report(windowStart: start, isCurrent: true).logMessage
     #expect(summary.contains("outcome=partialFailure"))
     #expect(summary.contains("sleepMs="))
     #expect(summary.contains("heartRateMs="))
@@ -77,7 +77,7 @@ struct TodayLoadPerformanceTests {
         let start = ContinuousClock.now
         var load = TodayLoadPerformance(id: UUID(), trigger: .healthChange)
         load.record(.sleep(nil))
-        #expect(load.summary(windowStart: start, isCurrent: true).contains("outcome=cancelled"))
+        #expect(load.report(windowStart: start, isCurrent: true).logMessage.contains("outcome=cancelled"))
       }
     }
   }

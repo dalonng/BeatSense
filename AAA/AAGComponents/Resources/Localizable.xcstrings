@@ -788,37 +788,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health konnte nicht geladen werden."
+            "value" : "Daten aus Apple Health konnten nicht geladen werden. Beim nächsten Öffnen der App versuchen wir es erneut."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t load Apple Health."
+            "value" : "Couldn’t load Apple Health data. We’ll try again when you return to the app."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron cargar los datos de Salud de Apple."
+            "value" : "No se pudieron cargar los datos de Salud de Apple. Volveremos a intentarlo cuando vuelvas a la app."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de charger les données de Santé d’Apple."
+            "value" : "Impossible de charger les données de Santé d’Apple. Un nouvel essai aura lieu à votre retour dans l’app."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appleヘルスケアのデータを読み込めませんでした。"
+            "value" : "Appleヘルスケアのデータを読み込めませんでした。アプリに戻ると自動的に再試行します。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法读取 Apple 健康数据。"
+            "value" : "无法读取 Apple 健康数据。回到 App 时会自动重试。"
           }
         }
       }

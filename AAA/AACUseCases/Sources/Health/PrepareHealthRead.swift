@@ -2,7 +2,7 @@ import AAJServices
 import Dependencies
 
 struct PrepareHealthRead: Sendable {
-  enum Status {
+  enum Status: String {
     case ready
     case needsAuthorization
     case unavailable
@@ -14,6 +14,17 @@ struct PrepareHealthRead: Sendable {
   @Dependency(\.healthAuthorizationRepository) private var authorization
 
   func callAsFunction(requesting scope: HealthReadScope?) async -> Status {
+    #if AABDEVELOP
+      let start = ContinuousClock.now
+    #endif
+    let status = await prepare(requesting: scope)
+    #if AABDEVELOP
+      TodayLoadTrace.current?.record(.refresh, .prepare, start.duration(to: .now), status: status.rawValue)
+    #endif
+    return status
+  }
+
+  private func prepare(requesting scope: HealthReadScope?) async -> Status {
     guard !Task.isCancelled else {
       return .cancelled
     }

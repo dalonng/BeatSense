@@ -24,6 +24,10 @@ struct ReadDailyHealthTrend: Sendable {
 
   /// The merged window supplies measurements newest first, including a stable ordering for equal end dates.
   func callAsFunction(_ metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> HealthTrend {
+    #if AABDEVELOP
+      let start = ContinuousClock.now
+      defer { TodayLoadTrace.current?.record(.measurement(metric), .dailyTrend, start.duration(to: .now)) }
+    #endif
     let values: [Date: Double] = switch metric {
     case .heartRate, .respiratoryRate:
       dailyMeans(for: metric, from: measurements)
@@ -42,10 +46,24 @@ struct ReadDailyHealthTrend: Sendable {
     }
     let readings = values.sorted { $0.key < $1.key }.map { DailyHealthValue(day: $0.key, value: $0.value) }
     let baseline: PersonalHealthBaseline? = switch metric {
-    case .restingHeartRate, .heartRateVariability: readToday(metric, from: measurements).baseline
+    case .restingHeartRate, .heartRateVariability: trendBaseline(for: metric, from: measurements)
     case .heartRate, .bloodOxygen, .respiratoryRate: nil
     }
     return HealthTrend(readings: readings, baseline: baseline)
+  }
+
+  private func trendBaseline(
+    for metric: TodayHealthMetric, from measurements: [HealthMeasurement]
+  ) -> PersonalHealthBaseline? {
+    #if AABDEVELOP
+      let start = ContinuousClock.now
+      defer { TodayLoadTrace.current?.record(.measurement(metric), .trendReading, start.duration(to: .now)) }
+      return TodayLoadTrace.$baselineStep.withValue(.trendBaseline) {
+        readToday(metric, from: measurements).baseline
+      }
+    #else
+      return readToday(metric, from: measurements).baseline
+    #endif
   }
 
   private func dailyMeans(for metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> [Date: Double] {

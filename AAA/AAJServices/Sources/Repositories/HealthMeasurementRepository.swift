@@ -5,7 +5,7 @@ import AARFoundation
 import Dependencies
 import Foundation
 
-/// Serializes overlapping windows for the same metric while allowing different metrics to refresh independently.
+/// Shares overlapping imports for the same metric. Different metrics can sync independently.
 public actor HealthMeasurementRepository {
   public struct SyncTiming: Sendable, Equatable {
     public let acquire: Duration
@@ -14,24 +14,32 @@ public actor HealthMeasurementRepository {
     public let commit: Duration
     public let pages: Int
     public let didChange: Bool
+    /// An empty delta can follow a commit in a different scene. Reuse only readings from this revision.
+    public let revision: UUID
+  }
+
+  private struct VerifiedMeasurement {
+    let window: DateInterval
+    let timeZone: TimeZone
+    let revision: UUID
   }
 
   @Dependency(\.appleHealthClient) private var appleHealth
   private let store: HealthMeasurementStore
-  private var waiting: [TodayHealthMetric: [CheckedContinuation<Void, Never>]] = [:]
-  private var verified: [TodayHealthMetric: (window: DateInterval, timeZone: TimeZone)] = [:]
+  private let sync = HealthSyncQueue<SyncTiming>()
+  private var verified: [TodayHealthMetric: VerifiedMeasurement] = [:]
 
   public init(store: HealthMeasurementStore = .shared) {
     self.store = store
   }
 
-  /// HealthKit reads are serialized per metric, including the cursor read and its atomic commit.
+  /// Only the import owner advances the cursor and commits the derived trend.
   @discardableResult
   public func synchronize(
     _ metric: TodayHealthMetric,
     in interval: DateInterval,
     calendar: Calendar,
-    project: @Sendable ([HealthMeasurement]) -> HealthTrend
+    project: @escaping @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> SyncTiming {
     try Task.checkCancellation()
     guard interval.hasFiniteBounds, interval.duration > 0,
@@ -41,26 +49,28 @@ public actor HealthMeasurementRepository {
       throw AppleHealthError.queryFailed
     }
     let acquireStart = ContinuousClock.now
-    await acquire(metric)
-    defer { release(metric) }
-    let acquireDuration = acquireStart.duration(to: .now)
+    return try await sync.run(.measurement(metric), at: interval.end, calendar: calendar) {
+      let acquireDuration = acquireStart.duration(to: .now)
+      let timing = try await self.importMeasurements(
+        metric, in: history, interval: interval, timeZone: calendar.timeZone, project: project
+      )
+      return SyncTiming(
+        acquire: acquireDuration, cursor: timing.cursor, healthKit: timing.healthKit, commit: timing.commit,
+        pages: timing.pages, didChange: timing.didChange, revision: timing.revision
+      )
+    }
+  }
+
+  private func importMeasurements(
+    _ metric: TodayHealthMetric, in history: DateInterval, interval: DateInterval, timeZone: TimeZone,
+    project: @Sendable ([HealthMeasurement]) -> HealthTrend
+  ) async throws -> SyncTiming {
     let timing = try await syncPages(
-      metric,
-      in: history,
-      interval: interval,
-      timeZone: calendar.timeZone,
-      project: project
+      metric, in: history, interval: interval, timeZone: timeZone, project: project
     )
-    verified[metric] = (interval, calendar.timeZone)
-    await scheduleBackfill(for: metric, before: history.start, timeZone: calendar.timeZone)
-    return SyncTiming(
-      acquire: acquireDuration,
-      cursor: timing.cursor,
-      healthKit: timing.healthKit,
-      commit: timing.commit,
-      pages: timing.pages,
-      didChange: timing.didChange
-    )
+    verified[metric] = VerifiedMeasurement(window: interval, timeZone: timeZone, revision: timing.revision)
+    await scheduleBackfill(for: metric, before: history.start, timeZone: timeZone)
+    return timing
   }
 
   private func syncPages(
@@ -79,7 +89,6 @@ public actor HealthMeasurementRepository {
     let allowProjectionReuse = metric != .respiratoryRate || verified[metric] != nil
     // The 90-day history and 30-day projection have different lifetimes. A V4/V5 30-day
     // cursor cannot cover the earlier start, so HealthKit rebuilds that metric once.
-    var started = false
     var healthKitDuration: Duration = .zero
     var commitDuration: Duration = .zero
     var pages = 0
@@ -96,11 +105,10 @@ public actor HealthMeasurementRepository {
           throw AppleHealthError.queryFailed
         }
         // A rejected anchor may restart once per refresh, never indefinitely in the paging loop.
-        if case .fullWindow = changes.scope, started {
+        if case .fullWindow = changes.scope, pages > 1 {
           throw AppleHealthError.queryFailed
         }
         cursor = next
-        started = true
       }
       let commitStart = ContinuousClock.now
       let pageChanged = try await store.apply(
@@ -121,7 +129,8 @@ public actor HealthMeasurementRepository {
           healthKit: healthKitDuration,
           commit: commitDuration,
           pages: pages,
-          didChange: didChange
+          didChange: didChange,
+          revision: didChange ? UUID() : (verified[metric]?.revision ?? UUID())
         )
       }
     }
@@ -170,25 +179,6 @@ public actor HealthMeasurementRepository {
       return []
     }
     return try await store.measurements(for: metric, in: window)
-  }
-
-  /// An actor alone permits another refresh to enter while HealthKit is suspended. Transfer ownership in FIFO order.
-  private func acquire(_ metric: TodayHealthMetric) async {
-    guard waiting[metric] != nil else {
-      waiting[metric] = []
-      return
-    }
-    await withCheckedContinuation { continuation in
-      waiting[metric, default: []].append(continuation)
-    }
-  }
-
-  private func release(_ metric: TodayHealthMetric) {
-    guard waiting[metric]?.isEmpty == false else {
-      waiting[metric] = nil
-      return
-    }
-    waiting[metric]?.removeFirst().resume()
   }
 }
 

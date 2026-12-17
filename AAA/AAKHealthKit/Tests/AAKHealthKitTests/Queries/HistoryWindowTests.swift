@@ -88,4 +88,19 @@ struct HistoryWindowTests {
     #expect(ranges == [day(-89) ... day(-89), day(-7) ... day(-3), day(-1) ... today])
     #expect(try HealthKitDataSource.affectedWakeDays([], in: history, calendar: calendar).isEmpty)
   }
+
+  @Test func `repair missing chart intervals once alongside an anchored delta`() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
+    let now = try Date("2026-01-01T23:00:00Z", strategy: .iso8601)
+    let history = try #require(HealthHistory.interval(through: now, calendar: calendar))
+    let today = calendar.startOfDay(for: now)
+    let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: today))
+    let normal = HealthKitDataSource.RecentSleepWindow(history: history, calendar: calendar, refreshToday: false)
+    #expect(normal.requiredWakeDays.isEmpty)
+    let upgrade = HealthKitDataSource.RecentSleepWindow(history: history, calendar: calendar, refreshToday: true)
+    #expect(upgrade.requiredWakeDays == [today])
+    let changed = upgrade.requiredWakeDays.union([today])
+    #expect(try HealthKitDataSource.affectedWakeDays(changed, in: history, calendar: calendar) == [yesterday ... today])
+  }
 }

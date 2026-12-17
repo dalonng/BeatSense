@@ -9,11 +9,14 @@ let package = Package(
   products: [
     .library(name: "AAAFeatures", targets: ["AAAFeatures"]),
   ],
+  traits: ["AABDEVELOP"],
   dependencies: [
-    .package(url: "https://github.com/pointfreeco/swift-dependencies.git", from: "1.17.2", traits: []),
-    .package(path: "../AACUseCases"),
+    .package(path: "../AABDevelop"),
+    .package(
+      path: "../AACUseCases",
+      traits: [.trait(name: "AABDEVELOP", condition: .when(traits: ["AABDEVELOP"]))]
+    ),
     .package(path: "../AAGComponents"),
-    .package(path: "../AAKHealthKit"),
     .package(path: "../AALObservability"),
     .package(path: "../AANModels"),
     .package(path: "../AAODesignSystem"),
@@ -23,14 +26,13 @@ let package = Package(
     .target(
       name: "AAAFeatures",
       dependencies: [
+        .product(name: "AABDevelop", package: "AABDevelop", condition: .when(traits: ["AABDEVELOP"])),
         "AACUseCases",
         "AAGComponents",
-        "AAKHealthKit",
         "AALObservability",
         "AANModels",
         "AAODesignSystem",
         "AARFoundation",
-        .product(name: "Dependencies", package: "swift-dependencies"),
       ],
       path: ".",
       exclude: ["Tests"],
@@ -42,10 +44,8 @@ let package = Package(
       dependencies: [
         "AAAFeatures",
         "AACUseCases",
-        "AAKHealthKit",
         "AANModels",
         "AARFoundation",
-        .product(name: "Dependencies", package: "swift-dependencies"),
       ]
     ),
   ]

@@ -4,6 +4,7 @@ import Foundation
 
 struct HeartRateSummaryAccumulator {
   private let interval: DateInterval
+  private(set) var earliest: Date?
   private var latest: HeartRateSample?
   private var mean = MeasurementMean()
   private var minimumBPM = Double.infinity
@@ -24,6 +25,7 @@ struct HeartRateSummaryAccumulator {
     if latest.map({ date > $0.date }) ?? true {
       latest = sample
     }
+    earliest = min(earliest ?? date, date)
     mean.add(beatsPerMinute)
     minimumBPM = min(minimumBPM, beatsPerMinute)
     maximumBPM = max(maximumBPM, beatsPerMinute)

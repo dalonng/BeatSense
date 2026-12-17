@@ -11,7 +11,6 @@ struct TrendsScreen: View {
 
   let model: TrendsViewModel
   let connect: @MainActor () -> Void
-  let reload: @MainActor () -> Void
 
   var body: some View {
     let loadID = scenePhase == .background ? nil : model.loadID
@@ -32,7 +31,7 @@ struct TrendsScreen: View {
                 interval: interval,
                 calendar: snapshot.calendar,
                 isLoading: model.isLoading,
-                retry: reload
+                retryRead: model.synchronized.contains(metric) ? model.retryRead : nil
               )
             }
           } else if let connectionStatus {
@@ -55,18 +54,6 @@ struct TrendsScreen: View {
       .background(AppColors.groupedBackground)
       .navigationTitle(Text(.tabTrends))
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        if case .ready = model.phase {
-          ToolbarItem(placement: .topBarTrailing) {
-            Button(action: reload) {
-              Label(.todayHealthRefresh, systemImage: "arrow.clockwise")
-                .labelStyle(.iconOnly)
-            }
-            .accessibilityValue(Text(.todayHealthLoading), isEnabled: model.isLoading)
-            .disabled(model.isLoading)
-          }
-        }
-      }
     }
     .task(id: loadID) {
       guard let loadID else {
@@ -82,7 +69,7 @@ struct TrendsScreen: View {
     case .needsConnection: .needsConnection(description: .trendsConnectDescription, connect: connect)
     case .unavailable: .unavailable
     case .restricted: .restricted
-    case .failed: .failed(retry: reload)
+    case .failed: .failed
     case .ready: nil
     }
   }

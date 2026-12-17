@@ -657,43 +657,43 @@
         }
       }
     },
-    "today.health.refresh" : {
+    "today.health.readFailedAutoRetry" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualisieren"
+            "value" : "Diese Daten konnten nicht geladen werden. Beim nächsten Öffnen der App versuchen wir es erneut."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refresh"
+            "value" : "Couldn’t load this data. We’ll try again when you return to the app."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualizar"
+            "value" : "No se pudieron cargar estos datos. Volveremos a intentarlo cuando vuelvas a la app."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualiser"
+            "value" : "Impossible de charger ces données. Un nouvel essai aura lieu à votre retour dans l’app."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新"
+            "value" : "データを読み込めませんでした。アプリに戻ると自動的に再試行します。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刷新"
+            "value" : "无法读取数据。回到 App 时会自动重试。"
           }
         }
       }

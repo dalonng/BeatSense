@@ -6,7 +6,6 @@ struct PrepareHealthReadTests {
   @Test func `only explicit measurement connections request access during the measurement pass`() {
     typealias Request = RefreshHealthHistory.Request
     #expect(Request.automatic.measurementAuthorization == nil)
-    #expect(Request.refresh.measurementAuthorization == nil)
     #expect(Request.connect(.sleep).measurementAuthorization == nil)
     #expect(Request.connect(.measurements).measurementAuthorization == .measurements)
     #expect(Request.connect(.all).measurementAuthorization == .all)

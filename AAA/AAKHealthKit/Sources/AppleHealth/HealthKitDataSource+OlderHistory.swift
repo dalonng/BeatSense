@@ -80,7 +80,7 @@ extension HealthKitDataSource {
         throw AppleHealthError.queryFailed
       }
       let batches = try await updatedSleepBatches(
-        for: changed, in: window, calendar: calendar, through: afterCutoffDay
+        for: changed, in: window, calendar: calendar, through: afterCutoffDay, retainingStagesFor: nil
       )
       let next = SleepHistoryCursor(query: page.cursor, timeZone: calendar.timeZone, sampleDays: index)
       return (SleepHistoryChanges(batches: batches, cursor: next), page.hasMore)

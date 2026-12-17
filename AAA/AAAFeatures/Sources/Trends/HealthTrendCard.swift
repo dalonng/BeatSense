@@ -12,7 +12,7 @@ struct HealthTrendCard: View {
   let interval: DateInterval
   let calendar: Calendar
   let isLoading: Bool
-  let retry: @MainActor () -> Void
+  let retryRead: (@MainActor () -> Void)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: AppSpacing.small) {
@@ -57,11 +57,16 @@ struct HealthTrendCard: View {
           BaselineInfoButton(metric: metric)
         }
       case .failed:
-        HealthRetryView(
-          message: Text(.todayHealthMetricFailed).foregroundStyle(AppColors.secondaryText),
-          isLoading: isLoading,
-          retry: retry
-        )
+        if let retryRead {
+          HealthRetryView(
+            message: Text(.todayHealthMetricFailed).foregroundStyle(AppColors.secondaryText),
+            isLoading: isLoading,
+            retry: retryRead
+          )
+        } else {
+          Text(.todayHealthReadFailedAutoRetry)
+            .foregroundStyle(AppColors.secondaryText)
+        }
       }
     }
     .fontDesign(.rounded)

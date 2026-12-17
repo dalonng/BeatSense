@@ -9,13 +9,8 @@ struct AppleHealthSleepTests {
     await #expect(throws: AppleHealthError.queryFailed) {
       try await AppleHealthClient().sleepSamples(in: empty)
     }
-  }
-
-  @Test func `a future first wake day is rejected before querying the store`() async {
-    let now = Date(timeIntervalSinceReferenceDate: 0)
-    let future = now.addingTimeInterval(3 * 24 * 3600)
     await #expect(throws: AppleHealthError.queryFailed) {
-      try await AppleHealthClient().sleepSessions(wakingSince: future, now: now, calendar: .current)
+      try await AppleHealthClient().sleepChanges(in: empty, calendar: .current, since: nil)
     }
   }
 
@@ -28,7 +23,7 @@ struct AppleHealthSleepTests {
           try await client.sleepSamples(in: empty)
         }
         await #expect(throws: CancellationError.self) {
-          try await client.sleepSessions(wakingSince: .now, now: .now, calendar: .current)
+          try await client.sleepChanges(in: empty, calendar: .current, since: nil)
         }
       }
     }

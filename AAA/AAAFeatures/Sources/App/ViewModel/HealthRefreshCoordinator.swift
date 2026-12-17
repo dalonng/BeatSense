@@ -1,6 +1,5 @@
 import AACUseCases
 import AANModels
-import AARFoundation
 import Foundation
 import Observation
 
@@ -18,27 +17,11 @@ final class HealthRefreshCoordinator {
   @ObservationIgnored private var pendingChanges: Set<HealthChange> = []
   @ObservationIgnored private var observerFilter = HealthChangeDeliveryFilter()
 
-  private let windowStart = ContinuousClock.now
+  let performance = TodayLoadPerformance.Window()
   private let refreshHealthHistory = RefreshHealthHistory()
-  private let launchManager: LaunchManager
 
   var isInitialLoad: Bool {
     isLoading && trigger == .initial
-  }
-
-  /// Background revalidations and observer updates refresh silently without spinning the toolbar button.
-  var showsRefreshIndicator: Bool {
-    guard isLoading else {
-      return false
-    }
-    return switch trigger {
-    case .initial, .manual, .connect: true
-    case .revalidation, .healthChange: false
-    }
-  }
-
-  init(launchManager: LaunchManager) {
-    self.launchManager = launchManager
   }
 
   func revalidate() {
@@ -101,32 +84,33 @@ final class HealthRefreshCoordinator {
     }
     let token = UUID()
     activeLoadToken = token
-    var performance = TodayLoadPerformance(id: token, trigger: trigger)
-    defer {
-      performance.finish(windowStart: windowStart, isCurrent: id == loadID && token == activeLoadToken)
-      finishLoad(id: id, token: token)
+    defer { finishLoad(id: id, token: token) }
+
+    func isCurrent() -> Bool {
+      id == loadID && token == activeLoadToken
     }
 
     let request = pendingRequest
-    // Activation after the permission sheet can supersede this read. Carry the user's
-    // backfill request into that refresh without presenting the permission sheet again.
+    // Reactivation after the permission sheet should only check the resulting access.
     if case .connect = pendingRequest {
-      pendingRequest = .refresh
+      pendingRequest = .automatic
     }
     observerFilter.beginRefresh(for: request)
     isLoading = true
 
-    await refreshHealthHistory(
-      request,
-      loadID: token,
-      restoreSnapshot: trigger == .initial,
-      isCurrent: { id == loadID && token == activeLoadToken },
-      onUpdate: { update in
-        apply(update)
-        onUpdate(update)
-        performance.record(update)
-      }
-    )
+    await performance.measure(id: token, trigger: trigger, isCurrent: isCurrent) { attempt in
+      await refreshHealthHistory(
+        request,
+        loadID: token,
+        restoreSnapshot: trigger == .initial,
+        isCurrent: isCurrent,
+        onUpdate: { update in
+          apply(update)
+          onUpdate(update)
+          attempt.record(update)
+        }
+      )
+    }
   }
 
   func apply(_ update: RefreshHealthHistory.Update) {
@@ -137,10 +121,7 @@ final class HealthRefreshCoordinator {
       canObserveHealthChanges = false
       observerFilter.endRefresh()
       discardPendingHealthRefresh()
-    case .sleep, .sleepFailed:
-      observerFilter.complete(.sleep)
-      recheckSleepHistoryIfRequested()
-    case .sleepNeedsAuthorization:
+    case .sleep, .sleepFailed, .sleepNeedsAuthorization:
       observerFilter.complete(.sleep)
     case let .measurement(metric, _):
       observerFilter.complete(.measurement(metric))
@@ -149,28 +130,12 @@ final class HealthRefreshCoordinator {
     }
   }
 
-  private func recheckSleepHistoryIfRequested() {
-    switch pendingRequest {
-    case .refresh:
-      pendingRequest = .automatic
-    case let .changes(changes) where changes.contains(.sleep):
-      break
-    default:
-      return
-    }
-    launchManager.recheck(LoadSleepHistory.self)
-  }
-
-  func reload(_ request: RefreshHealthHistory.Request) {
+  func connect(_ scope: RefreshHealthHistory.Connection) {
     guard !isLoading else {
       return
     }
-    pendingRequest = request
-    trigger = switch request {
-    case .automatic, .changes: .healthChange
-    case .refresh: .manual
-    case .connect: .connect
-    }
+    pendingRequest = .connect(scope)
+    trigger = .connect
     isLoading = true
     loadID = UUID()
   }
@@ -198,7 +163,10 @@ final class HealthRefreshCoordinator {
     }
     let changes = pendingChanges
     pendingChanges.removeAll()
-    reload(.changes(changes))
+    pendingRequest = .changes(changes)
+    trigger = .healthChange
+    isLoading = true
+    loadID = UUID()
   }
 }
 
@@ -250,7 +218,7 @@ struct HealthChangeDeliveryFilter: Sendable {
 
   private static func expectedChanges(for request: RefreshHealthHistory.Request) -> Set<HealthChange> {
     switch request {
-    case .automatic, .refresh, .connect(.all):
+    case .automatic, .connect(.all):
       var all = Set(TodayHealthMetric.allCases.map(HealthChange.measurement))
       all.insert(.sleep)
       return all

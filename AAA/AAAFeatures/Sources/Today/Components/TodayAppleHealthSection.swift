@@ -16,7 +16,7 @@ struct TodayAppleHealthSection: View {
     case .needsConnection: .needsConnection(description: .todayHealthConnectDescription, connect: model.connect)
     case .unavailable: .unavailable
     case .restricted: .restricted
-    case .failed: .failed(retry: model.reload)
+    case .failed: .failed
     case .ready: nil
     }
   }
