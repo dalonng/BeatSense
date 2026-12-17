@@ -2,36 +2,117 @@
 
 ## 当前决策
 
-`AACUseCases` 读取、同步或持久化健康数据时，必须通过 `AAJServices` 的 Repository。用例根据仓库提供的领域值计算日值和基线，由仓库协调 HealthKit 查询与本地存储。
+**用例读取、同步或持久化健康数据时，必须经过 `AAJServices` 的仓库。** 授权和变更监听也通过仓库完成。
 
-授权和不携带样本的变更通知可以直接使用 `AAKHealthKit`。当前用例通过 `HealthAuthorizationRepository` 检查或请求授权，窗口的 `AppViewModel` 通过 `ObserveHealthChanges` 订阅前台变更类型。窗口合并通知后调用 `RefreshHealthHistory`，实际数据由仓库读取。授权请求完成不能证明样本可读。
+```mermaid
+flowchart LR
+    AAAFeatures --> AACUseCases --> AAJServices
+    AAJServices --> AAKHealthKit
+    AAJServices --> AAMStorages
+```
 
-`AAKHealthKit` 负责系统授权、监听、查询、单位转换和系统错误映射。生产环境共用同一个 HealthKit store。
+`AAAFeatures` 通过 `AACUseCases` 发起健康业务操作。[AACUseCases 的生产 target](../../AAA/AACUseCases/Package.swift) 不直接依赖 `AAKHealthKit` 或 `AAMStorages`，包内只有测试 target 直接使用 `AAMStorages`。
 
-客户端通过 `MainSleepSession` 计算每个醒来日的主睡眠。`AAJServices.SleepSummaryRepository` 按醒来日保存 `SleepSummary`，仅为当天的主睡眠保留分期片段。同步成功后，`ReadTodaySleep` 从本地读取 `SleepSession`，首页和详情共享这份结果。`AAJServices.HealthMeasurementRepository` 在同一事务保存测量、每日趋势、个人基线和同步锚点。存储策略见[健康样本与个人基线](0003-health-history-and-personal-baselines.md)。
+## 仓库与系统边界
 
-以下记录最初采用服务包时的背景和取舍。窗口级调度的现行方案见[应用启动与健康同步](0004-app-launch-lifecycle.md)。
+| 场景 | [用例入口](../../AAA/AACUseCases/Sources/Health/) | [AAJServices 仓库](../../AAA/AAJServices/Sources/Repositories/) |
+| --- | --- | --- |
+| 授权 | `PrepareHealthRead`、`SynchronizeSleepHistory` | `HealthAuthorizationRepository` |
+| 前台监听 | `ObserveHealthChanges` | `HealthChangeRepository.shared` |
+| 定量指标 | `SynchronizeMeasurementHistory` | `HealthMeasurementRepository` |
+| 睡眠 | `SynchronizeSleepHistory` | `SleepSummaryRepository` |
+| 首屏预览 | `RefreshHealthHistory` | `TodaySnapshotRepository` |
 
-## 背景
+### 系统接入
 
-BeatSense 以 Apple Health 为健康数据源。Today 只读心率、静息心率、血氧、呼吸频率和 HRV（SDNN）。静息心率使用独立的 `.restingHeartRate` 样本，与 HRV 同卡展示，各自显示读数、时间和个人基线比较。工程已通过 Tuist 接入 `AAJServices` 本地包。
+BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）和睡眠分析。[App target](../../Tuist/ProjectDescriptionHelpers/AppTarget.swift) 配置 HealthKit entitlement 和 `NSHealthShareUsageDescription`。
 
-## 初始决策
+需要访问 HealthKit 的仓库通过 `@Dependency(\.appleHealthClient)` 获取 [AAKHealthKit 的 AppleHealthClient](../../AAA/AAKHealthKit/Sources/AppleHealth/AppleHealthClient.swift)。生产环境共用同一个 `HealthKitDataSource` actor，由它按需创建 `HKHealthStore`。
 
-- 将系统适配器放在 `AAJServices/Sources/AppleHealth/`。客户端持有长生命周期的 `HKHealthStore`，在包内构造查询并将样本转换为 `AANModels/Sources/Health/` 定义的可发送值类型。服务与 Feature 都依赖 `AANModels`，模型包不依赖 HealthKit。
-- App 入口共享一个 `AppleHealthClient`。App target 负责 HealthKit entitlement 和权限用途文案。Today 页面决定何时刷新及是否发起授权，`AACUseCases.RefreshTodayHealth` 负责授权流程、查询范围和刷新编排。
-- 写入、后台同步和持久缓存按各自产品需求引入。后续的跨指标加载与派生计算由业务层编排。
+### 跨模块数据传递
 
-## 取舍与影响
+- `AAKHealthKit` 负责系统查询、错误映射，以及 `HKQueryAnchor` 的归档与解档。
+- 仓库在客户端和存储之间传递 [AANModels 领域值](../../AAA/AANModels/Sources/Health/)。游标只包含锚点的归档数据及同步所需的元数据。
+- 测量和睡眠两个 Store 共用 [AAMStorages](../../AAA/AAMStorages/Sources/) 内的 SwiftData 数据库。持久化模型和上下文留在存储层。
 
-复用现有 target 可以减少构建配置和依赖边界。目录边界靠代码组织维护。如果其他 target 需要单独引用 Apple Health 适配器，或服务开始需要独立的构建边界，可以保留调用契约并迁移实现。
+## 从授权到展示
 
-HealthKit 的读取授权结果按 Apple 的隐私语义处理。查询返回空时，Today 不展示任何样本。界面状态和查询逻辑可单独测试；系统授权与真实数据读取需签名真机验收。
+### 1. 读取授权
 
-共享客户端合并同时发起的授权请求，系统管理弹窗的生命周期。刷新用例并发发起五个有界查询，分别回传结果并隔离错误。页面离开时取消调用方任务并丢弃过期结果，已提交给 HealthKit 的单次查询可能继续到系统完成。
+`HealthAuthorizationRepository` 将业务范围映射到系统读取类型。自动刷新会检查授权请求状态，**只有用户显式连接才请求读取权限**。
 
-Today 在前台可见且已进入读数流程时，订阅 `AAJServices` 的样本变更流。服务用 `HKObserverQuery` 监听与读取范围一致的样本类型，回调仅发送变更信号，并在订阅结束时停止查询。Feature 合并连续信号并走原有刷新流程，刷新期间的变更最多排队一次补刷。订阅随页面离开或场景离开前台而取消。
+| 连接入口 | 请求范围 |
+| --- | --- |
+| Today 首次连接 | 可同时请求五项定量指标和睡眠 |
+| Today 睡眠卡 | 单独请求睡眠 |
+| Trends | 只请求五项定量指标 |
 
-心率使用七天内的可见测量值。HealthKit 的数量序列查询遍历普通样本及合并样本内的测量项，服务逐条统计最近值、算术平均值、最高值、最低值和区间计数。分布以 20 BPM 为一档，240 BPM 及以上共用一档。占比按测量次数计算。详情页与 Today 共用同一次加载结果。时间图最多保留 96 个时间段的实际最低、最高读数和最近值，共不超过 193 个点。服务的内存开销与样本总数无关。
+> 请求完成不代表样本可读，空结果也不能证明用户拒绝了授权。
 
-静息心率和 HRV 各查询前 28 个完整本地日及截至本次刷新的当日样本。业务用例分开计算，至少 21 个有效日才显示个人比较。历史日值的中位数是基线，P10 到 P90 是常见区间，百分位在排序后的相邻值之间线性插值。当日值独立于历史窗口。来源和设备以最新有效样本为准，缺失设备标识时使用 HealthKit 提供的产品类型。HRV 对照同一当地四小时段与相近记录时长，当日与历史都使用该口径的日中位数。历史样本在刷新结束后释放，比较结果留在页面状态。磁盘快照继续只保存最近七天内的最新可见样本。
+### 2. 窗口调度与监听
+
+每个窗口的 `AppViewModel` 持有 `HealthRefreshCoordinator`，由 [AppScreen](../../AAA/AAAFeatures/Sources/App/Screen/AppScreen.swift) 管理任务。
+
+- **首次加载、重新激活、跨日或切换时区**时，窗口调用 [RefreshHealthHistory](../../AAA/AACUseCases/Sources/Health/RefreshHealthHistory.swift) 核对各类型。
+- **收到前台变更通知**时，窗口合并变更类型。若日期和时区未变，只核对受影响的类型。
+
+活跃窗口共享一组 `HKObserverQuery`。仓库只转发变更类型 `Set<HealthChange>`，最后一个订阅取消时停止系统监听。
+
+### 3. 增量同步
+
+首次优先核对含今天在内的 **90 个本地日**，随后按类型从各自的锚点读取增量。`HealthHistoryBackfill` 使用独立游标分页补齐更早的可见历史。
+
+睡眠和各项定量指标可并行同步。多个窗口在同一本地日、相同日历设置下请求同步同一类型时，`HealthSyncQueue` 复用正在执行的任务。
+
+### 4. 计算与提交
+
+每项**定量指标**独立提交，近期同步分为三步。
+
+1. 客户端展开数量序列并转换单位。`HealthMeasurementStore` 将中间页与进度一起暂存。
+2. 最后一页合并后，存储层按需调用用例传入的计算逻辑。
+
+   - [ReadDailyHealthTrend](../../AAA/AACUseCases/Sources/Trends/ReadDailyHealthTrend.swift) 生成近 **30 日**的日值。
+   - `CalculateTodayPersonalBaseline` 根据此前 **28 个完整本地日**计算静息心率和 HRV 的基线。
+
+3. `HealthMeasurementStore` 将测量、日值、适用的基线和正式游标原子提交。
+
+**睡眠**使用独立事务。客户端用 `MainSleepSession` 按醒来日选取主睡眠，`SleepSummaryStore` 一起提交摘要、当天主睡眠分期和睡眠游标。
+
+| 核对结果 | 本地处理 |
+| --- | --- |
+| 增量为空 | 保留已有数据 |
+| 完整核对后无可见样本 | 清除对应类型在该窗口内的数据 |
+| 查询失败 | 按类型报告错误，保留历史数据 |
+
+### 5. 页面读取
+
+同步成功后，页面通过用例和仓库读取本地数据。**切换标签页和打开详情都不会触发 HealthKit 同步。**
+
+| 展示位置 | 读取用例 | 数据来源 |
+| --- | --- | --- |
+| Today 定量卡片 | `ReadTodayHealth` | 已核对的本地测量 |
+| Today 睡眠卡与睡眠详情 | `ReadTodaySleep` | 当天同一份 `SleepSession` |
+| 定量指标详情 | `ReadHealthTimeline` | 已核对区间内的测量，按需读取 |
+| Trends | `RefreshHealthTrends` | 已同步指标的日值与基线 |
+
+日期、时区和指标版本匹配且相关读数未过期时，Today 可复用上次成功计算的定量卡片结果。
+
+## 取舍与演进
+
+### 从页面刷新到窗口调度
+
+早期实现将适配器放在 `AAJServices` 内，由 Today 页面控制查询和监听，减少了初期的工程配置。
+
+随着多个窗口和页面共享数据，系统适配器已拆入 `AAKHealthKit`。窗口各自管理展示状态，仓库共享监听和同步任务，避免各页面重复查询或争用同一游标。
+
+### 首屏预览与数据可见性
+
+卡片、趋势与详情共用已核对的本地历史，但首次回填可能延迟首屏显示。`TodaySnapshotStore` 在 `UserDefaults` 中单独保存加密的卡片快照，供冷启动时预览。
+
+快照只在同一日期和时区内使用，可能短暂显示已删除或不再可见的读数。详情和趋势仍需等待同步核对。
+
+## 相关文档与验证
+
+- [ADR 0003 · 健康样本、个人基线与快照](0003-health-history-and-personal-baselines.md)
+- [ADR 0004 · 窗口生命周期与通知合并](0004-app-launch-lifecycle.md)
+- [README · 系统授权、样本可见性及多窗口真机验收](../../README.md#verify-apple-health-on-a-device)
