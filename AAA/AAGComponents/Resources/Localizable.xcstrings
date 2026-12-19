@@ -207,43 +207,42 @@
       }
     },
     "today.baseline.hrvRules" : {
-      "comment" : "The first number is the minimum number of comparable days. The second is the length of the history window.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir brauchen vergleichbare Messwerte an mindestens %lld der letzten %lld vollen Tage. Heute zählt noch nicht mit.\n\nWir vergleichen Messungen aus derselben Quelle und vom selben Gerät mit ähnlicher Dauer. Wir wählen das zweistündige Zeitfenster mit den meisten Messtagen. Dein Basiswert ist der Median der Tagesmediane in diesem Zeitfenster."
+            "value" : "Wir vergleichen ähnlich lange Messungen aus derselben Quelle und vom selben Gerät. Für jeden Zeitraum wählen wir das zweistündige Zeitfenster mit den meisten Messtagen. Dein Basiswert ist der Median der Tagesmediane in diesem Zeitfenster."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We need comparable readings on at least %lld of the past %lld full days. Today is still in progress, so it doesn’t count yet.\n\nWe match readings by source, device and similar recording length. We use the two-hour time slot with the most days of readings. Your baseline is the median of the daily medians in that time slot."
+            "value" : "We compare readings of similar length from the same source and device. For each period, we choose the two-hour slot with readings on the most days. Your baseline is the median of the daily medians for that slot."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Necesitamos mediciones comparables de al menos %lld de los últimos %lld días completos. Hoy aún no cuenta.\n\nComparamos mediciones de la misma fuente y dispositivo, con una duración similar. Elegimos la franja de dos horas con más días registrados. Tu referencia es la mediana de las medianas diarias de esa franja."
+            "value" : "Comparamos mediciones de duración similar de la misma fuente y del mismo dispositivo. En cada periodo elegimos la franja de dos horas con más días registrados. Tu referencia es la mediana de las medianas diarias de esa franja."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il faut des mesures comparables sur au moins %lld des %lld derniers jours complets. La journée en cours ne compte pas encore.\n\nNous comparons les mesures de durée similaire provenant de la même source et du même appareil. Nous retenons le créneau de deux heures qui couvre le plus de jours. Votre référence est la médiane des médianes quotidiennes de ce créneau."
+            "value" : "Nous comparons les mesures de durée similaire provenant de la même source et du même appareil. Pour chaque période, nous retenons le créneau de deux heures qui couvre le plus de jours. Votre référence est la médiane des médianes quotidiennes de ce créneau."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "過去%2$lld日間のうち、少なくとも%1$lld日分の比較できる記録が必要です。今日はまだ一日が終わっていないため含みません。\n\n同じデータソースとデバイスで、測定時間の長さが近い記録を比べます。1日を2時間ごとに区切り、記録のある日が最も多い時間帯を選びます。その時間帯の中央値を日ごとに求め、さらにそれらの中央値を基準値とします。"
+            "value" : "同じデータソースとデバイスで、測定時間の長さが近い記録を比べます。1日を2時間ごとに区切り、各期間で記録のある日が最も多い時間帯を選びます。その時間帯の中央値を日ごとに求め、さらにそれらの中央値を基準値とします。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从昨天起往前数 %2$lld 天，至少要有 %1$lld 天的记录可以互相比较。\n\n我们只比较同一来源、同一设备上测量时长相近的读数。一天按两小时划分，选取有记录的天数最多的时段。先算出每天这个时段的 HRV 中位数，再用这些日值的中位数作为你的基线。"
+            "value" : "只比较同一来源、同一设备上测量时长相近的读数。每天按两小时划分时段，在每个周期内选出有记录天数最多的时段。先算出每天这个时段的 HRV 中位数，再取这些日值的中位数作为基线。"
           }
         }
       }
@@ -372,43 +371,42 @@
       }
     },
     "today.baseline.restingRules" : {
-      "comment" : "The first number is the minimum number of comparable days. The second is the length of the history window.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir brauchen Messwerte aus derselben Quelle und vom selben Gerät an mindestens %lld der letzten %lld vollen Tage. Heute zählt noch nicht mit.\n\nFür jeden Tag nehmen wir den letzten Ruhepulswert. Der Median dieser Tageswerte ist dein Basiswert."
+            "value" : "Wir verwenden nur Messungen aus derselben Quelle und vom selben Gerät. Dein Basiswert ist der Median der jeweils letzten Ruhepulsmessung des Tages."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We need readings from the same source and device on at least %lld of the past %lld full days. Today is still in progress, so it doesn’t count yet.\n\nWe take the last resting heart rate reading from each day. The median of those readings is your baseline."
+            "value" : "We use readings from the same source and device. Your baseline is the median of the last resting heart rate reading from each day."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Necesitamos mediciones de la misma fuente y dispositivo en al menos %lld de los últimos %lld días completos. Hoy aún no cuenta.\n\nTomamos la última medición de la frecuencia cardíaca en reposo de cada día. La mediana de esas mediciones es tu referencia."
+            "value" : "Usamos mediciones de la misma fuente y del mismo dispositivo. Tu referencia es la mediana de las últimas mediciones de frecuencia cardíaca en reposo de cada día."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il faut des mesures de la même source et du même appareil sur au moins %lld des %lld derniers jours complets. La journée en cours ne compte pas encore.\n\nNous retenons la dernière fréquence cardiaque au repos de chaque jour. La médiane de ces mesures est votre référence."
+            "value" : "Nous utilisons les mesures provenant de la même source et du même appareil. Nous retenons la dernière fréquence cardiaque au repos de chaque jour. La médiane de ces valeurs est votre référence."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "過去%2$lld日間のうち、同じデータソースとデバイスでの記録が少なくとも%1$lld日分必要です。今日はまだ一日が終わっていないため含みません。\n\n各日の最後の安静時心拍数を選び、その中央値を基準値とします。"
+            "value" : "同じデータソースとデバイスの記録から、各日の最後の安静時心拍数を選び、その中央値を基準値とします。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从昨天起往前数 %2$lld 天，至少要有 %1$lld 天的记录来自同一来源和设备。\n\n我们取每天最后一次记录的静息心率，再用这些读数的中位数作为你的基线。"
+            "value" : "只比较来自同一来源和设备的记录。取每天最后一次测得的静息心率，再用这些读数的中位数作为基线。"
           }
         }
       }
@@ -450,6 +448,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的静息心率基线怎么算？"
+          }
+        }
+      }
+    },
+    "today.baseline.shortWindow" : {
+      "comment" : "The number is the length of the shorter baseline period in days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurzfristiger Basiswert (%lld Tage)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-day short-term baseline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referencia a corto plazo (%lld días)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Référence à court terme (%lld jours)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld日間の短期基準値"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 天短期基线"
+          }
+        }
+      }
+    },
+    "today.baseline.windowRequirement" : {
+      "comment" : "The first number is the minimum number of comparable days. The second is the length of the history window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestens %lld der letzten %lld Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least %lld of the last %lld days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al menos %lld de los últimos %lld días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au moins %lld des %lld derniers jours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去%2$lld日間のうち%1$lld日以上"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近 %2$lld 天内，至少 %1$lld 天有可比记录"
+          }
+        }
+      }
+    },
+    "today.baseline.windowSelection" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir zählen ab gestern rückwärts und nehmen den längsten Zeitraum mit genügend vergleichbaren Messwerten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We count back from yesterday and use the longest period with enough days of comparable readings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contamos hacia atrás desde ayer y usamos el periodo más largo con suficientes días de mediciones comparables."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En remontant à partir d’hier, nous choisissons la période la plus longue avec assez de jours de mesures comparables."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨日からさかのぼり、比較できる記録の日数が条件を満たす最も長い期間を使います。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从昨天往前数，选取满足以下条件的最长周期。"
           }
         }
       }

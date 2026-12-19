@@ -7,11 +7,20 @@ struct StoredTodayReadingTests {
   private let interval = DateInterval(start: Date(timeIntervalSinceReferenceDate: 0), duration: 60)
 
   @Test func `baseline previews distinguish missing samples and zero SDNN from zero resting heart rate`() {
-    let zero = StoredTodayReading.baseline(.init(value: 0, date: interval.start), 0, .building)
-    let absent = StoredTodayReading.baseline(nil, 0, .building)
+    let zero = StoredTodayReading.baseline(.init(value: 0, date: interval.start), 0, .building, windowDays: nil)
+    let absent = StoredTodayReading.baseline(nil, 0, .building, windowDays: nil)
     #expect(zero.reading(for: .restingHeartRate, in: interval, dayStart: interval.start) == nil)
     #expect(zero.reading(for: .heartRateVariability, in: interval, dayStart: interval.start) != nil)
     #expect(absent.reading(for: .restingHeartRate, in: interval, dayStart: interval.start) != nil)
+  }
+
+  @Test func `baseline previews reject missing or unsupported windows without inventing a comparison`() {
+    for days in [nil, 0, 6, 15, 29] {
+      let preview = StoredTodayReading.baseline(nil, nil, .missing, windowDays: days)
+      #expect(preview.reading(for: .restingHeartRate, in: interval, dayStart: interval.start) == nil)
+    }
+    let building = StoredTodayReading.baseline(nil, nil, .building, windowDays: 7)
+    #expect(building.reading(for: .heartRateVariability, in: interval, dayStart: interval.start) == nil)
   }
 
   @Test func `blood oxygen previews honor both fraction endpoints and exclude the interval end`() {

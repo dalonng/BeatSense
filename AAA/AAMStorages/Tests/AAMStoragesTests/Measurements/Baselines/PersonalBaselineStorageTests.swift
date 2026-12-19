@@ -24,10 +24,17 @@ struct PersonalBaselineStorageTests {
 
     let reopened = HealthMeasurementStore(storage: .init(directory: directory.url))
     #expect(try await reopened.baseline(for: metric) == updated)
+    let summaries = try await reopened.storageSummaries()
+    let summary = try #require(summaries.first { $0.metric == metric })
+    #expect(summary.records.earliest == samples.last?.endDate)
+    #expect(summary.records.latest == samples.first?.endDate)
+    #expect(summary.baselineValidDays == updated.validDays)
+    #expect(summaries.compactMap(\.baselineValidDays).count == 1)
     try await reopened.replace([], for: .heartRate, in: interval)
     #expect(try await reopened.baseline(for: metric) == updated)
     try await reopened.replace(Array(samples.dropFirst()), for: metric, in: interval)
     #expect(try await reopened.baseline(for: metric) == nil)
+    #expect(try await reopened.storageSummaries().compactMap(\.baselineValidDays).isEmpty)
     #expect(try await reopened.measurements(for: metric, in: interval).count == 20)
   }
 
@@ -55,6 +62,20 @@ struct PersonalBaselineStorageTests {
     try await store.replace([], for: metric, in: interval)
     #expect(try await store.baseline(for: metric) == nil)
     #expect(try await store.measurements(for: metric, in: interval).isEmpty)
+  }
+
+  @Test(arguments: zip([28, 14, 14, 7, 7, 10], [20, 9, 15, 4, 8, 10]))
+  func `rejects invalid day counts and unsupported baseline windows`(length: Int, validDays: Int) throws {
+    let window = try MeasurementWindow(metric: .restingHeartRate, interval: interval)
+    let baseline = try PersonalHealthBaseline(
+      range: #require(HealthBaselineRange(lowerBound: 50, median: 55, upperBound: 60)),
+      history: DateInterval(start: today.addingTimeInterval(-Double(length) * 86400), end: today),
+      timeZone: .gmt, calculatedAt: interval.end, validDays: validDays, sourceIdentifier: "test",
+      deviceIdentifier: nil, period: nil, recordingDuration: nil
+    )
+    #expect(throws: HealthMeasurementStore.StoreError.invalidBaseline) {
+      try BaselineValidation.validate(baseline, for: window, measurementCount: 28)
+    }
   }
 
   private func measurements(_ metric: TodayHealthMetric, value: Double = 60) -> [HealthMeasurement] {

@@ -8,6 +8,36 @@ struct TodaySleepStorageTests {
   private let directory = TemporaryStoreDirectory()
   private let midnight = Date(timeIntervalSinceReferenceDate: 86400)
 
+  @Test func `storage summary keeps the two sleep anchors distinct from summaries and stages`() async throws {
+    let store = SleepSummaryStore(storage: .init(directory: directory.url))
+    let current = try session()
+    let wake = current.summary.endDate
+    let recent = cursor(anchor: Data([1]))
+    try await store.apply(changes(current, cursor: recent), timeZone: .gmt, today: wake)
+    let initial = try await store.storageSummary()
+    #expect(initial.records.hasRecentAnchor)
+    #expect(!initial.records.hasOlderAnchor)
+    #expect(initial.hasStages)
+
+    let day = midnight.addingTimeInterval(-86400)
+    let prior = SleepSummary(startDate: day.addingTimeInterval(-3600), endDate: day, stageDurations: [.core: 3600])
+    let older = cursor(anchor: Data([2]), end: midnight)
+    let batch = SleepHistoryChanges.Batch(wakeDays: day ... day, summaries: [prior])
+    try await store.apply(.init(batches: [batch], cursor: older), timeZone: .gmt, scope: .older)
+    let history = try await store.storageSummary()
+    #expect(history.records.count == 2)
+    #expect(history.records.earliest == day)
+    #expect(history.records.latest == wake)
+    #expect(history.records.hasOlderAnchor)
+    #expect(history.hasStages)
+
+    try await store.apply(changes(nil, cursor: recent), timeZone: .gmt, today: wake)
+    let remaining = try await store.storageSummary()
+    #expect(remaining.records.count == 1)
+    #expect(remaining.records.latest == day)
+    #expect(!remaining.hasStages)
+  }
+
   @Test func `resolved stages survive reopening and unrelated or older changes`() async throws {
     let initial = try session()
     let recent = cursor(anchor: Data([1]))

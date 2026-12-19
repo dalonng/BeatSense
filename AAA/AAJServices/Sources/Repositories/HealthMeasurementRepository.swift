@@ -33,6 +33,11 @@ public actor HealthMeasurementRepository {
     self.store = store
   }
 
+  /// Diagnostics cover all local history without exposing readings outside the verified chart window.
+  public func storageSummaries() async throws -> [MeasurementStorageSummary] {
+    try await store.storageSummaries()
+  }
+
   /// Only the import owner advances the cursor and commits the derived trend.
   @discardableResult
   public func synchronize(
@@ -73,6 +78,15 @@ public actor HealthMeasurementRepository {
     return timing
   }
 
+  /// Recompute respiratory means and adaptive baselines on the first verified sync after launch.
+  /// The saved cursor doesn't identify which projection rules produced the local trend.
+  private func canReuseProjection(for metric: TodayHealthMetric) -> Bool {
+    switch metric {
+    case .respiratoryRate, .restingHeartRate, .heartRateVariability: verified[metric] != nil
+    case .heartRate, .bloodOxygen: true
+    }
+  }
+
   private func syncPages(
     _ metric: TodayHealthMetric,
     in history: DateInterval,
@@ -84,9 +98,7 @@ public actor HealthMeasurementRepository {
     let cursorStart = ContinuousClock.now
     var cursor = try await store.resumeCursor(for: metric)
     let cursorDuration = cursorStart.duration(to: .now)
-    // Older builds stored the last respiratory rate each day. Recompute from local samples on the
-    // first verified sync per launch until a persisted projection version can distinguish daily means.
-    let allowProjectionReuse = metric != .respiratoryRate || verified[metric] != nil
+    let allowProjectionReuse = canReuseProjection(for: metric)
     // The 90-day history and 30-day projection have different lifetimes. A V4/V5 30-day
     // cursor cannot cover the earlier start, so HealthKit rebuilds that metric once.
     var healthKitDuration: Duration = .zero

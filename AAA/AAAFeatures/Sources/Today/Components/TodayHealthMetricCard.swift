@@ -40,8 +40,8 @@ struct TodayHealthMetricCard: View {
 
 private extension TodayViewModel.MeasurementState {
   var isBuildingBaseline: Bool {
-    if case .baselineSample(_, _, _, .building) = self {
-      return true
+    if case let .baselineSample(_, _, assessment) = self {
+      return assessment.status == .building
     }
     return false
   }

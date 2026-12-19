@@ -11,11 +11,12 @@ let package = Package(
   ],
   dependencies: [
     .package(path: "../AACUseCases", traits: ["AABDEVELOP"]),
+    .package(path: "../AANModels"),
   ],
   targets: [
     .target(
       name: "AABDevelop",
-      dependencies: ["AACUseCases"],
+      dependencies: ["AACUseCases", "AANModels"],
       path: ".",
       exclude: ["Tests"],
       sources: ["Sources"],

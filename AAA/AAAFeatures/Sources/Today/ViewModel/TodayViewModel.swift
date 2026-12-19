@@ -28,7 +28,7 @@ final class TodayViewModel {
     case empty
     case sample(value: Double, date: Date)
     case respiratoryRateAverage(DailyHealthValue)
-    case baselineSample(value: Double?, date: Date?, referenceMedian: Double?, status: TodayBaselineAssessment.Status)
+    case baselineSample(value: Double?, date: Date?, assessment: TodayBaselineAssessment)
     case heartRate(HeartRateSummary)
     case failed
 
@@ -36,7 +36,7 @@ final class TodayViewModel {
       switch self {
       case let .heartRate(summary): summary.latest.date
       case let .sample(_, date): date
-      case let .baselineSample(_, date, _, _): date
+      case let .baselineSample(_, date, _): date
       case .loading, .empty, .failed, .respiratoryRateAverage: nil
       }
     }
@@ -190,19 +190,9 @@ private extension TodayViewModel {
     case let .bloodOxygen(sample): .sample(value: sample.saturation, date: sample.date)
     case let .respiratoryRateAverage(average): .respiratoryRateAverage(average)
     case let .restingHeartRate(sample, assessment):
-      .baselineSample(
-        value: sample?.beatsPerMinute,
-        date: sample?.date,
-        referenceMedian: nil,
-        status: assessment.status
-      )
+      .baselineSample(value: sample?.beatsPerMinute, date: sample?.date, assessment: assessment)
     case let .heartRateVariability(sample, assessment):
-      .baselineSample(
-        value: sample?.sdnnMilliseconds,
-        date: sample?.date,
-        referenceMedian: assessment.todayValue,
-        status: assessment.status
-      )
+      .baselineSample(value: sample?.sdnnMilliseconds, date: sample?.date, assessment: assessment)
     }
   }
 }

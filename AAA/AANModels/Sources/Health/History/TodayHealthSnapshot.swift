@@ -36,9 +36,11 @@ public struct TodayBaselineAssessment: Equatable, Sendable {
 
   public let todayValue: Double?
   public let status: Status
+  public let window: PersonalHealthBaseline.Window?
 
-  public init(todayValue: Double?, status: Status) {
+  public init(todayValue: Double?, status: Status, window: PersonalHealthBaseline.Window?) {
     self.todayValue = todayValue
     self.status = status
+    self.window = window
   }
 }

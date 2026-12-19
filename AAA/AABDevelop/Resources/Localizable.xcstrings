@@ -83,6 +83,270 @@
         }
       }
     },
+    "dashboard.storage.baselineDays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Gültige Tage für die Basislinie"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Valid Days in Baseline"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Días válidos de la referencia"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Jours valides de la référence"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "基準値の算出に使った日数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "基线有效天数"}}
+      }
+    },
+    "dashboard.storage.bloodOxygen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Blutsauerstoff"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Blood Oxygen"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Oxígeno en sangre"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Oxygène sanguin"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "血中酸素濃度"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "血氧"}}
+      }
+    },
+    "dashboard.storage.dailyValues" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Tägliche Trendwerte"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Daily Trend Values"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Valores diarios de tendencia"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Valeurs quotidiennes de tendance"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "トレンドの日別データ数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "每日趋势记录数"}}
+      }
+    },
+    "dashboard.storage.earliest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Ältester Eintrag"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Earliest Record"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Registro más antiguo"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Premier enregistrement"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "最も古い記録"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "最早记录"}}
+      }
+    },
+    "dashboard.storage.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Noch keine Einträge gespeichert"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "No records stored yet"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Aún no hay registros guardados"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Aucun enregistrement pour le moment"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "保存された記録はまだありません"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂无已保存的记录"}}
+      }
+    },
+    "dashboard.storage.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Die Anzahl umfasst den gesamten gespeicherten Verlauf. Zwischengespeicherte Importseiten werden gesondert gezählt. Beim Aktualisieren werden nur lokale Daten gelesen."}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Counts include all saved history. Staged pages are counted separately. Refresh reads local data only."}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Los recuentos incluyen todo el historial guardado. Las páginas en espera se cuentan por separado. Al actualizar solo se leen los datos locales."}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Les totaux incluent tout l’historique enregistré. Les pages en attente sont comptées séparément. L’actualisation lit uniquement les données locales."}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "保存済みのすべての履歴を集計します。一時保存中のページは別に数えます。更新時は端末内のデータのみを読み込みます。"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "统计包含所有已保存的历史记录。暂存的导入页单独计数。刷新时仅读取本地数据。"}}
+      }
+    },
+    "dashboard.storage.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData konnte nicht gelesen werden"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Couldn’t Read SwiftData"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "No se pudo leer SwiftData"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Impossible de lire les données SwiftData"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData を読み込めませんでした"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "无法读取 SwiftData 数据"}}
+      }
+    },
+    "dashboard.storage.heartRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Herzfrequenz"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Heart Rate"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Frecuencia cardíaca"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Fréquence cardiaque"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "心拍数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "心率"}}
+      }
+    },
+    "dashboard.storage.heartRateVariability" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Herzfrequenzvariabilität (HRV)"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Heart Rate Variability (HRV)"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Variabilidad de la frecuencia cardíaca (VFC)"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Variabilité de la fréquence cardiaque (VFC)"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "心拍変動（HRV）"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "心率变异性（HRV）"}}
+      }
+    },
+    "dashboard.storage.latest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Neuester Eintrag"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Latest Record"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Registro más reciente"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Dernier enregistrement"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "最新の記録"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "最新记录"}}
+      }
+    },
+    "dashboard.storage.measurements" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Messwerte"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Measurements"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Mediciones"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Mesures"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "測定件数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "测量记录总数"}}
+      }
+    },
+    "dashboard.storage.notStored" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Nicht gespeichert"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Not Stored"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Sin guardar"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Non enregistré"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "未保存"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "未保存"}}
+      }
+    },
+    "dashboard.storage.olderAnchor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Anker für historische Daten"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Backfill Anchor"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Ancla de importación histórica"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Ancre de reprise de l’historique"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "過去データの補完アンカー"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "历史回填锚点"}}
+      }
+    },
+    "dashboard.storage.pendingPages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Zwischengespeicherte Importseiten"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Staged Import Pages"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Páginas de importación en espera"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Pages d’importation en attente"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "一時保存中のインポートページ数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂存的导入页数"}}
+      }
+    },
+    "dashboard.storage.readAt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Zuletzt gelesen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Last Read"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Última lectura"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Dernière lecture"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "最終読み込み日時"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "上次读取时间"}}
+      }
+    },
+    "dashboard.storage.recentAnchor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Anker für aktuelle Daten"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Recent Sync Anchor"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Ancla de sincronización reciente"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Ancre de synchronisation récente"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "直近データの同期アンカー"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "近期同步锚点"}}
+      }
+    },
+    "dashboard.storage.refresh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Aktualisieren"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Refresh"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Actualizar"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Actualiser"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "更新"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "刷新"}}
+      }
+    },
+    "dashboard.storage.respiratoryRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Atemfrequenz"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Respiratory Rate"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Frecuencia respiratoria"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Fréquence respiratoire"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "呼吸数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "呼吸频率"}}
+      }
+    },
+    "dashboard.storage.restingHeartRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Ruheherzfrequenz"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Resting Heart Rate"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Frecuencia cardíaca en reposo"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Fréquence cardiaque au repos"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "安静時心拍数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "静息心率"}}
+      }
+    },
+    "dashboard.storage.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Erneut versuchen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Retry"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Reintentar"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Réessayer"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "再試行"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "重试"}}
+      }
+    },
+    "dashboard.storage.sleep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Schlafzusammenfassungen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Sleep Summaries"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Resúmenes del sueño"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Résumés du sommeil"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "睡眠サマリー"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "睡眠摘要"}}
+      }
+    },
+    "dashboard.storage.sleepStages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Schlafphasendaten"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Sleep Stage Data"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Datos de las fases del sueño"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Données des phases du sommeil"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "睡眠ステージのデータ"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "睡眠分期数据"}}
+      }
+    },
+    "dashboard.storage.stored" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Gespeichert"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Stored"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Guardado"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Enregistré"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "保存済み"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "已保存"}}
+      }
+    },
+    "dashboard.storage.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData-Übersicht"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData Overview"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Resumen de SwiftData"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Aperçu de SwiftData"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData の概要"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData 数据概览"}}
+      }
+    },
     "dashboard.systemVersion" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -223,12 +487,12 @@
     "dashboard.todayLoad.subtitle.baseline" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {"stringUnit" : {"state" : "translated", "value" : "Den heutigen Wert mit der persönlichen 28-Tage-Basislinie vergleichen"}},
-        "en" : {"stringUnit" : {"state" : "translated", "value" : "Compare today’s reading with the personal 28-day baseline"}},
-        "es" : {"stringUnit" : {"state" : "translated", "value" : "Comparar la medición de hoy con la referencia personal de 28 días"}},
-        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Comparer la mesure du jour à la référence personnelle des 28 jours précédents"}},
-        "ja" : {"stringUnit" : {"state" : "translated", "value" : "今日の測定値を過去28日間の個人基準値と比較"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "将今日读数与过去 28 天的个人基线比较"}}
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Den heutigen Wert mit der persönlichen Basislinie vergleichen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Compare today’s reading with the personal baseline"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Comparar la medición de hoy con la referencia personal"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Comparer la mesure du jour à la référence personnelle"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "今日の測定値を個人の基準値と比較"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "将今日读数与个人基线比较"}}
       }
     },
     "dashboard.todayLoad.subtitle.dailyTrend" : {
@@ -311,12 +575,12 @@
     "dashboard.todayLoad.subtitle.trendBaseline" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {"stringUnit" : {"state" : "translated", "value" : "Die Basislinie aus vergleichbaren Messwerten der letzten 28 Tage berechnen"}},
-        "en" : {"stringUnit" : {"state" : "translated", "value" : "Calculate the baseline from comparable readings over the prior 28 days"}},
-        "es" : {"stringUnit" : {"state" : "translated", "value" : "Calcular la referencia con mediciones comparables de los 28 días anteriores"}},
-        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Calculer la référence à partir des mesures comparables des 28 jours précédents"}},
-        "ja" : {"stringUnit" : {"state" : "translated", "value" : "直近28日間の比較可能な測定値から基準値を算出"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "用过去 28 天的可比样本计算个人基线"}}
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Die Basislinie für den längsten Zeitraum mit genügend vergleichbaren Messwerten berechnen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Calculate the baseline for the longest period with enough comparable readings"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Calcular la referencia para el periodo más largo con suficientes mediciones comparables"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Calculer la référence sur la plus longue période avec assez de mesures comparables"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "比較できる記録が必要な日数分そろう最長の期間で基準値を算出"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "用可比记录天数达标的最长时段计算个人基线"}}
       }
     },
     "dashboard.todayLoad.subtitle.trendReading" : {

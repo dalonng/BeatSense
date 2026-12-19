@@ -6,7 +6,44 @@ import Testing
 
 struct HealthBaselinePersistenceTests {
   @Test(arguments: [TodayHealthMetric.restingHeartRate, .heartRateVariability])
-  func `both screens use the same saved baseline and remove it after a historical deletion`(
+  func `an empty delta can rebuild a missing short baseline from saved samples`(metric: TodayHealthMetric) async throws {
+    let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { #expect(throws: Never.self) { try FileManager.default.removeItem(at: directory) } }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    let now = try Date("2026-12-19T12:00:00Z", strategy: .iso8601)
+    let trends = try #require(ReadDailyHealthTrend(now: now, calendar: calendar))
+    let history = try #require(HealthHistory.interval(through: now, calendar: calendar))
+    let samples = (1 ... 5).map { offset in
+      let end = now.addingTimeInterval(-Double(offset) * 86400)
+      return HealthMeasurement(
+        metric: metric, healthKitUUID: UUID(), ordinal: 0, startDate: end.addingTimeInterval(-60), endDate: end,
+        value: 60, sourceIdentifier: "test", deviceIdentifier: nil
+      )
+    }
+    let cursor = HealthMeasurementCursor(anchor: Data([1]), predicateStart: history.start, window: history)
+    let store = HealthMeasurementStore(storage: .init(directory: directory))
+    let legacy = HealthMeasurementChanges(scope: .fullWindow, measurements: samples, cursor: cursor)
+    try await store.apply(legacy, for: metric, in: history, timeZone: .gmt) {
+      HealthTrend(readings: trends(metric, from: $0).readings, baseline: nil)
+    }
+    let empty = HealthMeasurementChanges(scope: .incremental(replacedParents: []), measurements: [], cursor: cursor)
+    let rebuilt = try await store.apply(
+      empty, for: metric, in: history, timeZone: .gmt, projectingFrom: trends.queryInterval.start,
+      allowProjectionReuse: false
+    ) { trends(metric, from: $0) }
+    #expect(rebuilt)
+    #expect(try await store.baseline(for: metric)?.window == .oneWeek)
+    let changed = try await store.apply(
+      empty, for: metric, in: history, timeZone: .gmt, projectingFrom: trends.queryInterval.start
+    ) { trends(metric, from: $0) }
+    #expect(!changed)
+    #expect(try await store.trend(for: metric) == trends(metric, from: samples))
+    #expect(try await store.cursor(for: metric) == cursor)
+  }
+
+  @Test(arguments: [TodayHealthMetric.restingHeartRate, .heartRateVariability])
+  func `both screens follow the saved baseline as historical deletions shorten then remove it`(
     metric: TodayHealthMetric
   ) async throws {
     let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
@@ -26,6 +63,7 @@ struct HealthBaselinePersistenceTests {
 
     let result = today(metric, from: samples)
     let baseline = try #require(result.baseline)
+    #expect(baseline.window == .fourWeeks)
     #expect(baseline.range.median == 61)
     #expect(baseline.history.end == calendar.startOfDay(for: now))
     #expect(baseline.history.duration == 28 * 86400 - 3600)
@@ -39,17 +77,46 @@ struct HealthBaselinePersistenceTests {
 
     let reopened = HealthMeasurementStore(storage: .init(directory: directory))
     let saved = try await reopened.measurements(for: metric, in: trends.queryInterval)
-    #expect(saved == samples)
+    try #require(saved == samples)
     #expect(try await reopened.baseline(for: metric) == baseline)
     #expect(try await reopened.trend(for: metric) == trends(metric, from: saved))
-    let deleted = try #require(saved.last)
-    let change = HealthMeasurementChanges(
-      scope: .incremental(replacedParents: [deleted.healthKitUUID]), measurements: [], cursor: nil
-    )
-    try await reopened.apply(change, for: metric, in: trends.queryInterval, timeZone: calendar.timeZone) {
-      trends(metric, from: $0)
+    try await verifyDeletions(from: saved, for: metric, in: reopened, trends: trends)
+  }
+
+  private func verifyDeletions(
+    from saved: [HealthMeasurement],
+    for metric: TodayHealthMetric,
+    in store: HealthMeasurementStore,
+    trends: ReadDailyHealthTrend
+  ) async throws {
+    /// The index of each saved sample is its age in local days, with today's reading at index zero.
+    func delete(_ days: ClosedRange<Int>) async throws -> PersonalHealthBaseline? {
+      let deleted = Set(saved[days].map(\.healthKitUUID))
+      let change = HealthMeasurementChanges(
+        scope: .incremental(replacedParents: deleted), measurements: [], cursor: nil
+      )
+      try await store.apply(change, for: metric, in: trends.queryInterval, timeZone: trends.calendar.timeZone) {
+        trends(metric, from: $0)
+      }
+      let stored = try await store.measurements(for: metric, in: trends.queryInterval)
+      let current = try await store.baseline(for: metric)
+      #expect(stored == Array(saved.prefix(days.lowerBound)))
+      #expect(current == trends.readToday(metric, from: stored).baseline)
+      #expect(try await store.trend(for: metric) == trends(metric, from: stored))
+      return current
     }
-    #expect(try await reopened.trend(for: metric) == trends(metric, from: Array(saved.dropLast())))
-    #expect(try await reopened.baseline(for: metric) == nil)
+
+    let fortnight = try #require(try await delete(21 ... 21))
+    #expect(fortnight.window == .twoWeeks)
+    #expect(fortnight.validDays == 14)
+    #expect(fortnight.range.median == 57.5)
+    #expect(fortnight.history.duration == 14 * 86400 - 3600)
+
+    let week = try #require(try await delete(10 ... 20))
+    #expect(week.window == .oneWeek)
+    #expect(week.validDays == 7)
+    #expect(week.range.median == 54)
+    #expect(week.history.duration == 7 * 86400)
+    #expect(try await delete(5 ... 9) == nil)
   }
 }

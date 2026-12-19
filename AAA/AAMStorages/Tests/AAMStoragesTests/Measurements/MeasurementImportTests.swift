@@ -11,6 +11,49 @@ struct MeasurementImportTests {
     window.start.addingTimeInterval(60 * 86400)
   }
 
+  @Test func `storage summaries separate committed history from staged pages by metric`() async throws {
+    let store = open()
+    let empty = try await store.storageSummaries()
+    #expect(empty.map(\.metric) == TodayHealthMetric.allCases)
+    for item in empty {
+      #expect(item.records.count == 0)
+      #expect(item.records.earliest == nil)
+      #expect(item.records.latest == nil)
+      #expect(!item.records.hasRecentAnchor)
+      #expect(!item.records.hasOlderAnchor)
+    }
+
+    let recent = sample(day: 85)
+    let old = sample(day: -365)
+    let archive = DateInterval(start: old.endDate, end: window.start)
+    let backfill = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [old.healthKitUUID]), measurements: [old],
+      cursor: .init(anchor: Data([3]), predicateStart: archive.start, window: archive)
+    )
+    try await apply(.init(scope: .fullWindow, measurements: [recent], cursor: cursor(1)), to: store)
+    try await store.applyOlderPage(backfill, for: metric, before: window.start, timeZone: .gmt)
+    try await apply(.init(
+      scope: .fullWindow, measurements: [sample(day: 88), sample(day: 89)], cursor: cursor(2), hasMore: true
+    ), to: store)
+
+    let summaries = try await store.storageSummaries()
+    let summary = try #require(summaries.first { $0.metric == metric })
+    #expect(summary.records.count == 2)
+    #expect(summary.records.earliest == old.endDate)
+    #expect(summary.records.latest == recent.endDate)
+    #expect(summary.records.hasRecentAnchor)
+    #expect(summary.records.hasOlderAnchor)
+    #expect(summary.dailyValueCount == 1)
+    #expect(summary.stagedPageCount == 1)
+    for other in summaries where other.metric != metric {
+      #expect(other.records.count == 0)
+      #expect(other.dailyValueCount == 0)
+      #expect(other.stagedPageCount == 0)
+      #expect(!other.records.hasRecentAnchor)
+      #expect(!other.records.hasOlderAnchor)
+    }
+  }
+
   @Test func `reopen between pages keeps the old projection until the final transaction succeeds`() async throws {
     let old = sample(day: 80)
     let older = sample(day: 5)

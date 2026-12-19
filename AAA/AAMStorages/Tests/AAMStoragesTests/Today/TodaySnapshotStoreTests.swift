@@ -49,9 +49,12 @@ struct TodaySnapshotStoreTests {
       .respiratoryRate: .respiratoryRateAverage(.init(day: calendar.startOfDay(for: now), value: 14.125)),
       .heartRateVariability: .heartRateVariability(
         .init(sdnnMilliseconds: 27, date: date),
-        assessment: .init(todayValue: 22, status: .compared(difference: -5, position: .belowRange))
+        assessment: .init(todayValue: 22, status: .compared(difference: -5, position: .belowRange), window: .twoWeeks)
       ),
-      .restingHeartRate: .restingHeartRate(nil, assessment: .init(todayValue: nil, status: .building)),
+      .restingHeartRate: .restingHeartRate(
+        nil,
+        assessment: .init(todayValue: nil, status: .noCurrentReading, window: .oneWeek)
+      ),
     ]
     let snapshot = TodayHealthSnapshot(readings: readings, sleep: summary)
     try await store.replace(snapshot, asOf: now, timeZone: .gmt)
@@ -63,13 +66,14 @@ struct TodaySnapshotStoreTests {
     #expect(try await reopened.read(now: now, calendar: calendar) == snapshot)
   }
 
-  @Test func `a legacy latest respiratory reading is ignored without losing the other cards`() throws {
+  @Test func `legacy readings without a daily mean or baseline window are skipped independently`() throws {
     let date = calendar.startOfDay(for: now)
     let legacy: [String: Any] = [
       "asOf": now,
       "timeZoneIdentifier": calendar.timeZone.identifier,
       "readings": [
         "respiratoryRate": ["latest": ["_0": ["value": 14.0, "date": date]]],
+        "restingHeartRate": ["baseline": ["_2": ["missing": [:]]]],
         "bloodOxygen": ["latest": ["_0": ["value": 0.97, "date": date]]],
       ],
     ]

@@ -6,15 +6,20 @@ public struct TodayBaselineStatusView: View {
   @Environment(\.locale) private var locale
 
   private let metric: TodayHealthMetric
-  private let status: TodayBaselineAssessment.Status
+  private let assessment: TodayBaselineAssessment
 
-  public init(metric: TodayHealthMetric, status: TodayBaselineAssessment.Status) {
+  public init(metric: TodayHealthMetric, assessment: TodayBaselineAssessment) {
     self.metric = metric
-    self.status = status
+    self.assessment = assessment
   }
 
   public var body: some View {
-    switch status {
+    if let label = assessment.window?.shortBaselineLabel {
+      Text(label)
+        .font(.caption)
+        .foregroundStyle(AppColors.secondaryText)
+    }
+    switch assessment.status {
     case .building:
       EmptyView()
     case .noCurrentReading:

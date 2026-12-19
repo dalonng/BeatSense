@@ -36,7 +36,7 @@ struct TodayHealthMetricRow: View {
           // The previous day's verified cards may still be mounted while a date change refreshes.
           ProgressView(.todayHealthLoading)
         }
-      case let .baselineSample(value, _, referenceMedian, status):
+      case let .baselineSample(value, _, assessment):
         if let value {
           if metric == .heartRateVariability {
             Text(.todayHealthLatestReading)
@@ -48,7 +48,7 @@ struct TodayHealthMetricRow: View {
           Text(.todayHealthEmpty)
             .foregroundStyle(AppColors.secondaryText)
         }
-        if let referenceMedian {
+        if metric == .heartRateVariability, let referenceMedian = assessment.todayValue {
           HStack(alignment: .firstTextBaseline, spacing: AppSpacing.small) {
             Text(.todayBaselineReferenceMedian)
             TodayMetricValue(metric: metric, value: referenceMedian, style: .statistic)
@@ -56,7 +56,7 @@ struct TodayHealthMetricRow: View {
           .font(.footnote)
           .foregroundStyle(AppColors.secondaryText)
         }
-        TodayBaselineStatusView(metric: metric, status: status)
+        TodayBaselineStatusView(metric: metric, assessment: assessment)
       }
     }
     .tint(metric.tintColor)

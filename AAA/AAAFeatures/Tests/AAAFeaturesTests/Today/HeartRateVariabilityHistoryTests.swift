@@ -16,7 +16,7 @@ struct HeartRateVariabilityHistoryTests {
     #expect(read(metric, from: original).baseline?.range.median == 50)
     #expect(read(metric, from: original + extra).baseline?.range.median == 90)
     #expect(read(metric, from: original + extra.prefix(20)).baseline?.range.median == 50)
-    #expect(read(metric, from: Array(original.prefix(20))).baseline == nil)
+    #expect(read(metric, from: Array(original.prefix(20))).baseline?.window == .twoWeeks)
   }
 
   @Test func `shows the latest HRV separately from the comparable daily median`() throws {

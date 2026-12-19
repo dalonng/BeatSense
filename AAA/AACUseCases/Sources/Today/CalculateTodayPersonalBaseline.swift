@@ -15,14 +15,13 @@ struct CalculateTodayPersonalBaseline: Sendable {
   private let recentStart: Date
 
   init?(recentInterval: DateInterval, calendar: Calendar) {
-    let todayStart = calendar.startOfDay(for: recentInterval.end)
-    guard let historyStart = calendar.date(byAdding: .day, value: -PersonalHealthBaseline.historyDays, to: todayStart)
+    guard let history = PersonalHealthBaseline.Window.fourWeeks.history(before: recentInterval.end, calendar: calendar)
     else {
       return nil
     }
-    queryInterval = DateInterval(start: calendar.startOfDay(for: historyStart), end: recentInterval.end)
+    queryInterval = DateInterval(start: history.start, end: recentInterval.end)
     self.calendar = calendar
-    self.todayStart = todayStart
+    todayStart = history.end
     recentStart = recentInterval.start
   }
 
@@ -50,70 +49,72 @@ struct CalculateTodayPersonalBaseline: Sendable {
       return queryInterval.halfOpenRange.contains(end) && aggregation.isUsable($0)
     }
     guard let reference = aggregation.latest(in: usable) else {
-      return Reading(latest: nil, assessment: .init(todayValue: nil, status: .building), baseline: nil)
+      return Reading(latest: nil, assessment: .init(todayValue: nil, status: .building, window: nil), baseline: nil)
     }
 
-    let referenceDate = reference.sample[keyPath: date]
-    let latestReference = aggregation.reference(for: reference)
-    let comparison = if aggregation.method == .medianInComparablePeriod {
-      hrvReference(for: latestReference, in: usable, using: aggregation)
-    } else {
-      latestReference
+    let latest = reference.sample[keyPath: date] >= recentStart ? reference.sample : nil
+    let recording = aggregation.reference(for: reference)
+    let matched = usable.filter { aggregation.matchesRecording($0, to: recording) }
+    // Group once. HRV compares a single local clock period, while resting heart rate uses the whole day.
+    let periods = Dictionary(grouping: matched) { reading in
+      recording.period == nil ? nil : aggregation.period(for: reading)
+    }.mapValues { readings in
+      Dictionary(grouping: readings) { calendar.startOfDay(for: $0.sample[keyPath: date]) }
     }
-    let comparable = usable.filter { aggregation.isComparable($0, to: comparison) }
-    var daily = Dictionary(grouping: comparable) { calendar.startOfDay(for: $0.sample[keyPath: date]) }
-      .compactMapValues { aggregation.dailyValue(in: $0) }
-
-    let todayValue = daily.removeValue(forKey: todayStart)
-    let baseline = Self.baseline(for: daily.values.sorted()).map { range in
-      PersonalHealthBaseline(
-        range: range, history: DateInterval(start: queryInterval.start, end: todayStart),
-        timeZone: calendar.timeZone, calculatedAt: queryInterval.end, validDays: daily.count,
-        sourceIdentifier: comparison.sourceIdentifier, deviceIdentifier: comparison.deviceIdentifier,
-        period: comparison.period, recordingDuration: comparison.duration
+    let selection = selectWindow(for: periods.mapValues { Array($0.keys) }, referencePeriod: recording.period)
+    let days = periods[selection.period] ?? [:]
+    let todayValue = days[todayStart].flatMap { aggregation.dailyValue(in: $0) }
+    let baseline = selection.history.flatMap { history -> PersonalHealthBaseline? in
+      let values = days.compactMap { day, readings in
+        history.halfOpenRange.contains(day) ? aggregation.dailyValue(in: readings) : nil
+      }.sorted()
+      guard let lower = healthPercentile(0.1, of: values),
+            let median = healthPercentile(0.5, of: values),
+            let upper = healthPercentile(0.9, of: values),
+            let range = HealthBaselineRange(lowerBound: lower, median: median, upperBound: upper)
+      else {
+        return nil
+      }
+      return PersonalHealthBaseline(
+        range: range, history: history, timeZone: calendar.timeZone, calculatedAt: queryInterval.end,
+        validDays: values.count, sourceIdentifier: recording.sourceIdentifier,
+        deviceIdentifier: recording.deviceIdentifier,
+        period: selection.period, recordingDuration: recording.duration
       )
     }
     let status = Self.status(for: todayValue, baseline: baseline?.range)
-    let latest = referenceDate >= recentStart ? reference.sample : nil
-    return Reading(latest: latest, assessment: .init(todayValue: todayValue, status: status), baseline: baseline)
+    let assessment = TodayBaselineAssessment(todayValue: todayValue, status: status, window: baseline?.window)
+    return Reading(latest: latest, assessment: assessment, baseline: baseline)
   }
 
-  private func hrvReference<Sample: Sendable>(
-    for latest: ComparableHealthReference,
-    in usable: [SourcedHealthSample<Sample>],
-    using aggregation: AggregateComparableHealthReadings<Sample>
-  ) -> ComparableHealthReference {
-    var daysByPeriod = Array(repeating: Set<Date>(), count: PersonalHealthBaseline.periodCount)
-    for reading in usable {
-      let end = reading.sample[keyPath: aggregation.date]
-      guard end < todayStart else {
+  private func selectWindow(
+    for daysByPeriod: [Int?: [Date]], referencePeriod: Int?
+  ) -> (period: Int?, history: DateInterval?) {
+    // In a tie keep the earlier clock period. Resting heart rate has only the all-day (nil) key.
+    let ordered = daysByPeriod.sorted { ($0.key ?? 0) < ($1.key ?? 0) }
+    // Without a qualifying baseline, keep showing today's median for the best 28-day period.
+    var fallback = referencePeriod
+    for window in PersonalHealthBaseline.Window.allCases {
+      guard let history = window.history(before: todayStart, calendar: calendar) else {
         continue
       }
-      let day = calendar.startOfDay(for: end)
-      if aggregation.matchesRecording(reading, to: latest) {
-        daysByPeriod[aggregation.period(for: reading)].insert(day)
+      var bestPeriod = referencePeriod
+      var bestCount = 0
+      for (period, days) in ordered {
+        let count = days.count(where: history.halfOpenRange.contains)
+        if count > bestCount {
+          bestPeriod = period
+          bestCount = count
+        }
+      }
+      if bestCount >= window.minimumValidDays {
+        return (bestPeriod, history)
+      }
+      if window == .fourWeeks {
+        fallback = bestPeriod
       }
     }
-
-    // Count each historical day once. Iterating in clock order makes ties deterministic.
-    var comparison = latest
-    var bestCoverage = 0
-    for (period, days) in daysByPeriod.enumerated() where days.count > bestCoverage {
-      comparison.period = period
-      bestCoverage = days.count
-    }
-    return comparison
-  }
-
-  private static func baseline(for values: [Double]) -> HealthBaselineRange? {
-    guard values.count >= PersonalHealthBaseline.minimumValidDays,
-          let lower = healthPercentile(0.1, of: values),
-          let median = healthPercentile(0.5, of: values),
-          let upper = healthPercentile(0.9, of: values)
-    else {
-      return nil
-    }
-    return HealthBaselineRange(lowerBound: lower, median: median, upperBound: upper)
+    return (fallback, nil)
   }
 
   private static func status(for todayValue: Double?, baseline: HealthBaselineRange?) -> TodayBaselineAssessment

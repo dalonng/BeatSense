@@ -36,7 +36,27 @@ enum StoredTodayReading: Codable, Equatable {
       }
     }
 
-    var status: TodayBaselineAssessment.Status {
+    func assessment(todayValue: Double?, windowDays: Int?) -> TodayBaselineAssessment? {
+      if let todayValue, !todayValue.isFinite || todayValue < 0 {
+        return nil
+      }
+      if case let .compared(difference, _) = status, !difference.isFinite {
+        return nil
+      }
+      if self == .building {
+        guard windowDays == nil else {
+          return nil
+        }
+        return TodayBaselineAssessment(todayValue: todayValue, status: status, window: nil)
+      }
+      // A legacy comparison has no window. Wait for verification instead of guessing the period.
+      guard let windowDays, let window = PersonalHealthBaseline.Window(rawValue: windowDays) else {
+        return nil
+      }
+      return TodayBaselineAssessment(todayValue: todayValue, status: status, window: window)
+    }
+
+    private var status: TodayBaselineAssessment.Status {
       switch self {
       case .building: .building
       case .missing: .noCurrentReading
@@ -50,7 +70,7 @@ enum StoredTodayReading: Codable, Equatable {
   case empty
   case latest(Sample)
   case respiratoryRateAverage(day: Date, value: Double)
-  case baseline(Sample?, Double?, Comparison)
+  case baseline(Sample?, Double?, Comparison, windowDays: Int?)
   case heart(Sample, average: Double, minimum: Double, maximum: Double, buckets: [Bucket])
 
   init?(_ reading: TodayHealthReading) {
@@ -64,12 +84,12 @@ enum StoredTodayReading: Codable, Equatable {
     case let .restingHeartRate(sample, assessment):
       self = .baseline(
         sample.map { Sample(value: $0.beatsPerMinute, date: $0.date) },
-        assessment.todayValue, Comparison(assessment.status)
+        assessment.todayValue, Comparison(assessment.status), windowDays: assessment.window?.rawValue
       )
     case let .heartRateVariability(sample, assessment):
       self = .baseline(
         sample.map { Sample(value: $0.sdnnMilliseconds, date: $0.date) },
-        assessment.todayValue, Comparison(assessment.status)
+        assessment.todayValue, Comparison(assessment.status), windowDays: assessment.window?.rawValue
       )
     case let .heartRate(summary):
       self = .heart(
@@ -94,8 +114,11 @@ enum StoredTodayReading: Codable, Equatable {
         return nil
       }
       return .respiratoryRateAverage(.init(day: day, value: value))
-    case let .baseline(sample, todayValue, comparison):
-      return baselineReading(for: metric, in: interval, sample: sample, todayValue: todayValue, comparison: comparison)
+    case let .baseline(sample, todayValue, comparison, windowDays):
+      guard let assessment = comparison.assessment(todayValue: todayValue, windowDays: windowDays) else {
+        return nil
+      }
+      return baselineReading(for: metric, in: interval, sample: sample, assessment: assessment)
     case let .heart(sample, average, minimum, maximum, buckets):
       guard metric == .heartRate, sample.valid(for: metric, in: interval),
             minimum > 0, maximum.isFinite, minimum <= average, average <= maximum,
@@ -131,16 +154,9 @@ enum StoredTodayReading: Codable, Equatable {
 
   private func baselineReading(
     for metric: TodayHealthMetric, in interval: DateInterval,
-    sample: Sample?, todayValue: Double?, comparison: Comparison
+    sample: Sample?, assessment: TodayBaselineAssessment
   ) -> TodayHealthReading? {
     if let sample, !sample.valid(for: metric, in: interval) {
-      return nil
-    }
-    if let todayValue, !todayValue.isFinite || todayValue < 0 {
-      return nil
-    }
-    let assessment = TodayBaselineAssessment(todayValue: todayValue, status: comparison.status)
-    if case let .compared(difference, _) = assessment.status, !difference.isFinite {
       return nil
     }
     switch metric {

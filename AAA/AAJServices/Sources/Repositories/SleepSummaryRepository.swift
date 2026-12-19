@@ -21,6 +21,10 @@ public actor SleepSummaryRepository {
     self.store = store
   }
 
+  public func storageSummary() async throws -> SleepStorageSummary {
+    try await store.storageSummary()
+  }
+
   /// Both the card and the stage chart consume the same committed session.
   public func today(now: Date = .now, calendar: Calendar = .current) async throws -> SleepSession? {
     try Task.checkCancellation()

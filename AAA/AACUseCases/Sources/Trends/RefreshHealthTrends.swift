@@ -10,14 +10,19 @@ public struct RefreshHealthTrends: Sendable {
     case failed
   }
 
+  public struct Baseline: Equatable, Sendable {
+    public let range: HealthBaselineRange
+    public let window: PersonalHealthBaseline.Window
+  }
+
   public struct Snapshot: Equatable, Sendable {
     public let interval: DateInterval
     public let calendar: Calendar
     public let series: [TodayHealthMetric: Series]
-    public let baselines: [TodayHealthMetric: HealthBaselineRange]
+    public let baselines: [TodayHealthMetric: Baseline]
   }
 
-  public enum LoadError: Error { case invalidCalendar }
+  public enum LoadError: Error { case invalidCalendar, invalidBaseline }
 
   private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "BeatSense", category: "HealthTrends")
   @Dependency(\.healthMeasurementRepository) private var repository
@@ -32,7 +37,7 @@ public struct RefreshHealthTrends: Sendable {
     }
 
     var series: [TodayHealthMetric: Series] = [:]
-    var baselines: [TodayHealthMetric: HealthBaselineRange] = [:]
+    var baselines: [TodayHealthMetric: Baseline] = [:]
     for metric in TodayHealthMetric.allCases {
       try Task.checkCancellation()
       guard metrics.contains(metric) else {
@@ -42,7 +47,12 @@ public struct RefreshHealthTrends: Sendable {
       do {
         let trend = try await repository.trend(for: metric, in: history.interval, calendar: history.calendar)
         series[metric] = .readings(trend.readings)
-        baselines[metric] = trend.baseline?.range
+        if let baseline = trend.baseline {
+          guard let window = baseline.window else {
+            throw LoadError.invalidBaseline
+          }
+          baselines[metric] = Baseline(range: baseline.range, window: window)
+        }
       } catch {
         try Task.checkCancellation()
         let code = (error as NSError).code

@@ -2,8 +2,35 @@ import Foundation
 
 /// A range derived from completed local days and the recording conditions used for comparison.
 public struct PersonalHealthBaseline: Equatable, Sendable {
-  public static let historyDays = 28
-  public static let minimumValidDays = 21
+  /// Try complete local days in this order so that the longest qualifying history wins.
+  public enum Window: Int, CaseIterable, Sendable {
+    case fourWeeks = 28
+    case twoWeeks = 14
+    case oneWeek = 7
+
+    public var minimumValidDays: Int {
+      switch self {
+      case .fourWeeks: 21
+      case .twoWeeks: 10
+      case .oneWeek: 5
+      }
+    }
+
+    public func history(before date: Date, calendar: Calendar) -> DateInterval? {
+      let end = calendar.startOfDay(for: date)
+      guard let start = calendar.date(byAdding: .day, value: -rawValue, to: end) else {
+        return nil
+      }
+      return DateInterval(start: calendar.startOfDay(for: start), end: end)
+    }
+  }
+
+  /// Derive the window from the stored local boundaries. Elapsed hours vary across DST transitions.
+  public var window: Window? {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    return Window.allCases.first { $0.history(before: history.end, calendar: calendar) == history }
+  }
 
   public let range: HealthBaselineRange
   public let history: DateInterval

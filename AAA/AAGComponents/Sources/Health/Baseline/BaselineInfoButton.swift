@@ -48,21 +48,21 @@ public struct BaselineInfoButton: View {
       Text(title)
         .font(.headline)
         .accessibilityAddTraits(.isHeader)
-      Text(rules)
-        .font(.subheadline)
+      Text(.todayBaselineWindowSelection)
+      VStack(alignment: .leading, spacing: AppSpacing.tiny) {
+        ForEach(PersonalHealthBaseline.Window.allCases, id: \.self) { window in
+          Text(.todayBaselineWindowRequirement(window.minimumValidDays, window.rawValue))
+        }
+      }
+      .fontWeight(.medium)
+      Text(metric == .heartRateVariability ? .todayBaselineHrvRules : .todayBaselineRestingRules)
     }
+    .font(.subheadline)
     .foregroundStyle(.primary)
     .multilineTextAlignment(.leading)
   }
 
   private var title: LocalizedStringResource {
     metric == .heartRateVariability ? .todayBaselineHrvRulesTitle : .todayBaselineRestingRulesTitle
-  }
-
-  private var rules: LocalizedStringResource {
-    let minimum = PersonalHealthBaseline.minimumValidDays
-    let window = PersonalHealthBaseline.historyDays
-    return metric == .heartRateVariability ?
-      .todayBaselineHrvRules(minimum, window) : .todayBaselineRestingRules(minimum, window)
   }
 }

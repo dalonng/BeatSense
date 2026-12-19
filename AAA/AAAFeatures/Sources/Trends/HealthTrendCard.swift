@@ -8,7 +8,7 @@ import SwiftUI
 struct HealthTrendCard: View {
   let metric: TodayHealthMetric
   let series: RefreshHealthTrends.Series
-  let baseline: HealthBaselineRange?
+  let baseline: RefreshHealthTrends.Baseline?
   let interval: DateInterval
   let calendar: Calendar
   let isLoading: Bool
@@ -49,7 +49,11 @@ struct HealthTrendCard: View {
             interval: interval,
             calendar: calendar,
             baseline: baseline.map {
-              .init(range: $0, medianLabel: .trendsBaseline, usualRangeLabel: .trendsUsualRange)
+              .init(
+                range: $0.range,
+                medianLabel: $0.window.shortBaselineLabel ?? .trendsBaseline,
+                usualRangeLabel: .trendsUsualRange
+              )
             }
           )
         }

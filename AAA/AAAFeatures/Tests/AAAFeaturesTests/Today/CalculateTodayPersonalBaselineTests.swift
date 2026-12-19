@@ -45,6 +45,51 @@ struct CalculateTodayPersonalBaselineTests {
   }
 
   @Test(arguments: zip(
+    [4, 5, 9, 10, 20, 21],
+    [PersonalHealthBaseline.Window?.none, .oneWeek, .oneWeek, .twoWeeks, .twoWeeks, .fourWeeks]
+  ))
+  func `selects the longest qualifying window without counting today or duplicate readings`(
+    days: Int,
+    expected: PersonalHealthBaseline.Window?
+  ) throws {
+    let calculator = try calculator()
+    let history = (1 ... days).flatMap { day in
+      [restingHeartRate(80, day: -day, hour: 7), restingHeartRate(60, day: -day, hour: 8)]
+    }
+    let reading = calculator.restingHeartRate(history + [restingHeartRate(65)])
+
+    #expect(reading.assessment.window == expected)
+    #expect(reading.baseline?.window == expected)
+    guard expected != nil else {
+      #expect(reading.baseline == nil)
+      #expect(reading.assessment.status == .building)
+      return
+    }
+    #expect(reading.assessment.status == .compared(difference: 5, position: .aboveRange))
+  }
+
+  @Test func `weekly percentiles include the oldest midnight and exclude older days and today`() throws {
+    let calculator = try calculator()
+    let reading = calculator.restingHeartRate([
+      restingHeartRate(110, day: -9),
+      restingHeartRate(120, day: -8, hour: 23),
+      restingHeartRate(50, day: -7, hour: 0),
+      restingHeartRate(60, day: -5),
+      restingHeartRate(70, day: -4),
+      restingHeartRate(80, day: -2),
+      restingHeartRate(90, day: -1),
+      restingHeartRate(85, hour: 0),
+    ])
+
+    let baseline = try #require(reading.baseline)
+    #expect(baseline.window == .oneWeek)
+    #expect(baseline.validDays == 5)
+    #expect(baseline.history == DateInterval(start: date(day: -7, hour: 0), end: midnight))
+    #expect(baseline.range == HealthBaselineRange(lowerBound: 54, median: 70, upperBound: 86))
+    #expect(reading.assessment.status == .compared(difference: 15, position: .withinRange))
+  }
+
+  @Test(arguments: zip(
     [51.0, 52.0, 68.0, 69.0],
     [
       TodayBaselineAssessment.Position.belowRange,
@@ -86,6 +131,54 @@ struct CalculateTodayPersonalBaselineTests {
     #expect(reading.latest?.sdnnMilliseconds == 58)
     #expect(reading.assessment.todayValue == 48)
     #expect(reading.assessment.status == .compared(difference: -2, position: .belowRange))
+  }
+
+  @Test func `HRV selects a new reference period within each window as history fills in`() throws {
+    let calculator = try calculator()
+    var samples = (15 ... 28).map { hrv(120, day: -$0, hour: 1) }
+    samples += (8 ... 14).map { hrv(80, day: -$0, hour: 3) }
+    samples += (1 ... 5).map { hrv(40, day: -$0, hour: 10) }
+    samples += [hrv(128, hour: 1), hrv(85, hour: 3), hrv(46, hour: 10)]
+
+    let weekly = calculator.heartRateVariability(samples)
+    #expect(weekly.assessment.window == .oneWeek)
+    #expect(weekly.baseline?.period == 5)
+    #expect(weekly.baseline?.validDays == 5)
+    #expect(weekly.baseline?.range.median == 40)
+    #expect(weekly.assessment.todayValue == 46)
+
+    samples += (1 ... 3).map { hrv(80, day: -$0, hour: 3) }
+    let fortnight = calculator.heartRateVariability(samples)
+    #expect(fortnight.assessment.window == .twoWeeks)
+    #expect(fortnight.baseline?.period == 1)
+    #expect(fortnight.baseline?.validDays == 10)
+    #expect(fortnight.baseline?.range.median == 80)
+    #expect(fortnight.assessment.todayValue == 85)
+
+    samples += (1 ... 7).map { hrv(120, day: -$0, hour: 1) }
+    let fourWeeks = calculator.heartRateVariability(samples)
+    #expect(fourWeeks.assessment.window == .fourWeeks)
+    #expect(fourWeeks.baseline?.period == 0)
+    #expect(fourWeeks.baseline?.validDays == 21)
+    #expect(fourWeeks.baseline?.range.median == 120)
+    #expect(fourWeeks.assessment.todayValue == 128)
+  }
+
+  @Test func `short HRV windows still require matching source device and duration`() throws {
+    let calculator = try calculator()
+    var samples = (1 ... 4).map { hrv(50, day: -$0, hour: 10) }
+    samples += [
+      hrv(50, day: -5, hour: 10, source: "other app"),
+      hrv(50, day: -5, hour: 10, device: "other watch"),
+      hrv(50, day: -5, hour: 10, duration: 44),
+      hrv(50, day: -5, hour: 10, duration: 0),
+      hrv(50, day: -5, hour: 9),
+      hrv(60, hour: 10),
+    ]
+    #expect(calculator.heartRateVariability(samples).baseline == nil)
+
+    samples.append(hrv(50, day: -5, hour: 10, duration: 45))
+    #expect(calculator.heartRateVariability(samples).baseline?.window == .oneWeek)
   }
 
   @Test(arguments: [false, true])
@@ -165,17 +258,19 @@ struct CalculateTodayPersonalBaselineTests {
     ))
     #expect(calc.queryInterval.start == expected)
   }
+}
 
-  private func calculator() throws -> CalculateTodayPersonalBaseline {
+private extension CalculateTodayPersonalBaselineTests {
+  func calculator() throws -> CalculateTodayPersonalBaseline {
     let interval = DateInterval(start: midnight.addingTimeInterval(-7 * 86400), end: date(day: 0, hour: 12))
     return try #require(CalculateTodayPersonalBaseline(recentInterval: interval, calendar: calendar))
   }
 
-  private func date(day: Int, hour: Int) -> Date {
+  func date(day: Int, hour: Int) -> Date {
     midnight.addingTimeInterval(Double(day * 86400 + hour * 3600))
   }
 
-  private func restingHeartRate(
+  func restingHeartRate(
     _ value: Double,
     day: Int = 0,
     hour: Int = 8
@@ -188,7 +283,7 @@ struct CalculateTodayPersonalBaselineTests {
     )
   }
 
-  private func hrv(
+  func hrv(
     _ value: Double,
     day: Int = 0,
     hour: Int,

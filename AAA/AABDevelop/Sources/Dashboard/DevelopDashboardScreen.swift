@@ -12,6 +12,11 @@ struct DevelopDashboardScreen: View {
         } label: {
           Label(.dashboardTodayLoadTitle, systemImage: "stopwatch")
         }
+        NavigationLink {
+          HealthStorageOverviewScreen()
+        } label: {
+          Label(.dashboardStorageTitle, systemImage: "externaldrive")
+        }
       }
       LabeledContent(
         .dashboardAppVersion,

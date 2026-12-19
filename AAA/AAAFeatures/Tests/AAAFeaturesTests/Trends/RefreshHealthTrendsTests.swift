@@ -76,7 +76,7 @@ struct RefreshHealthTrendsTests {
     #expect(projection(.respiratoryRate, from: []).readings.isEmpty)
   }
 
-  @Test func `computes a baseline from the same chart samples after 21 comparable days`() throws {
+  @Test func `uses the longest qualifying baseline from the same chart samples`() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt
     let now = try Date("2026-09-06T12:00:00Z", strategy: .iso8601)
@@ -91,7 +91,7 @@ struct RefreshHealthTrendsTests {
 
     let expected = try #require(HealthBaselineRange(lowerBound: 53, median: 61, upperBound: 69))
     #expect(projection(.restingHeartRate, from: resting).baseline?.range == expected)
-    #expect(projection(.heartRateVariability, from: Array(variability.dropLast())).baseline == nil)
+    #expect(projection(.heartRateVariability, from: Array(variability.dropLast())).baseline?.window == .twoWeeks)
     let variabilityRange = try #require(HealthBaselineRange(lowerBound: 45, median: 45, upperBound: 45))
     #expect(projection(.heartRateVariability, from: variability).baseline?.range == variabilityRange)
   }

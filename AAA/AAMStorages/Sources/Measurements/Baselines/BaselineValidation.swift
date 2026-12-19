@@ -8,7 +8,8 @@ enum BaselineValidation {
     guard baseline.history.start >= window.interval.start, baseline.history.duration > 0,
           baseline.history.end <= window.interval.end, baseline.calculatedAt == window.interval.end,
           baseline.validDays <= measurementCount,
-          (PersonalHealthBaseline.minimumValidDays ... PersonalHealthBaseline.historyDays).contains(baseline.validDays),
+          let historyWindow = baseline.window,
+          (historyWindow.minimumValidDays ... historyWindow.rawValue).contains(baseline.validDays),
           baseline.isValid(for: window.metric)
     else {
       throw HealthMeasurementStore.StoreError.invalidBaseline

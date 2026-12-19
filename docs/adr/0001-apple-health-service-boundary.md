@@ -72,7 +72,7 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）和
 2. 最后一页合并后，存储层按需调用用例传入的计算逻辑。
 
    - [ReadDailyHealthTrend](../../AAA/AACUseCases/Sources/Trends/ReadDailyHealthTrend.swift) 生成近 **30 日**的日值。
-   - `CalculateTodayPersonalBaseline` 根据此前 **28 个完整本地日**计算静息心率和 HRV 的基线。
+   - `CalculateTodayPersonalBaseline` 分别为静息心率和 HRV 选择达标的最长窗口（此前 28、14 或 7 个完整本地日）计算基线。
 
 3. `HealthMeasurementStore` 将测量、日值、适用的基线和正式游标原子提交。
 
