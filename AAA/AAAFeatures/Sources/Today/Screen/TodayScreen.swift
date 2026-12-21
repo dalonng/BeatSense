@@ -15,10 +15,14 @@ struct TodayScreen: View {
         VStack(spacing: AppSpacing.regular) {
           if model.phase == .ready {
             TodaySleepCard(model: model)
-            TodayHealthMetricCard(metrics: [.restingHeartRate, .heartRateVariability], model: model, today: today)
-            TodayHealthMetricCard(metrics: [.bloodOxygen], model: model, today: today)
-            TodayHealthMetricCard(metrics: [.respiratoryRate], model: model, today: today)
-            TodayHealthMetricCard(metrics: [.heartRate], model: model, today: today)
+            TodayHealthMetricCard(
+              metrics: [.measurement(.restingHeartRate), .sleepHeartRate, .measurement(.heartRateVariability)],
+              model: model,
+              today: today
+            )
+            TodayHealthMetricCard(metrics: [.measurement(.bloodOxygen)], model: model, today: today)
+            TodayHealthMetricCard(metrics: [.measurement(.respiratoryRate)], model: model, today: today)
+            TodayHealthMetricCard(metrics: [.measurement(.heartRate)], model: model, today: today)
           } else {
             TodayAppleHealthSection(model: model)
           }
@@ -36,7 +40,9 @@ struct TodayScreen: View {
           switch destination {
           case .sleep:
             TodaySleepDetailScreen(model: model)
-          case let .metric(metric):
+          case .metric(.sleepHeartRate):
+            TodaySleepHeartRateDetailScreen(model: model, today: today)
+          case let .metric(.measurement(metric)):
             TodayMetricDetailScreen(metric: metric, model: model, day: today)
           }
         }

@@ -33,7 +33,7 @@ public struct HealthTrendChart: View {
   @ScaledMetric(relativeTo: .caption) private var chartHeight = 144.0
   @State private var selectedDay: Date?
 
-  private let metric: TodayHealthMetric
+  private let metric: HealthCardMetric
   private let title: LocalizedStringResource
   private let noReadingLabel: LocalizedStringResource
   private let readings: [DailyHealthValue]
@@ -42,7 +42,7 @@ public struct HealthTrendChart: View {
   private let baseline: Baseline?
 
   public init(
-    metric: TodayHealthMetric,
+    metric: HealthCardMetric,
     title: LocalizedStringResource,
     noReadingLabel: LocalizedStringResource,
     readings: [DailyHealthValue],
@@ -69,7 +69,7 @@ public struct HealthTrendChart: View {
     if let date = selection ?? reading?.day {
       VStack(alignment: .leading, spacing: AppSpacing.tiny) {
         if let reading {
-          TodayMetricValue(metric: metric, value: reading.value, style: .prominent)
+          TodayMetricValue(metric: metric.valueMetric, value: reading.value, style: .prominent)
         } else {
           Text(noReadingLabel)
             .font(.title2.weight(.semibold))
@@ -98,7 +98,7 @@ public struct HealthTrendChart: View {
       ForEach(points) { point in
         let day = PlottableValue.value(.trendsChartDate, point.reading.day, unit: .day, calendar: calendar)
         let value = PlottableValue.value(Text(title), point.reading.value)
-        if metric != .heartRateVariability {
+        if !metric.usesSleepMedian {
           LineMark(x: day, y: value, series: .value(Text(title), point.segment))
             .foregroundStyle(.tint)
             .accessibilityHidden(true)
@@ -108,7 +108,7 @@ public struct HealthTrendChart: View {
           .symbolSize(18)
           .accessibilityLabel(Text(point.reading.day, format: dateFormat))
           .accessibilityValue(TodayMetricValue.label(
-            metric: metric,
+            metric: metric.valueMetric,
             value: point.reading.value,
             locale: locale,
             spoken: true
@@ -139,7 +139,7 @@ public struct HealthTrendChart: View {
     .chartYAxis {
       AxisMarks(values: .automatic(desiredCount: 3)) {
         AxisGridLine()
-        if metric == .bloodOxygen {
+        if metric == .measurement(.bloodOxygen) {
           AxisValueLabel(
             format: FloatingPointFormatStyle<Double>.Percent(locale: locale)
               .precision(.fractionLength(0 ... 1))
@@ -174,7 +174,7 @@ public struct HealthTrendChart: View {
     .accessibilityLabel(Text(title))
 
     if let baseline {
-      HealthTrendBaselineLegend(metric: metric, baseline: baseline)
+      HealthTrendBaselineLegend(metric: metric.valueMetric, baseline: baseline)
     }
   }
 

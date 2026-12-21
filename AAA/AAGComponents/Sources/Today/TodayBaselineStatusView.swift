@@ -6,10 +6,10 @@ public struct TodayBaselineStatusView: View {
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.locale) private var locale
 
-  private let metric: TodayHealthMetric
+  private let metric: HealthCardMetric
   private let assessment: TodayBaselineAssessment
 
-  public init(metric: TodayHealthMetric, assessment: TodayBaselineAssessment) {
+  public init(metric: HealthCardMetric, assessment: TodayBaselineAssessment) {
     self.metric = metric
     self.assessment = assessment
   }
@@ -18,13 +18,12 @@ public struct TodayBaselineStatusView: View {
     switch assessment.status {
     case .building:
       if let value = assessment.todayValue {
-        TodayMetricValue(metric: metric, value: value, style: .prominent)
+        TodayMetricValue(metric: metric.valueMetric, value: value, style: .prominent)
+      } else if metric == .sleepHeartRate {
+        noCurrentReading
       }
     case .noCurrentReading:
-      Text(metric == .heartRateVariability ? .todayBaselineNoComparableReading : .todayBaselineNoCurrentReading)
-        .font(.footnote.weight(.medium))
-        .foregroundStyle(AppColors.secondaryText)
-        .fixedSize(horizontal: false, vertical: true)
+      noCurrentReading
     case let .compared(difference, position):
       if let value = assessment.todayValue {
         comparison(value: value, difference: difference, position: position)
@@ -36,6 +35,18 @@ public struct TodayBaselineStatusView: View {
         .foregroundStyle(AppColors.secondaryText)
         .fixedSize(horizontal: false, vertical: true)
     }
+  }
+
+  private var noCurrentReading: some View {
+    let label: LocalizedStringResource = switch metric {
+    case .sleepHeartRate: .todayBaselineNoSleepHeartRate
+    case .measurement(.heartRateVariability): .todayBaselineNoComparableReading
+    case .measurement: .todayBaselineNoCurrentReading
+    }
+    return Text(label)
+      .font(.footnote.weight(.medium))
+      .foregroundStyle(AppColors.secondaryText)
+      .fixedSize(horizontal: false, vertical: true)
   }
 
   private func comparison(value: Double, difference: Double, position: TodayBaselineAssessment.Position) -> some View {
@@ -71,15 +82,17 @@ public struct TodayBaselineStatusView: View {
       .font(.footnote.weight(.semibold).monospacedDigit())
       .foregroundStyle(difference.color(for: metric, colorScheme: colorScheme))
       .accessibilityLabel(Text(
-        metric == .restingHeartRate ? .todayBaselineHeartRateDifference(difference.number)
-          : .todayBaselineHeartRateVariabilityDifference(difference.number)
+        metric == .measurement(.heartRateVariability) ? .todayBaselineHeartRateVariabilityDifference(difference.number)
+          : .todayBaselineHeartRateDifference(difference.number)
       ))
     return ViewThatFits(in: .horizontal) {
-      if let parts = TodayMetricValue.numberAndUnit(metric: metric, value: reading, locale: locale) {
+      if let parts = TodayMetricValue.numberAndUnit(metric: metric.valueMetric, value: reading, locale: locale) {
         HStack(alignment: .lastTextBaseline, spacing: AppSpacing.tiny) {
           Text(verbatim: parts.number)
             .font(.title.weight(.semibold).monospacedDigit())
-            .accessibilityLabel(TodayMetricValue.label(metric: metric, value: reading, locale: locale, spoken: true))
+            .accessibilityLabel(TodayMetricValue.label(
+              metric: metric.valueMetric, value: reading, locale: locale, spoken: true
+            ))
           VStack(spacing: 0) {
             delta
             Text(verbatim: parts.unit)
@@ -89,7 +102,7 @@ public struct TodayBaselineStatusView: View {
         }
       }
       VStack(alignment: .leading, spacing: AppSpacing.tiny) {
-        TodayMetricValue(metric: metric, value: reading, style: .prominent)
+        TodayMetricValue(metric: metric.valueMetric, value: reading, style: .prominent)
         delta
       }
     }
@@ -107,15 +120,15 @@ public struct TodayBaselineStatusView: View {
       )
     }
 
-    func color(for metric: TodayHealthMetric, colorScheme: ColorScheme) -> Color {
+    func color(for metric: HealthCardMetric, colorScheme: ColorScheme) -> Color {
       guard value != 0 else {
         return AppColors.secondaryText
       }
       let favorable: Bool
       switch metric {
-      case .restingHeartRate: favorable = value < 0
-      case .heartRateVariability: favorable = value > 0
-      case .bloodOxygen, .respiratoryRate, .heartRate: return AppColors.secondaryText
+      case .measurement(.restingHeartRate), .sleepHeartRate: favorable = value < 0
+      case .measurement(.heartRateVariability): favorable = value > 0
+      case .measurement: return AppColors.secondaryText
       }
       return favorable ? colorScheme.baselineGreen : AppColors.warning.mix(with: AppColors.primaryText, by: 0.4)
     }

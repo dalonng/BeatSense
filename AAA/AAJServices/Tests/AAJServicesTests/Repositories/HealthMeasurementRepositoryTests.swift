@@ -95,6 +95,11 @@ struct HealthMeasurementRepositoryTests {
     #expect(try await store.trend(for: .heartRate).readings.count == 1)
     #expect(try await repository.measurements(for: .heartRate, in: interval).isEmpty)
     await #expect(throws: AppleHealthError.queryFailed) {
+      try await repository.sleepHeartRateMeasurements(
+        in: DateInterval(start: day.addingTimeInterval(-3600), end: interval.end), revision: UUID()
+      )
+    }
+    await #expect(throws: AppleHealthError.queryFailed) {
       try await repository.trend(for: .heartRate, in: interval, calendar: .current)
     }
   }
@@ -111,6 +116,9 @@ struct HealthMeasurementRepositoryTests {
     await withTaskGroup(of: Void.self) { group in
       group.cancelAll()
       group.addTask {
+        await #expect(throws: CancellationError.self) {
+          try await repository.sleepHeartRateMeasurements(in: interval, revision: UUID())
+        }
         await #expect(throws: CancellationError.self) {
           try await repository.synchronize(.heartRate, in: interval, calendar: .current) { _ in
             HealthTrend(readings: [], baseline: nil)

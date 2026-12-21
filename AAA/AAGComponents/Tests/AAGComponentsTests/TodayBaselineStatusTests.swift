@@ -6,6 +6,24 @@ import UIKit
 
 struct TodayBaselineStatusTests {
   @MainActor
+  @Test func `sleep heart rate shares heart rate units but has distinct trend and baseline presentation`() throws {
+    let sleep = HealthCardMetric.sleepHeartRate
+    let pulse = HealthCardMetric.measurement(.heartRate)
+    #expect(sleep.valueMetric == pulse.valueMetric)
+    #expect(sleep.usesSleepMedian)
+    #expect(sleep.supportsBaseline)
+    #expect(!pulse.usesSleepMedian)
+    #expect(!pulse.supportsBaseline)
+    #expect(sleep.tintColor != pulse.tintColor)
+    #expect(UIImage(systemName: sleep.titleSystemImage) != nil)
+    let parts = try #require(TodayMetricValue.numberAndUnit(
+      metric: sleep.valueMetric, value: 54.5, locale: Locale(identifier: "en")
+    ))
+    #expect(parts.number == "54.5")
+    #expect(parts.unit == "bpm")
+  }
+
+  @MainActor
   @Test(arguments: ["zh-Hans", "en", "de", "es", "fr", "ja"])
   func `comparison columns preserve localized numbers and compact units`(language: String) throws {
     let locale = Locale(identifier: language)
@@ -25,10 +43,12 @@ struct TodayBaselineStatusTests {
     #expect(higher.number == "+9.1")
     #expect(lower.number == "-9.1")
     let orange = Color(uiColor: .systemOrange).mix(with: .primary, by: 0.4)
-    #expect(higher.color(for: .restingHeartRate, colorScheme: scheme) == orange)
-    #expect(lower.color(for: .restingHeartRate, colorScheme: scheme) == scheme.baselineGreen)
-    #expect(higher.color(for: .heartRateVariability, colorScheme: scheme) == scheme.baselineGreen)
-    #expect(lower.color(for: .heartRateVariability, colorScheme: scheme) == orange)
+    #expect(higher.color(for: .measurement(.restingHeartRate), colorScheme: scheme) == orange)
+    #expect(lower.color(for: .measurement(.restingHeartRate), colorScheme: scheme) == scheme.baselineGreen)
+    #expect(higher.color(for: .sleepHeartRate, colorScheme: scheme) == orange)
+    #expect(lower.color(for: .sleepHeartRate, colorScheme: scheme) == scheme.baselineGreen)
+    #expect(higher.color(for: .measurement(.heartRateVariability), colorScheme: scheme) == scheme.baselineGreen)
+    #expect(lower.color(for: .measurement(.heartRateVariability), colorScheme: scheme) == orange)
     #expect(TodayBaselineStatusView.Difference(9.1, locale: Locale(identifier: "de")).number == "+9,1")
   }
 
@@ -36,12 +56,12 @@ struct TodayBaselineStatusTests {
   func `differences rounding to zero have no sign and use neutral text`(value: Double) {
     let delta = TodayBaselineStatusView.Difference(value, locale: Locale(identifier: "zh-Hans"))
     #expect(delta.number == "0")
-    #expect(delta.color(for: .restingHeartRate, colorScheme: .light) == .secondary)
-    #expect(delta.color(for: .heartRateVariability, colorScheme: .dark) == .secondary)
+    #expect(delta.color(for: .measurement(.restingHeartRate), colorScheme: .light) == .secondary)
+    #expect(delta.color(for: .measurement(.heartRateVariability), colorScheme: .dark) == .secondary)
   }
 
-  @Test(arguments: [TodayHealthMetric.restingHeartRate, .heartRateVariability])
-  func `within range uses a light green checkmark in both appearances`(metric: TodayHealthMetric) throws {
+  @Test(arguments: baselineMetrics)
+  func `within range uses a light green checkmark in both appearances`(metric: HealthCardMetric) throws {
     let position = TodayBaselineAssessment.Position.withinRange
     let light = try #require(position.indicator(for: metric, colorScheme: .light))
     let dark = try #require(position.indicator(for: metric, colorScheme: .dark))
@@ -56,7 +76,7 @@ struct TodayBaselineStatusTests {
   @Test(arguments: [ColorScheme.light, .dark])
   func `resting heart rate and HRV use opposite directions outside the usual range`(scheme: ColorScheme) throws {
     func check(
-      _ metric: TodayHealthMetric, _ position: TodayBaselineAssessment.Position, symbol: String, color: Color
+      _ metric: HealthCardMetric, _ position: TodayBaselineAssessment.Position, symbol: String, color: Color
     ) throws {
       let indicator = try #require(position.indicator(for: metric, colorScheme: scheme))
       #expect(indicator.systemImage == symbol)
@@ -65,16 +85,34 @@ struct TodayBaselineStatusTests {
     }
 
     let orange = Color(uiColor: .systemOrange).mix(with: .primary, by: 0.2)
-    try check(.restingHeartRate, .belowRange, symbol: "arrow.down.circle.fill", color: scheme.baselineGreen)
-    try check(.restingHeartRate, .aboveRange, symbol: "exclamationmark.circle.fill", color: orange)
-    try check(.heartRateVariability, .belowRange, symbol: "exclamationmark.circle.fill", color: orange)
-    try check(.heartRateVariability, .aboveRange, symbol: "arrow.up.circle.fill", color: scheme.baselineGreen)
+    try check(
+      .measurement(.restingHeartRate),
+      .belowRange,
+      symbol: "arrow.down.circle.fill",
+      color: scheme.baselineGreen
+    )
+    try check(.measurement(.restingHeartRate), .aboveRange, symbol: "exclamationmark.circle.fill", color: orange)
+    try check(.sleepHeartRate, .belowRange, symbol: "arrow.down.circle.fill", color: scheme.baselineGreen)
+    try check(.sleepHeartRate, .aboveRange, symbol: "exclamationmark.circle.fill", color: orange)
+    try check(.measurement(.heartRateVariability), .belowRange, symbol: "exclamationmark.circle.fill", color: orange)
+    try check(
+      .measurement(.heartRateVariability),
+      .aboveRange,
+      symbol: "arrow.up.circle.fill",
+      color: scheme.baselineGreen
+    )
   }
 
   @Test(arguments: [TodayHealthMetric.heartRate, .bloodOxygen, .respiratoryRate])
   func `metrics without a personal baseline have no indicator`(metric: TodayHealthMetric) {
     for position in [TodayBaselineAssessment.Position.belowRange, .withinRange, .aboveRange] {
-      #expect(position.indicator(for: metric, colorScheme: .light) == nil)
+      #expect(position.indicator(for: .measurement(metric), colorScheme: .light) == nil)
     }
   }
 }
+
+private let baselineMetrics: [HealthCardMetric] = [
+  .measurement(.restingHeartRate),
+  .sleepHeartRate,
+  .measurement(.heartRateVariability),
+]

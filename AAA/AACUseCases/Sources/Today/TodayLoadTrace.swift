@@ -65,8 +65,20 @@ public final class TodayLoadTrace: Sendable {
     }
   }
 
-  func recordBaseline(_ metric: TodayHealthMetric, since start: ContinuousClock.Instant) {
-    record(.measurement(metric), Self.baselineStep, start.duration(to: .now))
+  /// Optional chaining at the call site skips the clock read when no trace is installed.
+  struct Interval {
+    let trace: TodayLoadTrace
+    let scope: Scope
+    let step: Step
+    private let start = ContinuousClock.now
+
+    func finish(status: String? = nil) {
+      trace.record(scope, step, start.duration(to: .now), status: status)
+    }
+  }
+
+  func start(_ scope: Scope, _ step: Step) -> Interval {
+    Interval(trace: self, scope: scope, step: step)
   }
 
   public var sections: [Section] {

@@ -8,10 +8,8 @@ struct ReadTodaySleep: Sendable {
   @Dependency(\.sleepSummaryRepository) private var repository
 
   func callAsFunction(now: Date, calendar: Calendar) async throws -> SleepSession? {
-    #if AABDEVELOP
-      let start = ContinuousClock.now
-      defer { TodayLoadTrace.current?.record(.sleep, .sleep, start.duration(to: .now)) }
-    #endif
+    let interval = TodayLoadTrace.current?.start(.sleep, .sleep)
+    defer { interval?.finish() }
     return try await repository.today(now: now, calendar: calendar)
   }
 }

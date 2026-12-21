@@ -10,7 +10,7 @@ let package = Package(
     .library(name: "AABDevelop", targets: ["AABDevelop"]),
   ],
   dependencies: [
-    .package(path: "../AACUseCases", traits: ["AABDEVELOP"]),
+    .package(path: "../AACUseCases"),
     .package(path: "../AANModels"),
   ],
   targets: [

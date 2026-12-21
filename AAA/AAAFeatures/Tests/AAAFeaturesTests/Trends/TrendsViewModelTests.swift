@@ -1,9 +1,46 @@
 @testable import AAAFeatures
+import AACUseCases
 import AANModels
+import Foundation
 import Testing
 
 @MainActor
 struct TrendsViewModelTests {
+  @Test func `sleep heart rate is shared with Today without triggering an independent trend read`() async throws {
+    let app = AppViewModel()
+    let day = Calendar.current.startOfDay(for: .now)
+    let result = SleepHeartRate.ready(
+      assessment: .init(todayValue: 55, status: .building, window: nil),
+      readings: [.init(day: day, value: 55)], baseline: nil
+    )
+    app.today.apply(.sleepHeartRate(result))
+    app.trends.apply(.sleepHeartRate(result))
+    #expect(app.trends.sleepHeartRate == app.today.sleepHeartRate)
+    #expect(app.trends.loadID == nil)
+
+    app.trends.apply(.synchronized([]))
+    let previous = try #require(app.trends.loadID)
+    app.trends.calendarDidChange()
+    await app.trends.load(id: previous)
+    #expect(app.trends.loadID == nil)
+    #expect(app.trends.phase == .loading)
+    #expect(app.trends.sleepHeartRate == .loading)
+    app.trends.apply(.sleepHeartRate(result))
+    app.trends.apply(.needsAuthorization)
+    #expect(app.trends.sleepHeartRate == .loading)
+  }
+
+  @Test(arguments: TrendsPeriod.allCases)
+  func `sleep trend windows use local wake dates across daylight saving time`(period: TrendsPeriod) throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    let end = try #require(calendar.date(from: .init(year: 2026, month: 3, day: 10)))
+    let interval = try #require(period.interval(endingAt: end, calendar: calendar))
+    #expect(interval.end == end)
+    #expect(interval.start == calendar.startOfDay(for: interval.start))
+    #expect(interval.duration == Double(period.rawValue * 24 - 1) * 3600)
+  }
+
   @Test func `only a complete measurement round schedules a local read and sleep is independent`() throws {
     let model = TrendsViewModel()
     model.apply(.readingMeasurements)

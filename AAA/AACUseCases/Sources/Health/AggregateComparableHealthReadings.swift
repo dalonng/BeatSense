@@ -3,21 +3,25 @@ import Foundation
 
 /// Selects compatible samples for Today's personal baselines and daily trend values.
 struct AggregateComparableHealthReadings<Sample: Sendable> {
-  enum Method {
-    case latest
-    case median
+  enum Metric {
+    case restingHeartRate
+    case sleepHeartRate
+    case heartRateVariability
   }
 
   let value: KeyPath<Sample, Double>
   let date: KeyPath<Sample, Date>
-  let method: Method
+  let metric: Metric
 
   func isUsable(_ reading: SourcedHealthSample<Sample>) -> Bool {
     let measurement = reading.sample[keyPath: value]
-    switch method {
-    case .latest:
+    switch metric {
+    case .restingHeartRate:
       return TodayHealthMetric.restingHeartRate.isValidMeasurementValue(measurement)
-    case .median:
+    case .sleepHeartRate:
+      return TodayHealthMetric.heartRate.isValidMeasurementValue(measurement)
+        && reading.duration.isFinite && reading.duration >= 0
+    case .heartRateVariability:
       return TodayHealthMetric.heartRateVariability.isValidMeasurementValue(measurement)
         && reading.duration.isFinite && reading.duration >= 0
     }
@@ -31,7 +35,7 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
     ComparableHealthReference(
       sourceIdentifier: reading.sourceIdentifier,
       deviceIdentifier: reading.deviceIdentifier,
-      duration: method == .median ? reading.duration : nil
+      duration: metric == .heartRateVariability ? reading.duration : nil
     )
   }
 
@@ -41,10 +45,10 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
     else {
       return false
     }
-    switch method {
-    case .latest:
+    switch metric {
+    case .restingHeartRate, .sleepHeartRate:
       return true
-    case .median:
+    case .heartRateVariability:
       guard let duration = reference.duration else {
         return false
       }
@@ -57,10 +61,10 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
   }
 
   func dailyValue(in readings: [SourcedHealthSample<Sample>]) -> Double? {
-    switch method {
-    case .latest:
+    switch metric {
+    case .restingHeartRate:
       latest(in: readings)?.sample[keyPath: value]
-    case .median:
+    case .sleepHeartRate, .heartRateVariability:
       healthPercentile(0.5, of: readings.map { $0.sample[keyPath: value] }.sorted())
     }
   }

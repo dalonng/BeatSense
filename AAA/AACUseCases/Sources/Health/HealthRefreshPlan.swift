@@ -1,7 +1,21 @@
+import AAJServices
 import AANModels
 import Foundation
 
 struct HealthRefreshState: Sendable {
+  enum SleepHistory: Sendable {
+    case needsAuthorization
+    case failed
+    case verified(SleepSummaryRepository.RecentSleep)
+
+    var recent: SleepSummaryRepository.RecentSleep? {
+      guard case let .verified(recent) = self else {
+        return nil
+      }
+      return recent
+    }
+  }
+
   struct Measurement: Sendable, Equatable {
     let reading: TodayHealthReading
     // A local read can fail after the trend has already committed.
@@ -13,6 +27,8 @@ struct HealthRefreshState: Sendable {
   var timeZone: TimeZone?
   var measurements: [TodayHealthMetric: Measurement] = [:]
   var sleep: SleepSummary?
+  var sleepHistory = SleepHistory.failed
+  var sleepHeartRate = SleepHeartRate.loading
 
   var synchronized: Set<TodayHealthMetric> {
     Set(measurements.compactMapValues(\.revision).keys)
@@ -27,10 +43,63 @@ struct HealthRefreshPlan: Sendable {
   let now: Date
   let calendar: Calendar
   let requestsSleepAuthorization: Bool
-  let metrics: Set<TodayHealthMetric>
-  let includesSleep: Bool
-  let retained: HealthRefreshState
+  private(set) var metrics: Set<TodayHealthMetric>
+  private(set) var includesSleep: Bool
   private let previousWindow: HealthRefreshState?
+
+  var includesSleepHeartRate: Bool {
+    includesSleep || metrics.contains(.heartRate)
+  }
+
+  /// Derive retained cards from the final plan, including any cross-window invalidations.
+  var retained: HealthRefreshState {
+    guard var state = previousWindow else {
+      return HealthRefreshState(day: calendar.startOfDay(for: now), timeZone: calendar.timeZone)
+    }
+    for metric in metrics {
+      state.measurements[metric] = nil
+    }
+    if includesSleep {
+      state.sleep = nil
+      state.sleepHistory = .failed
+    }
+    if includesSleepHeartRate {
+      state.sleepHeartRate = .loading
+    }
+    return state
+  }
+
+  /// A notification can reach one scene after a different scene advanced the other input.
+  /// Refresh the corresponding cards together instead of combining two generations of data.
+  mutating func reconcileRetainedHeartRate(with revision: UUID?) {
+    guard includesSleep, let retainedRevision = previousWindow?.measurements[.heartRate]?.revision,
+          retainedRevision != revision
+    else {
+      return
+    }
+    metrics.insert(.heartRate)
+  }
+
+  mutating func reconcileRetainedSleep(with revision: UUID) {
+    guard metrics.contains(.heartRate), let retainedRevision = previousWindow?.sleepHistory.recent?.revision,
+          retainedRevision != revision
+    else {
+      return
+    }
+    includesSleep = true
+    metrics.insert(.heartRateVariability)
+  }
+
+  func reusableSleepHeartRate(heartRevision: UUID, sleepRevision: UUID) -> SleepHeartRate? {
+    guard let previousWindow,
+          previousWindow.measurements[.heartRate]?.revision == heartRevision,
+          previousWindow.sleepHistory.recent?.revision == sleepRevision,
+          case .ready = previousWindow.sleepHeartRate
+    else {
+      return nil
+    }
+    return previousWindow.sleepHeartRate
+  }
 
   func reusableReading(for metric: TodayHealthMetric, revision: UUID) -> HealthRefreshState.Measurement? {
     guard let previous = previousWindow?.measurements[metric], previous.revision == revision,
@@ -63,7 +132,6 @@ struct HealthRefreshPlan: Sendable {
     default:
       metrics = Set(TodayHealthMetric.allCases)
       includesSleep = true
-      retained = HealthRefreshState(day: day, timeZone: calendar.timeZone)
       return
     }
     var affected = Set(changes.compactMap { change -> TodayHealthMetric? in
@@ -78,14 +146,5 @@ struct HealthRefreshPlan: Sendable {
       affected.insert(.heartRateVariability)
     }
     metrics = affected
-    var state = previous
-    // An interrupted or failed metric must not inherit an earlier successful verification.
-    for metric in metrics {
-      state.measurements[metric] = nil
-    }
-    if includesSleep {
-      state.sleep = nil
-    }
-    retained = state
   }
 }

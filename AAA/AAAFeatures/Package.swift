@@ -12,10 +12,7 @@ let package = Package(
   traits: ["AABDEVELOP"],
   dependencies: [
     .package(path: "../AABDevelop"),
-    .package(
-      path: "../AACUseCases",
-      traits: [.trait(name: "AABDEVELOP", condition: .when(traits: ["AABDEVELOP"]))]
-    ),
+    .package(path: "../AACUseCases"),
     .package(path: "../AAGComponents"),
     .package(path: "../AALObservability"),
     .package(path: "../AANModels"),

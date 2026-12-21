@@ -171,37 +171,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Median im Schlaf"
+            "value" : "Median im Hauptschlaf"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep median"
+            "value" : "Main sleep median"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mediana durante el sueño"
+            "value" : "Mediana del sueño principal"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Médiane pendant le sommeil"
+            "value" : "Médiane du sommeil principal"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡眠中の中央値"
+            "value" : "主な睡眠中の中央値"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡眠期间中位数"
+            "value" : "主睡眠期间中位数"
           }
         }
       }
@@ -863,6 +863,47 @@
         }
       }
     },
+    "today.health.sleepHeartRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz im Schlaf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleeping Heart Rate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca durante el sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque pendant le sommeil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠時心拍数"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠心率"
+          }
+        }
+      }
+    },
     "today.sleep.connect" : {
       "comment" : "Button that opens the Health authorization sheet for newly requested sleep data.",
       "extractionState" : "manual",
@@ -901,6 +942,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许读取睡眠数据"
+          }
+        }
+      }
+    },
+    "today.sleep.connectionRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube im Bereich „Schlaf“ unter „Heute“ den Zugriff auf Schlafdaten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow sleep access in the Sleep card on Today."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite el acceso a los datos de sueño en la tarjeta Sueño de Hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez la lecture du sommeil dans la carte Sommeil de l’onglet Aujourd’hui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日」の「睡眠」で睡眠データの読み取りを許可してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在「今天」的睡眠卡片中允许读取睡眠数据。"
           }
         }
       }
@@ -1147,7 +1229,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按醒来日期显示主睡眠期间的 HRV 中位数，排除清醒时段和不可比的读数。"
+            "value" : "按醒来日期显示主睡眠期间的中位数，排除清醒时段和不可比的读数。"
           }
         }
       }

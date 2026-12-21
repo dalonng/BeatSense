@@ -14,13 +14,9 @@ struct PrepareHealthRead: Sendable {
   @Dependency(\.healthAuthorizationRepository) private var authorization
 
   func callAsFunction(requesting scope: HealthReadScope?) async -> Status {
-    #if AABDEVELOP
-      let start = ContinuousClock.now
-    #endif
+    let interval = TodayLoadTrace.current?.start(.refresh, .prepare)
     let status = await prepare(requesting: scope)
-    #if AABDEVELOP
-      TodayLoadTrace.current?.record(.refresh, .prepare, start.duration(to: .now), status: status.rawValue)
-    #endif
+    interval?.finish(status: status.rawValue)
     return status
   }
 

@@ -4,9 +4,9 @@ import SwiftUI
 
 public struct BaselineInfoButton: View {
   @State private var showsRules = false
-  private let metric: TodayHealthMetric
+  private let metric: HealthCardMetric
 
-  public init(metric: TodayHealthMetric) {
+  public init(metric: HealthCardMetric) {
     self.metric = metric
   }
 
@@ -55,7 +55,7 @@ public struct BaselineInfoButton: View {
         }
       }
       .fontWeight(.medium)
-      Text(metric == .heartRateVariability ? .todayBaselineHrvRules : .todayBaselineRestingRules)
+      Text(rules)
     }
     .font(.subheadline)
     .foregroundStyle(.primary)
@@ -63,10 +63,26 @@ public struct BaselineInfoButton: View {
   }
 
   private var buildingLabel: LocalizedStringResource {
-    metric == .heartRateVariability ? .todayBaselineHrvBuilding : .todayBaselineBuilding
+    switch metric {
+    case .sleepHeartRate: .todayBaselineSleepHeartRateBuilding
+    case .measurement(.heartRateVariability): .todayBaselineHrvBuilding
+    case .measurement: .todayBaselineBuilding
+    }
   }
 
   private var title: LocalizedStringResource {
-    metric == .heartRateVariability ? .todayBaselineHrvRulesTitle : .todayBaselineRestingRulesTitle
+    switch metric {
+    case .sleepHeartRate: .todayBaselineSleepHeartRateRulesTitle
+    case .measurement(.heartRateVariability): .todayBaselineHrvRulesTitle
+    case .measurement: .todayBaselineRestingRulesTitle
+    }
+  }
+
+  private var rules: LocalizedStringResource {
+    switch metric {
+    case .sleepHeartRate: .todayBaselineSleepHeartRateRules
+    case .measurement(.heartRateVariability): .todayBaselineHrvRules
+    case .measurement: .todayBaselineRestingRules
+    }
   }
 }

@@ -31,11 +31,17 @@ struct AppleHealthClientTests {
   ]) func `converts a scalar sample with its identity, interval, and normalized unit`(input: QuantityCase) async throws {
     let start = Date(timeIntervalSinceReferenceDate: 100)
     let end = start.addingTimeInterval(4)
+    let device = HKDevice(
+      name: nil, manufacturer: nil, model: nil, hardwareVersion: nil, firmwareVersion: nil,
+      softwareVersion: nil, localIdentifier: "transient-device-id", udiDeviceIdentifier: nil
+    )
     let sample = HKQuantitySample(
       type: HKQuantityType(input.identifier),
       quantity: HKQuantity(unit: input.unit, doubleValue: input.value),
       start: start,
-      end: end
+      end: end,
+      device: device,
+      metadata: nil
     )
 
     let measurements = try await HealthKitDataSource.measurements(
@@ -53,6 +59,8 @@ struct AppleHealthClientTests {
     #expect(measurement.endDate == end)
     #expect(measurement.value == input.expected)
     #expect(measurement.sourceIdentifier == sample.sourceRevision.source.bundleIdentifier)
+    #expect(measurement.deviceIdentifier == sample.sourceRevision.productType)
+    #expect(measurement.deviceIdentifier != device.localIdentifier)
   }
 
   @Test func `reads overlapping parent samples only within the requested date window`() throws {

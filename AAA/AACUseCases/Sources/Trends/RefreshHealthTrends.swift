@@ -48,10 +48,7 @@ public struct RefreshHealthTrends: Sendable {
         let trend = try await repository.trend(for: metric, in: history.interval, calendar: history.calendar)
         series[metric] = .readings(trend.readings)
         if let baseline = trend.baseline {
-          guard let window = baseline.window else {
-            throw LoadError.invalidBaseline
-          }
-          baselines[metric] = Baseline(range: baseline.range, window: window)
+          baselines[metric] = try Baseline(baseline)
         }
       } catch {
         try Task.checkCancellation()
@@ -62,5 +59,14 @@ public struct RefreshHealthTrends: Sendable {
     }
     try Task.checkCancellation()
     return Snapshot(interval: history.interval, calendar: history.calendar, series: series, baselines: baselines)
+  }
+}
+
+extension RefreshHealthTrends.Baseline {
+  init(_ baseline: PersonalHealthBaseline) throws {
+    guard let window = baseline.window else {
+      throw RefreshHealthTrends.LoadError.invalidBaseline
+    }
+    self.init(range: baseline.range, window: window)
   }
 }

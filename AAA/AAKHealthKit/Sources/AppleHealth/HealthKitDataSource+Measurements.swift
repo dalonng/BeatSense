@@ -161,7 +161,7 @@ private struct QuantityEntry {
       endDate: interval.end,
       value: value,
       sourceIdentifier: sample.sourceRevision.source.bundleIdentifier,
-      deviceIdentifier: sample.device?.localIdentifier ?? sample.sourceRevision.productType
+      deviceIdentifier: sample.sourceRevision.productType
     )
   }
 }

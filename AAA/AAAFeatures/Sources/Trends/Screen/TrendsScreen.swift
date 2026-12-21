@@ -18,21 +18,29 @@ struct TrendsScreen: View {
       ScrollView {
         VStack(alignment: .leading, spacing: AppSpacing.regular) {
           if case let .ready(snapshot) = model.phase {
-            let interval = visibleInterval(in: snapshot)
+            let interval = period.interval(endingAt: snapshot.interval.end, calendar: snapshot.calendar)
+              ?? snapshot.interval
             Text(dateRange(interval, calendar: snapshot.calendar))
               .font(.subheadline)
               .foregroundStyle(AppColors.secondaryText)
 
             ForEach(TodayHealthMetric.allCases, id: \.self) { metric in
               HealthTrendCard(
-                metric: metric,
-                series: snapshot.series[metric] ?? .failed,
-                baseline: snapshot.baselines[metric],
+                content: .measurement(
+                  metric, series: snapshot.series[metric] ?? .failed, baseline: snapshot.baselines[metric]
+                ),
                 interval: interval,
                 calendar: snapshot.calendar,
                 isLoading: model.isLoading,
                 retryRead: model.synchronized.contains(metric) ? model.retryRead : nil
               )
+              if metric == .restingHeartRate {
+                HealthTrendCard(
+                  content: .sleepHeartRate(model.sleepHeartRate),
+                  interval: interval,
+                  calendar: snapshot.calendar
+                )
+              }
             }
           } else if let connectionStatus {
             HealthConnectionStatusView(connectionStatus)
@@ -41,15 +49,7 @@ struct TrendsScreen: View {
         .healthPageContent(alignment: .leading)
       }
       .safeAreaInset(edge: .top, spacing: 0) {
-        Picker(selection: $period) {
-          ForEach(TrendsPeriod.allCases, id: \.self) { period in
-            Text(period.label)
-              .tag(period)
-          }
-        } label: {
-          Text(.trendsDateRange)
-        }
-        .healthPeriodPickerStyle()
+        TrendsPeriodPicker(period: $period)
       }
       .background(AppColors.groupedBackground)
       .navigationTitle(Text(.tabTrends))
@@ -72,17 +72,6 @@ struct TrendsScreen: View {
     case .failed: .failed
     case .ready: nil
     }
-  }
-
-  private func visibleInterval(in snapshot: RefreshHealthTrends.Snapshot) -> DateInterval {
-    let interval = snapshot.interval
-    let calendar = snapshot.calendar
-    guard period == .sevenDays,
-          let firstDay = calendar.date(byAdding: .day, value: -period.rawValue, to: interval.end)
-    else {
-      return interval
-    }
-    return DateInterval(start: calendar.startOfDay(for: firstDay), end: interval.end)
   }
 
   private func dateRange(_ interval: DateInterval, calendar: Calendar) -> String {

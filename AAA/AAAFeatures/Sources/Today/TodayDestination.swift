@@ -1,6 +1,6 @@
-import AANModels
+import AAGComponents
 
 enum TodayDestination: Hashable {
   case sleep
-  case metric(TodayHealthMetric)
+  case metric(HealthCardMetric)
 }

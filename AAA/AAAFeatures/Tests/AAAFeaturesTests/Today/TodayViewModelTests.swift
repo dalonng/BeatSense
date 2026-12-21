@@ -10,6 +10,35 @@ struct TodayViewModelTests {
     AppViewModel().today
   }
 
+  @Test func `sleep heart rate has no latest pulse fallback and does not replace resting heart rate`() {
+    let model = makeModel()
+    let day = Calendar.current.startOfDay(for: .now)
+    let resting = TodayBaselineAssessment(todayValue: 61, status: .building, window: nil)
+    model.apply(.readingMeasurements)
+    model.apply(.measurement(
+      .restingHeartRate,
+      .restingHeartRate(.init(beatsPerMinute: 61, date: day), assessment: resting)
+    ))
+    model.apply(.measurement(.heartRate, .empty))
+    #expect(model.sleepHeartRateMeasurement == .loading)
+    let median = TodayBaselineAssessment(todayValue: 53.5, status: .building, window: nil)
+    model.apply(.sleepHeartRate(.ready(assessment: median, readings: [.init(day: day, value: 53.5)], baseline: nil)))
+    #expect(model.sleepHeartRateMeasurement == .baselineSample(value: nil, date: nil, assessment: median))
+
+    let missing = TodayBaselineAssessment(todayValue: nil, status: .building, window: nil)
+    let older = DailyHealthValue(day: day.addingTimeInterval(-86400), value: 53.5)
+    model.apply(.sleepHeartRate(.ready(assessment: missing, readings: [older], baseline: nil)))
+    #expect(model.sleepHeartRateMeasurement == .baselineSample(value: nil, date: nil, assessment: missing))
+    model.apply(.sleepHeartRate(.needsAuthorization))
+    #expect(model.sleepHeartRateMeasurement == .needsSleepConnection)
+    model.apply(.sleepHeartRate(.failed))
+    #expect(model.sleepHeartRateMeasurement == .failed)
+    #expect(model.measurement(for: .restingHeartRate) == .baselineSample(value: 61, date: day, assessment: resting))
+    #expect(model.measurement(for: .heartRate) == .empty)
+    model.apply(.needsAuthorization)
+    #expect(model.sleepHeartRateMeasurement == .loading)
+  }
+
   @Test func `a daily respiratory mean has no individual sample timestamp and waits for verification`() {
     let model = makeModel()
     let average = DailyHealthValue(day: Calendar.current.startOfDay(for: .now), value: 14.125)

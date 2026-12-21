@@ -125,7 +125,7 @@ final class HealthRefreshCoordinator {
       observerFilter.complete(.sleep)
     case let .measurement(metric, _):
       observerFilter.complete(.measurement(metric))
-    case .snapshot, .synchronized:
+    case .snapshot, .synchronized, .sleepHeartRate:
       break
     }
   }

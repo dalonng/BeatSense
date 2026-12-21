@@ -94,6 +94,17 @@
         "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "基线有效天数"}}
       }
     },
+    "dashboard.storage.baselineWindow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "%lld Tage bis einschließlich gestern · Mindestens %lld Tage"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "%lld days ending yesterday · At least %lld days"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "%lld días hasta ayer inclusive · Mínimo %lld días"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "%lld jours jusqu’à hier inclus · Au moins %lld jours"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "昨日までの%lld日間 · %lld日以上必要"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "截至昨天的 %lld 天 · 至少 %lld 天"}}
+      }
+    },
     "dashboard.storage.bloodOxygen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -204,6 +215,28 @@
         "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "测量记录总数"}}
       }
     },
+    "dashboard.storage.modelDays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Davon mit gleicher Quelle und gleichem Gerätemodell"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Days with the Same Source and Device Model"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Días con la misma fuente y el mismo modelo de dispositivo"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Jours avec la même source et le même modèle d’appareil"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "うちソースと機種が同じ日数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "其中同来源、同型号的天数"}}
+      }
+    },
+    "dashboard.storage.noVerifiedReadings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Für diesen Zeitraum liegen keine geprüften Werte zur Ruheherzfrequenz vor."}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "No verified resting heart rate readings for this period."}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "No hay mediciones verificadas de frecuencia cardíaca en reposo para este periodo."}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Aucune mesure vérifiée de la fréquence cardiaque au repos pour cette période."}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "この期間には確認済みの安静時心拍数の記録がありません。"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "当前窗口暂无已核对的静息心率记录"}}
+      }
+    },
     "dashboard.storage.notStored" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -246,6 +279,17 @@
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Dernière lecture"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "最終読み込み日時"}},
         "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "上次读取时间"}}
+      }
+    },
+    "dashboard.storage.readingDays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Tage mit Messwerten"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Days with Readings"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Días con mediciones"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Jours avec des mesures"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "記録がある日数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "有记录的天数"}}
       }
     },
     "dashboard.storage.recentAnchor" : {
@@ -323,6 +367,17 @@
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Données des phases du sommeil"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "睡眠ステージのデータ"}},
         "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "睡眠分期数据"}}
+      }
+    },
+    "dashboard.storage.sourceDays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Davon aus derselben Quelle"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Days with the Same Source"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Días con la misma fuente"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Jours avec la même source"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "うちソースが同じ日数"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "其中同来源的天数"}}
       }
     },
     "dashboard.storage.stored" : {

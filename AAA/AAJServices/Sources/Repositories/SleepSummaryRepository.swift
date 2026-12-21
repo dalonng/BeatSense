@@ -60,6 +60,10 @@ public actor SleepSummaryRepository {
     self.store = store
   }
 
+  public var recentSleepRevision: UUID {
+    recentSleep.revision
+  }
+
   public func storageSummary() async throws -> SleepStorageSummary {
     try await store.storageSummary()
   }

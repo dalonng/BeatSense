@@ -95,6 +95,8 @@ final class AppViewModel {
     }
     currentDay = day
     timeZoneID = calendar.timeZone.identifier
+    today.apply(.sleepHeartRate(.loading))
+    trends.calendarDidChange()
     history.revalidate()
     return true
   }

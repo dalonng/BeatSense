@@ -16,6 +16,7 @@ final class TrendsViewModel {
   }
 
   private(set) var phase = Phase.loading
+  private(set) var sleepHeartRate = SleepHeartRate.loading
   private(set) var loadID: UUID?
   private(set) var isLoading = true
 
@@ -32,12 +33,21 @@ final class TrendsViewModel {
     case let .synchronized(metrics):
       synchronized = metrics
       loadID = UUID()
+    case let .sleepHeartRate(result):
+      if sleepHeartRate != result {
+        sleepHeartRate = result
+      }
     case .needsAuthorization: reset(to: .needsConnection)
     case .unavailable: reset(to: .unavailable)
     case .restricted: reset(to: .restricted)
     case .failed: reset(to: .failed)
     case .snapshot, .measurement, .sleepNeedsAuthorization, .sleep, .sleepFailed: break
     }
+  }
+
+  func calendarDidChange() {
+    // Never render newly regrouped wake dates on an axis from the previous time zone.
+    reset(to: .loading)
   }
 
   func load(id: UUID) async {
@@ -74,7 +84,8 @@ final class TrendsViewModel {
       self.phase = phase
     }
     loadID = nil
-    isLoading = false
+    sleepHeartRate = .loading
+    isLoading = phase == .loading
     synchronized = []
   }
 }

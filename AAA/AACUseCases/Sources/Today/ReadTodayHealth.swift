@@ -64,10 +64,8 @@ struct ReadTodayHealth: Sendable {
     let result = self(metric, from: samples, asleepByWakeDay: asleepByWakeDay)
     let read = start.duration(to: loaded)
     let project = loaded.duration(to: .now)
-    #if AABDEVELOP
-      TodayLoadTrace.current?.record(.measurement(metric), .read, read)
-      TodayLoadTrace.current?.record(.measurement(metric), .project, project)
-    #endif
+    TodayLoadTrace.current?.record(.measurement(metric), .read, read)
+    TodayLoadTrace.current?.record(.measurement(metric), .project, project)
     return LocalReading(result: result, read: read, project: project)
   }
 
@@ -100,12 +98,7 @@ struct ReadTodayHealth: Sendable {
         firstExpiringSample: sample.endDate
       )
     case .restingHeartRate:
-      let readings = measurements.map { $0.sourced(RestingHeartRateSample(beatsPerMinute: $0.value, date: $0.endDate)) }
-      #if AABDEVELOP
-        let start = ContinuousClock.now
-        defer { TodayLoadTrace.current?.recordBaseline(metric, since: start) }
-      #endif
-      let result = calculateBaseline.restingHeartRate(readings)
+      let result = restingHeartRate(from: measurements)
       return Result(
         reading: .restingHeartRate(result.latest, assessment: result.assessment),
         baseline: result.baseline, firstExpiringSample: result.latest?.date
@@ -115,16 +108,23 @@ struct ReadTodayHealth: Sendable {
         sdnnMilliseconds: $0.value,
         date: $0.endDate
       )) }
-      #if AABDEVELOP
-        let start = ContinuousClock.now
-        defer { TodayLoadTrace.current?.recordBaseline(metric, since: start) }
-      #endif
+      let interval = TodayLoadTrace.current?.start(.measurement(metric), TodayLoadTrace.baselineStep)
+      defer { interval?.finish() }
       let result = calculateBaseline.heartRateVariability(readings, asleepByWakeDay: asleepByWakeDay)
       return Result(
         reading: .heartRateVariability(result.latest, assessment: result.assessment),
         baseline: result.baseline, sleepMedians: result.dailyValues, firstExpiringSample: result.latest?.date
       )
     }
+  }
+
+  func restingHeartRate(
+    from measurements: [HealthMeasurement]
+  ) -> CalculateTodayPersonalBaseline.Reading<RestingHeartRateSample> {
+    let readings = measurements.map { $0.sourced(RestingHeartRateSample(beatsPerMinute: $0.value, date: $0.endDate)) }
+    let interval = TodayLoadTrace.current?.start(.measurement(.restingHeartRate), TodayLoadTrace.baselineStep)
+    defer { interval?.finish() }
+    return calculateBaseline.restingHeartRate(readings)
   }
 
   private func respiratoryRate(

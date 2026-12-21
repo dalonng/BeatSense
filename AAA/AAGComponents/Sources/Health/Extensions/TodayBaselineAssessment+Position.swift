@@ -23,18 +23,20 @@ extension TodayBaselineAssessment.Position {
     }
   }
 
-  func indicator(for metric: TodayHealthMetric, colorScheme: ColorScheme) -> (systemImage: String, color: Color)? {
+  func indicator(for metric: HealthCardMetric, colorScheme: ColorScheme) -> (systemImage: String, color: Color)? {
     // The arrows describe the reading's direction relative to the range, not a change since yesterday.
     switch (metric, self) {
-    case (.restingHeartRate, .belowRange):
+    case (.measurement(.restingHeartRate), .belowRange), (.sleepHeartRate, .belowRange):
       ("arrow.down.circle.fill", colorScheme.baselineGreen)
-    case (.heartRateVariability, .aboveRange):
+    case (.measurement(.heartRateVariability), .aboveRange):
       ("arrow.up.circle.fill", colorScheme.baselineGreen)
-    case (.restingHeartRate, .aboveRange), (.heartRateVariability, .belowRange):
+    case (.measurement(.restingHeartRate), .aboveRange), (.sleepHeartRate, .aboveRange),
+         (.measurement(.heartRateVariability), .belowRange):
       ("exclamationmark.circle.fill", AppColors.warning.mix(with: AppColors.primaryText, by: 0.2))
-    case (.restingHeartRate, .withinRange), (.heartRateVariability, .withinRange):
+    case (.measurement(.restingHeartRate), .withinRange), (.sleepHeartRate, .withinRange),
+         (.measurement(.heartRateVariability), .withinRange):
       ("checkmark", colorScheme.baselineGreen)
-    case (.heartRate, _), (.bloodOxygen, _), (.respiratoryRate, _):
+    case (.measurement(.heartRate), _), (.measurement(.bloodOxygen), _), (.measurement(.respiratoryRate), _):
       nil
     }
   }

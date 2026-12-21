@@ -1,5 +1,15 @@
+import AAGComponents
 import AANModels
 import SwiftUI
+
+extension HealthCardMetric {
+  var localizedTitle: LocalizedStringResource {
+    switch self {
+    case let .measurement(metric): metric.localizedTitle
+    case .sleepHeartRate: .todayHealthSleepHeartRate
+    }
+  }
+}
 
 extension TodayHealthMetric {
   var localizedTitle: LocalizedStringResource {

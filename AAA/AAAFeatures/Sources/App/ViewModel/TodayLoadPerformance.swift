@@ -46,6 +46,11 @@ struct TodayLoadPerformance {
     case .sleepFailed:
       name = "sleep"
       failed = true
+    case let .sleepHeartRate(result):
+      name = "sleepHeartRate"
+      if result == .failed {
+        failed = true
+      }
     case let .measurement(metric, reading):
       name = metric.rawValue
       if case .failed = reading {

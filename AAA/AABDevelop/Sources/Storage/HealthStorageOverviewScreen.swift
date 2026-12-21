@@ -86,6 +86,9 @@ struct HealthStorageOverviewScreen: View {
             }
             count(.dashboardStoragePendingPages, item.stagedPageCount)
             anchors(item.records)
+            if item.metric == .restingHeartRate {
+              restingHeartRateCoverage(snapshot.restingHeartRate)
+            }
           } label: {
             count(item.metric.storageTitle, item.records.count)
           }
@@ -99,6 +102,25 @@ struct HealthStorageOverviewScreen: View {
           anchors(snapshot.sleep.records)
         } label: {
           count(.dashboardStorageSleep, snapshot.sleep.records.count)
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func restingHeartRateCoverage(_ coverage: [ReadHealthStorageOverview.RestingHeartRateCoverage]) -> some View {
+    if coverage.isEmpty {
+      Text(.dashboardStorageNoVerifiedReadings)
+        .foregroundStyle(.secondary)
+    } else {
+      ForEach(coverage, id: \.window) { days in
+        VStack(alignment: .leading, spacing: 6) {
+          Text(.dashboardStorageBaselineWindow(days.window.rawValue, days.window.minimumValidDays))
+            .font(.subheadline.weight(.semibold))
+            .accessibilityAddTraits(.isHeader)
+          count(.dashboardStorageReadingDays, days.readingDays)
+          count(.dashboardStorageSourceDays, days.sourceDays)
+          count(.dashboardStorageModelDays, days.modelDays)
         }
       }
     }

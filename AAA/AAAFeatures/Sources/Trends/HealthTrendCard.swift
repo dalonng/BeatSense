@@ -6,22 +6,32 @@ import AARFoundation
 import SwiftUI
 
 struct HealthTrendCard: View {
-  let metric: TodayHealthMetric
-  let series: RefreshHealthTrends.Series
-  let baseline: RefreshHealthTrends.Baseline?
+  enum Content {
+    case measurement(TodayHealthMetric, series: RefreshHealthTrends.Series, baseline: RefreshHealthTrends.Baseline?)
+    case sleepHeartRate(SleepHeartRate)
+
+    var metric: HealthCardMetric {
+      switch self {
+      case let .measurement(metric, _, _): .measurement(metric)
+      case .sleepHeartRate: .sleepHeartRate
+      }
+    }
+  }
+
+  let content: Content
   let interval: DateInterval
   let calendar: Calendar
-  let isLoading: Bool
-  let retryRead: (@MainActor () -> Void)?
+  var isLoading = false
+  var retryRead: (@MainActor () -> Void)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: AppSpacing.small) {
       VStack(alignment: .leading, spacing: AppSpacing.tiny) {
         Label {
-          Text(metric.localizedTitle)
+          Text(content.metric.localizedTitle)
             .foregroundStyle(.tint)
         } icon: {
-          Image(systemName: metric.titleSystemImage)
+          Image(systemName: content.metric.titleSystemImage)
             .foregroundStyle(.tint)
             .accessibilityHidden(true)
         }
@@ -33,34 +43,15 @@ struct HealthTrendCard: View {
           .foregroundStyle(AppColors.secondaryText)
       }
 
-      switch series {
-      case let .readings(readings):
-        let visibleReadings = readings.filter { interval.halfOpenRange.contains($0.day) }
-        if visibleReadings.isEmpty {
-          Text(.trendsEmpty)
-            .foregroundStyle(AppColors.secondaryText)
-        }
-        if !visibleReadings.isEmpty || baseline != nil {
-          HealthTrendChart(
-            metric: metric,
-            title: metric.localizedTitle,
-            noReadingLabel: .trendsNoReading,
-            readings: visibleReadings,
-            interval: interval,
-            calendar: calendar,
-            baseline: baseline.map {
-              .init(
-                range: $0.range,
-                medianLabel: $0.window.shortBaselineLabel ?? .healthPersonalBaseline,
-                usualRangeLabel: .trendsUsualRange
-              )
-            }
-          )
-        }
-        if baseline == nil, metric == .restingHeartRate || metric == .heartRateVariability {
-          BaselineInfoButton(metric: metric)
-        }
-      case .failed:
+      switch content {
+      case let .measurement(_, .readings(readings), baseline), let .sleepHeartRate(.ready(_, readings, baseline)):
+        chart(readings: readings, baseline: baseline)
+      case .sleepHeartRate(.loading):
+        ProgressView(.todayHealthLoading)
+      case .sleepHeartRate(.needsAuthorization):
+        Text(.todaySleepConnectionRequired)
+          .foregroundStyle(AppColors.secondaryText)
+      case .measurement(_, .failed, _), .sleepHeartRate(.failed):
         if let retryRead {
           HealthRetryView(
             message: Text(.todayHealthMetricFailed).foregroundStyle(AppColors.secondaryText),
@@ -75,14 +66,44 @@ struct HealthTrendCard: View {
     }
     .fontDesign(.rounded)
     .healthCardContent()
-    .tint(metric.tintColor)
+    .tint(content.metric.tintColor)
+  }
+
+  @ViewBuilder
+  private func chart(readings: [DailyHealthValue], baseline: RefreshHealthTrends.Baseline?) -> some View {
+    let metric = content.metric
+    let visibleReadings = readings.filter { interval.halfOpenRange.contains($0.day) }
+    if visibleReadings.isEmpty {
+      Text(.trendsEmpty)
+        .foregroundStyle(AppColors.secondaryText)
+    }
+    if !visibleReadings.isEmpty || baseline != nil {
+      HealthTrendChart(
+        metric: metric,
+        title: metric.localizedTitle,
+        noReadingLabel: .trendsNoReading,
+        readings: visibleReadings,
+        interval: interval,
+        calendar: calendar,
+        baseline: baseline.map {
+          .init(
+            range: $0.range,
+            medianLabel: $0.window.shortBaselineLabel ?? .healthPersonalBaseline,
+            usualRangeLabel: .trendsUsualRange
+          )
+        }
+      )
+    }
+    if baseline == nil, metric.supportsBaseline {
+      BaselineInfoButton(metric: metric)
+    }
   }
 
   private var aggregation: LocalizedStringResource {
-    switch metric {
-    case .heartRate, .respiratoryRate: .trendsDailyAverage
-    case .heartRateVariability: .trendsSleepMedian
-    case .restingHeartRate, .bloodOxygen: .trendsDailyLatest
+    switch content.metric {
+    case .measurement(.heartRate), .measurement(.respiratoryRate): .trendsDailyAverage
+    case .measurement(.heartRateVariability), .sleepHeartRate: .trendsSleepMedian
+    case .measurement(.restingHeartRate), .measurement(.bloodOxygen): .trendsDailyLatest
     }
   }
 }

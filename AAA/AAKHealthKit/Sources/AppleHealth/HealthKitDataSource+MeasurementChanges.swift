@@ -26,7 +26,9 @@ extension HealthKitDataSource {
       guard try await hasVisibleSamples(matching: probe, store: store) else {
         return Self.emptyWindow
       }
-      if let anchor = MeasurementAnchor.resume(cursor, in: window, earliest: access.earliestAuthorized) {
+      if let anchor = MeasurementAnchor.resume(
+        cursor, in: window, earliest: access.earliestAuthorized, recentMetric: metric
+      ) {
         do {
           return try await anchoredChanges(for: metric, in: window, visible: visible, after: anchor, store: store)
         } catch let error as HKError where error.code == .errorInvalidArgument {
@@ -96,7 +98,8 @@ extension HealthKitDataSource {
     try Task.checkCancellation()
     return try HealthMeasurementChanges(
       scope: previous == nil ? .fullWindow : .incremental(replacedParents: replaced),
-      measurements: entries.values.flatMap(\.self), cursor: next?.cursor(in: window), hasMore: hasMore
+      measurements: entries.values.flatMap(\.self), cursor: next?.cursor(in: window, recentMetric: metric),
+      hasMore: hasMore
     )
   }
 

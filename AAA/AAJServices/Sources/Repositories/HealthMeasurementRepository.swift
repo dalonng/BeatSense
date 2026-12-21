@@ -34,6 +34,7 @@ public actor HealthMeasurementRepository {
   }
 
   private struct VerifiedMeasurement {
+    let history: DateInterval
     let projection: Projection
     let revision: UUID
   }
@@ -45,6 +46,11 @@ public actor HealthMeasurementRepository {
 
   public init(store: HealthMeasurementStore = .shared) {
     self.store = store
+  }
+
+  /// A second scene may have replaced the heart rate window since this scene last synchronized.
+  public var heartRateRevision: UUID? {
+    verified[.heartRate]?.revision
   }
 
   /// Diagnostics cover all local history without exposing readings outside the verified chart window.
@@ -92,7 +98,7 @@ public actor HealthMeasurementRepository {
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> SyncTiming {
     let timing = try await syncPages(metric, in: history, projection: projection, project: project)
-    verified[metric] = VerifiedMeasurement(projection: projection, revision: timing.revision)
+    verified[metric] = VerifiedMeasurement(history: history, projection: projection, revision: timing.revision)
     await scheduleBackfill(for: metric, before: history.start, timeZone: projection.timeZone)
     return timing
   }
@@ -210,6 +216,27 @@ public actor HealthMeasurementRepository {
       return []
     }
     return try await store.measurements(for: metric, in: window)
+  }
+
+  /// The first wake day can start asleep before the chart window. Include that evening
+  /// only from the verified heart rate import, never from older backfill or another revision.
+  public func sleepHeartRateMeasurements(
+    in interval: DateInterval,
+    revision: UUID
+  ) async throws -> [HealthMeasurement] {
+    try Task.checkCancellation()
+    guard interval.hasFiniteBounds, let heart = verified[.heartRate], heart.revision == revision else {
+      throw AppleHealthError.queryFailed
+    }
+    guard let window = heart.history.intersection(with: interval), window.duration > 0 else {
+      return []
+    }
+    let samples = try await store.measurements(for: .heartRate, in: window)
+    try Task.checkCancellation()
+    guard verified[.heartRate]?.revision == revision else {
+      throw AppleHealthError.queryFailed
+    }
+    return samples
   }
 }
 

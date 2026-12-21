@@ -253,37 +253,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir vergleichen ähnlich lange Messungen derselben Quelle und desselben Geräts im Hauptschlaf. Wachphasen zählen nicht. Der Basiswert ist der Median der Schlafmediane nach Aufwachdatum."
+            "value" : "Wir vergleichen im Hauptschlaf ähnlich lange Messungen aus derselben Quelle und vom selben Gerätemodell. Wachphasen zählen nicht. Der Basiswert ist der Median der Schlafmediane nach Aufwachdatum."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We use readings of similar duration from the same source and device during your main sleep, excluding awake periods. Each sleep counts once on the day you wake up. Your baseline is the median of those sleep medians."
+            "value" : "We use readings of similar duration from the same source and device model during your main sleep, excluding awake periods. Each sleep counts once on the day you wake up. Your baseline is the median of those sleep medians."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usamos lecturas de duración similar, de la misma fuente y dispositivo, durante el sueño principal. Excluimos la vigilia. Tu referencia es la mediana de las medianas de sueño por fecha de despertar."
+            "value" : "Durante el sueño principal usamos lecturas de duración similar de la misma fuente y del mismo modelo de dispositivo. Excluimos la vigilia. Tu referencia es la mediana de las medianas de sueño por fecha de despertar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les mesures de durée similaire doivent provenir de la même source et du même appareil pendant le sommeil principal, hors éveil. Votre référence est la médiane des médianes de sommeil par date de réveil."
+            "value" : "Les mesures de durée similaire doivent provenir de la même source et du même modèle d’appareil pendant le sommeil principal, hors éveil. Votre référence est la médiane des médianes de sommeil par date de réveil."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "主な睡眠中に同じソースとデバイスで測定した、記録時間の近い値を使います。覚醒中を除き、目覚めた日ごとに中央値を求めます。その中央値を基準値とします。"
+            "value" : "主な睡眠中の記録のうち、データソースとデバイスの機種が同じで、測定時間の長さが近いものを使います。覚醒中を除き、目覚めた日ごとに中央値を求めます。その中央値を基準値とします。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按醒来日期统计主睡眠期间的 HRV，排除清醒时段。只比较来源和设备相同、测量时长接近的读数。每天先取中位数，再取这些中位数的中位数作为个人基线。"
+            "value" : "按醒来日期统计主睡眠期间的 HRV，排除清醒时段。只比较来源和设备型号相同、测量时长接近的读数。每天先取中位数，再取这些中位数的中位数作为个人基线。"
           }
         }
       }
@@ -411,43 +411,84 @@
         }
       }
     },
+    "today.baseline.noSleepHeartRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute keine vergleichbare Herzfrequenz im Schlaf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No comparable sleeping heart rate today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy no hay mediciones comparables de frecuencia cardiaca durante el sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune mesure comparable de fréquence cardiaque pendant le sommeil aujourd’hui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は比較できる睡眠時心拍数がありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天没有可比较的睡眠心率读数"
+          }
+        }
+      }
+    },
     "today.baseline.restingRules" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir verwenden nur Messungen aus derselben Quelle und vom selben Gerät. Dein Basiswert ist der Median der jeweils letzten Ruhepulsmessung des Tages."
+            "value" : "Wir verwenden nur Messungen aus derselben Quelle und vom selben Gerätemodell. Dein Basiswert ist der Median der jeweils letzten Ruhepulsmessung des Tages."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We use readings from the same source and device. Your baseline is the median of the last resting heart rate reading from each day."
+            "value" : "We use readings from the same source and device model. Your baseline is the median of the last resting heart rate reading from each day."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usamos mediciones de la misma fuente y del mismo dispositivo. Tu referencia es la mediana de las últimas mediciones de frecuencia cardíaca en reposo de cada día."
+            "value" : "Usamos mediciones de la misma fuente y del mismo modelo de dispositivo. Tu referencia es la mediana de las últimas mediciones de frecuencia cardíaca en reposo de cada día."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous utilisons les mesures provenant de la même source et du même appareil. Nous retenons la dernière fréquence cardiaque au repos de chaque jour. La médiane de ces valeurs est votre référence."
+            "value" : "Nous utilisons les mesures provenant de la même source et du même modèle d’appareil. Nous retenons la dernière fréquence cardiaque au repos de chaque jour. La médiane de ces valeurs est votre référence."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同じデータソースとデバイスの記録から、各日の最後の安静時心拍数を選び、その中央値を基準値とします。"
+            "value" : "データソースとデバイスの機種が同じ記録から、各日の最後の安静時心拍数を選び、その中央値を基準値とします。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只比较来自同一来源和设备的记录。取每天最后一次测得的静息心率，再用这些读数的中位数作为基线。"
+            "value" : "只比较来源和设备型号相同的记录。取每天最后一次测得的静息心率，再用这些读数的中位数作为基线。"
           }
         }
       }
@@ -531,6 +572,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 天短期基线"
+          }
+        }
+      }
+    },
+    "today.baseline.sleepHeartRateBuilding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für deinen Basiswert fehlen noch Herzfrequenzmessungen im Schlaf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More nights with heart rate readings are needed for your baseline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesitan más noches con mediciones de frecuencia cardiaca para establecer tu referencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut davantage de nuits avec des mesures de fréquence cardiaque pour établir votre référence"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準値の算出には、睡眠時心拍数の記録がある日がさらに必要です"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立基线还需更多天的睡眠心率记录"
+          }
+        }
+      }
+    },
+    "today.baseline.sleepHeartRateRules" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir vergleichen die Herzfrequenz im Hauptschlaf aus derselben Quelle und vom selben Gerätemodell. Wachphasen zählen nicht. Für jedes Aufwachdatum bestimmen wir den Median. Der Median dieser Tageswerte ist dein Basiswert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We use heart rate readings from the same source and device model during your main sleep, excluding awake periods. We take the median for each wake date. Your baseline is the median of those daily values."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usamos mediciones de frecuencia cardiaca de la misma fuente y modelo de dispositivo durante el sueño principal, sin contar la vigilia. Calculamos la mediana por fecha de despertar. Tu referencia es la mediana de esos valores diarios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous retenons les mesures de fréquence cardiaque issues de la même source et du même modèle d’appareil pendant le sommeil principal, hors éveil. Nous calculons la médiane par date de réveil. Votre référence est la médiane de ces valeurs quotidiennes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主な睡眠中の心拍数のうち、データソースとデバイスの機種が同じ記録を使います。覚醒中を除き、目覚めた日ごとに中央値を求めます。各日の中央値の中央値が基準値です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按醒来日期统计主睡眠期间的心率，排除清醒时段。只比较来源和设备型号相同的读数。每天先取中位数，再取这些中位数的中位数作为个人基线。"
+          }
+        }
+      }
+    },
+    "today.baseline.sleepHeartRateRulesTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So entsteht dein Basiswert für die Herzfrequenz im Schlaf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How your sleeping heart rate baseline works"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se calcula tu referencia de frecuencia cardiaca durante el sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul de votre fréquence cardiaque de référence pendant le sommeil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠時心拍数の基準値の算出方法"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的睡眠心率基线怎么算？"
           }
         }
       }

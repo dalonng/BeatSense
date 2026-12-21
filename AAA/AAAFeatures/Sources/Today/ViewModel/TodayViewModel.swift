@@ -25,6 +25,7 @@ final class TodayViewModel {
 
   enum MeasurementState: Equatable, Sendable {
     case loading
+    case needsSleepConnection
     case empty
     case sample(value: Double, date: Date)
     case respiratoryRateAverage(DailyHealthValue)
@@ -37,7 +38,7 @@ final class TodayViewModel {
       case let .heartRate(summary): summary.latest.date
       case let .sample(_, date): date
       case let .baselineSample(_, date, _): date
-      case .loading, .empty, .failed, .respiratoryRateAverage: nil
+      case .loading, .needsSleepConnection, .empty, .failed, .respiratoryRateAverage: nil
       }
     }
   }
@@ -52,6 +53,7 @@ final class TodayViewModel {
 
   private(set) var phase = Phase.loading
   private(set) var sleepState = SleepState.loading
+  private(set) var sleepHeartRate = SleepHeartRate.loading
   /// The card can show a summary while the detail still waits for verified session intervals.
   private(set) var sleepSummary: SleepSummary?
   let refresh: HealthRefreshCoordinator
@@ -70,6 +72,17 @@ final class TodayViewModel {
 
   func measurement(for metric: TodayHealthMetric) -> MeasurementState {
     measurements[metric]?.state ?? .loading
+  }
+
+  var sleepHeartRateMeasurement: MeasurementState {
+    switch sleepHeartRate {
+    case .loading: .loading
+    case .needsAuthorization: .needsSleepConnection
+    case .failed: .failed
+    case let .ready(assessment, _, _):
+      // This row represents one main sleep. It has no fallback to a previous night or a daytime pulse.
+      .baselineSample(value: nil, date: nil, assessment: assessment)
+    }
   }
 
   func refreshID(for metric: TodayHealthMetric) -> UUID? {
@@ -116,14 +129,12 @@ final class TodayViewModel {
       break
     case .snapshot, .readingMeasurements:
       showCards(for: update)
-    case .sleepNeedsAuthorization:
-      sleepSummary = nil
-      sleepState = .needsConnection
-    case let .sleep(session):
-      applySleep(session)
-    case .sleepFailed:
-      sleepSummary = nil
-      sleepState = .failed
+    case .sleepNeedsAuthorization, .sleep, .sleepFailed:
+      applySleep(update)
+    case let .sleepHeartRate(result):
+      if sleepHeartRate != result {
+        sleepHeartRate = result
+      }
     case let .measurement(metric, reading):
       apply(reading, for: metric)
     }
@@ -147,11 +158,20 @@ private extension TodayViewModel {
     }
   }
 
-  func applySleep(_ session: SleepSession?) {
-    if sleepSummary != session?.summary {
-      sleepSummary = session?.summary
+  func applySleep(_ update: RefreshHealthHistory.Update) {
+    let nextState: SleepState
+    var summary: SleepSummary?
+    switch update {
+    case .sleepNeedsAuthorization: nextState = .needsConnection
+    case .sleepFailed: nextState = .failed
+    case let .sleep(session):
+      nextState = session.map(SleepState.session) ?? .empty
+      summary = session?.summary
+    default: return
     }
-    let nextState = session.map(SleepState.session) ?? .empty
+    if sleepSummary != summary {
+      sleepSummary = summary
+    }
     if sleepState != nextState {
       sleepState = nextState
     }
@@ -160,6 +180,7 @@ private extension TodayViewModel {
   func clearReadings() {
     sleepSummary = nil
     sleepState = .loading
+    sleepHeartRate = .loading
     for measurement in measurements.values {
       measurement.refreshID = nil
       measurement.state = .loading

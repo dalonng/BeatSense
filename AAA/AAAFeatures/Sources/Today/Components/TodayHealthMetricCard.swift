@@ -4,7 +4,7 @@ import AAODesignSystem
 import SwiftUI
 
 struct TodayHealthMetricCard: View {
-  let metrics: [TodayHealthMetric]
+  let metrics: [HealthCardMetric]
   let model: TodayViewModel
   let today: DateInterval?
 
@@ -15,7 +15,10 @@ struct TodayHealthMetricCard: View {
           Divider()
             .padding(.horizontal, AppPadding.regular)
         }
-        let measurement = model.measurement(for: metric)
+        let measurement = switch metric {
+        case let .measurement(type): model.measurement(for: type)
+        case .sleepHeartRate: model.sleepHeartRateMeasurement
+        }
         NavigationLink(value: TodayDestination.metric(metric)) {
           TodayHealthMetricRow(metric: metric, measurement: measurement, today: today)
             .padding([.horizontal, .top], AppPadding.regular)

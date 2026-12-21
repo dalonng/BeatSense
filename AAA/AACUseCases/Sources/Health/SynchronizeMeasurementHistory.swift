@@ -11,23 +11,19 @@ struct SynchronizeMeasurementHistory: Sendable {
     _ metric: TodayHealthMetric, trend: ReadDailyHealthTrend, sleep: SleepSummaryRepository.RecentSleep? = nil
   ) async throws -> HealthMeasurementRepository.SyncTiming {
     try Task.checkCancellation()
-    #if AABDEVELOP
-      let start = ContinuousClock.now
-      let trace = TodayLoadTrace.current
-      let scope = TodayLoadTrace.Scope.measurement(metric)
-      defer { trace?.record(scope, .sync, start.duration(to: .now)) }
-    #endif
+    let trace = TodayLoadTrace.current
+    let scope = TodayLoadTrace.Scope.measurement(metric)
+    let interval = trace?.start(scope, .sync)
+    defer { interval?.finish() }
     let timing = try await repository.synchronize(
       metric, in: trend.queryInterval, calendar: trend.calendar, sleep: sleep
     ) { samples in
       trend(metric, from: samples, asleepByWakeDay: sleep?.asleepByWakeDay ?? [:])
     }
-    #if AABDEVELOP
-      trace?.record(scope, .acquire, timing.acquire)
-      trace?.record(scope, .cursor, timing.cursor)
-      trace?.record(scope, .healthKit, timing.healthKit)
-      trace?.record(scope, .commit, timing.commit)
-    #endif
+    trace?.record(scope, .acquire, timing.acquire)
+    trace?.record(scope, .cursor, timing.cursor)
+    trace?.record(scope, .healthKit, timing.healthKit)
+    trace?.record(scope, .commit, timing.commit)
     return timing
   }
 }

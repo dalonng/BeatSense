@@ -14,26 +14,20 @@ struct SynchronizeSleepHistory: Sendable {
     .RecentSleep
   {
     try await prepare(requestAuthorization: requestAuthorization)
-    #if AABDEVELOP
-      let start = ContinuousClock.now
-      defer { TodayLoadTrace.current?.record(.sleep, .sleepSync, start.duration(to: .now)) }
-    #endif
+    let trace = TodayLoadTrace.current
+    let interval = trace?.start(.sleep, .sleepSync)
+    defer { interval?.finish() }
     let timing = try await repository.synchronizeHistory(now: now, calendar: calendar)
-    #if AABDEVELOP
-      let trace = TodayLoadTrace.current
-      trace?.record(.sleep, .cursor, timing.cursor)
-      trace?.record(.sleep, .healthKit, timing.healthKit)
-      trace?.record(.sleep, .commit, timing.commit)
-    #endif
+    trace?.record(.sleep, .cursor, timing.cursor)
+    trace?.record(.sleep, .healthKit, timing.healthKit)
+    trace?.record(.sleep, .commit, timing.commit)
     return timing.recentSleep
   }
 
   private func prepare(requestAuthorization: Bool) async throws {
     try Task.checkCancellation()
-    #if AABDEVELOP
-      let start = ContinuousClock.now
-      defer { TodayLoadTrace.current?.record(.sleep, .sleepAuthorization, start.duration(to: .now)) }
-    #endif
+    let interval = TodayLoadTrace.current?.start(.sleep, .sleepAuthorization)
+    defer { interval?.finish() }
     if requestAuthorization {
       try await authorization.requestReadAuthorization(for: .sleep)
     }

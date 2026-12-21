@@ -27,10 +27,8 @@ struct ReadDailyHealthTrend: Sendable {
     from measurements: [HealthMeasurement],
     asleepByWakeDay: [Date: [DateInterval]] = [:]
   ) -> HealthTrend {
-    #if AABDEVELOP
-      let start = ContinuousClock.now
-      defer { TodayLoadTrace.current?.record(.measurement(metric), .dailyTrend, start.duration(to: .now)) }
-    #endif
+    let timing = TodayLoadTrace.current?.start(.measurement(metric), .dailyTrend)
+    defer { timing?.finish() }
     let comparison: ReadTodayHealth.Result? = switch metric {
     case .restingHeartRate, .heartRateVariability:
       trendReading(for: metric, from: measurements, asleepByWakeDay: asleepByWakeDay)
@@ -59,15 +57,14 @@ struct ReadDailyHealthTrend: Sendable {
   private func trendReading(
     for metric: TodayHealthMetric, from measurements: [HealthMeasurement], asleepByWakeDay: [Date: [DateInterval]]
   ) -> ReadTodayHealth.Result {
-    #if AABDEVELOP
-      let start = ContinuousClock.now
-      defer { TodayLoadTrace.current?.record(.measurement(metric), .trendReading, start.duration(to: .now)) }
-      return TodayLoadTrace.$baselineStep.withValue(.trendBaseline) {
-        readToday(metric, from: measurements, asleepByWakeDay: asleepByWakeDay)
-      }
-    #else
+    guard let trace = TodayLoadTrace.current else {
       return readToday(metric, from: measurements, asleepByWakeDay: asleepByWakeDay)
-    #endif
+    }
+    let interval = trace.start(.measurement(metric), .trendReading)
+    defer { interval.finish() }
+    return TodayLoadTrace.$baselineStep.withValue(.trendBaseline) {
+      readToday(metric, from: measurements, asleepByWakeDay: asleepByWakeDay)
+    }
   }
 
   private func dailyMeans(for metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> [Date: Double] {
