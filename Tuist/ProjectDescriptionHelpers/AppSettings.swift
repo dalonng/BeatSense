@@ -3,7 +3,16 @@ import ProjectDescription
 public enum AppSettings {
   public static let projectName = "BeatSense"
   public static let teamId = Environment.developmentTeam.getString(default: "")
-  public static let localizations = ["de", "en", "es", "fr", "ja", "zh-Hans"]
+  public static let localizations = [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "zh-Hans",
+    "zh-Hant",
+  ]
 
   static let isDevelopEnabled = Environment.enableDevelop.getBoolean(default: false)
 

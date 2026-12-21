@@ -1,7 +1,7 @@
 import HealthKit
 
 extension HealthKitDataSource {
-  static let readAccessPredicates: [HKSamplePredicate<HKSample>] = AppleHealthReadScope.all.readTypes.map {
+  static let readAccessPredicates: [HKSamplePredicate<HKSample>] = HealthKitTypes.historySamples.map {
     .sample(type: $0)
   }
 
@@ -9,7 +9,7 @@ extension HealthKitDataSource {
     let store = try availableSession().store
     do {
       // Only limited grants have a start date. Full access and denial both omit the type.
-      let limited = try await store.earliestAuthorizedSampleDate(for: AppleHealthReadScope.all.readTypes)
+      let limited = try await store.earliestAuthorizedSampleDate(for: HealthKitTypes.historySamples)
       try Task.checkCancellation()
       if !limited.isEmpty {
         return true

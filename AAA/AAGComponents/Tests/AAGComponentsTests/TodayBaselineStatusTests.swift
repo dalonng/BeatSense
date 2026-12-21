@@ -24,7 +24,7 @@ struct TodayBaselineStatusTests {
   }
 
   @MainActor
-  @Test(arguments: ["zh-Hans", "en", "de", "es", "fr", "ja"])
+  @Test(arguments: ["zh-Hans", "zh-Hant", "en", "de", "es", "fr", "ja", "ko"])
   func `comparison columns preserve localized numbers and compact units`(language: String) throws {
     let locale = Locale(identifier: language)
     let hrv = try #require(TodayMetricValue.numberAndUnit(metric: .heartRateVariability, value: 79.1, locale: locale))
@@ -32,7 +32,7 @@ struct TodayBaselineStatusTests {
     #expect(hrv.unit == "ms")
     let heartRate = try #require(TodayMetricValue.numberAndUnit(metric: .restingHeartRate, value: 54, locale: locale))
     #expect(heartRate.number == "54")
-    #expect(heartRate.unit == (["zh-Hans": "次/分钟", "es": "lpm"][language] ?? "bpm"))
+    #expect(heartRate.unit == (["zh-Hans": "次/分钟", "zh-Hant": "次/分鐘", "es": "lpm"][language] ?? "bpm"))
   }
 
   @Test(arguments: [ColorScheme.light, .dark])

@@ -68,6 +68,11 @@ public actor SleepSummaryRepository {
     try await store.storageSummary()
   }
 
+  /// Used only for the current sleep recommendation. No part of the profile enters the sleep store.
+  public func ageInMonths(asOf date: Date, timeZone: TimeZone) async throws -> Int? {
+    try await appleHealth.ageInMonths(asOf: date, timeZone: timeZone)
+  }
+
   /// Both the card and the stage chart consume the same committed session.
   public func today(now: Date = .now, calendar: Calendar = .current) async throws -> SleepSession? {
     try Task.checkCancellation()

@@ -10,47 +10,71 @@
             "state" : "new",
             "value" : "BeatSense"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense"
+          }
         }
       }
     },
     "NSHealthShareUsageDescription" : {
-      "comment" : "Explains why BeatSense requests read access to measurements and sleep data in Apple Health.",
+      "comment" : "Explains read access to measurements, sleep data and the optional date of birth in Apple Health.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSense liest deine Herzfrequenz, deine Ruheherzfrequenz, deinen Blutsauerstoff, deine Atemfrequenz und deine Herzfrequenzvariabilität aus Apple Health, um aktuelle Messwerte und persönliche Referenzwerte anzuzeigen. BeatSense speichert deinen Messverlauf, deine persönlichen Referenzwerte und deine Schlafzusammenfassungen auf diesem Gerät und liest Schlafdaten, um unter „Heute“ deine Schlafdauer, deinen Schlafzeitraum und die aufgezeichneten Schlafphasen anzuzeigen."
+            "value" : "BeatSense liest deine Herzfrequenz, deine Ruheherzfrequenz, deinen Blutsauerstoff, deine Atemfrequenz und deine Herzfrequenzvariabilität aus Apple Health, um aktuelle Messwerte und persönliche Referenzwerte anzuzeigen. BeatSense speichert deinen Messverlauf, deine persönlichen Referenzwerte und deine Schlafzusammenfassungen auf diesem Gerät und liest Schlafdaten, um unter „Heute“ deine Schlafdauer, deinen Schlafzeitraum und die aufgezeichneten Schlafphasen anzuzeigen. Wenn du dein Geburtsdatum freigibst, nutzt BeatSense es nur, um die empfohlene Schlafdauer für dein Alter anzuzeigen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSense reads your heart rate, resting heart rate, blood oxygen, respiratory rate, and heart rate variability from Apple Health to show recent measurements and personal baselines. BeatSense also reads sleep data to show your sleep duration, sleep period, and recorded stages in Today. BeatSense saves your measurement history, personal baselines, and sleep summaries on this device."
+            "value" : "BeatSense reads your heart rate, resting heart rate, blood oxygen, respiratory rate, and heart rate variability from Apple Health to show recent measurements and personal baselines. BeatSense also reads sleep data to show your sleep duration, sleep period, and recorded stages in Today. BeatSense saves your measurement history, personal baselines, and sleep summaries on this device. If you share your date of birth, BeatSense uses it only to show the recommended sleep duration for your age."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSense lee tu frecuencia cardíaca, frecuencia cardíaca en reposo, oxígeno en sangre, frecuencia respiratoria y variabilidad de la frecuencia cardíaca de la app Salud de Apple para mostrar tus mediciones recientes y tus valores de referencia personales. BeatSense guarda tu historial de mediciones, tus valores de referencia personales y tus resúmenes de sueño en este dispositivo y lee tus datos de sueño para mostrar en Hoy la duración, el horario y las fases registradas de tu sueño."
+            "value" : "BeatSense lee tu frecuencia cardíaca, frecuencia cardíaca en reposo, oxígeno en sangre, frecuencia respiratoria y variabilidad de la frecuencia cardíaca de la app Salud de Apple para mostrar tus mediciones recientes y tus valores de referencia personales. BeatSense guarda tu historial de mediciones, tus valores de referencia personales y tus resúmenes de sueño en este dispositivo y lee tus datos de sueño para mostrar en Hoy la duración, el horario y las fases registradas de tu sueño. Si compartes tu fecha de nacimiento, BeatSense solo la usa para mostrar la duración del sueño recomendada para tu edad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSense lit votre fréquence cardiaque, votre fréquence cardiaque au repos, votre oxygène sanguin, votre fréquence respiratoire et votre variabilité de fréquence cardiaque dans l’app Santé d’Apple pour afficher vos mesures récentes et vos valeurs de référence personnelles. BeatSense enregistre votre historique de mesures, vos valeurs de référence personnelles et vos résumés de sommeil sur cet appareil et lit vos données de sommeil pour afficher votre durée de sommeil, vos horaires et les phases de sommeil enregistrées dans Aujourd’hui."
+            "value" : "BeatSense lit votre fréquence cardiaque, votre fréquence cardiaque au repos, votre oxygène sanguin, votre fréquence respiratoire et votre variabilité de fréquence cardiaque dans l’app Santé d’Apple pour afficher vos mesures récentes et vos valeurs de référence personnelles. BeatSense enregistre votre historique de mesures, vos valeurs de référence personnelles et vos résumés de sommeil sur cet appareil et lit vos données de sommeil pour afficher votre durée de sommeil, vos horaires et les phases de sommeil enregistrées dans Aujourd’hui. Si vous partagez votre date de naissance, BeatSense l’utilise uniquement pour afficher la durée de sommeil recommandée pour votre âge."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSenseは、Appleのヘルスケアから心拍数、安静時心拍数、血中酸素濃度、呼吸数、心拍変動を読み取り、最近の測定値と個人の基準値を表示します。また、睡眠データを読み取り、「今日」に睡眠時間、開始・終了時刻、記録された睡眠ステージを表示します。測定履歴、個人の基準値、睡眠の概要はこのデバイスに保存されます。"
+            "value" : "BeatSenseは、Appleのヘルスケアから心拍数、安静時心拍数、血中酸素濃度、呼吸数、心拍変動を読み取り、最近の測定値と個人の基準値を表示します。また、睡眠データを読み取り、「今日」に睡眠時間、開始・終了時刻、記録された睡眠ステージを表示します。測定履歴、個人の基準値、睡眠の概要はこのデバイスに保存されます。生年月日の共有は任意で、年齢に応じた推奨睡眠時間の表示にのみ使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense는 Apple 건강 앱에서 심박수, 안정 시 심박수, 혈중 산소, 호흡수, 심박 변이도 데이터를 읽어 최근 측정값과 개인 기준선을 표시합니다. 또한 수면 데이터를 읽어 ‘오늘’ 탭에 실제 수면 시간, 수면 시작 및 종료 시각, 기록된 수면 단계를 표시합니다. 측정 기록, 개인 기준선 및 수면 요약은 이 기기에 저장됩니다. 생년월일 공유는 선택 사항이며, 공유된 생년월일은 연령별 권장 수면 시간을 표시하는 데만 사용됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSense 从 Apple 健康读取你的心率、静息心率、血氧、呼吸频率和心率变异性，用于显示近期测量结果和个人基线。BeatSense 还会读取睡眠数据，在「今天」显示实际睡眠时长、起止时间和已记录的睡眠阶段。测量历史、个人基线和睡眠摘要会保存在此设备上。"
+            "value" : "BeatSense 从 Apple 健康读取你的心率、静息心率、血氧、呼吸频率和心率变异性，用于显示近期测量结果和个人基线。BeatSense 还会读取睡眠数据，在「今天」显示实际睡眠时长、起止时间和已记录的睡眠阶段。测量历史、个人基线和睡眠摘要会保存在此设备上。如果你允许读取出生日期，BeatSense 仅用它来显示适合你年龄的建议睡眠时长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense 會從 Apple 的「健康」App 讀取你的心率、靜止心率、血氧濃度、呼吸速率和心率變異性，以顯示近期的測量結果和個人基準值。BeatSense 也會讀取睡眠資料，在「今天」顯示實際睡眠時間、入睡與醒來的時間，以及記錄的睡眠階段。測量紀錄、個人基準值和睡眠摘要會儲存在此裝置上。如果你允許讀取出生日期，BeatSense 只會用它來顯示適合你年齡的建議睡眠時間。"
           }
         }
       }

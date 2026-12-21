@@ -144,6 +144,30 @@ struct TodayViewModelTests {
     #expect(model.sleepState == .empty)
   }
 
+  @Test func `a change of local day clears the previous main sleep before assessing the new night`() throws {
+    let model = makeModel()
+    let interval = DateInterval(start: .now, duration: 3600)
+    let session = try #require(SleepSession(stages: [.init(interval: interval, state: .core)]))
+    model.apply(.readingMeasurements)
+    model.apply(.sleep(session))
+    #expect(model.sleepSummary == session.summary)
+    #expect(model.sleepDurationPosition == nil)
+    model.calendarDidChange()
+    #expect(model.sleepState == .loading)
+    #expect(model.sleepSummary == nil)
+    #expect(model.sleepDurationPosition == nil)
+  }
+
+  @Test func `a cancelled age lookup cannot publish a fallback or change the sleep state`() async {
+    let model = makeModel()
+    await withTaskGroup(of: Void.self) { group in
+      group.cancelAll()
+      group.addTask { await model.loadSleepRecommendation() }
+    }
+    #expect(model.sleepRecommendation == nil)
+    #expect(model.sleepState == .loading)
+  }
+
   @Test func `revalidation keeps visible readings while advancing the detail refresh identity`() {
     let model = makeModel()
     let reading = RefreshHealthHistory.Update.measurement(

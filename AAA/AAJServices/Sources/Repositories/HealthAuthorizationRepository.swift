@@ -6,6 +6,8 @@ public enum HealthReadScope: Sendable {
   case heartRate
   case measurements
   case sleep
+  case samples
+  case dateOfBirth
   case all
 
   var appleHealthScope: AppleHealthReadScope {
@@ -13,6 +15,8 @@ public enum HealthReadScope: Sendable {
     case .heartRate: .heartRate
     case .measurements: .measurements
     case .sleep: .sleep
+    case .samples: .samples
+    case .dateOfBirth: .dateOfBirth
     case .all: .all
     }
   }

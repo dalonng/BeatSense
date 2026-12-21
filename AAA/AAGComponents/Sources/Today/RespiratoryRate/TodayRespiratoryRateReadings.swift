@@ -93,7 +93,6 @@ public struct TodayRespiratoryRateReadings: View {
 }
 
 public struct TodayRespiratoryRateAbout: View {
-  @ScaledMetric(relativeTo: .title3) private var iconSize = 44.0
   private let title: LocalizedStringResource
 
   public init(title: LocalizedStringResource) {
@@ -101,34 +100,13 @@ public struct TodayRespiratoryRateAbout: View {
   }
 
   public var body: some View {
-    VStack(alignment: .leading, spacing: AppSpacing.medium) {
-      HStack(spacing: AppSpacing.small) {
-        Image(systemName: "doc.text")
-          .font(.title2)
-          .foregroundStyle(.white)
-          .frame(width: iconSize, height: iconSize)
-          .background(.tint, in: .rect(cornerRadius: iconSize / 3))
-          .accessibilityHidden(true)
-        Text(title)
-          .font(.title3.weight(.medium))
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityAddTraits(.isHeader)
-      }
-
-      VStack(alignment: .leading, spacing: AppSpacing.small) {
-        Text(.todayRespiratoryRateAboutBody)
-          .fixedSize(horizontal: false, vertical: true)
-        if let source = URL(string: "https://medlineplus.gov/ency/article/007198.htm") {
-          Link(destination: source) {
-            Label(.todayRespiratoryRateAboutSource, systemImage: "arrow.up.right")
-              .frame(minHeight: 44)
-          }
-          .font(.subheadline)
-          .tint(AppColors.link)
-        }
-      }
-      .healthCardContent()
+    HealthAboutCard(
+      title: title,
+      source: URL(string: "https://medlineplus.gov/ency/article/007198.htm"),
+      sourceTitle: .todayRespiratoryRateAboutSource
+    ) {
+      Text(.todayRespiratoryRateAboutBody)
+        .fixedSize(horizontal: false, vertical: true)
     }
-    .padding(.top, AppPadding.small)
   }
 }

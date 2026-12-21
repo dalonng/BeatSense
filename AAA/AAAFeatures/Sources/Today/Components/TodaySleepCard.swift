@@ -74,7 +74,7 @@ struct TodaySleepCard: View {
 
   @ViewBuilder private var reading: some View {
     if let summary = model.sleepSummary {
-      TodaySleepMetrics(summary: summary)
+      TodaySleepMetrics(summary: summary, position: model.sleepDurationPosition)
     } else {
       sleepStatus
     }

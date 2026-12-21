@@ -4,15 +4,19 @@ public enum AppleHealthReadScope: Sendable {
   case heartRate
   case measurements
   case sleep
+  case samples
+  case dateOfBirth
   case all
 
-  /// Sample types read by the features in this scope.
-  public var readTypes: Set<HKSampleType> {
+  /// Types for the authorization sheet, including optional characteristics.
+  public var readTypes: Set<HKObjectType> {
     switch self {
     case .heartRate: [HealthKitTypes.heartRate]
     case .measurements: HealthKitTypes.historyMeasurements
     case .sleep: [HealthKitTypes.sleepAnalysis]
-    case .all: Self.measurements.readTypes.union(Self.sleep.readTypes)
+    case .samples: HealthKitTypes.historySamples
+    case .dateOfBirth: [HealthKitTypes.dateOfBirth]
+    case .all: Self.samples.readTypes.union(Self.dateOfBirth.readTypes)
     }
   }
 }

@@ -34,10 +34,22 @@
             "value" : "いつもの範囲より高い"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소보다 높음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "较平时偏高"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比平常高"
           }
         }
       }
@@ -75,10 +87,22 @@
             "value" : "いつもの範囲より低い"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소보다 낮음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "较平时偏低"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比平常低"
           }
         }
       }
@@ -116,10 +140,22 @@
             "value" : "基準値の算出には、もう少し記録が必要です"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준선을 계산하려면 측정값이 더 필요합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "建立基线还需要更多记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要更多測量紀錄才能建立個人基準值"
           }
         }
       }
@@ -157,10 +193,22 @@
             "value" : "基準値から %@ 回/分"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준선 대비 분당 %@회"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "较基线 %@ 次/分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與基準值相差每分鐘 %@ 次"
           }
         }
       }
@@ -198,10 +246,22 @@
             "value" : "基準値から %@ ミリ秒"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준선 대비 %@밀리초"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "较基线 %@ 毫秒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與基準值相差 %@ 毫秒"
           }
         }
       }
@@ -239,10 +299,22 @@
             "value" : "基準値の算出には、睡眠中の心拍変動の記録がさらに必要です"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준선을 계산하려면 수면 중 심박 변이도 측정값이 더 필요합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "建立基线还需更多睡眠期间的 HRV 记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要更多睡眠期間的 HRV 紀錄才能建立個人基準值"
           }
         }
       }
@@ -280,10 +352,22 @@
             "value" : "主な睡眠中の記録のうち、データソースとデバイスの機種が同じで、測定時間の長さが近いものを使います。覚醒中を除き、目覚めた日ごとに中央値を求めます。その中央値を基準値とします。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 수면 중에 측정한 심박 변이도에서 깨어 있던 동안의 기록은 제외합니다. 데이터 출처와 기기 모델이 같고 측정에 걸린 시간이 비슷한 기록만 비교합니다. 기상일별로 중앙값을 구한 뒤, 이 값들의 중앙값을 개인 기준선으로 사용합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "按醒来日期统计主睡眠期间的 HRV，排除清醒时段。只比较来源和设备型号相同、测量时长接近的读数。每天先取中位数，再取这些中位数的中位数作为个人基线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依醒來日期統計主要睡眠期間的 HRV，並排除清醒時段。只比較資料來源和裝置型號相同、測量時間長度相近的紀錄。先算出每天的中位數，再取這些中位數的中位數作為個人基準值。"
           }
         }
       }
@@ -321,10 +405,22 @@
             "value" : "心拍変動の基準値の求め方"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박 변이도 기준선 계산 방법"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 HRV 基线怎么算？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何計算 HRV 基準值？"
           }
         }
       }
@@ -362,10 +458,22 @@
             "value" : "今日は比較できる睡眠中の心拍変動の記録がありません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘은 비교할 수 있는 수면 중 심박 변이도 측정값이 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天没有可比较的睡眠 HRV 读数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天沒有可供比較的睡眠 HRV 測量值"
           }
         }
       }
@@ -403,10 +511,22 @@
             "value" : "今日の測定値はありません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 측정값이 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂无今日读数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天尚無測量資料"
           }
         }
       }
@@ -444,10 +564,22 @@
             "value" : "今日は比較できる睡眠時心拍数がありません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘은 비교할 수 있는 수면 중 심박수 측정값이 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天没有可比较的睡眠心率读数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天沒有可供比較的睡眠心率測量值"
           }
         }
       }
@@ -485,10 +617,22 @@
             "value" : "データソースとデバイスの機種が同じ記録から、各日の最後の安静時心拍数を選び、その中央値を基準値とします。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 출처와 기기 모델이 같은 기록만 비교합니다. 매일 마지막으로 측정한 안정 시 심박수를 모아 그 중앙값을 개인 기준선으로 사용합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "只比较来源和设备型号相同的记录。取每天最后一次测得的静息心率，再用这些读数的中位数作为基线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只比較資料來源和裝置型號相同的紀錄。取每天最後一次測得的靜止心率，再以這些測量值的中位數作為個人基準值。"
           }
         }
       }
@@ -526,10 +670,22 @@
             "value" : "安静時心拍数の基準値の求め方"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안정 시 심박수 기준선 계산 방법"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的静息心率基线怎么算？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何計算靜止心率基準值？"
           }
         }
       }
@@ -568,10 +724,22 @@
             "value" : "%lld日間の短期基準値"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일 단기 기준선"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 天短期基线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 天短期基準值"
           }
         }
       }
@@ -609,10 +777,22 @@
             "value" : "基準値の算出には、睡眠時心拍数の記録がある日がさらに必要です"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준선을 계산하려면 수면 중 심박수 기록이 있는 날이 더 필요합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "建立基线还需更多天的睡眠心率记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要更多天的睡眠心率紀錄才能建立個人基準值"
           }
         }
       }
@@ -650,10 +830,22 @@
             "value" : "主な睡眠中の心拍数のうち、データソースとデバイスの機種が同じ記録を使います。覚醒中を除き、目覚めた日ごとに中央値を求めます。各日の中央値の中央値が基準値です。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 수면 중에 측정한 심박수에서 깨어 있던 동안의 기록은 제외합니다. 데이터 출처와 기기 모델이 같은 측정값만 비교합니다. 기상일별로 중앙값을 구한 뒤, 이 값들의 중앙값을 개인 기준선으로 사용합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "按醒来日期统计主睡眠期间的心率，排除清醒时段。只比较来源和设备型号相同的读数。每天先取中位数，再取这些中位数的中位数作为个人基线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依醒來日期統計主要睡眠期間的心率，並排除清醒時段。只比較資料來源和裝置型號相同的紀錄。先算出每天的中位數，再取這些中位數的中位數作為個人基準值。"
           }
         }
       }
@@ -691,10 +883,22 @@
             "value" : "睡眠時心拍数の基準値の算出方法"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면 중 심박수 기준선 계산 방법"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的睡眠心率基线怎么算？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何計算睡眠心率基準值？"
           }
         }
       }
@@ -733,10 +937,22 @@
             "value" : "過去%2$lld日間のうち%1$lld日以上"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 %2$lld일 중 최소 %1$lld일"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "近 %2$lld 天内，至少 %1$lld 天有可比记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 %2$lld 天內，至少有 %1$lld 天的紀錄可供比較"
           }
         }
       }
@@ -774,10 +990,22 @@
             "value" : "昨日からさかのぼり、比較できる記録の日数が条件を満たす最も長い期間を使います。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어제부터 거슬러 올라가며 비교 가능한 기록이 있는 날을 셉니다. 아래 조건을 충족하는 가장 긴 기간을 사용합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "从昨天往前数，选取满足以下条件的最长周期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從昨天往前推算，選取符合以下條件的最長期間。"
           }
         }
       }
@@ -788,34 +1016,46 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Im persönlichen Bereich"
+            "value" : "Normal"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Within your usual range"
+            "value" : "Normal"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dentro de tu intervalo habitual"
+            "value" : "Normal"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans votre plage habituelle"
+            "value" : "Normal"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "いつもの範囲内"
+            "value" : "正常"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정상"
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "正常"
@@ -856,7 +1096,19 @@
             "value" : "bpm"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bpm"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次/分"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "次/分"
@@ -897,7 +1149,19 @@
             "value" : "回/分"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회/분"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次/分"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "次/分"
@@ -938,7 +1202,19 @@
             "value" : "ミリ秒"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ms"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毫秒"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "毫秒"
@@ -979,7 +1255,19 @@
             "value" : "%"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%"
@@ -1020,10 +1308,22 @@
             "value" : "1日の測定値"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 동안의 측정값"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "日内测量值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一天中的測量值"
           }
         }
       }
@@ -1061,10 +1361,22 @@
             "value" : "時刻"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間"
           }
         }
       }
@@ -1102,10 +1414,22 @@
             "value" : "Appleヘルスケアのデータを読み込めませんでした。アプリに戻ると自動的に再試行します。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 건강 앱에서 데이터를 불러오지 못했습니다. 앱으로 돌아오면 자동으로 다시 시도합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取 Apple 健康数据。回到 App 时会自动重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取「健康」App 的資料。回到 App 時會自動再試一次。"
           }
         }
       }
@@ -1143,7 +1467,19 @@
             "value" : "%@ミリ秒"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@밀리초"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 毫秒"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 毫秒"
@@ -1184,7 +1520,19 @@
             "value" : "%@ ms"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ms"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ms"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ms"
@@ -1225,10 +1573,22 @@
             "value" : "1分間に呼吸%@回"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분당 호흡 %@회"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "每分钟呼吸 %@ 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每分鐘呼吸 %@ 次"
           }
         }
       }
@@ -1266,7 +1626,19 @@
             "value" : "%@ 回/分"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@회/분"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 次/分"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 次/分"
@@ -1307,10 +1679,22 @@
             "value" : "もう一度試す"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "重试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次"
           }
         }
       }
@@ -1348,10 +1732,22 @@
             "value" : "心拍数について"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박수에 관하여"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "关于心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於心率"
           }
         }
       }
@@ -1389,10 +1785,22 @@
             "value" : "心拍数は、心臓が1分間に何回拍動するかを示します。活動量、体力、睡眠、薬の影響で測定値は変わります。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박수는 1분 동안 심장이 뛰는 횟수입니다. 활동량, 체력, 수면, 일부 약물에 따라 측정값이 달라질 수 있습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "心率是心脏每分钟跳动的次数。活动、体能、睡眠和某些药物都可能影响测量值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率是心臟每分鐘跳動的次數。活動量、體能、睡眠和某些藥物都可能影響測量結果。"
           }
         }
       }
@@ -1430,10 +1838,22 @@
             "value" : "Mayo Clinic"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메이요 클리닉"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "梅奥诊所"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "梅約診所"
           }
         }
       }
@@ -1471,7 +1891,19 @@
             "value" : "平均"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평균"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "平均"
@@ -1512,7 +1944,19 @@
             "value" : "心拍数の分布"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박수 분포"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率分布"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "心率分布"
@@ -1553,10 +1997,22 @@
             "value" : "過去7日間の測定値の割合"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 7일간 전체 측정 횟수에서 각 구간이 차지하는 비율"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "过去 7 天的测量次数占比"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去 7 天各心率區間的測量次數占比"
           }
         }
       }
@@ -1594,10 +2050,22 @@
             "value" : "最新の心拍数"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 심박수"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "最近心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近一次心率"
           }
         }
       }
@@ -1635,7 +2103,19 @@
             "value" : "最大"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최고"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "最高"
@@ -1676,7 +2156,19 @@
             "value" : "最小"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최저"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最低"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "最低"
@@ -1717,10 +2209,22 @@
             "value" : "%@ bpm 以上"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bpm 이상"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 次/分及以上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每分鐘 %@ 次以上"
           }
         }
       }
@@ -1758,10 +2262,22 @@
             "value" : "%@〜%@未満 bpm"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bpm 이상 %@ bpm 미만"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 至低于 %@ 次/分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每分鐘 %@ 次以上、未滿 %@ 次"
           }
         }
       }
@@ -1799,10 +2315,22 @@
             "value" : "1分間に%@回"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분당 %@회"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "每分钟 %@ 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每分鐘 %@ 次"
           }
         }
       }
@@ -1840,10 +2368,22 @@
             "value" : "%@ bpm"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bpm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 次/分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 次/分鐘"
           }
         }
       }
@@ -1881,10 +2421,22 @@
             "value" : "呼吸数は、1分間に呼吸する回数です。成人の安静時の呼吸数は、通常1分間に12〜20回です。\n\n今日の平均は、午前0時からのすべての測定値をもとに計算します。不安や喘息、肺炎などで呼吸数が変わることがあります。平均値だけでは診断できません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호흡수는 1분 동안 숨을 쉬는 횟수입니다. 성인의 안정 시 호흡수는 일반적으로 분당 12~20회입니다.\n\n오늘의 평균은 자정 이후의 모든 유효한 측정값으로 계산합니다. 불안, 천식, 폐렴 등이 호흡에 영향을 줄 수 있습니다. 평균값만으로는 진단을 내릴 수 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "呼吸频率是指每分钟呼吸的次数。成年人在静息状态下通常每分钟呼吸 12 至 20 次。\n\n今日平均值按本地时间零点以来的所有有效读数计算。焦虑、哮喘、肺炎等都可能影响呼吸频率。仅凭平均值无法作出诊断。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸速率是每分鐘呼吸的次數。成人在休息時通常每分鐘呼吸 12 到 20 次。\n\n今日平均值是以當地時間午夜零時以來的所有有效測量值計算。焦慮、氣喘和肺炎等都可能影響呼吸速率。無法單憑平均值做出診斷。"
           }
         }
       }
@@ -1922,7 +2474,19 @@
             "value" : "MedlinePlus"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MedlinePlus"
@@ -1963,10 +2527,22 @@
             "value" : "成人の安静時の基準範囲より高い"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "성인의 안정 시 참고 범위보다 높음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "高于成人静息参考范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高於成人休息時的參考範圍"
           }
         }
       }
@@ -2004,10 +2580,22 @@
             "value" : "成人の安静時の基準範囲より低い"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "성인의 안정 시 참고 범위보다 낮음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "低于成人静息参考范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低於成人休息時的參考範圍"
           }
         }
       }
@@ -2045,10 +2633,22 @@
             "value" : "基準範囲より高い"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고 범위보다 높음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "高于参考范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高於參考範圍"
           }
         }
       }
@@ -2086,10 +2686,22 @@
             "value" : "基準範囲より低い"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고 범위보다 낮음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "低于参考范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低於參考範圍"
           }
         }
       }
@@ -2127,10 +2739,22 @@
             "value" : "基準範囲内"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고 범위 내"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "参考范围内"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在參考範圍內"
           }
         }
       }
@@ -2168,10 +2792,22 @@
             "value" : "呼吸数の推移"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호흡수 타임라인"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "呼吸频率时间线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸速率時間軸"
           }
         }
       }
@@ -2209,10 +2845,22 @@
             "value" : "成人の安静時の基準範囲内"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "성인의 안정 시 참고 범위 내"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "在成人静息参考范围内"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在成人休息時的參考範圍內"
           }
         }
       }
@@ -2251,10 +2899,22 @@
             "value" : "睡眠時間"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 수면 시간"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "实际睡眠时长"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "實際睡眠時間"
           }
         }
       }
@@ -2293,10 +2953,719 @@
             "value" : "睡眠時間帯"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면 시간대"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "睡眠时段"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠時段"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.above" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauptschlaf länger als empfohlen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main sleep was above the recommended range"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sueño principal superó el intervalo recomendado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil principal plus long que la durée recommandée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主な睡眠時間が推奨範囲を上回っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 수면 시간이 권장 범위보다 길어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主睡眠时长高于建议范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主要睡眠時間高於建議範圍"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.allAges" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Altersgruppen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All age groups"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los grupos de edad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les tranches d’âge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての年齢層"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 연령대"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各年龄段建议"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各年齡層的建議"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.below" : {
+      "comment" : "Also the VoiceOver label for the short duration badge on Today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauptschlaf kürzer als empfohlen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main sleep was below the recommended range"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sueño principal quedó por debajo del intervalo recomendado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil principal plus court que la durée recommandée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主な睡眠時間が推奨範囲を下回っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 수면 시간이 권장 범위보다 짧아요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主睡眠时长低于建议范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主要睡眠時間低於建議範圍"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.default" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alter nicht verfügbar. Es gilt die Empfehlung für Erwachsene."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age unavailable. Using the adult range."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edad no disponible. Se usa el intervalo para adultos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âge indisponible. La plage pour les adultes s’applique."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齢を取得できないため、成人の推奨範囲を表示しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나이를 확인할 수 없어 성인 기준을 적용했어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未获取到年龄，默认使用成人建议范围。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法取得年齡，預設使用成人建議範圍。"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.hours" : {
+      "comment" : "Inclusive lower and upper bounds of the recommended sleep duration in hours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld Stunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld horas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld à %lld heures"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld〜%lld時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld~%lld시간"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld 小时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld 小時"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.months" : {
+      "comment" : "Inclusive lower and upper ages in completed months.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld Monate"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld months"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld meses"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld à %lld mois"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生後%lld〜%lldか月"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생후 %lld~%lld개월"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld 个月"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld 個月"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.older" : {
+      "comment" : "Minimum age in completed years, inclusive.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab %lld Jahren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld years and older"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld años o más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ans et plus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld歳以上"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld세 이상"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 岁及以上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 歲以上"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.scope" : {
+      "comment" : "Distinguish the main sleep session used by BeatSense from the daily recommendation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Vergleich berücksichtigt nur den aufgezeichneten Hauptschlaf. Separate Nickerchen zählen nicht mit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This comparison uses only your recorded main sleep. It excludes separate naps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comparación solo incluye el sueño principal registrado. Se excluyen las siestas por separado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le sommeil principal enregistré est pris en compte. Les siestes à d’autres moments sont exclues."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録された主な睡眠のみを比較しています。別の時間帯の昼寝は含みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록된 주 수면만 비교하며 별도의 낮잠은 포함하지 않아요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅对照记录到的主睡眠时长，不计入单独的小睡。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅比較記錄到的主要睡眠時間，不計入其他時段的小睡。"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.source" : {
+      "comment" : "Link to the NSF sleep duration recommendations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Sleep Foundation · Schlafdauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Sleep Foundation · Sleep duration recommendations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Sleep Foundation · Duración recomendada del sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Sleep Foundation · Durée de sommeil recommandée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Sleep Foundation の推奨睡眠時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 국립수면재단(NSF) 권장 수면 시간"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美国国家睡眠基金会（NSF）睡眠时长建议"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美國國家睡眠基金會（NSF）睡眠時間建議"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.summary" : {
+      "comment" : "Summary of the National Sleep Foundation’s 2026 review of daily sleep duration by age.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2026 bestätigte die NSF nach Auswertung von 133 Metaanalysen ihre Empfehlungen nach Alter. Der Schlafbedarf ist individuell. Auch Schlafqualität, Regelmäßigkeit und Wachheit am Tag zählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In 2026, the NSF reviewed 133 meta-analyses and reaffirmed its sleep ranges by age. Individual needs vary. Sleep quality, regularity and daytime alertness matter too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En 2026, la NSF revisó 133 metaanálisis y confirmó sus recomendaciones por edad. Las necesidades varían de una persona a otra. También importan la calidad del sueño, la regularidad y el estado de alerta durante el día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En 2026, après avoir examiné 133 méta-analyses, la NSF a confirmé ses recommandations par âge. Les besoins varient selon la personne. La qualité du sommeil, sa régularité et la vigilance en journée comptent aussi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NSF は2026年に133件のメタ分析を検証し、年齢別の推奨睡眠時間を再確認しました。必要な睡眠時間には個人差があり、睡眠の質や規則性、日中の覚醒度も大切です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 국립수면재단(NSF)은 2026년에 메타분석 133건을 검토하고 연령별 권장 수면 시간을 유지했어요. 필요한 수면 시간은 사람마다 달라요. 수면의 질과 규칙성, 낮에 얼마나 또렷하게 깨어 있는지도 중요해요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2026 年，NSF 复核了 133 项荟萃分析，维持原有的分龄睡眠建议。睡眠需求因人而异，睡眠质量、作息规律和白天的精神状态同样重要。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2026 年，NSF 檢視了 133 項統合分析，維持原有的分齡睡眠建議。睡眠需求因人而異，睡眠品質、作息規律和白天的精神狀態同樣重要。"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfohlene Schlafdauer pro Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended daily sleep"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueño diario recomendado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil recommandé par jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日の推奨睡眠時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 권장 수면 시간"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日建议睡眠时长"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日建議睡眠時間"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.within" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauptschlaf im empfohlenen Bereich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main sleep was in the recommended range"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sueño principal estuvo dentro del intervalo recomendado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil principal dans la plage recommandée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主な睡眠時間が推奨範囲内です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 수면 시간이 권장 범위에 들어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主睡眠时长在建议范围内"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主要睡眠時間在建議範圍內"
+          }
+        }
+      }
+    },
+    "today.sleep.recommendation.years" : {
+      "comment" : "Inclusive lower and upper ages in completed years.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld Jahre"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld years"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld años"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld à %lld ans"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld〜%lld歳"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld~%lld세"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld 岁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld–%lld 歲"
           }
         }
       }
@@ -2335,7 +3704,19 @@
             "value" : "覚醒"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "깨어 있음"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清醒"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "清醒"
@@ -2377,7 +3758,19 @@
             "value" : "コア睡眠"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코어 수면"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核心睡眠"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "核心睡眠"
@@ -2419,7 +3812,19 @@
             "value" : "深い睡眠"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "깊은 수면"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深度睡眠"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深度睡眠"
@@ -2461,10 +3866,22 @@
             "value" : "レム睡眠"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "REM 수면"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速眼动睡眠"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速動眼期睡眠"
           }
         }
       }
@@ -2503,10 +3920,22 @@
             "value" : "この睡眠のステージ情報はありません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 수면 기록에는 수면 단계 정보가 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂无这段睡眠的分期信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這段睡眠沒有睡眠階段資料。"
           }
         }
       }
@@ -2545,10 +3974,22 @@
             "value" : "1分未満"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1분 미만"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "不足 1 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不到 1 分鐘"
           }
         }
       }
@@ -2587,10 +4028,22 @@
             "value" : "ステージ不明"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단계 미분류 수면"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未分期睡眠"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分類的睡眠"
           }
         }
       }
@@ -2629,7 +4082,19 @@
             "value" : "%@〜%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – %@"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – %@"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ – %@"
@@ -2671,7 +4136,19 @@
             "value" : "日付"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期"

@@ -53,7 +53,7 @@ SwiftUI 的 `.foregroundStyle(.tint)` 读取当前视图环境，`.foregroundSty
 
 HRV 主数值为当天醒来的主睡眠中的 SDNN 中位数。最近一次单独测量值和时间位于标题行右侧、导航箭头左侧，跨日时附带日期。辅助字号下移到标题下方纵向排列。缺少当天睡眠中位数时，最近一次读数作为主数值并明确标注，标题行只保留时间，不显示差值或状态图标。详情图仍展示当天所有测量。
 
-[基线状态](AAA/AAGComponents/Sources/Today/TodayBaselineStatusView.swift)按个人常见范围 P10–P90 判断，包含两个端点。简体中文将范围内的状态显示为「正常」。状态文字与右侧图标同色，差值仍按相对 P50 的方向着色。
+[基线状态](AAA/AAGComponents/Sources/Today/TodayBaselineStatusView.swift)按个人常见范围 P10–P90 判断，包含两个端点。范围内的状态在简体中文、繁体中文和日语中显示为「正常」，韩语显示为「정상」，英语、德语、西班牙语和法语显示为「Normal」。状态文字与右侧图标同色，差值仍按相对 P50 的方向着色。
 
 | 状态 | 静息心率、睡眠心率 | HRV 睡眠期间中位数 | SF Symbol |
 | --- | --- | --- | --- |
@@ -68,6 +68,10 @@ HRV 主数值为当天醒来的主睡眠中的 SDNN 中位数。最近一次单�
 ### 睡眠
 
 [睡眠卡](AAA/AAAFeatures/Sources/Today/Components/TodaySleepCard.swift)位于首页首位，独立于五项定量指标。床和时长图标用青绿 `.teal`，时段图标用靛蓝 `.indigo`。[两个胶囊](AAA/AAGComponents/Sources/Today/TodaySleepMetrics.swift)各用对应颜色的 15% 不透明度作为底色。Trends 目前没有睡眠序列。
+
+已核对的主睡眠时长低于 [NSF 每日建议范围](https://www.thensf.org/sleep-duration-recommendations/)下限时，时长胶囊改用橙色和 `exclamationmark.circle.fill`，VoiceOver 朗读「主睡眠时长低于建议范围」。比较使用实际睡着秒数，显示时舍去不足一分钟的尾数。冷启动预览、无样本和读取失败时不显示不足提示。
+
+[睡眠详情](AAA/AAGComponents/Sources/Today/TodaySleepAbout.swift)与呼吸详情共用[说明卡片](AAA/AAGComponents/Sources/Health/HealthAboutCard.swift)。青绿文档图标和标题位于卡片上方，卡片内显示当前年龄段的建议区间和主睡眠对照结果。年龄不可用时明确标明默认成人范围。展开年龄表可查看全部九档，当前参考行加粗。说明区交代主睡眠不含单独的小睡，并提供 NSF 原文链接。
 
 | 阶段 | 清醒 | 未分期睡眠 | REM | 核心睡眠 | 深度睡眠 |
 | --- | --- | --- | --- | --- | --- |

@@ -34,10 +34,22 @@
             "value" : "アクセスを確認中…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접근 권한 확인 중…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在检查访问权限…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在檢查存取權限…"
           }
         }
       }
@@ -75,10 +87,22 @@
             "value" : "続ける"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續"
           }
         }
       }
@@ -116,10 +140,22 @@
             "value" : "ヘルスケアへのアクセスを確認できませんでした。デバイスのロックを解除し、もう一度お試しください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 앱 접근 권한을 확인할 수 없습니다. 기기의 잠금을 해제한 후 다시 시도하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂时无法检查 Apple 健康的访问权限。请解锁设备后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法檢查「健康」App 的存取權限。請解鎖裝置後再試一次。"
           }
         }
       }
@@ -157,10 +193,22 @@
             "value" : "ヘルスケアへのアクセス"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 앱 접근 권한"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "访问 Apple 健康"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存取「健康」App"
           }
         }
       }
@@ -198,10 +246,22 @@
             "value" : "睡眠や心拍数などの変化を日々の記録から確認できます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면과 심박수 등 건강 지표가 시간이 지남에 따라 어떻게 변하는지 확인하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "在这里查看你的睡眠、心率和其他健康指标，了解它们如何随时间变化。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看你的睡眠、心率和其他健康指標，了解這些指標如何隨時間變化。"
           }
         }
       }
@@ -212,37 +272,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle in den Einstellungen „Datenschutz & Sicherheit“ › „Health“ › „BeatSense“. Erlaube den Lesezugriff auf eine Kategorie mit Daten. Wenn noch keine Daten vorliegen, kehre nach der ersten Messung zurück."
+            "value" : "Wähle in den Einstellungen „Datenschutz & Sicherheit“ › „Health“ › „BeatSense“. Erlaube den Lesezugriff auf Schlafdaten oder eine Messgröße mit vorhandenen Werten. Wenn noch keine Daten vorliegen, kehre nach der ersten Messung zurück."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From the main Settings screen, go to Privacy & Security › Health › BeatSense. Allow read access to a category with data. If you have no records yet, return after your first measurement."
+            "value" : "From the main Settings screen, go to Privacy & Security › Health › BeatSense. Allow read access to sleep records or at least one type of recorded measurement. If you have no records yet, return after your first measurement."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En la pantalla principal de Ajustes, ve a Privacidad y seguridad › Salud › BeatSense. Permite la lectura de una categoría con datos. Si aún no hay registros, vuelve después de tu primera medición."
+            "value" : "En la pantalla principal de Ajustes, ve a Privacidad y seguridad › Salud › BeatSense. Permite la lectura de registros de sueño o de alguna medición con datos. Si aún no hay registros, vuelve después de tu primera medición."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans l’écran principal de Réglages, ouvrez Confidentialité et sécurité › Santé › BeatSense. Autorisez la lecture d’une catégorie contenant des données. Si vous n’avez pas encore de données, revenez après votre première mesure."
+            "value" : "Dans l’écran principal de Réglages, ouvrez Confidentialité et sécurité › Santé › BeatSense. Autorisez la lecture de vos données de sommeil ou d’une mesure déjà enregistrée. Si vous n’avez pas encore de données, revenez après votre première mesure."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「設定」のトップ画面で「プライバシーとセキュリティ」›「ヘルスケア」›「BeatSense」を開き、記録がある項目の読み出しを許可してください。まだ記録がない場合は、最初の測定後にお戻りください。"
+            "value" : "「設定」のトップ画面で「プライバシーとセキュリティ」›「ヘルスケア」›「BeatSense」を開き、睡眠の記録または測定値がある項目の読み出しを許可してください。まだ記録がない場合は、最初の測定後にお戻りください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 첫 화면에서 개인정보 보호 및 보안 › 건강 › BeatSense로 이동하세요. 수면 기록이나 측정값이 있는 항목의 읽기를 허용하세요. 아직 기록이 없다면 첫 측정 후 앱으로 돌아오세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在「设置」主界面打开「隐私与安全性」›「健康」› BeatSense，允许读取至少一项已有记录的数据。如果还没有记录，请在首次测量后返回。"
+            "value" : "请在「设置」主界面打开「隐私与安全性」›「健康」› BeatSense，允许读取睡眠记录或至少一项已有记录的测量数据。如果还没有记录，请在首次测量后返回。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請從「設定」主畫面前往「隱私權與安全性」›「健康」› BeatSense，允許讀取睡眠紀錄或至少一項已有紀錄的測量資料。如果還沒有紀錄，請在首次測量後回到 App。"
           }
         }
       }
@@ -253,37 +325,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine lesbaren Gesundheitsdaten"
+            "value" : "Keine Messwerte oder Schlafdaten verfügbar"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Health Data Available"
+            "value" : "No Measurements or Sleep Data Available"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay datos de salud disponibles"
+            "value" : "No hay mediciones ni datos de sueño disponibles"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune donnée de santé disponible"
+            "value" : "Aucune mesure ni donnée de sommeil disponible"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "読み取れるデータがありません"
+            "value" : "読み取れる測定値や睡眠データがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽을 수 있는 측정값이나 수면 기록이 없습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暂未读到健康数据"
+            "value" : "暂未读到测量数据或睡眠记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前沒有可讀取的測量資料或睡眠紀錄"
           }
         }
       }
@@ -321,10 +405,22 @@
             "value" : "設定を開く"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 열기"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「設定」"
           }
         }
       }
@@ -335,37 +431,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSense benötigt Lesezugriff auf Apple Health. Du entscheidest, welche Daten du teilst. Deine Messwerte bleiben auf diesem Gerät."
+            "value" : "Wähle aus, welche Daten BeatSense aus Apple Health lesen darf. Dein Geburtsdatum ist optional und dient nur dazu, die empfohlene Schlafdauer für dein Alter anzuzeigen. Deine Daten bleiben auf diesem Gerät."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To use BeatSense, choose what it can read from Apple Health. Your health data stays on this device."
+            "value" : "Choose what BeatSense can read from Apple Health. Your date of birth is optional and used only to show the recommended sleep duration for your age. Your health data stays on this device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para usar BeatSense, elige qué datos puede leer de Salud. Tus datos se guardan en este dispositivo."
+            "value" : "Elige qué datos puede leer BeatSense de Salud. Compartir tu fecha de nacimiento es opcional y solo sirve para mostrar la duración del sueño recomendada para tu edad. Tus datos se quedan en este dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour utiliser BeatSense, choisissez les données accessibles dans Santé. Elles restent sur cet appareil."
+            "value" : "Choisissez les données que BeatSense peut lire dans Santé. Votre date de naissance est facultative et sert uniquement à afficher la durée de sommeil recommandée pour votre âge. Vos données restent sur cet appareil."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSenseを使うには、ヘルスケアからの読み出しを許可する項目を選んでください。データはこのデバイスに保存されます。"
+            "value" : "BeatSenseがヘルスケアから読み取れる項目を選んでください。生年月日の共有は任意で、年齢に応じた推奨睡眠時間の表示にのみ使用します。健康データはこのデバイス内に留まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense가 건강 앱에서 읽을 항목을 선택하세요. 생년월일 공유는 선택 사항이며, 공유된 생년월일은 연령별 권장 수면 시간을 표시하는 데만 사용됩니다. 건강 데이터는 이 기기에만 보관됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用 BeatSense 需要读取 Apple 健康中的数据。你可以选择允许读取的项目，数据仅保存在本机。"
+            "value" : "请选择允许 BeatSense 从 Apple 健康读取的数据。出生日期可选，仅用于显示你所在年龄段的建议睡眠时长。健康数据仅在本机处理。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇允許 BeatSense 從「健康」App 讀取的資料。你可以選擇是否分享出生日期，這項資料只用來顯示你所屬年齡層的建議睡眠時間。健康資料只會在此裝置上處理。"
           }
         }
       }
@@ -403,10 +511,22 @@
             "value" : "このデバイスではAppleヘルスケアへのアクセスが制限されています。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서는 건강 앱 접근이 제한되어 있습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此设备限制了对 Apple 健康的访问。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置限制了「健康」App 的存取權限。"
           }
         }
       }
@@ -444,10 +564,22 @@
             "value" : "もう一度試す"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "重试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次"
           }
         }
       }
@@ -485,10 +617,22 @@
             "value" : "設定を開けませんでした"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정을 열 수 없습니다"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法打开设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法打開「設定」"
           }
         }
       }
@@ -526,10 +670,22 @@
             "value" : "このデバイスではAppleヘルスケアを利用できません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서는 건강 앱을 사용할 수 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此设备无法使用 Apple 健康。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置無法使用「健康」App。"
           }
         }
       }
@@ -567,10 +723,22 @@
             "value" : "BeatSenseへようこそ"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense에 오신 것을 환영합니다"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "欢迎使用 BeatSense"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歡迎使用 BeatSense"
           }
         }
       }
@@ -608,10 +776,22 @@
             "value" : "健康ガイド"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 인사이트"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "健康认知"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康洞察"
           }
         }
       }
@@ -649,10 +829,22 @@
             "value" : "長寿"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장수"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "长寿"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長壽"
           }
         }
       }
@@ -690,7 +882,19 @@
             "value" : "今日"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
@@ -731,10 +935,22 @@
             "value" : "トレンド"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추세"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "趋势"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "趨勢"
           }
         }
       }
@@ -772,10 +988,22 @@
             "value" : "主な睡眠中の中央値"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 수면 중 중앙값"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "主睡眠期间中位数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主要睡眠期間的中位數"
           }
         }
       }
@@ -813,10 +1041,22 @@
             "value" : "時間範囲"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간 범위"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "时间范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間範圍"
           }
         }
       }
@@ -854,10 +1094,22 @@
             "value" : "血中酸素濃度"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혈중 산소"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "血氧"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血氧濃度"
           }
         }
       }
@@ -895,10 +1147,22 @@
             "value" : "過去7日間に表示できるデータはありません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 7일간 표시할 수 있는 데이터가 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "过去 7 天没有可读取的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去 7 天沒有可讀取的資料。"
           }
         }
       }
@@ -936,10 +1200,22 @@
             "value" : "今日はまだ測定データがありません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 측정한 데이터가 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天暂无测量数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天尚無測量資料。"
           }
         }
       }
@@ -977,7 +1253,19 @@
             "value" : "心拍数"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박수"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "心率"
@@ -1018,10 +1306,22 @@
             "value" : "心拍変動（HRV）"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박 변이도(HRV)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "心率变异性（HRV）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率變異性（HRV）"
           }
         }
       }
@@ -1059,10 +1359,22 @@
             "value" : "直近の測定値"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 측정값"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "最近一次读数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近一次測量值"
           }
         }
       }
@@ -1100,10 +1412,22 @@
             "value" : "測定値を読み込み中…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "측정값 불러오는 중…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在读取测量结果…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在載入測量結果…"
           }
         }
       }
@@ -1141,10 +1465,22 @@
             "value" : "この測定値を読み込めませんでした。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 측정값을 불러올 수 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取此项测量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入此項測量結果。"
           }
         }
       }
@@ -1182,10 +1518,22 @@
             "value" : "この時間帯の測定データはありません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 시간대에 측정한 데이터가 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此时段暂无测量数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此時段沒有測量資料。"
           }
         }
       }
@@ -1223,10 +1571,22 @@
             "value" : "データを読み込めませんでした。アプリに戻ると自動的に再試行します。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터를 불러올 수 없습니다. 앱으로 돌아오면 자동으로 다시 시도합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取数据。回到 App 时会自动重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入資料。回到 App 時會自動再試一次。"
           }
         }
       }
@@ -1264,10 +1624,22 @@
             "value" : "呼吸数"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호흡수"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "呼吸频率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸速率"
           }
         }
       }
@@ -1305,10 +1677,22 @@
             "value" : "今日の平均呼吸数"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 평균 호흡수"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日平均呼吸频率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日平均呼吸速率"
           }
         }
       }
@@ -1346,10 +1730,22 @@
             "value" : "安静時心拍数"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안정 시 심박수"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "静息心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "靜止心率"
           }
         }
       }
@@ -1388,7 +1784,19 @@
             "value" : "睡眠"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "睡眠"
@@ -1429,7 +1837,19 @@
             "value" : "睡眠時心拍数"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면 중 심박수"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠心率"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "睡眠心率"
@@ -1471,10 +1891,130 @@
             "value" : "今日の睡眠データはありません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 수면 데이터가 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂无今天的睡眠数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天尚無睡眠資料。"
+          }
+        }
+      }
+    },
+    "today.sleep.retryAge" : {
+      "comment" : "Retry after a technical failure while reading a birth date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alter erneut abrufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try reading age again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a consultar la edad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer de lire l’âge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齢を再取得"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나이 다시 불러오기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新读取年龄"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新讀取年齡"
+          }
+        }
+      }
+    },
+    "today.sleep.useBirthDate" : {
+      "comment" : "Request optional read access to date of birth in Apple Health for sleep recommendations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geburtsdatum aus Health verwenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use date of birth from Health"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la fecha de nacimiento de Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser la date de naissance de Santé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの生年月日を使用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 앱의 생년월일 사용"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用「健康」中的出生日期"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用「健康」中的出生日期"
           }
         }
       }
@@ -1512,10 +2052,22 @@
             "value" : "個人ベースライン"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인 기준선"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "个人基线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人基準值"
           }
         }
       }
@@ -1553,10 +2105,22 @@
             "value" : "1日の平均"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일일 평균"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "日均值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日平均值"
           }
         }
       }
@@ -1594,10 +2158,22 @@
             "value" : "各日の最後の測定値"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일 마지막으로 측정한 값"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "每日最后一次测量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日最後一次測量值"
           }
         }
       }
@@ -1635,10 +2211,22 @@
             "value" : "主な睡眠中の比較可能な測定値の中央値を、目覚めた日ごとに表示します。覚醒中の測定値は除きます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주 수면 중 서로 비교할 수 있는 측정값의 중앙값을 기상일별로 표시합니다. 깨어 있던 시간은 제외합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "按醒来日期显示主睡眠期间的中位数，排除清醒时段和不可比的读数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依醒來日期顯示主要睡眠期間的測量值中位數，並排除清醒時段和無法比較的測量值。"
           }
         }
       }
@@ -1676,10 +2264,22 @@
             "value" : "期間"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 범위"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期範圍"
           }
         }
       }
@@ -1717,10 +2317,22 @@
             "value" : "この期間に測定値はありません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기간에 측정한 데이터가 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此期间暂无测量数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這段期間沒有測量資料。"
           }
         }
       }
@@ -1758,10 +2370,22 @@
             "value" : "測定値なし"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "측정값 없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无测量数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無測量資料"
           }
         }
       }
@@ -1799,7 +2423,19 @@
             "value" : "7日間"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "7 天"
@@ -1840,7 +2476,19 @@
             "value" : "30日間"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30일"
+          }
+        },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "30 天"
@@ -1881,10 +2529,22 @@
             "value" : "通常の範囲"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소 범위"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "常见范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平常範圍"
           }
         }
       }

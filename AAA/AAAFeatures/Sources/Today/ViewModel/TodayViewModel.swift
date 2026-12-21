@@ -48,6 +48,8 @@ final class TodayViewModel {
 
   private(set) var phase = Phase.loading
   private(set) var sleepState = SleepState.loading
+  private(set) var sleepRecommendation: ReadSleepRecommendation.Result?
+  @ObservationIgnored private var recommendationReadID: UUID?
   private(set) var sleepHeartRate = SleepHeartRate.loading
   /// The detail chart only observes the verified series in sleepHeartRate.
   private var sleepHeartRatePreview: TodayBaselineAssessment?
@@ -59,6 +61,7 @@ final class TodayViewModel {
   private let measurements = Dictionary(uniqueKeysWithValues: TodayHealthMetric.allCases.map { ($0, Measurement()) })
 
   private let readHealthTimeline = ReadHealthTimeline()
+  private let readSleepRecommendation = ReadSleepRecommendation()
 
   init(refresh: HealthRefreshCoordinator) {
     self.refresh = refresh
@@ -66,6 +69,34 @@ final class TodayViewModel {
 
   func measurement(for metric: TodayHealthMetric) -> MeasurementState {
     measurements[metric]?.state ?? .loading
+  }
+
+  var sleepDurationPosition: SleepDurationRecommendation.Position? {
+    // The launch preview can be stale and never carries an age or an assessment.
+    guard case let .session(session) = sleepState else {
+      return nil
+    }
+    return sleepRecommendation?.recommendation.position(for: session.summary)
+  }
+
+  func calendarDidChange() {
+    // A new local wake day must not compare yesterday's session with today's age bracket.
+    applySleep(.loading)
+    apply(.sleepHeartRate(.loading))
+  }
+
+  func loadSleepRecommendation(requestAccess: Bool = false) async {
+    guard !Task.isCancelled else {
+      return
+    }
+    // Returning from the optional permission sheet can overlap the foreground recheck.
+    let id = UUID()
+    recommendationReadID = id
+    let result = await readSleepRecommendation(requestAccess: requestAccess)
+    guard !Task.isCancelled, id == recommendationReadID else {
+      return
+    }
+    sleepRecommendation = result
   }
 
   var sleepHeartRateMeasurement: MeasurementState {

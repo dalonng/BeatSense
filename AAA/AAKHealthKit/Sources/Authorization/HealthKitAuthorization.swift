@@ -7,7 +7,7 @@ public actor HealthKitAuthorization {
   }
 
   private let store: HKHealthStore
-  private var activeRequest: (types: Set<HKSampleType>, task: Task<Void, any Swift.Error>)?
+  private var activeRequest: (types: Set<HKObjectType>, task: Task<Void, any Swift.Error>)?
 
   public init(store: HKHealthStore) {
     self.store = store
@@ -15,14 +15,19 @@ public actor HealthKitAuthorization {
 
   /// Whether HealthKit would present an authorization sheet for this scope.
   public func needsAuthorizationRequest(for scope: AppleHealthReadScope) async throws -> Bool {
+    // An activation can race a birthday sheet in another window. Sample checks must stay independent.
+    if scope == .dateOfBirth, let activeRequest, activeRequest.types.contains(HealthKitTypes.dateOfBirth) {
+      _ = await activeRequest.task.result
+      try Task.checkCancellation()
+    }
     switch try await store.statusForAuthorizationRequest(toShare: [], read: scope.readTypes) {
-    case .shouldRequest: true
-    case .unnecessary: false
+    case .shouldRequest: return true
+    case .unnecessary: return false
     default: throw Error.unknownRequestStatus
     }
   }
 
-  /// Waits for the system request to finish. Read access is determined by sample visibility.
+  /// Waits for the system request to finish. Read access remains private.
   public func requestReadAuthorization(for scope: AppleHealthReadScope) async throws {
     let types = scope.readTypes
     while let activeRequest {

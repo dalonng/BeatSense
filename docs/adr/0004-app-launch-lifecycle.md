@@ -8,7 +8,7 @@ BeatSense 在创建业务依赖之前配置进程级日志。过去，启动任�
 
 `BeatSenseApp.init` 同步执行 `AppBootstrapper` 配置日志，UIKit 启动参数通过 `AppDelegate` 转交。各窗口直接挂载 `AppScreen()`。睡眠历史和定量指标共用窗口的自动同步流程，移除独立的睡眠启动任务。
 
-每个窗口的 `HealthAccessViewModel` 在首次激活和恢复前台时调用 `PrepareHealthRead`。只有在[确认可读](0001-apple-health-service-boundary.md#1-读取授权)后才创建 `AppViewModel` 和标签页。引导页独占授权入口，系统弹窗引起的短暂无焦点不会重复请求。进入后台后作废未完成的检查，恢复时只做被动检查。检查失败或没有可读证据时释放窗口内的页面与读数，清理一次性预览，保留历史库与同步进度。没有持久化的「已授权」标志。
+每个窗口的 `HealthAccessViewModel` 在首次激活和恢复前台时调用 `PrepareHealthRead`。只有在[确认可读](0001-apple-health-service-boundary.md#1-读取授权)后才创建 `AppViewModel` 和标签页。引导页统一申请样本和可选出生日期，睡眠详情只允许补充申请出生日期。系统弹窗引起的短暂无焦点不会重复请求。进入后台后作废未完成的检查，恢复时只做被动检查。检查失败或没有可读证据时释放窗口内的页面与读数，清理一次性预览，保留历史库与同步进度。没有持久化的「已授权」标志。
 
 `AppViewModel` 通过 `ObserveHealthChanges` 订阅前台变更。`HealthRefreshCoordinator` 在首次加载、重新激活、跨日或切换时区时安排核对。变更通知按类型合并并防抖 500 毫秒。同步中收到的后续变更在本轮结束后再处理。通知触发的增量同步也会先复查访问，覆盖分屏期间可能发生的变更。页面不提供手动同步入口。
 

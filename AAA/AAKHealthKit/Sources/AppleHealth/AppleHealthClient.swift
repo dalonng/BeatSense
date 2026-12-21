@@ -21,6 +21,11 @@ public extension DependencyValues {
 }
 
 public extension AppleHealthClient {
+  /// Completed calendar months, or nil when no usable birth date is visible.
+  func ageInMonths(asOf date: Date, timeZone: TimeZone) async throws -> Int? {
+    try await source.ageInMonths(asOf: date, timeZone: timeZone)
+  }
+
   /// Returns the latest visible heart rate, or nil when no measurement is visible.
   func latestHeartRate() async throws -> HeartRateSample? {
     try await source.latestHeartRate()

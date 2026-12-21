@@ -95,6 +95,11 @@ public struct AppScreen: View {
         await access.refresh(id: loadID)
       }
     }
+    .task(id: active ? model.currentDay : nil) {
+      if active {
+        await model.today.loadSleepRecommendation()
+      }
+    }
     .task(id: changeID) {
       if let changeID {
         await model.history.refreshAfterHealthChange(id: changeID)

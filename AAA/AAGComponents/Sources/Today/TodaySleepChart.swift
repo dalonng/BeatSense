@@ -37,13 +37,8 @@ public struct TodaySleepChart: View {
       Text(.todaySleepDuration)
         .font(.subheadline.weight(.medium))
         .foregroundStyle(AppColors.secondaryText)
-      if summary.asleepDuration < 60 {
-        Text(.todaySleepStageUnderMinute)
-          .font(.title2)
-      } else {
-        Text(Duration.seconds(summary.asleepDuration), format: .units(allowed: [.hours, .minutes], width: .abbreviated))
-          .font(.largeTitle.weight(.semibold).monospacedDigit())
-      }
+      summary.durationText(width: .abbreviated)
+        .font(summary.asleepDuration < 60 ? .title2 : .largeTitle.weight(.semibold).monospacedDigit())
       Text(summary.endDate, format: .dateTime.year().month(.wide).day())
         .font(.headline)
       SleepTimeRange(summary: summary)

@@ -52,7 +52,8 @@ public struct PrepareHealthRead: Sendable {
       if requestAccess {
         try await authorization.requestReadAuthorization(for: .all)
       }
-      if try await authorization.needsAuthorizationRequest(for: .all) {
+      // Existing connections stay usable when only the optional date of birth is outstanding.
+      if try await authorization.needsAuthorizationRequest(for: .samples) {
         return .blocked(.needsAuthorization)
       }
       // A completed sheet also covers a user who turned every switch off.

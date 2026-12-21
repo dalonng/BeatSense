@@ -1,7 +1,7 @@
 import AANModels
 import HealthKit
 
-/// HealthKit sample types supported by BeatSense.
+/// HealthKit types supported by BeatSense.
 public enum HealthKitTypes {
   public static let heartRate = HKQuantityType(.heartRate)
   public static let restingHeartRate = HKQuantityType(.restingHeartRate)
@@ -9,6 +9,7 @@ public enum HealthKitTypes {
   public static let heartRateVariabilitySDNN = HKQuantityType(.heartRateVariabilitySDNN)
   public static let heartRateRecoveryOneMinute = HKQuantityType(.heartRateRecoveryOneMinute)
   public static let sleepAnalysis = HKCategoryType(.sleepAnalysis)
+  public static let dateOfBirth = HKCharacteristicType(.dateOfBirth)
 
   public static let heartRateTypes: Set<HKQuantityType> = [
     heartRate, restingHeartRate, walkingHeartRateAverage, heartRateVariabilitySDNN, heartRateRecoveryOneMinute,
@@ -16,8 +17,11 @@ public enum HealthKitTypes {
 
   /// Quantitative types requested by the Today and Trends screens.
   public static let historyMeasurements: Set<HKSampleType> = Set(TodayHealthMetric.allCases.map(quantityType(for:)))
+  /// Only samples can establish visibility or have a limited authorization window.
+  static let historySamples = historyMeasurements.union([sleepAnalysis])
+
   public static let measurements = historyMeasurements.union(heartRateTypes)
-  public static let all = measurements.union([sleepAnalysis])
+  public static let all = (measurements as Set<HKObjectType>).union([sleepAnalysis, dateOfBirth])
 
   public static func quantityType(for metric: TodayHealthMetric) -> HKQuantityType {
     switch metric {

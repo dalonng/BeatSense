@@ -10,4 +10,4 @@
 
 ## 验证
 
-- 修改文案或资源后构建 `BeatSense`，核对 `AAGComponents_AAGComponents.bundle` 中的六种译文。修改指标行或图表时，在 Today 验证各指标详情导航、空样本与单点图表，以及 VoiceOver 的时间与数值朗读。
+- 修改文案或资源后构建 `BeatSense`，核对 `AAGComponents_AAGComponents.bundle` 中的八种译文。修改指标行或图表时，在 Today 验证各指标详情导航、空样本与单点图表，以及 VoiceOver 的时间与数值朗读。

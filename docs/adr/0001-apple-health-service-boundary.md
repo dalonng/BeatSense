@@ -21,11 +21,12 @@ flowchart LR
 | 前台监听 | `ObserveHealthChanges` | `HealthChangeRepository.shared` |
 | 定量指标 | `SynchronizeMeasurementHistory` | `HealthMeasurementRepository` |
 | 睡眠 | `SynchronizeSleepHistory` | `SleepSummaryRepository` |
+| 睡眠时长建议 | [`ReadSleepRecommendation`](../../AAA/AACUseCases/Sources/Today/ReadSleepRecommendation.swift) | `HealthAuthorizationRepository`、`SleepSummaryRepository` |
 | 首屏预览 | `RefreshHealthHistory` | `TodaySnapshotRepository` |
 
 ### 系统接入
 
-BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）和睡眠分析。[App target](../../Tuist/ProjectDescriptionHelpers/AppTarget.swift) 配置 HealthKit entitlement 和 `NSHealthShareUsageDescription`。
+BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、睡眠分析和可选的出生日期。[App target](../../Tuist/ProjectDescriptionHelpers/AppTarget.swift) 配置 HealthKit entitlement 和 `NSHealthShareUsageDescription`。
 
 需要访问 HealthKit 的仓库通过 `@Dependency(\.appleHealthClient)` 获取 [AAKHealthKit 的 AppleHealthClient](../../AAA/AAKHealthKit/Sources/AppleHealth/AppleHealthClient.swift)。生产环境共用同一个 `HealthKitDataSource` actor，由它按需创建 `HKHealthStore`。
 
@@ -39,7 +40,9 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）和
 
 ### 1. 读取授权
 
-根页面通过 `PrepareHealthRead` 检查六项数据的授权请求状态。只有用户点击引导页的「继续」才会请求五项定量指标和睡眠分析的读取权限。已有安装若尚未处理睡眠请求，由同一入口补充。
+根页面通过 `PrepareHealthRead` 检查六项样本的授权请求状态。点击引导页的「继续」时一起申请五项定量指标、睡眠分析和出生日期。已处理六项样本请求的用户升级后可在睡眠详情单独申请出生日期。出生日期属于特征数据，不参与样本可见性、限时授权窗口、变更监听或同步。
+
+窗口激活和本地日期变化时独立更新睡眠建议。系统适配器按公历和当前时区将出生日期换算为完整月龄。用例选择 [NSF 年龄段](https://www.thensf.org/sleep-duration-recommendations/)，年龄不可读时采用成人区间。窗口只保留推荐结果，出生日期、月龄和对照结果均不进入存储或遥测。此路径的失败不影响睡眠会话或其他指标。
 
 系统处理过请求后，`HealthAuthorizationRepository.hasReadAccess()` 先检查限时授权起点，若没有，再用一次多类型查询查找任意日期的一个可见样本。两者满足其一即可进入。查询不保存样本。[HealthKit 无法区分完全授权与拒绝读取](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data)，因此完全授权但没有样本时也停留在引导页，提示检查权限或等待记录。单项为空继续由各卡片处理。
 

@@ -4,9 +4,11 @@ import SwiftUI
 
 public struct TodaySleepMetrics: View {
   private let summary: SleepSummary
+  private let isShort: Bool
 
-  public init(summary: SleepSummary) {
+  public init(summary: SleepSummary, position: SleepDurationRecommendation.Position?) {
     self.summary = summary
+    isShort = position == .below
   }
 
   public var body: some View {
@@ -23,27 +25,18 @@ public struct TodaySleepMetrics: View {
   }
 
   @ViewBuilder private var badges: some View {
-    let seconds = Measurement(value: summary.asleepDuration, unit: UnitDuration.seconds)
-    let duration = switch seconds.value {
-    case 3600...: seconds.converted(to: .hours)
-    case 60...: seconds.converted(to: .minutes)
-    default: seconds
-    }
-    let precision = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0 ... 1))
+    let tint = isShort ? AppColors.warning : Color.teal
     Label {
-      Text(duration, format: .measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: precision))
+      summary.durationText(width: .abbreviated)
     } icon: {
-      Image(systemName: "timer")
-        .foregroundStyle(.teal)
+      Image(systemName: isShort ? "exclamationmark.circle.fill" : "timer")
+        .foregroundStyle(tint)
     }
     .padding(.horizontal, AppPadding.small)
     .padding(.vertical, AppPadding.tiny)
-    .background(.teal.opacity(0.15), in: Capsule())
-    .accessibilityLabel(Text(.todaySleepDuration))
-    .accessibilityValue(Text(
-      duration,
-      format: .measurement(width: .wide, usage: .asProvided, numberFormatStyle: precision)
-    ))
+    .background(tint.opacity(0.15), in: Capsule())
+    .accessibilityLabel(Text(isShort ? .todaySleepRecommendationBelow : .todaySleepDuration))
+    .accessibilityValue(summary.durationText(width: .wide))
 
     Label {
       SleepTimeRange(summary: summary)
@@ -74,8 +67,19 @@ struct SleepTimeRange: View {
   }
 }
 
-private extension SleepSummary {
-  var spokenPeriod: Text {
+extension SleepSummary {
+  /// Rounding 6 h 59 min up to 7 h would contradict the short-sleep indicator.
+  func durationText(width: Duration.UnitsFormatStyle.UnitWidth) -> Text {
+    guard asleepDuration >= 60 else {
+      return Text(.todaySleepStageUnderMinute)
+    }
+    return Text(
+      Duration.seconds(asleepDuration),
+      format: .units(allowed: [.hours, .minutes], width: width, fractionalPart: .hide(rounded: .down))
+    )
+  }
+
+  fileprivate var spokenPeriod: Text {
     Text(startDate ..< endDate, format: .interval.month(.abbreviated).day().hour().minute())
   }
 }

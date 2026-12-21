@@ -34,10 +34,22 @@
             "value" : "アプリのバージョン"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 버전"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "应用版本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 版本"
           }
         }
       }
@@ -75,10 +87,22 @@
             "value" : "ビルド番号"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빌드 번호"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "构建号"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建置編號"
           }
         }
       }
@@ -91,7 +115,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Días válidos de la referencia"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Jours valides de la référence"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "基準値の算出に使った日数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "基线有效天数"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "기준선 산정에 사용된 일수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "基线有效天数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "計算基準值的有效天數"}}
       }
     },
     "dashboard.storage.baselineWindow" : {
@@ -102,7 +128,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "%lld días hasta ayer inclusive · Mínimo %lld días"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "%lld jours jusqu’à hier inclus · Au moins %lld jours"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "昨日までの%lld日間 · %lld日以上必要"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "截至昨天的 %lld 天 · 至少 %lld 天"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "어제까지 %lld일간 · 최소 %lld일 필요"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "截至昨天的 %lld 天 · 至少 %lld 天"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "截至昨天的 %lld 天 · 至少需要 %lld 天"}}
       }
     },
     "dashboard.storage.bloodOxygen" : {
@@ -113,7 +141,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Oxígeno en sangre"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Oxygène sanguin"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "血中酸素濃度"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "血氧"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "혈중 산소"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "血氧"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "血氧濃度"}}
       }
     },
     "dashboard.storage.dailyValues" : {
@@ -124,7 +154,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Valores diarios de tendencia"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Valeurs quotidiennes de tendance"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "トレンドの日別データ数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "每日趋势记录数"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "일별 추세 기록 수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "每日趋势记录数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "每日趨勢紀錄數"}}
       }
     },
     "dashboard.storage.earliest" : {
@@ -135,7 +167,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Registro más antiguo"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Premier enregistrement"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "最も古い記録"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "最早记录"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "가장 오래된 기록"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "最早记录"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "最早的紀錄"}}
       }
     },
     "dashboard.storage.empty" : {
@@ -146,7 +180,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Aún no hay registros guardados"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Aucun enregistrement pour le moment"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "保存された記録はまだありません"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂无已保存的记录"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "아직 저장된 기록이 없습니다"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂无已保存的记录"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "尚無已儲存的紀錄"}}
       }
     },
     "dashboard.storage.explanation" : {
@@ -157,7 +193,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Los recuentos incluyen todo el historial guardado. Las páginas en espera se cuentan por separado. Al actualizar solo se leen los datos locales."}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Les totaux incluent tout l’historique enregistré. Les pages en attente sont comptées séparément. L’actualisation lit uniquement les données locales."}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "保存済みのすべての履歴を集計します。一時保存中のページは別に数えます。更新時は端末内のデータのみを読み込みます。"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "统计包含所有已保存的历史记录。暂存的导入页单独计数。刷新时仅读取本地数据。"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "저장된 모든 기록을 집계합니다. 임시 저장된 가져오기 페이지는 별도로 집계합니다. 새로 고칠 때는 기기에 저장된 데이터만 읽습니다."}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "统计包含所有已保存的历史记录。暂存的导入页单独计数。刷新时仅读取本地数据。"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "統計包含所有已儲存的過往紀錄，暫存的匯入頁面另計。重新整理時只會讀取此裝置上的資料。"}}
       }
     },
     "dashboard.storage.failed" : {
@@ -168,7 +206,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "No se pudo leer SwiftData"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Impossible de lire les données SwiftData"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData を読み込めませんでした"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "无法读取 SwiftData 数据"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData에서 데이터를 읽을 수 없습니다"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "无法读取 SwiftData 数据"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "無法讀取 SwiftData 資料"}}
       }
     },
     "dashboard.storage.heartRate" : {
@@ -179,7 +219,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Frecuencia cardíaca"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Fréquence cardiaque"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "心拍数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "心率"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "심박수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "心率"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "心率"}}
       }
     },
     "dashboard.storage.heartRateVariability" : {
@@ -190,7 +232,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Variabilidad de la frecuencia cardíaca (VFC)"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Variabilité de la fréquence cardiaque (VFC)"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "心拍変動（HRV）"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "心率变异性（HRV）"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "심박 변이도(HRV)"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "心率变异性（HRV）"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "心率變異性（HRV）"}}
       }
     },
     "dashboard.storage.latest" : {
@@ -201,7 +245,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Registro más reciente"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Dernier enregistrement"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "最新の記録"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "最新记录"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "최근 기록"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "最新记录"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "最新的紀錄"}}
       }
     },
     "dashboard.storage.measurements" : {
@@ -212,7 +258,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Mediciones"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Mesures"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "測定件数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "测量记录总数"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "총 측정 기록 수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "测量记录总数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "測量紀錄總數"}}
       }
     },
     "dashboard.storage.modelDays" : {
@@ -223,7 +271,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Días con la misma fuente y el mismo modelo de dispositivo"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Jours avec la même source et le même modèle d’appareil"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "うちソースと機種が同じ日数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "其中同来源、同型号的天数"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "데이터 출처와 기기 모델이 모두 같은 일수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "其中同来源、同型号的天数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "其中來源與裝置型號皆相同的天數"}}
       }
     },
     "dashboard.storage.noVerifiedReadings" : {
@@ -234,7 +284,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "No hay mediciones verificadas de frecuencia cardíaca en reposo para este periodo."}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Aucune mesure vérifiée de la fréquence cardiaque au repos pour cette période."}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "この期間には確認済みの安静時心拍数の記録がありません。"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "当前窗口暂无已核对的静息心率记录"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "이 기간에 확인된 안정 시 심박수 기록이 없습니다."}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "当前窗口暂无已核对的静息心率记录"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "這段期間尚無已核對的靜止心率紀錄。"}}
       }
     },
     "dashboard.storage.notStored" : {
@@ -245,7 +297,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Sin guardar"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Non enregistré"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "未保存"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "未保存"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "저장되지 않음"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "未保存"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "未儲存"}}
       }
     },
     "dashboard.storage.olderAnchor" : {
@@ -256,7 +310,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Ancla de importación histórica"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Ancre de reprise de l’historique"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "過去データの補完アンカー"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "历史回填锚点"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "과거 데이터 보충용 앵커"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "历史回填锚点"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "歷史資料回填錨點"}}
       }
     },
     "dashboard.storage.pendingPages" : {
@@ -267,7 +323,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Páginas de importación en espera"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Pages d’importation en attente"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "一時保存中のインポートページ数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂存的导入页数"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "임시 저장된 가져오기 페이지 수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂存的导入页数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "暫存的匯入頁數"}}
       }
     },
     "dashboard.storage.readAt" : {
@@ -278,7 +336,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Última lectura"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Dernière lecture"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "最終読み込み日時"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "上次读取时间"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "마지막으로 읽은 시간"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "上次读取时间"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "上次讀取時間"}}
       }
     },
     "dashboard.storage.readingDays" : {
@@ -289,7 +349,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Días con mediciones"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Jours avec des mesures"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "記録がある日数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "有记录的天数"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "측정 기록이 있는 일수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "有记录的天数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "有測量紀錄的天數"}}
       }
     },
     "dashboard.storage.recentAnchor" : {
@@ -300,7 +362,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Ancla de sincronización reciente"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Ancre de synchronisation récente"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "直近データの同期アンカー"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "近期同步锚点"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "최근 데이터 동기화 앵커"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "近期同步锚点"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "近期資料同步錨點"}}
       }
     },
     "dashboard.storage.refresh" : {
@@ -311,7 +375,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Actualizar"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Actualiser"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "更新"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "刷新"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "새로 고침"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "刷新"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "重新整理"}}
       }
     },
     "dashboard.storage.respiratoryRate" : {
@@ -322,7 +388,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Frecuencia respiratoria"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Fréquence respiratoire"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "呼吸数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "呼吸频率"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "호흡수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "呼吸频率"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "呼吸速率"}}
       }
     },
     "dashboard.storage.restingHeartRate" : {
@@ -333,7 +401,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Frecuencia cardíaca en reposo"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Fréquence cardiaque au repos"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "安静時心拍数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "静息心率"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "안정 시 심박수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "静息心率"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "靜止心率"}}
       }
     },
     "dashboard.storage.retry" : {
@@ -344,7 +414,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Reintentar"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Réessayer"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "再試行"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "重试"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "다시 시도"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "重试"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "再試一次"}}
       }
     },
     "dashboard.storage.sleep" : {
@@ -355,7 +427,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Resúmenes del sueño"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Résumés du sommeil"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "睡眠サマリー"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "睡眠摘要"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "수면 요약"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "睡眠摘要"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "睡眠摘要"}}
       }
     },
     "dashboard.storage.sleepStages" : {
@@ -366,7 +440,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Datos de las fases del sueño"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Données des phases du sommeil"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "睡眠ステージのデータ"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "睡眠分期数据"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "수면 단계 데이터"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "睡眠分期数据"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "睡眠階段資料"}}
       }
     },
     "dashboard.storage.sourceDays" : {
@@ -377,7 +453,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Días con la misma fuente"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Jours avec la même source"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "うちソースが同じ日数"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "其中同来源的天数"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "데이터 출처가 같은 일수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "其中同来源的天数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "其中來源相同的天數"}}
       }
     },
     "dashboard.storage.stored" : {
@@ -388,7 +466,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Guardado"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Enregistré"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "保存済み"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "已保存"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "저장됨"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "已保存"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "已儲存"}}
       }
     },
     "dashboard.storage.title" : {
@@ -399,7 +479,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Resumen de SwiftData"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Aperçu de SwiftData"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData の概要"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData 数据概览"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData 개요"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData 数据概览"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData 資料概覽"}}
       }
     },
     "dashboard.systemVersion" : {
@@ -435,10 +517,22 @@
             "value" : "システムバージョン"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 버전"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "系统版本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統版本"
           }
         }
       }
@@ -476,10 +570,22 @@
             "value" : "AABDevelop ダッシュボード"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AABDevelop 대시보드"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "AABDevelop 开发面板"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AABDevelop 開發面板"
           }
         }
       }
@@ -492,7 +598,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Aún no hay actualizaciones finalizadas"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Aucune actualisation terminée"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "完了した読み込みはまだありません"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂无已结束的刷新"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "아직 완료된 새로 고침이 없습니다"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂无已结束的刷新"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "尚未完成任何重新整理作業"}}
       }
     },
     "dashboard.todayLoad.explanation" : {
@@ -503,7 +611,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Los tiempos se miden desde el inicio de la actualización, salvo window y snapshotWindow, que se miden desde que se crea la ventana. spread es el intervalo entre el primer y el último resultado. Las tareas se solapan o incluyen otras tareas, así que sus tiempos no se deben sumar."}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Les délais partent du début de l’actualisation, sauf window et snapshotWindow, qui partent de la création de la fenêtre. spread mesure l’écart entre le premier et le dernier résultat. Les étapes peuvent se chevaucher ou en inclure d’autres. Leurs durées ne s’additionnent pas."}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "各時点までの経過時間は更新開始から、window と snapshotWindow はウインドウの作成から計測します。spread は最初と最後の結果の時間差です。処理は並行して実行されたり、ほかの処理に含まれたりするため、各所要時間は合算できません。"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "各时间点从刷新开始计时，window 和 snapshotWindow 从窗口创建时计时。spread 是首个和最后一个结果的时间差。各步骤可能并行执行或相互包含，耗时不能直接相加。"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "각 시점까지의 경과 시간은 새로 고침을 시작한 순간부터 측정합니다. 단, window와 snapshotWindow는 윈도우를 생성한 순간부터 측정합니다. spread는 첫 번째 결과와 마지막 결과 사이의 시간 차이입니다. 각 단계는 동시에 실행되거나 다른 단계에 포함될 수 있어 단계별 소요 시간의 합계가 전체 소요 시간과 다를 수 있습니다."}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "各时间点从刷新开始计时，window 和 snapshotWindow 从窗口创建时计时。spread 是首个和最后一个结果的时间差。各步骤可能并行执行或相互包含，耗时不能直接相加。"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "各時間點從開始重新整理時計算，window 和 snapshotWindow 則從建立視窗時計算。spread 是第一筆與最後一筆結果的時間差。各步驟可能同時執行或彼此包含，因此無法將各步驟的耗時直接相加來計算總耗時。"}}
       }
     },
     "dashboard.todayLoad.milestones" : {
@@ -514,7 +624,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Hitos e intervalos"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Étapes et intervalles"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "経過時間と時間差"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "时间点与间隔"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "주요 시점 및 시간 간격"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "时间点与间隔"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "時間點與間隔"}}
       }
     },
     "dashboard.todayLoad.outcome" : {
@@ -525,7 +637,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Resultado"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Résultat"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "結果"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "结果"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "결과"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "结果"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "結果"}}
       }
     },
     "dashboard.todayLoad.start" : {
@@ -536,7 +650,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Hora de inicio"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Heure de début"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "開始時刻"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "开始时间"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "시작 시간"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "开始时间"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "開始時間"}}
       }
     },
     "dashboard.todayLoad.subtitle.baseline" : {
@@ -547,7 +663,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Comparar la medición de hoy con la referencia personal"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Comparer la mesure du jour à la référence personnelle"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "今日の測定値を個人の基準値と比較"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "将今日读数与个人基线比较"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "오늘 측정값을 개인 기준선과 비교"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "将今日读数与个人基线比较"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "比較今天的測量值與個人基準值"}}
       }
     },
     "dashboard.todayLoad.subtitle.dailyTrend" : {
@@ -558,7 +676,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Calcular los valores diarios de los últimos 30 días"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Calculer les valeurs quotidiennes des 30 derniers jours"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "過去30日間の値を日ごとに集計"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "汇总近 30 天的每日指标值"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "최근 30일간의 일별 지표 값 계산"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "汇总近 30 天的每日指标值"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "彙整最近 30 天的每日指標值"}}
       }
     },
     "dashboard.todayLoad.subtitle.project" : {
@@ -569,7 +689,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Resumir las muestras locales verificadas para la tarjeta de Hoy"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Résumer les mesures locales vérifiées pour la carte du jour"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "確認済みのローカルデータを「今日」のカード用に集計"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "用已核对的本地样本生成首页卡片摘要"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "기기에서 확인된 샘플을 ‘오늘’ 카드용으로 요약"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "用已核对的本地样本生成首页卡片摘要"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "使用裝置上已核對的樣本產生「今天」卡片摘要"}}
       }
     },
     "dashboard.todayLoad.subtitle.refresh" : {
@@ -580,7 +702,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Sincronizar los datos de salud y actualizar las tarjetas de Hoy"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Synchroniser les données de santé et actualiser les cartes du jour"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "健康データを同期し、「今日」のカードを更新"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "同步健康数据并刷新首页卡片"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "건강 데이터 동기화 및 ‘오늘’ 카드 새로 고침"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "同步健康数据并刷新首页卡片"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "同步健康資料並重新整理「今天」的卡片"}}
       }
     },
     "dashboard.todayLoad.subtitle.sleep" : {
@@ -591,7 +715,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Leer el sueño principal de hoy y sus fases en SwiftData"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Lire le sommeil principal du jour et ses phases dans SwiftData"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "今日の主な睡眠と各ステージを SwiftData から取得"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "从 SwiftData 读取今天醒来的主睡眠和分期"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "SwiftData에서 오늘의 주 수면 기록과 수면 단계 읽기"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "从 SwiftData 读取今天醒来的主睡眠和分期"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "從 SwiftData 讀取今天醒來前的主要睡眠時段與各睡眠階段"}}
       }
     },
     "dashboard.todayLoad.subtitle.sleepSync" : {
@@ -602,7 +728,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Sincronizar los cambios de sueño de HealthKit y guardar los resultados"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Synchroniser et enregistrer les changements de sommeil depuis HealthKit"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit の睡眠データの変更を同期して保存"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "按 Anchor 同步 HealthKit 睡眠变化并保存到本地"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit의 수면 데이터 변경 사항을 동기화하고 결과 저장"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "按 Anchor 同步 HealthKit 睡眠变化并保存到本地"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "依據錨點同步 HealthKit 的睡眠資料變更並儲存至裝置"}}
       }
     },
     "dashboard.todayLoad.subtitle.sync" : {
@@ -613,7 +741,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Guardar en SwiftData los cambios desde el ancla de HealthKit de esta métrica"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Enregistrer dans SwiftData les changements depuis l’ancre HealthKit de cet indicateur"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "この指標のアンカー以降の変更を HealthKit から取得し、SwiftData に保存"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "按当前指标的 Anchor 同步 HealthKit 变更并保存到 SwiftData"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "이 지표의 앵커 이후 HealthKit 변경 사항을 SwiftData에 저장"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "按当前指标的 Anchor 同步 HealthKit 变更并保存到 SwiftData"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "將此指標錨點之後的 HealthKit 資料變更儲存至 SwiftData"}}
       }
     },
     "dashboard.todayLoad.subtitle.trendBaseline" : {
@@ -624,7 +754,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Calcular la referencia para el periodo más largo con suficientes mediciones comparables"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Calculer la référence sur la plus longue période avec assez de mesures comparables"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "比較できる記録が必要な日数分そろう最長の期間で基準値を算出"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "用可比记录天数达标的最长时段计算个人基线"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "비교 가능한 측정 일수가 기준을 충족하는 가장 긴 기간으로 개인 기준선 계산"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "用可比记录天数达标的最长时段计算个人基线"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "選取可比較紀錄天數達標的最長期間，計算個人基準值"}}
       }
     },
     "dashboard.todayLoad.subtitle.trendReading" : {
@@ -635,7 +767,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Obtener la referencia de la tendencia a partir de las muestras combinadas"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Déterminer la référence de la tendance à partir des mesures fusionnées"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "統合したサンプルからトレンド用の基準値を取得"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "从合并后的样本中提取趋势所需的基线"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "병합된 샘플에서 추세 분석용 기준선 추출"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "从合并后的样本中提取趋势所需的基线"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "從合併後的樣本取得趨勢所需的基準值"}}
       }
     },
     "dashboard.todayLoad.title" : {
@@ -646,7 +780,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Tiempos de carga de Hoy"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Temps de chargement d’Aujourd’hui"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "「今日」の読み込み時間"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "首页读取耗时"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "‘오늘’ 로딩 시간"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "首页读取耗时"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "「今天」載入時間"}}
       }
     },
     "dashboard.todayLoad.total" : {
@@ -657,7 +793,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Tiempo total"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Durée totale"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "合計時間"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "总耗时"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "총 소요 시간"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "总耗时"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "總耗時"}}
       }
     },
     "dashboard.todayLoad.trigger" : {
@@ -668,7 +806,9 @@
         "es" : {"stringUnit" : {"state" : "translated", "value" : "Motivo"}},
         "fr" : {"stringUnit" : {"state" : "translated", "value" : "Déclencheur"}},
         "ja" : {"stringUnit" : {"state" : "translated", "value" : "更新のきっかけ"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "触发原因"}}
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "새로 고침 사유"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "触发原因"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "觸發原因"}}
       }
     }
   },

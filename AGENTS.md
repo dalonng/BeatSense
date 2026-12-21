@@ -80,7 +80,7 @@ mise exec -- just format    # 原地格式化应用、AAA 本地包与 Tuist 配
 
 ## 健康数据与隐私
 
-- HealthKit 只读接入心率、静息心率、血氧、呼吸频率、HRV 和睡眠分析。Today 的睡眠时长、时段和各阶段用时由可见睡眠片段即时计算。不得在文档、界面或验收结论中将占位页面描述为已有数据能力。
+- HealthKit 只读接入心率、静息心率、血氧、呼吸频率、HRV 和睡眠分析。可选的出生日期仅用于按年龄匹配睡眠时长建议，不参与样本访问检查，不保存生日或年龄。Today 的睡眠时长、时段和各阶段用时由可见睡眠片段即时计算。不得在文档、界面或验收结论中将占位页面描述为已有数据能力。
 - 接入健康数据时同时检查 target capability、entitlement、系统权限文案和授权流程，只请求功能实际需要的数据类型。
 - 缺少健康样本、权限受限、设备不支持与查询失败应按实际可辨识状态处理；不要把无数据直接解释为用户拒绝授权，也不要用虚构样本填充生产流程。
 - 查询、聚合与持久化应有明确的数据边界，处理时间范围、时区、单位和缺失值；耗时工作不阻塞主线程，异步结果在任务取消或页面状态变化后不得回写过期状态。
@@ -93,7 +93,7 @@ mise exec -- just format    # 原地格式化应用、AAA 本地包与 Tuist 配
 - 业务界面文案维护在所属 UI 包的 `Resources/Localizable.xcstrings`。页面与导航文案归 `AAAFeatures`，组件专用文案归 `AAGComponents`。SwiftUI 使用 Xcode 生成的 `LocalizedStringResource` 符号，生成符号绑定各包的 `Bundle.module`。
 - 需要 `String` 时使用 `String(localized: .key)`。新增支持语言时，同步更新 `AppSettings.localizations`，供 App 的 `CFBundleLocalizations` 与 Xcode 已知地区使用。
 - 本地化符号在编译时自动生成，不提交生成源码，不维护自定义本地化生成器。
-- 当前文案覆盖 en、de、es、fr、ja、zh-Hans；新增文案检查相应语言，保持 key 的业务语义与译文一致。
+- 当前文案覆盖 en、de、es、fr、ja、ko、zh-Hans、zh-Hant；新增文案检查相应语言，保持 key 的业务语义与译文一致。
 - 使用系统应用语言，不自行增加 App 内语言覆盖；语言变化不能通过强制重建根视图丢弃业务状态。
 - 新界面延续现有 SwiftUI 结构和配色约定，验证动态字体、VoiceOver 标签、加载与错误反馈，以及不同语言和 iPhone、iPad 布局。
 

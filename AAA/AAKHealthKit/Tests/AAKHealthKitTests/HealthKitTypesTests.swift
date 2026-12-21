@@ -3,19 +3,22 @@ import HealthKit
 import Testing
 
 struct HealthKitTypesTests {
-  @Test func `read scopes include sleep and the five history measurements`() {
-    let measurements: Set<HKSampleType> = [
+  @Test func `only onboarding and the optional birth date request include the characteristic`() {
+    let measurements: Set<HKObjectType> = [
       HKQuantityType(.heartRate), HKQuantityType(.restingHeartRate), HKQuantityType(.heartRateVariabilitySDNN),
       HKQuantityType(.oxygenSaturation), HKQuantityType(.respiratoryRate),
     ]
-    let sleep: Set<HKSampleType> = [HKCategoryType(.sleepAnalysis)]
+    let sleep: Set<HKObjectType> = [HKCategoryType(.sleepAnalysis)]
+    let birthDate: Set<HKObjectType> = [HKCharacteristicType(.dateOfBirth)]
     #expect(AppleHealthReadScope.heartRate.readTypes == [HKQuantityType(.heartRate)])
     #expect(AppleHealthReadScope.measurements.readTypes == measurements)
     #expect(AppleHealthReadScope.sleep.readTypes == sleep)
-    #expect(AppleHealthReadScope.all.readTypes == measurements.union(sleep))
+    #expect(AppleHealthReadScope.samples.readTypes == measurements.union(sleep))
+    #expect(AppleHealthReadScope.dateOfBirth.readTypes == birthDate)
+    #expect(AppleHealthReadScope.all.readTypes == measurements.union(sleep).union(birthDate))
   }
 
-  @Test func `the catalog groups five heart rate types, seven measurements, and sleep`() {
+  @Test func `the catalog groups five heart rate types, seven measurements, sleep and date of birth`() {
     let heartRateTypes: Set<HKSampleType> = [
       HKQuantityType(.heartRate),
       HKQuantityType(.restingHeartRate),
@@ -27,6 +30,7 @@ struct HealthKitTypesTests {
 
     #expect(HealthKitTypes.heartRateTypes == heartRateTypes)
     #expect(HealthKitTypes.measurements == measurements)
-    #expect(HealthKitTypes.all == measurements.union([HKCategoryType(.sleepAnalysis)]))
+    let others: Set<HKObjectType> = [HKCategoryType(.sleepAnalysis), HKCharacteristicType(.dateOfBirth)]
+    #expect(HealthKitTypes.all == others.union(measurements))
   }
 }

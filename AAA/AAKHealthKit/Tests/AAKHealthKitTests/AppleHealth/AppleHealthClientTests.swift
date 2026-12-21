@@ -108,9 +108,10 @@ struct AppleHealthClientTests {
     #expect(try await AppleHealthClient().measurements(for: .heartRate, in: window).isEmpty)
   }
 
-  @Test func `access checks cover only requested types without a history cutoff`() {
+  @Test func `access checks cover only requested samples without a history cutoff`() {
     let predicates = HealthKitDataSource.readAccessPredicates
-    #expect(Set(predicates.map(\.sampleType)) == AppleHealthReadScope.all.readTypes)
+    let types: Set<HKObjectType> = Set(predicates.map(\.sampleType))
+    #expect(types == AppleHealthReadScope.samples.readTypes)
     #expect(predicates.allSatisfy { $0.nsPredicate == nil })
   }
 
@@ -119,6 +120,9 @@ struct AppleHealthClientTests {
     await withTaskGroup(of: Void.self) { group in
       group.cancelAll()
       group.addTask {
+        await #expect(throws: CancellationError.self) {
+          try await client.ageInMonths(asOf: .now, timeZone: .gmt)
+        }
         await #expect(throws: CancellationError.self) {
           try await client.hasReadAccess()
         }
