@@ -35,7 +35,11 @@ struct HealthRefreshState: Sendable {
   }
 
   var snapshot: TodayHealthSnapshot {
-    TodayHealthSnapshot(readings: measurements.mapValues(\.reading), sleep: sleep)
+    let assessment: TodayBaselineAssessment? = switch sleepHeartRate {
+    case let .ready(assessment, _, _): assessment
+    case .loading, .failed, .needsAuthorization: nil
+    }
+    return TodayHealthSnapshot(readings: measurements.mapValues(\.reading), sleep: sleep, sleepHeartRate: assessment)
   }
 }
 

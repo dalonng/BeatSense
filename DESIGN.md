@@ -53,7 +53,7 @@ SwiftUI 的 `.foregroundStyle(.tint)` 读取当前视图环境，`.foregroundSty
 
 HRV 主数值为当天醒来的主睡眠中的 SDNN 中位数。最近一次单独测量值和时间位于标题行右侧、导航箭头左侧，跨日时附带日期。辅助字号下移到标题下方纵向排列。缺少当天睡眠中位数时，最近一次读数作为主数值并明确标注，标题行只保留时间，不显示差值或状态图标。详情图仍展示当天所有测量。
 
-[基线状态](AAA/AAGComponents/Sources/Today/TodayBaselineStatusView.swift)按个人常见范围 P10–P90 判断，包含两个端点。即使差值非零，读数也可能在范围内。
+[基线状态](AAA/AAGComponents/Sources/Today/TodayBaselineStatusView.swift)按个人常见范围 P10–P90 判断，包含两个端点。简体中文将范围内的状态显示为「正常」。状态文字与右侧图标同色，差值仍按相对 P50 的方向着色。
 
 | 状态 | 静息心率、睡眠心率 | HRV 睡眠期间中位数 | SF Symbol |
 | --- | --- | --- | --- |

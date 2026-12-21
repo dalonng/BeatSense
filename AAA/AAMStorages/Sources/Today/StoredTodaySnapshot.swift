@@ -7,19 +7,21 @@ struct StoredTodaySnapshot: Codable, Equatable {
   let timeZoneIdentifier: String
   let readings: [String: StoredTodayReading]
   let sleep: Sleep?
+  let sleepHeartRate: SleepHeartRate?
 
   init?(_ snapshot: TodayHealthSnapshot, asOf: Date, timeZone: TimeZone) throws {
     var cards: [String: StoredTodayReading] = [:]
     for (metric, reading) in snapshot.readings {
       cards[metric.rawValue] = StoredTodayReading(reading)
     }
-    guard !cards.isEmpty || snapshot.sleep != nil else {
+    guard !cards.isEmpty || snapshot.sleep != nil || snapshot.sleepHeartRate != nil else {
       return nil
     }
     self.asOf = asOf
     timeZoneIdentifier = timeZone.identifier
     readings = cards
     sleep = try snapshot.sleep.map(Sleep.init)
+    sleepHeartRate = snapshot.sleepHeartRate.map(SleepHeartRate.init)
   }
 
   func matches(_ other: Self) -> Bool {
@@ -29,7 +31,7 @@ struct StoredTodaySnapshot: Codable, Equatable {
     }
     calendar.timeZone = zone
     return isCurrent(now: other.asOf, calendar: calendar) && timeZoneIdentifier == other.timeZoneIdentifier
-      && readings == other.readings && sleep == other.sleep
+      && readings == other.readings && sleep == other.sleep && sleepHeartRate == other.sleepHeartRate
   }
 
   func preview(now: Date, calendar: Calendar) throws -> TodayHealthSnapshot? {
@@ -49,14 +51,50 @@ struct StoredTodaySnapshot: Codable, Equatable {
     if let sleep, sleep.endDate <= now, calendar.isDate(sleep.endDate, inSameDayAs: now) {
       summary = try sleep.summary()
     }
-    guard !cards.isEmpty || summary != nil else {
+    let assessment = sleepHeartRate?.assessment
+    guard !cards.isEmpty || summary != nil || assessment != nil else {
       return nil
     }
-    return TodayHealthSnapshot(readings: cards, sleep: summary)
+    return TodayHealthSnapshot(readings: cards, sleep: summary, sleepHeartRate: assessment)
   }
 
   private func isCurrent(now: Date, calendar: Calendar) -> Bool {
     timeZoneIdentifier == calendar.timeZone.identifier && asOf <= now && calendar.isDate(asOf, inSameDayAs: now)
+  }
+
+  struct SleepHeartRate: Codable, Equatable {
+    let todayValue: Double?
+    let comparison: StoredTodayReading.Comparison
+    let windowDays: Int?
+    let median: Double?
+
+    init(_ assessment: TodayBaselineAssessment) {
+      todayValue = assessment.todayValue
+      comparison = .init(assessment.status)
+      windowDays = assessment.window?.rawValue
+      median = assessment.baselineMedian
+    }
+
+    var assessment: TodayBaselineAssessment? {
+      if let todayValue, !TodayHealthMetric.heartRate.isValidMeasurementValue(todayValue) {
+        return nil
+      }
+      if let median, !TodayHealthMetric.heartRate.isValidMeasurementValue(median) {
+        return nil
+      }
+      guard let result = comparison.assessment(todayValue: todayValue, windowDays: windowDays, median: median) else {
+        return nil
+      }
+      switch result.status {
+      case .building: return result
+      case .noCurrentReading: return todayValue == nil && median != nil ? result : nil
+      case let .compared(difference, _):
+        guard let todayValue, let median, difference == todayValue - median else {
+          return nil
+        }
+        return result
+      }
+    }
   }
 
   /// Independent from the versioned SwiftData schema. No session intervals or source identifiers.

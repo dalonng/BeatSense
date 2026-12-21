@@ -57,8 +57,9 @@ struct HealthRefreshPlanTests {
     let calendar = Calendar.current
     let heart = UUID()
     let sleep = SleepSummaryRepository.RecentSleep()
+    let assessment = TodayBaselineAssessment(todayValue: 62, status: .building, window: nil)
     let ready = SleepHeartRate.ready(
-      assessment: .init(todayValue: 62, status: .building, window: nil),
+      assessment: assessment,
       readings: [.init(day: calendar.startOfDay(for: now), value: 62)], baseline: nil
     )
     var state = HealthRefreshState(
@@ -71,6 +72,7 @@ struct HealthRefreshPlanTests {
     )
     #expect(plan.retained.sleepHistory.recent?.revision == sleep.revision)
     #expect(plan.retained.sleepHeartRate == .loading)
+    #expect(plan.retained.snapshot.sleepHeartRate == nil)
     #expect(plan.reusableSleepHeartRate(heartRevision: heart, sleepRevision: sleep.revision) == ready)
     #expect(plan.reusableSleepHeartRate(heartRevision: UUID(), sleepRevision: sleep.revision) == nil)
     #expect(plan.reusableSleepHeartRate(heartRevision: heart, sleepRevision: UUID()) == nil)
@@ -78,13 +80,17 @@ struct HealthRefreshPlanTests {
       request: .changes([.measurement(.bloodOxygen)]), previous: state, now: now, calendar: calendar
     )
     #expect(unrelated.retained.sleepHeartRate == ready)
+    #expect(unrelated.retained.snapshot.sleepHeartRate == assessment)
     let tomorrow = HealthRefreshPlan(
       request: .automatic, previous: state, now: now.addingTimeInterval(90000), calendar: calendar
     )
     #expect(tomorrow.reusableSleepHeartRate(heartRevision: heart, sleepRevision: sleep.revision) == nil)
     state.sleepHeartRate = .failed
+    #expect(state.snapshot.sleepHeartRate == nil)
     let retry = HealthRefreshPlan(request: .automatic, previous: state, now: now, calendar: calendar)
     #expect(retry.reusableSleepHeartRate(heartRevision: heart, sleepRevision: sleep.revision) == nil)
+    state.sleepHeartRate = .needsAuthorization
+    #expect(state.snapshot.sleepHeartRate == nil)
   }
 
   @Test func `partial updates catch up a shared input only if another scene advanced its revision`() {

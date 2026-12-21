@@ -54,6 +54,8 @@ final class TodayViewModel {
   private(set) var phase = Phase.loading
   private(set) var sleepState = SleepState.loading
   private(set) var sleepHeartRate = SleepHeartRate.loading
+  /// The detail chart only observes the verified series in sleepHeartRate.
+  private var sleepHeartRatePreview: TodayBaselineAssessment?
   /// The card can show a summary while the detail still waits for verified session intervals.
   private(set) var sleepSummary: SleepSummary?
   let refresh: HealthRefreshCoordinator
@@ -75,14 +77,19 @@ final class TodayViewModel {
   }
 
   var sleepHeartRateMeasurement: MeasurementState {
+    let assessment: TodayBaselineAssessment
     switch sleepHeartRate {
-    case .loading: .loading
-    case .needsAuthorization: .needsSleepConnection
-    case .failed: .failed
-    case let .ready(assessment, _, _):
-      // This row represents one main sleep. It has no fallback to a previous night or a daytime pulse.
-      .baselineSample(value: nil, date: nil, assessment: assessment)
+    case .loading:
+      guard let sleepHeartRatePreview else {
+        return .loading
+      }
+      assessment = sleepHeartRatePreview
+    case .needsAuthorization: return .needsSleepConnection
+    case .failed: return .failed
+    case let .ready(verified, _, _): assessment = verified
     }
+    // This row represents one main sleep. It has no fallback to a previous night or a daytime pulse.
+    return .baselineSample(value: nil, date: nil, assessment: assessment)
   }
 
   func refreshID(for metric: TodayHealthMetric) -> UUID? {
@@ -132,6 +139,7 @@ final class TodayViewModel {
     case .sleepNeedsAuthorization, .sleep, .sleepFailed:
       applySleep(update)
     case let .sleepHeartRate(result):
+      sleepHeartRatePreview = nil
       if sleepHeartRate != result {
         sleepHeartRate = result
       }
@@ -148,6 +156,7 @@ private extension TodayViewModel {
         return
       }
       sleepSummary = snapshot.sleep
+      sleepHeartRatePreview = snapshot.sleepHeartRate
       for (metric, reading) in snapshot.readings {
         // A preview never unlocks detail queries or supplies a refresh identity.
         measurements[metric]?.state = measurementState(for: reading)
@@ -180,6 +189,7 @@ private extension TodayViewModel {
   func clearReadings() {
     sleepSummary = nil
     sleepState = .loading
+    sleepHeartRatePreview = nil
     sleepHeartRate = .loading
     for measurement in measurements.values {
       measurement.refreshID = nil

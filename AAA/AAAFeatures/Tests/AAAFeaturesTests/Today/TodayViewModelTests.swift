@@ -39,6 +39,45 @@ struct TodayViewModelTests {
     #expect(model.sleepHeartRateMeasurement == .loading)
   }
 
+  @Test func `sleep heart rate previews the baseline on Today while charts wait for the new series`() {
+    let app = AppViewModel()
+    let cached = TodayBaselineAssessment(
+      todayValue: 54, status: .compared(difference: -2, position: .withinRange), window: .twoWeeks, baselineMedian: 56
+    )
+    let preview = RefreshHealthHistory.Update.snapshot(.init(readings: [:], sleep: nil, sleepHeartRate: cached))
+    app.today.apply(preview)
+    app.trends.apply(preview)
+    #expect(!app.showsLaunchScreen)
+    app.today.apply(.readingMeasurements)
+    #expect(app.today.sleepHeartRateMeasurement == .baselineSample(value: nil, date: nil, assessment: cached))
+    #expect(app.today.sleepHeartRate == .loading)
+    #expect(app.trends.sleepHeartRate == .loading)
+
+    let current = TodayBaselineAssessment(todayValue: nil, status: .building, window: nil)
+    let verified = SleepHeartRate.ready(assessment: current, readings: [], baseline: nil)
+    app.today.apply(.sleepHeartRate(verified))
+    app.today.apply(preview)
+    #expect(app.today.sleepHeartRateMeasurement == .baselineSample(value: nil, date: nil, assessment: current))
+    #expect(app.today.sleepHeartRate == verified)
+    app.today.apply(.sleepHeartRate(.loading))
+    #expect(app.today.sleepHeartRateMeasurement == .loading)
+  }
+
+  @Test func `sleep heart rate preview expires on calendar change or failed verification`() {
+    let cached = TodayBaselineAssessment(todayValue: 54, status: .building, window: nil)
+    let preview = RefreshHealthHistory.Update.snapshot(.init(readings: [:], sleep: nil, sleepHeartRate: cached))
+    for (result, expected) in [
+      (SleepHeartRate.loading, TodayViewModel.MeasurementState.loading),
+      (.needsAuthorization, .needsSleepConnection),
+      (.failed, .failed),
+    ] {
+      let model = makeModel()
+      model.apply(preview)
+      model.apply(.sleepHeartRate(result))
+      #expect(model.sleepHeartRateMeasurement == expected)
+    }
+  }
+
   @Test func `a daily respiratory mean has no individual sample timestamp and waits for verification`() {
     let model = makeModel()
     let average = DailyHealthValue(day: Calendar.current.startOfDay(for: .now), value: 14.125)
@@ -170,16 +209,19 @@ struct TodayViewModelTests {
   @Test func `backgrounding preserves the preview while authorization loss clears it`() {
     let app = AppViewModel()
     let summary = SleepSummary(startDate: .now.addingTimeInterval(-600), endDate: .now, stageDurations: [.rem: 600])
-    let snapshot = TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: summary)
+    let cached = TodayBaselineAssessment(todayValue: 54, status: .building, window: nil)
+    let snapshot = TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: summary, sleepHeartRate: cached)
     app.today.apply(.snapshot(snapshot))
 
     app.suspend()
     #expect(app.today.sleepSummary == summary)
+    #expect(app.today.sleepHeartRateMeasurement == .baselineSample(value: nil, date: nil, assessment: cached))
     #expect(app.today.measurement(for: .heartRate) == .empty)
 
     app.today.apply(.needsAuthorization)
     #expect(app.today.phase == .needsConnection)
     #expect(app.today.sleepSummary == nil)
+    #expect(app.today.sleepHeartRateMeasurement == .loading)
     #expect(app.today.measurement(for: .heartRate) == .loading)
   }
 }

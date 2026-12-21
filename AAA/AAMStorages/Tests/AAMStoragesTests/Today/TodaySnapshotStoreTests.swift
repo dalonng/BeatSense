@@ -20,6 +20,12 @@ struct TodaySnapshotStoreTests {
     TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: nil)
   }
 
+  private var previewWithSleepHeartRate: TodayHealthSnapshot {
+    TodayHealthSnapshot(
+      readings: preview.readings, sleep: nil, sleepHeartRate: .init(todayValue: 54, status: .building, window: nil)
+    )
+  }
+
   private let now = Date(timeIntervalSince1970: 1_800_000_000)
   private var calendar: Calendar {
     var result = Calendar(identifier: .gregorian)
@@ -61,7 +67,16 @@ struct TodaySnapshotStoreTests {
         assessment: .init(todayValue: nil, status: .noCurrentReading, window: .oneWeek)
       ),
     ]
-    let snapshot = TodayHealthSnapshot(readings: readings, sleep: summary)
+    let snapshot = TodayHealthSnapshot(
+      readings: readings,
+      sleep: summary,
+      sleepHeartRate: .init(
+        todayValue: 56.5,
+        status: .compared(difference: -1.5, position: .withinRange),
+        window: .fourWeeks,
+        baselineMedian: 58
+      )
+    )
     try await store.replace(snapshot, asOf: now, timeZone: .gmt)
     let data = try #require(UserDefaults.standard.data(forKey: name))
     let key = try SymmetricKey(data: Data(contentsOf: keyURL))
@@ -69,6 +84,40 @@ struct TodaySnapshotStoreTests {
     #expect(plaintext.starts(with: "bplist00".utf8))
     let reopened = TodaySnapshotStore(name: name, directory: directory.url)
     #expect(try await reopened.read(now: now, calendar: calendar) == snapshot)
+  }
+
+  @Test func `a sleep heart rate baseline can change without a current reading or other cards`() async throws {
+    defer { UserDefaults.standard.removeObject(forKey: name) }
+    for median in [58.5, 59] {
+      let snapshot = TodayHealthSnapshot(
+        readings: [:],
+        sleep: nil,
+        sleepHeartRate: .init(todayValue: nil, status: .noCurrentReading, window: .oneWeek, baselineMedian: median)
+      )
+      try await store.replace(snapshot, asOf: now, timeZone: .gmt)
+      #expect(try await store.read(now: now, calendar: calendar) == snapshot)
+    }
+    try await store.replace(.init(readings: [:], sleep: nil), asOf: now, timeZone: .gmt)
+    #expect(try await store.read(now: now, calendar: calendar) == nil)
+  }
+
+  @Test func `invalid sleep heart rate assessments are dropped without losing other cards`() throws {
+    let invalid: [TodayBaselineAssessment] = [
+      .init(todayValue: 0, status: .building, window: nil),
+      .init(todayValue: nil, status: .noCurrentReading, window: .oneWeek, baselineMedian: .infinity),
+      .init(todayValue: 52, status: .noCurrentReading, window: .oneWeek, baselineMedian: 55),
+      .init(
+        todayValue: 52,
+        status: .compared(difference: 3, position: .belowRange),
+        window: .oneWeek,
+        baselineMedian: 55
+      ),
+    ]
+    for assessment in invalid {
+      let snapshot = TodayHealthSnapshot(readings: preview.readings, sleep: nil, sleepHeartRate: assessment)
+      let stored = try #require(try StoredTodaySnapshot(snapshot, asOf: now, timeZone: .gmt))
+      #expect(try stored.preview(now: now, calendar: calendar) == preview)
+    }
   }
 
   @Test func `legacy readings without a daily mean or baseline window are skipped independently`() throws {
@@ -86,6 +135,7 @@ struct TodaySnapshotStoreTests {
     let stored = try PropertyListDecoder().decode(StoredTodaySnapshot.self, from: data)
     let snapshot = try #require(try stored.preview(now: now, calendar: calendar))
     #expect(snapshot.readings == [.bloodOxygen: .bloodOxygen(.init(saturation: 0.97, date: date))])
+    #expect(snapshot.sleepHeartRate == nil)
   }
 
   @Test func `only a positive finite respiratory average for the local day start is restored`() throws {
@@ -116,6 +166,8 @@ struct TodaySnapshotStoreTests {
     let sleepOnly = TodayHealthSnapshot(readings: [:], sleep: summary)
     try await store.replace(sleepOnly, asOf: now, timeZone: .gmt)
     #expect(try await store.read(now: now, calendar: calendar) == sleepOnly)
+    try await store.replace(previewWithSleepHeartRate, asOf: now, timeZone: .gmt)
+    #expect(try await store.read(now: now, calendar: calendar) == previewWithSleepHeartRate)
     let partial = TodayHealthSnapshot(readings: [.heartRate: .empty, .bloodOxygen: .failed], sleep: nil)
     try await store.replace(partial, asOf: now, timeZone: .gmt)
     #expect(try await store.read(now: now, calendar: calendar) == preview)
@@ -134,7 +186,7 @@ struct TodaySnapshotStoreTests {
     try await store.replace(snapshot, asOf: now, timeZone: .gmt)
     #expect(try await store.read(now: now, calendar: calendar) != nil)
     #expect(try await store.read(now: now.addingTimeInterval(1), calendar: calendar) == nil)
-    try await store.replace(preview, asOf: now, timeZone: .gmt)
+    try await store.replace(previewWithSleepHeartRate, asOf: now, timeZone: .gmt)
     var other = calendar
     other.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
     #expect(try await store.read(now: now, calendar: other) == nil)

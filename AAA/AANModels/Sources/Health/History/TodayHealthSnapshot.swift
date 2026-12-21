@@ -4,10 +4,16 @@ import Foundation
 public struct TodayHealthSnapshot: Equatable, Sendable {
   public let readings: [TodayHealthMetric: TodayHealthReading]
   public let sleep: SleepSummary?
+  /// Only the wake-day card. The nightly series requires both inputs to be verified again.
+  public let sleepHeartRate: TodayBaselineAssessment?
 
-  public init(readings: [TodayHealthMetric: TodayHealthReading], sleep: SleepSummary?) {
+  public init(
+    readings: [TodayHealthMetric: TodayHealthReading], sleep: SleepSummary?,
+    sleepHeartRate: TodayBaselineAssessment? = nil
+  ) {
     self.readings = readings
     self.sleep = sleep
+    self.sleepHeartRate = sleepHeartRate
   }
 }
 
