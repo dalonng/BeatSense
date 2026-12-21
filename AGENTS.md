@@ -89,6 +89,7 @@ mise exec -- just format    # 原地格式化应用、AAA 本地包与 Tuist 配
 
 ## 本地化与界面
 
+- 品牌、指标配色、图表和页面布局的跨页面约定见 [DESIGN.md](DESIGN.md)。调整这些约定时同步更新对应章节，区分现有实现和待统一项。
 - 业务界面文案维护在所属 UI 包的 `Resources/Localizable.xcstrings`。页面与导航文案归 `AAAFeatures`，组件专用文案归 `AAGComponents`。SwiftUI 使用 Xcode 生成的 `LocalizedStringResource` 符号，生成符号绑定各包的 `Bundle.module`。
 - 需要 `String` 时使用 `String(localized: .key)`。新增支持语言时，同步更新 `AppSettings.localizations`，供 App 的 `CFBundleLocalizations` 与 Xcode 已知地区使用。
 - 本地化符号在编译时自动生成，不提交生成源码，不维护自定义本地化生成器。

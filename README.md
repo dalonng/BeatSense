@@ -1,6 +1,8 @@
 # BeatSense
 BeatSense automatically syncs read-only Apple Health data and displays heart rate, resting heart rate, HRV, blood oxygen, respiratory rate and sleep from local storage. Built with SwiftUI, HealthKit and SwiftData.
 
+The [BeatSense design guide](DESIGN.md) maps brand colors, metric colors and chart styles across the app icon, launch screen, Today and Trends. It also covers layout, accessibility and proposed changes.
+
 ## iOS development
 
 Use Xcode 27 and mise for local development. The app targets iOS 27 or later. Today shows resting heart rate and heart rate variability (SDNN) together, with separate readings, timestamps, and personal baseline comparisons. Blood oxygen shows the latest visible reading from the past seven days. The heart rate card summarizes the same interval with the latest value, mean, maximum, minimum, and the share of measurements in each BPM range. Tap any of these five metrics to chart its readings for the current local calendar day. Resting heart rate and HRV open separately from their shared card.
