@@ -6,7 +6,45 @@ import Dependencies
 import Foundation
 
 public actor SleepSummaryRepository {
+  /// Kept in memory only. An empty delta on cold launch still needs the last 30 main sleeps.
+  public struct RecentSleep: Sendable {
+    public private(set) var asleepByWakeDay: [Date: [DateInterval]] = [:]
+    public private(set) var revision = UUID()
+    private var calendar: Calendar?
+    private var cutoff: Date?
+
+    func requiredDays(in window: DateInterval, calendar: Calendar) -> Set<Date> {
+      if let cutoff, self.calendar == calendar, window.end >= cutoff {
+        return []
+      }
+      var days: Set<Date> = []
+      var day = calendar.startOfDay(for: window.end)
+      while day >= window.start {
+        days.insert(day)
+        day = calendar.startOfDay(for: day.addingTimeInterval(-1))
+      }
+      return days
+    }
+
+    mutating func reconcile(_ batches: [SleepHistoryChanges.Batch], in window: DateInterval, calendar: Calendar) {
+      var updated = self.calendar == calendar ? asleepByWakeDay.filter { window.contains($0.key) } : [:]
+      for batch in batches {
+        updated = updated.filter { !batch.wakeDays.contains($0.key) }
+        for (day, intervals) in batch.asleepByWakeDay where batch.wakeDays.contains(day) && window.contains(day) {
+          updated[day] = intervals
+        }
+      }
+      if updated != asleepByWakeDay || self.calendar != calendar {
+        asleepByWakeDay = updated
+        revision = UUID()
+      }
+      self.calendar = calendar
+      cutoff = window.end
+    }
+  }
+
   public struct SyncTiming: Sendable {
+    public let recentSleep: RecentSleep
     public let cursor: Duration
     public let healthKit: Duration
     public let commit: Duration
@@ -16,6 +54,7 @@ public actor SleepSummaryRepository {
   @Dependency(\.appleHealthClient) private var appleHealth
   private let store: SleepSummaryStore
   private let sync = HealthSyncQueue<SyncTiming>()
+  private var recentSleep = RecentSleep()
 
   public init(store: SleepSummaryStore = .shared) {
     self.store = store
@@ -48,16 +87,22 @@ public actor SleepSummaryRepository {
   private func syncHistory(_ history: DateInterval, calendar: Calendar) async throws -> SyncTiming {
     let start = ContinuousClock.now
     let previous = try await store.cursor()
-    // A V6 cursor may already cover today but have only a summary. Repair that day
-    // in the same reconciliation without invalidating a successful 90-day import.
-    let needsSession = if previous != nil {
-      try await store.needsSession(forWakeDayContaining: history.end, timeZone: calendar.timeZone)
-    } else {
-      false
+    guard let first = HealthHistory.trendStart(at: history.end, calendar: calendar) else {
+      throw AppleHealthError.queryFailed
+    }
+    let window = DateInterval(start: first, end: history.end)
+    var required: Set<Date> = []
+    if previous != nil {
+      required = recentSleep.requiredDays(in: window, calendar: calendar)
+      if required.isEmpty,
+         try await store.needsSession(forWakeDayContaining: history.end, timeZone: calendar.timeZone)
+      {
+        required.insert(calendar.startOfDay(for: history.end))
+      }
     }
     let cursorLoaded = ContinuousClock.now
     let changes = try await appleHealth.sleepChanges(
-      in: history, calendar: calendar, since: previous, refreshToday: needsSession
+      in: history, calendar: calendar, since: previous, refreshWakeDays: required
     )
     let hkLoaded = ContinuousClock.now
     try Task.checkCancellation()
@@ -65,7 +110,10 @@ public actor SleepSummaryRepository {
     if newDay || previous?.timeZone != calendar.timeZone || !changes.batches.isEmpty || changes.cursor != previous {
       try await store.apply(changes, timeZone: calendar.timeZone, today: history.end)
     }
+    // Only publish coverage after the corresponding summary and anchor have committed.
+    recentSleep.reconcile(changes.batches, in: window, calendar: calendar)
     let timing = SyncTiming(
+      recentSleep: recentSleep,
       cursor: start.duration(to: cursorLoaded), healthKit: cursorLoaded.duration(to: hkLoaded),
       commit: hkLoaded.duration(to: .now)
     )

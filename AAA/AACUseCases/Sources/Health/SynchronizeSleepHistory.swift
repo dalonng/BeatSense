@@ -10,7 +10,9 @@ struct SynchronizeSleepHistory: Sendable {
   @Dependency(\.healthAuthorizationRepository) private var authorization
   @Dependency(\.sleepSummaryRepository) private var repository
 
-  func callAsFunction(now: Date, calendar: Calendar, requestAuthorization: Bool) async throws {
+  func callAsFunction(now: Date, calendar: Calendar, requestAuthorization: Bool) async throws -> SleepSummaryRepository
+    .RecentSleep
+  {
     try await prepare(requestAuthorization: requestAuthorization)
     #if AABDEVELOP
       let start = ContinuousClock.now
@@ -23,6 +25,7 @@ struct SynchronizeSleepHistory: Sendable {
       trace?.record(.sleep, .healthKit, timing.healthKit)
       trace?.record(.sleep, .commit, timing.commit)
     #endif
+    return timing.recentSleep
   }
 
   private func prepare(requestAuthorization: Bool) async throws {

@@ -18,9 +18,23 @@ public actor HealthMeasurementRepository {
     public let revision: UUID
   }
 
-  private struct VerifiedMeasurement {
+  private struct Projection: Sendable {
     let window: DateInterval
     let timeZone: TimeZone
+    let sleepRevision: UUID?
+    let start: Date
+
+    init(window: DateInterval, timeZone: TimeZone, sleep: SleepSummaryRepository.RecentSleep?) {
+      self.window = window
+      self.timeZone = timeZone
+      sleepRevision = sleep?.revision
+      // The earliest HRV point may include the evening before its wake day.
+      start = min(window.start, sleep?.asleepByWakeDay[window.start]?.first?.start ?? window.start)
+    }
+  }
+
+  private struct VerifiedMeasurement {
+    let projection: Projection
     let revision: UUID
   }
 
@@ -44,6 +58,7 @@ public actor HealthMeasurementRepository {
     _ metric: TodayHealthMetric,
     in interval: DateInterval,
     calendar: Calendar,
+    sleep: SleepSummaryRepository.RecentSleep? = nil,
     project: @escaping @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> SyncTiming {
     try Task.checkCancellation()
@@ -53,11 +68,17 @@ public actor HealthMeasurementRepository {
     else {
       throw AppleHealthError.queryFailed
     }
+    let projection = Projection(window: interval, timeZone: calendar.timeZone, sleep: sleep)
     let acquireStart = ContinuousClock.now
-    return try await sync.run(.measurement(metric), at: interval.end, calendar: calendar) {
+    return try await sync.run(
+      .measurement(metric),
+      at: interval.end,
+      calendar: calendar,
+      sleepRevision: projection.sleepRevision
+    ) {
       let acquireDuration = acquireStart.duration(to: .now)
       let timing = try await self.importMeasurements(
-        metric, in: history, interval: interval, timeZone: calendar.timeZone, project: project
+        metric, in: history, projection: projection, project: project
       )
       return SyncTiming(
         acquire: acquireDuration, cursor: timing.cursor, healthKit: timing.healthKit, commit: timing.commit,
@@ -67,22 +88,21 @@ public actor HealthMeasurementRepository {
   }
 
   private func importMeasurements(
-    _ metric: TodayHealthMetric, in history: DateInterval, interval: DateInterval, timeZone: TimeZone,
+    _ metric: TodayHealthMetric, in history: DateInterval, projection: Projection,
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> SyncTiming {
-    let timing = try await syncPages(
-      metric, in: history, interval: interval, timeZone: timeZone, project: project
-    )
-    verified[metric] = VerifiedMeasurement(window: interval, timeZone: timeZone, revision: timing.revision)
-    await scheduleBackfill(for: metric, before: history.start, timeZone: timeZone)
+    let timing = try await syncPages(metric, in: history, projection: projection, project: project)
+    verified[metric] = VerifiedMeasurement(projection: projection, revision: timing.revision)
+    await scheduleBackfill(for: metric, before: history.start, timeZone: projection.timeZone)
     return timing
   }
 
   /// Recompute respiratory means and adaptive baselines on the first verified sync after launch.
   /// The saved cursor doesn't identify which projection rules produced the local trend.
-  private func canReuseProjection(for metric: TodayHealthMetric) -> Bool {
+  private func canReuseProjection(for metric: TodayHealthMetric, sleepRevision: UUID?) -> Bool {
     switch metric {
-    case .respiratoryRate, .restingHeartRate, .heartRateVariability: verified[metric] != nil
+    case .heartRateVariability: verified[metric] != nil && verified[metric]?.projection.sleepRevision == sleepRevision
+    case .respiratoryRate, .restingHeartRate: verified[metric] != nil
     case .heartRate, .bloodOxygen: true
     }
   }
@@ -90,15 +110,14 @@ public actor HealthMeasurementRepository {
   private func syncPages(
     _ metric: TodayHealthMetric,
     in history: DateInterval,
-    interval: DateInterval,
-    timeZone: TimeZone,
+    projection: Projection,
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> SyncTiming {
     try Task.checkCancellation()
     let cursorStart = ContinuousClock.now
     var cursor = try await store.resumeCursor(for: metric)
     let cursorDuration = cursorStart.duration(to: .now)
-    let allowProjectionReuse = canReuseProjection(for: metric)
+    let allowProjectionReuse = canReuseProjection(for: metric, sleepRevision: projection.sleepRevision)
     // The 90-day history and 30-day projection have different lifetimes. A V4/V5 30-day
     // cursor cannot cover the earlier start, so HealthKit rebuilds that metric once.
     var healthKitDuration: Duration = .zero
@@ -127,8 +146,8 @@ public actor HealthMeasurementRepository {
         changes,
         for: metric,
         in: history,
-        timeZone: timeZone,
-        projectingFrom: interval.start,
+        timeZone: projection.timeZone,
+        projectingFrom: projection.start,
         allowProjectionReuse: allowProjectionReuse,
         project: project
       )
@@ -172,7 +191,7 @@ public actor HealthMeasurementRepository {
     calendar: Calendar
   ) async throws -> HealthTrend {
     try Task.checkCancellation()
-    guard let previous = verified[metric], previous.timeZone == calendar.timeZone,
+    guard let previous = verified[metric]?.projection, previous.timeZone == calendar.timeZone,
           previous.window.start == interval.start,
           interval.halfOpenRange.contains(previous.window.end)
     else {
@@ -187,7 +206,7 @@ public actor HealthMeasurementRepository {
     in interval: DateInterval
   ) async throws -> [HealthMeasurement] {
     try Task.checkCancellation()
-    guard let window = verified[metric]?.window.intersection(with: interval), window.duration > 0 else {
+    guard let window = verified[metric]?.projection.window.intersection(with: interval), window.duration > 0 else {
       return []
     }
     return try await store.measurements(for: metric, in: window)

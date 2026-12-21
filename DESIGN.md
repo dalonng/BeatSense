@@ -11,6 +11,7 @@
 | App Icon、启动标志 | BeatSense 品牌 | [图标图层](BeatSense/Resources/BeatSense.icon/Assets) 和 [LaunchMark](BeatSense/Resources/Launch.xcassets/LaunchMark.imageset/LaunchMark.svg) |
 | 根 Tab、通用操作、链接 | 当前选项和可用操作 | [AppColors](AAA/AAODesignSystem/Sources/AppColors.swift) 的 `tint` 为系统蓝，`link` 为系统链接色 |
 | Today、详情、Trends | 正在查看哪个指标 | [TodayHealthMetric.tintColor](AAA/AAGComponents/Sources/Health/Extensions/TodayHealthMetric+Appearance.swift) |
+| Today 个人基线 | 今天的读数落在个人常见范围的什么位置 | [基线状态图标](AAA/AAGComponents/Sources/Health/Extensions/TodayBaselineAssessment+Position.swift)使用系统绿、橙 |
 | 睡眠分期 | 一段时间属于哪个阶段 | [SleepSample.State.color](AAA/AAGComponents/Sources/Today/TodaySleepStages.swift) |
 | 操作反馈 | 操作成功、需要注意或失败 | `AppColors.success / warning / error` 对应系统绿、橙、红，配合文字或符号使用 |
 
@@ -25,7 +26,7 @@ SwiftUI 的 `.foregroundStyle(.tint)` 读取当前视图环境，`.foregroundSty
 | 指标 | Today 标题和 SF Symbol | 日内详情 | Trends 近 7 天或 30 天 |
 | --- | --- | --- | --- |
 | 静息心率 | 橙 `.orange` · `heart.circle.fill` | 橙色散点 | 橙色点线，每日最后一次读数 |
-| 心率变异性 HRV | 紫 `.purple` · `waveform.path.ecg` | 紫色散点 | 紫色散点，可比时段的日中位数 |
+| 心率变异性 HRV | 紫 `.purple` · `waveform.path.ecg` | 紫色散点 | 紫色散点，按醒来日显示主睡眠期间的中位数 |
 | 血氧 | 蓝 `.blue` · `drop.fill` | 蓝色散点 | 蓝色点线，每日最后一次读数 |
 | 平均呼吸频率 | 青绿 `.teal` · `lungs.fill` | **系统蓝数据点**，次要色连线 | 青绿色点线，日均值 |
 | 心率 | 红 `.red` · `heart.fill` | 红色散点 | 红色点线，日均值 |
@@ -37,11 +38,29 @@ SwiftUI 的 `.foregroundStyle(.tint)` 读取当前视图环境，`.foregroundSty
 | 图表元素 | 当前表现 | 设计意图 |
 | --- | --- | --- |
 | [通用日内图](AAA/AAGComponents/Sources/Today/TodayMetricDayChart.swift) | 用指标色画散点。空窗口保留时间轴和空状态说明 | 点表示实际测量，单次读数也可见 |
-| [趋势图](AAA/AAGComponents/Sources/Trends/HealthTrendChart.swift) | 同色点线，缺日断线。HRV 只画点。选中日期用次要色竖线 | 每天的 HRV 可比时段可能不同，避免暗示连续变化 |
+| [趋势图](AAA/AAGComponents/Sources/Trends/HealthTrendChart.swift) | 同色点线，缺日断线。HRV 只画点。选中日期用次要色竖线 | 每个 HRV 点来自独立的主睡眠，缺少可比记录时留空 |
 | [基线与图例](AAA/AAGComponents/Sources/Trends/HealthTrendBaselineLegend.swift) | 静息心率和 HRV 有基线时，常用范围 P10–P90 用指标色 14% 不透明度，中位数用次要色虚线 | 用面积、线型和文字区分范围、中位数与测量值 |
 | [呼吸日内图](AAA/AAGComponents/Sources/Today/RespiratoryRate/TodayRespiratoryRateChart.swift) | 连线用次要色 40% 不透明度。数据点和选中竖线用系统蓝。选中点放大，标签用白字，背景为系统蓝混入 15% 黑色 | 选中时仍能从大小、位置、时间和数值识别数据点 |
 
-[呼吸详情](AAA/AAGComponents/Sources/Today/RespiratoryRate/TodayRespiratoryRateReadings.swift)的肺部符号仍用青绿，底色为同色 16% 不透明度。平均值下的参考说明用系统蓝。Today 中的[个人基线](AAA/AAGComponents/Sources/Today/TodayBaselineStatusView.swift)用次要文字显示差值，主文字说明偏低、范围内或偏高。颜色本身不表示健康结论。
+[呼吸详情](AAA/AAGComponents/Sources/Today/RespiratoryRate/TodayRespiratoryRateReadings.swift)的肺部符号仍用青绿，底色为同色 16% 不透明度。平均值下的参考说明用系统蓝。
+
+### Today 个人基线
+
+静息心率和 HRV 在主数值右侧把差值和小单位排成一列。相对个人基线 P50 的差值居中显示在单位正上方，单位与主数值的文字基线对齐。Today 隐藏 P50 数值。正负号始终保留实际方向，静息心率降低和 HRV 升高用浅绿色，反向用橙色。差值最多保留一位小数，舍入为零时用次要色显示 `0`。VoiceOver 保留「较基线」和相应单位。
+
+HRV 主数值为当天醒来的主睡眠中的 SDNN 中位数。最近一次单独测量值和时间位于标题行右侧、导航箭头左侧，跨日时附带日期。辅助字号下移到标题下方纵向排列。缺少当天睡眠中位数时，最近一次读数作为主数值并明确标注，标题行只保留时间，不显示差值或状态图标。详情图仍展示当天所有测量。
+
+[基线状态](AAA/AAGComponents/Sources/Today/TodayBaselineStatusView.swift)按个人常见范围 P10–P90 判断，包含两个端点。即使差值非零，读数也可能在范围内。
+
+| 状态 | 静息心率 | HRV 睡眠期间中位数 | SF Symbol |
+| --- | --- | --- | --- |
+| 正向 | 偏低 | 偏高 | 绿色，按读数方向用 `arrow.down.circle.fill` 或 `arrow.up.circle.fill` |
+| 需留意 | 偏高 | 偏低 | 橙色 `exclamationmark.circle.fill` |
+| 范围内 | 范围内 | 范围内 | 无圆圈的绿色 `checkmark` |
+
+正向差值、箭头和范围内的对勾共用同一浅绿色。浅色模式使用系统绿，深色模式混入 30% 主文字色提亮。橙色差值和感叹号分别混入 40% 和 20% 主文字色以增强对比度。
+
+共用卡片内，状态说明和图标靠右，图标靠最右。宽度不足时，状态另起一行靠右对齐。若主数值和单位列仍无法并排，保留带单位的主数值，差值移至下一行。状态说明供 VoiceOver 朗读。基线积累中或今天无可比读数时不显示图标。图标只描述当天与个人基线的比较，不代表长期趋势或医学结论。
 
 ### 睡眠
 

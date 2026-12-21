@@ -36,7 +36,6 @@ struct CalculateTodayPersonalBaselineTests {
       #expect(baseline.history == DateInterval(start: calculator.queryInterval.start, end: midnight))
       #expect(baseline.calculatedAt == calculator.queryInterval.end)
       #expect(baseline.timeZone == calendar.timeZone)
-      #expect(baseline.period == nil)
       #expect(baseline.recordingDuration == nil)
     }
     let expected: TodayBaselineAssessment.Status = validDays == 20 ? .building :
@@ -127,41 +126,33 @@ struct CalculateTodayPersonalBaselineTests {
     samples += (1 ... 20).map { hrv(120, day: -$0, hour: 9) }
     samples += [hrv(99, hour: 9), hrv(38, hour: 10), hrv(58, hour: 11), hrv(99, hour: 12)]
 
-    let reading = calculator.heartRateVariability(samples)
+    let reading = calculator.heartRateVariability(samples, asleepByWakeDay: sleepDays(from: 9, to: 12))
     #expect(reading.latest?.sdnnMilliseconds == 58)
     #expect(reading.assessment.todayValue == 48)
     #expect(reading.assessment.status == .compared(difference: -2, position: .belowRange))
   }
 
-  @Test func `HRV selects a new reference period within each window as history fills in`() throws {
+  @Test(arguments: zip(
+    [4, 5, 9, 10, 20, 21],
+    [PersonalHealthBaseline.Window?.none, .oneWeek, .oneWeek, .twoWeeks, .twoWeeks, .fourWeeks]
+  ))
+  func `HRV windows count wake days across varying sleep hours and exclude the current night`(
+    nights: Int, expected: PersonalHealthBaseline.Window?
+  ) throws {
     let calculator = try calculator()
-    var samples = (15 ... 28).map { hrv(120, day: -$0, hour: 1) }
-    samples += (8 ... 14).map { hrv(80, day: -$0, hour: 3) }
-    samples += (1 ... 5).map { hrv(40, day: -$0, hour: 10) }
-    samples += [hrv(128, hour: 1), hrv(85, hour: 3), hrv(46, hour: 10)]
-
-    let weekly = calculator.heartRateVariability(samples)
-    #expect(weekly.assessment.window == .oneWeek)
-    #expect(weekly.baseline?.period == 5)
-    #expect(weekly.baseline?.validDays == 5)
-    #expect(weekly.baseline?.range.median == 40)
-    #expect(weekly.assessment.todayValue == 46)
-
-    samples += (1 ... 3).map { hrv(80, day: -$0, hour: 3) }
-    let fortnight = calculator.heartRateVariability(samples)
-    #expect(fortnight.assessment.window == .twoWeeks)
-    #expect(fortnight.baseline?.period == 1)
-    #expect(fortnight.baseline?.validDays == 10)
-    #expect(fortnight.baseline?.range.median == 80)
-    #expect(fortnight.assessment.todayValue == 85)
-
-    samples += (1 ... 7).map { hrv(120, day: -$0, hour: 1) }
-    let fourWeeks = calculator.heartRateVariability(samples)
-    #expect(fourWeeks.assessment.window == .fourWeeks)
-    #expect(fourWeeks.baseline?.period == 0)
-    #expect(fourWeeks.baseline?.validDays == 21)
-    #expect(fourWeeks.baseline?.range.median == 120)
-    #expect(fourWeeks.assessment.todayValue == 128)
+    var sleep: [Date: [DateInterval]] = [:]
+    var samples: [SourcedHealthSample<HeartRateVariabilitySample>] = []
+    for offset in 0 ... nights {
+      let day = date(day: -offset, hour: 0)
+      let hour = offset.isMultiple(of: 2) ? -1 : 9
+      sleep[day] = [DateInterval(start: date(day: -offset, hour: hour - 1), end: date(day: -offset, hour: hour + 2))]
+      samples.append(hrv(offset == 0 ? 85 : 40, day: -offset, hour: hour))
+    }
+    let reading = calculator.heartRateVariability(samples, asleepByWakeDay: sleep)
+    #expect(reading.assessment.window == expected)
+    #expect(reading.assessment.todayValue == 85)
+    #expect(reading.assessment.baselineMedian == (expected == nil ? nil : 40))
+    #expect(reading.baseline?.range.median == reading.assessment.baselineMedian)
   }
 
   @Test func `short HRV windows still require matching source device and duration`() throws {
@@ -175,30 +166,33 @@ struct CalculateTodayPersonalBaselineTests {
       hrv(50, day: -5, hour: 9),
       hrv(60, hour: 10),
     ]
-    #expect(calculator.heartRateVariability(samples).baseline == nil)
+    #expect(calculator.heartRateVariability(samples, asleepByWakeDay: sleepDays(from: 9, to: 12)).baseline == nil)
 
     samples.append(hrv(50, day: -5, hour: 10, duration: 45))
-    #expect(calculator.heartRateVariability(samples).baseline?.window == .oneWeek)
+    #expect(calculator.heartRateVariability(samples, asleepByWakeDay: sleepDays(from: 9, to: 12)).baseline?
+      .window == .oneWeek)
   }
 
   @Test(arguments: [false, true])
-  func `HRV counts covered days and compares only today's selected period`(hasNightReading: Bool) throws {
+  func `HRV compares sleep independently of a later daytime device and duration`(hasNightReading: Bool) throws {
     let calculator = try calculator()
     let nights = (1 ... 26).map { hrv(40, day: -$0, hour: 3) }
     let mornings = (1 ... 2).flatMap { day in
       (1 ... 20).map { hrv(Double($0), day: -day, hour: 10) }
     }
-    let latest = hrv(80, hour: 11)
+    let latest = hrv(80, hour: 11, source: "phone", device: "other", duration: 300)
     let current = hasNightReading ? [hrv(54, hour: 3), latest] : [latest]
 
-    let reading = calculator.heartRateVariability(nights + mornings + current)
+    let reading = calculator.heartRateVariability(
+      nights + mornings + current,
+      asleepByWakeDay: sleepDays(from: 0, to: 6)
+    )
 
     #expect(reading.baseline?.range.median == 40)
-    #expect(reading.baseline?.period == 1)
     #expect(reading.baseline?.validDays == 26)
-    #expect(reading.baseline?.recordingDuration == latest.duration)
-    #expect(reading.baseline?.sourceIdentifier == latest.sourceIdentifier)
-    #expect(reading.baseline?.deviceIdentifier == latest.deviceIdentifier)
+    #expect(reading.baseline?.recordingDuration == 60)
+    #expect(reading.baseline?.sourceIdentifier == "watch")
+    #expect(reading.baseline?.deviceIdentifier == "device")
     #expect(reading.latest == latest.sample)
     #expect(reading.assessment.todayValue == (hasNightReading ? 54 : nil))
     let expected: TodayBaselineAssessment.Status = hasNightReading ?
@@ -206,18 +200,36 @@ struct CalculateTodayPersonalBaselineTests {
     #expect(reading.assessment.status == expected)
   }
 
-  @Test func `equally covered HRV periods select the same earlier period regardless of input order`() throws {
+  @Test func `a recording must fit entirely within continuous sleep even at stage boundaries`() throws {
     let calculator = try calculator()
-    let history = (1 ... 21).flatMap { day in
-      [hrv(45, day: -day, hour: 1), hrv(60, day: -day, hour: 3)]
-    }
-    let samples = history + [hrv(62, hour: 3)]
-
+    let sleep = try #require(SleepSession(stages: [
+      .init(interval: DateInterval(start: date(day: -1, hour: 22), end: midnight), state: .core),
+      .init(interval: DateInterval(start: midnight, end: date(day: 0, hour: 2)), state: .deep),
+      .init(interval: DateInterval(start: date(day: 0, hour: 2), end: date(day: 0, hour: 4)), state: .awake),
+      .init(interval: DateInterval(start: date(day: 0, hour: 4), end: date(day: 0, hour: 5)), state: .rem),
+      .init(interval: DateInterval(start: date(day: 0, hour: 7), end: date(day: 0, hour: 8)), state: .asleep),
+    ]))
+    let samples = [
+      hrv(10, day: -1, hour: 23), hrv(20, hour: 0), hrv(30, hour: 2),
+      hrv(100, hour: 3), hrv(100, hour: 4), hrv(100, hour: 6), hrv(100, hour: 7), hrv(40, hour: 8),
+    ]
     for ordered in [samples, Array(samples.reversed())] {
-      let reading = calculator.heartRateVariability(ordered)
-      #expect(reading.baseline?.range.median == 45)
-      #expect(reading.assessment.status == .noCurrentReading)
+      let reading = calculator.heartRateVariability(ordered, asleepByWakeDay: [midnight: sleep.asleepIntervals])
+      #expect(reading.dailyValues == [midnight: 25])
     }
+  }
+
+  @Test func `point readings use half open sleep intervals and only match other points`() throws {
+    let calculator = try calculator()
+    let readings = [
+      hrv(20, hour: 1, duration: 0),
+      hrv(100, hour: 2, duration: 10),
+      hrv(40, hour: 3, duration: 0),
+      hrv(100, hour: 4, duration: 0),
+    ]
+    let result = calculator.heartRateVariability(readings, asleepByWakeDay: sleepDays(from: 1, to: 4))
+    #expect(result.assessment.todayValue == 30)
+    #expect(result.latest?.sdnnMilliseconds == 100)
   }
 
   @Test func `an older reading is kept without a daily comparison`() throws {
@@ -281,6 +293,12 @@ private extension CalculateTodayPersonalBaselineTests {
       deviceIdentifier: "device",
       duration: 0
     )
+  }
+
+  func sleepDays(from start: Int, to end: Int) -> [Date: [DateInterval]] {
+    Dictionary(uniqueKeysWithValues: (-28 ... 0).map { day in
+      (date(day: day, hour: 0), [DateInterval(start: date(day: day, hour: start), end: date(day: day, hour: end))])
+    })
   }
 
   func hrv(

@@ -5,6 +5,19 @@ public struct SleepSession: Equatable, Sendable {
   public let stages: [SleepSample]
   public let summary: SleepSummary
 
+  /// A recording may span adjacent sleep stages, but never a gap or an awakening.
+  public var asleepIntervals: [DateInterval] {
+    var intervals: [DateInterval] = []
+    for stage in stages where stage.state != .awake {
+      if let previous = intervals.last, previous.end == stage.interval.start {
+        intervals[intervals.count - 1] = DateInterval(start: previous.start, end: stage.interval.end)
+      } else {
+        intervals.append(stage.interval)
+      }
+    }
+    return intervals
+  }
+
   public init?(stages: [SleepSample]) {
     guard let first = stages.first, let last = stages.last,
           first.state != .awake, last.state != .awake,

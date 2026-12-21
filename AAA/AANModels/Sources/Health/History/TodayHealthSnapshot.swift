@@ -35,11 +35,18 @@ public struct TodayBaselineAssessment: Equatable, Sendable {
   }
 
   public let todayValue: Double?
+  public let baselineMedian: Double?
   public let status: Status
   public let window: PersonalHealthBaseline.Window?
 
-  public init(todayValue: Double?, status: Status, window: PersonalHealthBaseline.Window?) {
+  public init(
+    todayValue: Double?,
+    status: Status,
+    window: PersonalHealthBaseline.Window?,
+    baselineMedian: Double? = nil
+  ) {
     self.todayValue = todayValue
+    self.baselineMedian = baselineMedian
     self.status = status
     self.window = window
   }

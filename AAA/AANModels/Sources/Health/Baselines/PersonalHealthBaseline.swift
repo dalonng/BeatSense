@@ -39,13 +39,18 @@ public struct PersonalHealthBaseline: Equatable, Sendable {
   public let validDays: Int
   public let sourceIdentifier: String
   public let deviceIdentifier: String?
-  /// HRV uses one of twelve two-hour blocks and a matching recording duration.
-  public let period: Int?
+  /// HRV compares recordings of similar duration during the main sleep.
   public let recordingDuration: TimeInterval?
 
   public init(
-    range: HealthBaselineRange, history: DateInterval, timeZone: TimeZone, calculatedAt: Date,
-    validDays: Int, sourceIdentifier: String, deviceIdentifier: String?, period: Int?, recordingDuration: TimeInterval?
+    range: HealthBaselineRange,
+    history: DateInterval,
+    timeZone: TimeZone,
+    calculatedAt: Date,
+    validDays: Int,
+    sourceIdentifier: String,
+    deviceIdentifier: String?,
+    recordingDuration: TimeInterval?
   ) {
     self.range = range
     self.history = history
@@ -54,7 +59,6 @@ public struct PersonalHealthBaseline: Equatable, Sendable {
     self.validDays = validDays
     self.sourceIdentifier = sourceIdentifier
     self.deviceIdentifier = deviceIdentifier
-    self.period = period
     self.recordingDuration = recordingDuration
   }
 }

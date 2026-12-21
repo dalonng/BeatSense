@@ -5,20 +5,19 @@ import Foundation
 struct AggregateComparableHealthReadings<Sample: Sendable> {
   enum Method {
     case latest
-    case medianInComparablePeriod
+    case median
   }
 
   let value: KeyPath<Sample, Double>
   let date: KeyPath<Sample, Date>
   let method: Method
-  let calendar: Calendar
 
   func isUsable(_ reading: SourcedHealthSample<Sample>) -> Bool {
     let measurement = reading.sample[keyPath: value]
     switch method {
     case .latest:
       return TodayHealthMetric.restingHeartRate.isValidMeasurementValue(measurement)
-    case .medianInComparablePeriod:
+    case .median:
       return TodayHealthMetric.heartRateVariability.isValidMeasurementValue(measurement)
         && reading.duration.isFinite && reading.duration >= 0
     }
@@ -32,13 +31,8 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
     ComparableHealthReference(
       sourceIdentifier: reading.sourceIdentifier,
       deviceIdentifier: reading.deviceIdentifier,
-      period: method == .medianInComparablePeriod ? period(for: reading) : nil,
-      duration: method == .medianInComparablePeriod ? reading.duration : nil
+      duration: method == .median ? reading.duration : nil
     )
-  }
-
-  func isComparable(_ reading: SourcedHealthSample<Sample>, to reference: ComparableHealthReference) -> Bool {
-    matchesRecording(reading, to: reference) && (method == .latest || period(for: reading) == reference.period)
   }
 
   func matchesRecording(_ reading: SourcedHealthSample<Sample>, to reference: ComparableHealthReference) -> Bool {
@@ -50,7 +44,7 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
     switch method {
     case .latest:
       return true
-    case .medianInComparablePeriod:
+    case .median:
       guard let duration = reference.duration else {
         return false
       }
@@ -66,12 +60,8 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
     switch method {
     case .latest:
       latest(in: readings)?.sample[keyPath: value]
-    case .medianInComparablePeriod:
+    case .median:
       healthPercentile(0.5, of: readings.map { $0.sample[keyPath: value] }.sorted())
     }
-  }
-
-  func period(for reading: SourcedHealthSample<Sample>) -> Int {
-    PersonalHealthBaseline.period(for: reading.sample[keyPath: date], calendar: calendar)
   }
 }

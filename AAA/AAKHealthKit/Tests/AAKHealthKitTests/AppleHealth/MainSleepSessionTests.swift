@@ -113,6 +113,8 @@ struct MainSleepSessionTests {
     #expect(full.summaries.count == 2)
     #expect(full.summaries.last == night.summary)
     #expect(full.todaySession == night)
+    #expect(full.asleepByWakeDay[today] == [DateInterval(start: date(-660), end: date(-180))])
+    #expect(full.asleepByWakeDay[yesterday] == [DateInterval(start: date(-2100), end: date(-1620))])
 
     let corrected = MainSleepSession.batch(
       from: visible, in: interval, wakeDays: today ... today, calendar: calendar, retainingStagesFor: midnight
@@ -133,6 +135,7 @@ struct MainSleepSessionTests {
     )
     #expect(older.summaries.count == 1)
     #expect(older.todaySession == nil)
+    #expect(older.asleepByWakeDay.isEmpty)
     let deletion = MainSleepSession.batch(
       from: visible, in: interval, wakeDays: midnight ... midnight, calendar: calendar, retainingStagesFor: now
     )

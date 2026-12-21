@@ -21,13 +21,12 @@ private extension PersonalHealthBaseline {
   func isValid(for metric: TodayHealthMetric) -> Bool {
     switch metric {
     case .restingHeartRate:
-      return metric.isValidMeasurementValue(range.lowerBound) && period == nil && recordingDuration == nil
+      return metric.isValidMeasurementValue(range.lowerBound) && recordingDuration == nil
     case .heartRateVariability:
-      guard let period, let recordingDuration, recordingDuration.isFinite else {
+      guard let recordingDuration, recordingDuration.isFinite else {
         return false
       }
-      return metric.isValidMeasurementValue(range.lowerBound) && (0 ..< Self.periodCount).contains(period)
-        && recordingDuration >= 0
+      return metric.isValidMeasurementValue(range.lowerBound) && recordingDuration >= 0
     case .heartRate, .bloodOxygen, .respiratoryRate:
       return false
     }

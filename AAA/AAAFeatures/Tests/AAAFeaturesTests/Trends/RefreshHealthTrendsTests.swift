@@ -29,7 +29,7 @@ struct RefreshHealthTrendsTests {
     #expect(abs(day.value - 80) < 0.000001)
   }
 
-  @Test func `uses each day's newest usable HRV sample to choose comparable measurements`() throws {
+  @Test func `filters to comparable sleep recordings across all wake days`() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt
     let now = try Date("2026-09-06T12:00:00Z", strategy: .iso8601)
@@ -44,11 +44,15 @@ struct RefreshHealthTrendsTests {
       measurement(metric, value: 150, date: today.addingTimeInterval(10 * 3600), duration: 60, device: "phone"),
       measurement(metric, value: 150, date: today.addingTimeInterval(10 * 3600), duration: 15),
       measurement(metric, value: 150, date: today.addingTimeInterval(9 * 3600), duration: 60),
-      measurement(metric, value: 20, date: yesterday.addingTimeInterval(20 * 3600), duration: 30, source: "phone"),
-      measurement(metric, value: 40, date: yesterday.addingTimeInterval(21 * 3600), duration: 30, source: "phone"),
+      measurement(metric, value: 20, date: yesterday.addingTimeInterval(20 * 3600), duration: 60),
+      measurement(metric, value: 40, date: yesterday.addingTimeInterval(21 * 3600), duration: 60),
     ]
 
-    #expect(projection(metric, from: readings.sorted { $0.endDate > $1.endDate }).readings == [
+    let sleep = [
+      yesterday: [DateInterval(start: yesterday.addingTimeInterval(19 * 3600), duration: 3 * 3600)],
+      today: [DateInterval(start: today.addingTimeInterval(9 * 3600), duration: 3 * 3600)],
+    ]
+    #expect(projection(metric, from: readings, asleepByWakeDay: sleep).readings == [
       DailyHealthValue(day: yesterday, value: 30),
       DailyHealthValue(day: today, value: 50),
     ])
@@ -89,10 +93,15 @@ struct RefreshHealthTrendsTests {
     }
     let variability = days.map { measurement(.heartRateVariability, value: 45, date: $0, duration: 60) }
 
+    let sleep = Dictionary(uniqueKeysWithValues: days.map { day in
+      (calendar.startOfDay(for: day), [DateInterval(start: day.addingTimeInterval(-3600), end: day)])
+    })
     let expected = try #require(HealthBaselineRange(lowerBound: 53, median: 61, upperBound: 69))
     #expect(projection(.restingHeartRate, from: resting).baseline?.range == expected)
-    #expect(projection(.heartRateVariability, from: Array(variability.dropLast())).baseline?.window == .twoWeeks)
+    #expect(projection(.heartRateVariability, from: Array(variability.dropLast()), asleepByWakeDay: sleep).baseline?
+      .window == .twoWeeks)
     let variabilityRange = try #require(HealthBaselineRange(lowerBound: 45, median: 45, upperBound: 45))
-    #expect(projection(.heartRateVariability, from: variability).baseline?.range == variabilityRange)
+    #expect(projection(.heartRateVariability, from: variability, asleepByWakeDay: sleep).baseline?
+      .range == variabilityRange)
   }
 }

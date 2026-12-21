@@ -1,6 +1,7 @@
 @testable import AAMStorages
 import AANModels
 import Foundation
+import SwiftData
 import Testing
 
 struct PersonalBaselineStorageTests {
@@ -38,6 +39,21 @@ struct PersonalBaselineStorageTests {
     #expect(try await reopened.measurements(for: metric, in: interval).count == 20)
   }
 
+  @Test func `a legacy clock period never appears as a sleep baseline`() async throws {
+    let storage = HealthDataStore(directory: directory.url)
+    let store = HealthMeasurementStore(storage: storage)
+    let metric = TodayHealthMetric.heartRateVariability
+    let range = try baseline(metric, value: 60)
+    try await storage.open().commit { context in
+      let row = HealthDataSchemaV3.Baseline(range, for: metric)
+      row.period = 2
+      context.insert(row)
+    }
+    #expect(try await store.baseline(for: metric) == nil)
+    try await store.replace(measurements(metric), for: metric, in: interval, baseline: range)
+    #expect(try await store.baseline(for: metric) == range)
+  }
+
   @Test func `invalid samples or incompatible ranges preserve measurements and baseline together`() async throws {
     let store = HealthMeasurementStore(storage: .init(directory: directory.url))
     let metric = TodayHealthMetric.restingHeartRate
@@ -71,7 +87,7 @@ struct PersonalBaselineStorageTests {
       range: #require(HealthBaselineRange(lowerBound: 50, median: 55, upperBound: 60)),
       history: DateInterval(start: today.addingTimeInterval(-Double(length) * 86400), end: today),
       timeZone: .gmt, calculatedAt: interval.end, validDays: validDays, sourceIdentifier: "test",
-      deviceIdentifier: nil, period: nil, recordingDuration: nil
+      deviceIdentifier: nil, recordingDuration: nil
     )
     #expect(throws: HealthMeasurementStore.StoreError.invalidBaseline) {
       try BaselineValidation.validate(baseline, for: window, measurementCount: 28)
@@ -94,7 +110,7 @@ struct PersonalBaselineStorageTests {
       range: #require(HealthBaselineRange(lowerBound: value, median: value, upperBound: value)),
       history: DateInterval(start: interval.start, end: today), timeZone: .gmt, calculatedAt: interval.end,
       validDays: 21, sourceIdentifier: "test", deviceIdentifier: nil,
-      period: hrv ? 0 : nil, recordingDuration: hrv ? 60 : nil
+      recordingDuration: hrv ? 60 : nil
     )
   }
 }

@@ -48,11 +48,7 @@ public struct TodayMetricValue: View {
   }
 
   private func labelWithSmallUnit(_ unitFont: Font) -> Text {
-    if var resource = Self.labelResource(metric: metric, value: value, locale: locale, spoken: false) {
-      resource.locale = locale
-      var options = AttributedString.LocalizationOptions()
-      options.applyReplacementIndexAttribute = true
-      var formatted = AttributedString(localized: resource, options: options)
+    if var formatted = Self.localizedMeasurement(metric: metric, value: value, locale: locale) {
       for (index, range) in formatted.runs[\.replacementIndex] where index == nil {
         formatted[range].swiftUI.font = unitFont
       }
@@ -64,6 +60,45 @@ public struct TodayMetricValue: View {
       formatted[range].swiftUI.font = unitFont
     }
     return Text(formatted)
+  }
+
+  static func numberAndUnit(
+    metric: TodayHealthMetric,
+    value: Double,
+    locale: Locale
+  ) -> (number: String, unit: String)? {
+    guard let label = localizedMeasurement(metric: metric, value: value, locale: locale) else {
+      return nil
+    }
+    // The replacement contains the entire localized number, including decimal and grouping separators.
+    var number = ""
+    var unit = ""
+    for (index, range) in label.runs[\.replacementIndex] {
+      if index == nil {
+        unit.append(contentsOf: label[range].characters)
+      } else {
+        number.append(contentsOf: label[range].characters)
+      }
+    }
+    let symbol = unit.trimmingCharacters(in: .whitespaces)
+    guard !number.isEmpty, !symbol.isEmpty else {
+      return nil
+    }
+    return (number, symbol)
+  }
+
+  private static func localizedMeasurement(
+    metric: TodayHealthMetric,
+    value: Double,
+    locale: Locale
+  ) -> AttributedString? {
+    guard var resource = labelResource(metric: metric, value: value, locale: locale, spoken: false) else {
+      return nil
+    }
+    resource.locale = locale
+    var options = AttributedString.LocalizationOptions()
+    options.applyReplacementIndexAttribute = true
+    return AttributedString(localized: resource, options: options)
   }
 
   private static func percentStyle(locale: Locale) -> FloatingPointFormatStyle<Double>.Percent {

@@ -77,6 +77,20 @@ struct HealthSyncQueueTests {
     #expect(try await second.value == 2)
   }
 
+  @Test func `a sleep correction cannot join an HRV projection for the previous revision`() async throws {
+    let queue = HealthSyncQueue<Int>()
+    let (gate, release) = AsyncStream.makeStream(of: Void.self)
+    let type = HealthChange.measurement(.heartRateVariability)
+    let first = await queue.start(type, at: midnight, calendar: calendar, sleepRevision: UUID()) {
+      for await _ in gate {}
+      return 1
+    }
+    let next = await queue.start(type, at: midnight, calendar: calendar, sleepRevision: UUID()) { 2 }
+    release.finish()
+    #expect(try await first.value == 1)
+    #expect(try await next.value == 2)
+  }
+
   @Test func `an import failure reaches each waiter and a later request retries`() async throws {
     enum Failure: Error { case commit }
     let queue = HealthSyncQueue<Int>()
@@ -96,8 +110,15 @@ struct HealthSyncQueueTests {
 private extension HealthSyncQueue where Value == Int {
   /// Start on the queue's actor so run has registered its consumer before this handle is returned.
   func start(
-    _ type: HealthChange, at date: Date, calendar: Calendar, operation: @escaping @Sendable () async throws -> Int
+    _ type: HealthChange, at date: Date, calendar: Calendar, sleepRevision: UUID? = nil,
+    operation: @escaping @Sendable () async throws -> Int
   ) -> Task<Int, any Error> {
-    Task.immediate { try await run(type, at: date, calendar: calendar, operation: operation) }
+    Task.immediate { try await run(
+      type,
+      at: date,
+      calendar: calendar,
+      sleepRevision: sleepRevision,
+      operation: operation
+    ) }
   }
 }

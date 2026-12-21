@@ -97,16 +97,15 @@ public final class RefreshHealthHistory {
       onUpdate(.readingMeasurements)
     }
     await HealthHistoryBackfill.shared.beginForegroundRefresh()
-    async let sleep = refreshSleep(
-      plan: plan, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
-    )
-    var next = await refreshMeasurements(
+    let next = await refreshReadings(
       plan: plan, history: history, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
     )
-    next.sleep = await sleep
     await HealthHistoryBackfill.shared.endForegroundRefresh()
     guard !Task.isCancelled, isCurrent() else {
       return
+    }
+    if !plan.metrics.isEmpty {
+      onUpdate(.synchronized(next.synchronized))
     }
     live = next
     await saveSnapshot(next.snapshot, asOf: now, timeZone: calendar.timeZone, started: started)
@@ -154,7 +153,36 @@ public final class RefreshHealthHistory {
     }
   }
 
-  private func refreshMeasurements(
+  private func refreshReadings(
+    plan: HealthRefreshPlan, history: ReadDailyHealthTrend, loadID: UUID,
+    isCurrent: @MainActor () -> Bool, onUpdate: @MainActor (Update) -> Void
+  ) async -> HealthRefreshState {
+    // Only HRV depends on sleep. Publish the other measurements while that sync is in flight.
+    async let independent = refreshIndependentMeasurements(
+      plan: plan, history: history, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
+    )
+    let sleep = await refreshSleep(
+      plan: plan, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
+    )
+    var variability: MetricResult?
+    if plan.metrics.contains(.heartRateVariability), !Task.isCancelled, isCurrent() {
+      let result = await measurementUpdate(
+        for: .heartRateVariability, history: history, plan: plan, loadID: loadID, sleep: sleep.recent
+      )
+      if !Task.isCancelled, isCurrent() {
+        variability = result
+        onUpdate(.measurement(result.metric, result.measurement.reading))
+      }
+    }
+    var next = await independent
+    next.sleep = sleep.summary
+    if let variability {
+      next.measurements[variability.metric] = variability.measurement
+    }
+    return next
+  }
+
+  private func refreshIndependentMeasurements(
     plan: HealthRefreshPlan, history: ReadDailyHealthTrend, loadID: UUID,
     isCurrent: @MainActor () -> Bool, onUpdate: @MainActor (Update) -> Void
   ) async -> HealthRefreshState {
@@ -163,7 +191,7 @@ public final class RefreshHealthHistory {
       return next
     }
     await withTaskGroup(of: MetricResult.self) { group in
-      for metric in plan.metrics {
+      for metric in plan.metrics where metric != .heartRateVariability {
         group.addTask {
           await self.measurementUpdate(for: metric, history: history, plan: plan, loadID: loadID)
         }
@@ -175,9 +203,6 @@ public final class RefreshHealthHistory {
         }
         next.measurements[result.metric] = result.measurement
         onUpdate(.measurement(result.metric, result.measurement.reading))
-      }
-      if !Task.isCancelled, isCurrent() {
-        onUpdate(.synchronized(next.synchronized))
       }
     }
     return next
@@ -212,12 +237,13 @@ private extension RefreshHealthHistory {
     for metric: TodayHealthMetric,
     history: ReadDailyHealthTrend,
     plan: HealthRefreshPlan,
-    loadID: UUID
+    loadID: UUID,
+    sleep: SleepSummaryRepository.RecentSleep? = nil
   ) async -> MetricResult {
     let start = ContinuousClock.now
     var committed: (at: ContinuousClock.Instant, revision: UUID)?
     do {
-      let timing = try await synchronizeMeasurement(metric, trend: history)
+      let timing = try await synchronizeMeasurement(metric, trend: history, sleep: sleep)
       // A failure reading Today's raw samples must not hide a successfully committed trend.
       let synced = ContinuousClock.now
       committed = (synced, timing.revision)
@@ -232,7 +258,7 @@ private extension RefreshHealthHistory {
         read = .zero
         project = .zero
       } else {
-        let output = try await history.readToday(metric)
+        let output = try await history.readToday(metric, asleepByWakeDay: sleep?.asleepByWakeDay ?? [:])
         measurement = .init(
           reading: output.result.reading, revision: timing.revision,
           firstExpiringSample: output.result.firstExpiringSample
@@ -296,19 +322,20 @@ private extension RefreshHealthHistory {
     loadID: UUID,
     isCurrent: @MainActor () -> Bool,
     onUpdate: @MainActor (Update) -> Void
-  ) async -> SleepSummary? {
+  ) async -> (summary: SleepSummary?, recent: SleepSummaryRepository.RecentSleep?) {
     guard plan.includesSleep else {
-      return plan.retained.sleep
+      return (plan.retained.sleep, nil)
     }
+    var recent: SleepSummaryRepository.RecentSleep?
     let start = ContinuousClock.now
     let update: Update
     let outcome: String
     do {
-      try await synchronizeSleep(
+      recent = try await synchronizeSleep(
         now: plan.now, calendar: plan.calendar, requestAuthorization: plan.requestsSleepAuthorization
       )
       guard !Task.isCancelled, isCurrent() else {
-        return nil
+        return (nil, nil)
       }
       let session = try await readTodaySleep(now: plan.now, calendar: plan.calendar)
       update = .sleep(session)
@@ -331,13 +358,13 @@ private extension RefreshHealthHistory {
       "TodayLoad id=\(loadID) metric=sleep elapsedMs=\(elapsed.logMilliseconds) outcome=\(outcome)"
     )
     guard !Task.isCancelled, isCurrent() else {
-      return nil
+      return (nil, nil)
     }
     onUpdate(update)
     if case let .sleep(session) = update {
-      return session?.summary
+      return (session?.summary, recent)
     }
-    return nil
+    return (nil, nil)
   }
 
   func authorizationUpdate(for status: PrepareHealthRead.Status) -> Update? {

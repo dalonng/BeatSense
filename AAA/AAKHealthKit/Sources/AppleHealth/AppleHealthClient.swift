@@ -41,11 +41,11 @@ public extension AppleHealthClient {
     try await source.observeSampleChanges(consume)
   }
 
-  /// Rebuild today's missing stages during the same anchored read when upgrading a summary-only store.
+  /// Merge requested wake days with the anchored delta before resolving main sleeps.
   func sleepChanges(
-    in history: DateInterval, calendar: Calendar, since cursor: SleepHistoryCursor?, refreshToday: Bool = false
+    in history: DateInterval, calendar: Calendar, since cursor: SleepHistoryCursor?, refreshWakeDays: Set<Date> = []
   ) async throws -> SleepHistoryChanges {
-    try await source.sleepChanges(in: history, calendar: calendar, since: cursor, refreshToday: refreshToday)
+    try await source.sleepChanges(in: history, calendar: calendar, since: cursor, refreshWakeDays: refreshWakeDays)
   }
 
   /// Returns visible sleep and wake intervals with their original endpoints.

@@ -21,24 +21,25 @@ struct HealthBaselinePersistenceTests {
         value: 60, sourceIdentifier: "test", deviceIdentifier: nil
       )
     }
+    let sleep = sleepIntervals(for: samples, calendar: calendar)
     let cursor = HealthMeasurementCursor(anchor: Data([1]), predicateStart: history.start, window: history)
     let store = HealthMeasurementStore(storage: .init(directory: directory))
     let legacy = HealthMeasurementChanges(scope: .fullWindow, measurements: samples, cursor: cursor)
     try await store.apply(legacy, for: metric, in: history, timeZone: .gmt) {
-      HealthTrend(readings: trends(metric, from: $0).readings, baseline: nil)
+      HealthTrend(readings: trends(metric, from: $0, asleepByWakeDay: sleep).readings, baseline: nil)
     }
     let empty = HealthMeasurementChanges(scope: .incremental(replacedParents: []), measurements: [], cursor: cursor)
     let rebuilt = try await store.apply(
       empty, for: metric, in: history, timeZone: .gmt, projectingFrom: trends.queryInterval.start,
       allowProjectionReuse: false
-    ) { trends(metric, from: $0) }
+    ) { trends(metric, from: $0, asleepByWakeDay: sleep) }
     #expect(rebuilt)
     #expect(try await store.baseline(for: metric)?.window == .oneWeek)
     let changed = try await store.apply(
       empty, for: metric, in: history, timeZone: .gmt, projectingFrom: trends.queryInterval.start
-    ) { trends(metric, from: $0) }
+    ) { trends(metric, from: $0, asleepByWakeDay: sleep) }
     #expect(!changed)
-    #expect(try await store.trend(for: metric) == trends(metric, from: samples))
+    #expect(try await store.trend(for: metric) == trends(metric, from: samples, asleepByWakeDay: sleep))
     #expect(try await store.cursor(for: metric) == cursor)
   }
 
@@ -61,7 +62,8 @@ struct HealthBaselinePersistenceTests {
       )
     }
 
-    let result = today(metric, from: samples)
+    let sleep = sleepIntervals(for: samples, calendar: calendar)
+    let result = today(metric, from: samples, asleepByWakeDay: sleep)
     let baseline = try #require(result.baseline)
     #expect(baseline.window == .fourWeeks)
     #expect(baseline.range.median == 61)
@@ -71,7 +73,7 @@ struct HealthBaselinePersistenceTests {
       let store = HealthMeasurementStore(storage: .init(directory: directory))
       let batch = HealthMeasurementChanges(scope: .fullWindow, measurements: samples, cursor: nil)
       try await store.apply(batch, for: metric, in: trends.queryInterval, timeZone: calendar.timeZone) {
-        trends(metric, from: $0)
+        trends(metric, from: $0, asleepByWakeDay: sleep)
       }
     }
 
@@ -79,8 +81,14 @@ struct HealthBaselinePersistenceTests {
     let saved = try await reopened.measurements(for: metric, in: trends.queryInterval)
     try #require(saved == samples)
     #expect(try await reopened.baseline(for: metric) == baseline)
-    #expect(try await reopened.trend(for: metric) == trends(metric, from: saved))
+    #expect(try await reopened.trend(for: metric) == trends(metric, from: saved, asleepByWakeDay: sleep))
     try await verifyDeletions(from: saved, for: metric, in: reopened, trends: trends)
+  }
+
+  private func sleepIntervals(for samples: [HealthMeasurement], calendar: Calendar) -> [Date: [DateInterval]] {
+    Dictionary(uniqueKeysWithValues: samples.map { sample in
+      (calendar.startOfDay(for: sample.endDate), [DateInterval(start: sample.startDate, end: sample.endDate)])
+    })
   }
 
   private func verifyDeletions(
@@ -89,20 +97,21 @@ struct HealthBaselinePersistenceTests {
     in store: HealthMeasurementStore,
     trends: ReadDailyHealthTrend
   ) async throws {
-    /// The index of each saved sample is its age in local days, with today's reading at index zero.
+    let sleep = sleepIntervals(for: saved, calendar: trends.calendar)
+    // The index of each saved sample is its age in local days, with today's reading at index zero.
     func delete(_ days: ClosedRange<Int>) async throws -> PersonalHealthBaseline? {
       let deleted = Set(saved[days].map(\.healthKitUUID))
       let change = HealthMeasurementChanges(
         scope: .incremental(replacedParents: deleted), measurements: [], cursor: nil
       )
       try await store.apply(change, for: metric, in: trends.queryInterval, timeZone: trends.calendar.timeZone) {
-        trends(metric, from: $0)
+        trends(metric, from: $0, asleepByWakeDay: sleep)
       }
       let stored = try await store.measurements(for: metric, in: trends.queryInterval)
       let current = try await store.baseline(for: metric)
       #expect(stored == Array(saved.prefix(days.lowerBound)))
-      #expect(current == trends.readToday(metric, from: stored).baseline)
-      #expect(try await store.trend(for: metric) == trends(metric, from: stored))
+      #expect(current == trends.readToday(metric, from: stored, asleepByWakeDay: sleep).baseline)
+      #expect(try await store.trend(for: metric) == trends(metric, from: stored, asleepByWakeDay: sleep))
       return current
     }
 

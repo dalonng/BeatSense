@@ -34,7 +34,8 @@ enum HealthDataSchemaV3: VersionedSchema {
       validDays = baseline.validDays
       sourceIdentifier = baseline.sourceIdentifier
       deviceIdentifier = baseline.deviceIdentifier
-      period = baseline.period
+      // Preserve the V3 column for migration. Only legacy clock-based HRV ranges have a period.
+      period = nil
       recordingDuration = baseline.recordingDuration
     }
 
@@ -47,7 +48,7 @@ enum HealthDataSchemaV3: VersionedSchema {
       return PersonalHealthBaseline(
         range: range, history: DateInterval(start: historyStart, end: historyEnd), timeZone: zone,
         calculatedAt: calculatedAt, validDays: validDays, sourceIdentifier: sourceIdentifier,
-        deviceIdentifier: deviceIdentifier, period: period, recordingDuration: recordingDuration
+        deviceIdentifier: deviceIdentifier, recordingDuration: recordingDuration
       )
     }
   }

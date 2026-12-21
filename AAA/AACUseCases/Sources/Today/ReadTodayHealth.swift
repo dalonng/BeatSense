@@ -8,6 +8,7 @@ struct ReadTodayHealth: Sendable {
   struct Result: Sendable {
     let reading: TodayHealthReading
     var baseline: PersonalHealthBaseline?
+    var sleepMedians: [Date: Double] = [:]
     /// The first sample whose expiry would change this card even without an incoming delta.
     var firstExpiringSample: Date?
   }
@@ -37,21 +38,30 @@ struct ReadTodayHealth: Sendable {
 
   func queryInterval(for metric: TodayHealthMetric) -> DateInterval {
     switch metric {
-    case .restingHeartRate, .heartRateVariability: calculateBaseline.queryInterval
+    case .restingHeartRate: calculateBaseline.queryInterval
+    case .heartRateVariability:
+      // Include the evening preceding the oldest of 28 completed wake days.
+      DateInterval(
+        start: calendar.startOfDay(for: calculateBaseline.queryInterval.start.addingTimeInterval(-1)),
+        end: recentInterval.end
+      )
     case .heartRate, .bloodOxygen: recentInterval
     case .respiratoryRate: DateInterval(start: calendar.startOfDay(for: recentInterval.end), end: recentInterval.end)
     }
   }
 
   /// Only the local read needs a repository. Trend projection below also runs inside the sync transaction.
-  @concurrent func callAsFunction(_ metric: TodayHealthMetric) async throws -> LocalReading {
+  @concurrent func callAsFunction(
+    _ metric: TodayHealthMetric,
+    asleepByWakeDay: [Date: [DateInterval]] = [:]
+  ) async throws -> LocalReading {
     try Task.checkCancellation()
     @Dependency(\.healthMeasurementRepository) var repository
     let start = ContinuousClock.now
     let samples = try await repository.measurements(for: metric, in: queryInterval(for: metric))
     try Task.checkCancellation()
     let loaded = ContinuousClock.now
-    let result = self(metric, from: samples)
+    let result = self(metric, from: samples, asleepByWakeDay: asleepByWakeDay)
     let read = start.duration(to: loaded)
     let project = loaded.duration(to: .now)
     #if AABDEVELOP
@@ -62,7 +72,11 @@ struct ReadTodayHealth: Sendable {
   }
 
   /// The stored window supplies a single metric in descending end-date order.
-  func callAsFunction(_ metric: TodayHealthMetric, from measurements: [HealthMeasurement]) -> Result {
+  func callAsFunction(
+    _ metric: TodayHealthMetric,
+    from measurements: [HealthMeasurement],
+    asleepByWakeDay: [Date: [DateInterval]] = [:]
+  ) -> Result {
     switch metric {
     case .heartRate:
       var accumulator = HeartRateSummaryAccumulator(interval: recentInterval)
@@ -105,15 +119,18 @@ struct ReadTodayHealth: Sendable {
         let start = ContinuousClock.now
         defer { TodayLoadTrace.current?.recordBaseline(metric, since: start) }
       #endif
-      let result = calculateBaseline.heartRateVariability(readings)
+      let result = calculateBaseline.heartRateVariability(readings, asleepByWakeDay: asleepByWakeDay)
       return Result(
         reading: .heartRateVariability(result.latest, assessment: result.assessment),
-        baseline: result.baseline, firstExpiringSample: result.latest?.date
+        baseline: result.baseline, sleepMedians: result.dailyValues, firstExpiringSample: result.latest?.date
       )
     }
   }
 
-  private func respiratoryRate(from measurements: [HealthMeasurement]) -> Result {
+  private func respiratoryRate(
+    from measurements: [HealthMeasurement],
+    asleepByWakeDay _: [Date: [DateInterval]] = [:]
+  ) -> Result {
     let interval = queryInterval(for: .respiratoryRate)
     var mean = MeasurementMean()
     for sample in measurements where interval.halfOpenRange.contains(sample.endDate)

@@ -10,7 +10,15 @@ struct StoredTodayReadingTests {
     let zero = StoredTodayReading.baseline(.init(value: 0, date: interval.start), 0, .building, windowDays: nil)
     let absent = StoredTodayReading.baseline(nil, 0, .building, windowDays: nil)
     #expect(zero.reading(for: .restingHeartRate, in: interval, dayStart: interval.start) == nil)
-    #expect(zero.reading(for: .heartRateVariability, in: interval, dayStart: interval.start) != nil)
+    #expect(zero.reading(for: .heartRateVariability, in: interval, dayStart: interval.start) == nil)
+    let sleep = StoredTodayReading.sleepHRV(
+      .init(value: 0, date: interval.start),
+      0,
+      .building,
+      windowDays: nil,
+      median: nil
+    )
+    #expect(sleep.reading(for: .heartRateVariability, in: interval, dayStart: interval.start) != nil)
     #expect(absent.reading(for: .restingHeartRate, in: interval, dayStart: interval.start) != nil)
   }
 
@@ -19,7 +27,7 @@ struct StoredTodayReadingTests {
       let preview = StoredTodayReading.baseline(nil, nil, .missing, windowDays: days)
       #expect(preview.reading(for: .restingHeartRate, in: interval, dayStart: interval.start) == nil)
     }
-    let building = StoredTodayReading.baseline(nil, nil, .building, windowDays: 7)
+    let building = StoredTodayReading.sleepHRV(nil, nil, .building, windowDays: 7, median: nil)
     #expect(building.reading(for: .heartRateVariability, in: interval, dayStart: interval.start) == nil)
   }
 

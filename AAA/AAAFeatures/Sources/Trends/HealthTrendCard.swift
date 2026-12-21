@@ -51,7 +51,7 @@ struct HealthTrendCard: View {
             baseline: baseline.map {
               .init(
                 range: $0.range,
-                medianLabel: $0.window.shortBaselineLabel ?? .trendsBaseline,
+                medianLabel: $0.window.shortBaselineLabel ?? .healthPersonalBaseline,
                 usualRangeLabel: .trendsUsualRange
               )
             }
@@ -81,7 +81,7 @@ struct HealthTrendCard: View {
   private var aggregation: LocalizedStringResource {
     switch metric {
     case .heartRate, .respiratoryRate: .trendsDailyAverage
-    case .heartRateVariability: .trendsDailyMedian
+    case .heartRateVariability: .trendsSleepMedian
     case .restingHeartRate, .bloodOxygen: .trendsDailyLatest
     }
   }

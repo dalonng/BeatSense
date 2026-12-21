@@ -6,20 +6,15 @@ extension HealthKitDataSource {
   struct RecentSleepWindow {
     let history: DateInterval
     let calendar: Calendar
-    let refreshToday: Bool
+    let requiredWakeDays: Set<Date>
 
     var query: DateInterval {
       DateInterval(start: calendar.startOfDay(before: history.start), end: history.end)
     }
-
-    /// Merge the upgrade repair with the delta before combining adjacent nights.
-    var requiredWakeDays: Set<Date> {
-      refreshToday ? [calendar.startOfDay(for: history.end)] : []
-    }
   }
 
   func sleepChanges(
-    in history: DateInterval, calendar: Calendar, since cursor: SleepHistoryCursor?, refreshToday: Bool = false
+    in history: DateInterval, calendar: Calendar, since cursor: SleepHistoryCursor?, refreshWakeDays: Set<Date> = []
   ) async throws -> SleepHistoryChanges {
     try Task.checkCancellation()
     guard history.start.timeIntervalSinceReferenceDate.isFinite, history.end.timeIntervalSinceReferenceDate.isFinite,
@@ -28,7 +23,7 @@ extension HealthKitDataSource {
       throw AppleHealthError.queryFailed
     }
     let store = try availableSession().store
-    let recent = RecentSleepWindow(history: history, calendar: calendar, refreshToday: refreshToday)
+    let recent = RecentSleepWindow(history: history, calendar: calendar, requiredWakeDays: refreshWakeDays)
     let window = recent.query
     let empty = SleepHistoryChanges(
       batches: [.init(wakeDays: history.start ... history.end, summaries: [])], cursor: nil
@@ -49,7 +44,7 @@ extension HealthKitDataSource {
         let reset = try await sleepPage(start: start, anchor: nil, store: store)
         return try await reconcileSleep(reset, since: nil, in: recent, predicateStart: start)
       } catch let error as HKError where error.code == .errorNoData && anchor != nil {
-        // Keep the anchor after a positive visibility probe, even when upgrading today's stored summary.
+        // Keep the anchor after a positive visibility probe, including a cold start with no new samples.
         let batches = try await updatedSleepBatches(
           for: recent.requiredWakeDays, in: history, calendar: calendar, through: history.end,
           retainingStagesFor: history.end
@@ -57,7 +52,7 @@ extension HealthKitDataSource {
         return SleepHistoryChanges(batches: batches, cursor: previous)
       }
       try Task.checkCancellation()
-      if !refreshToday, let anchor, result.newAnchor == anchor.value,
+      if refreshWakeDays.isEmpty, let anchor, result.newAnchor == anchor.value,
          result.addedSamples.isEmpty, result.deletedObjects.isEmpty, previous?.query.window.start == window.start
       {
         return SleepHistoryChanges(batches: [], cursor: previous)

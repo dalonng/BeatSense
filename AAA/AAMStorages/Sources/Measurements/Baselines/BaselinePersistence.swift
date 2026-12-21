@@ -10,6 +10,10 @@ enum BaselinePersistence {
     guard let record = try row(for: metric, in: context) else {
       return nil
     }
+    // The next verified HRV import replaces legacy clock-based ranges, even on an empty delta.
+    if metric == .heartRateVariability, record.period != nil {
+      return nil
+    }
     guard let value = record.value else {
       throw HealthMeasurementStore.StoreError.invalidBaseline
     }

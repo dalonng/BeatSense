@@ -5,7 +5,7 @@ import Testing
 
 struct HealthRefreshPlanTests {
   @Test(arguments: TodayHealthMetric.allCases)
-  func `a notification only synchronizes its own metric and preserves other verified readings`(
+  func `only HRV notifications also require sleep reconciliation`(
     metric: TodayHealthMetric
   ) {
     let now = Date.now
@@ -22,13 +22,13 @@ struct HealthRefreshPlanTests {
       request: .changes([.measurement(metric)]), previous: live, now: now, calendar: calendar
     )
     #expect(plan.metrics == [metric])
-    #expect(!plan.includesSleep)
+    #expect(plan.includesSleep == (metric == .heartRateVariability))
     #expect(plan.retained.synchronized == Set(TodayHealthMetric.allCases).subtracting([metric]))
     #expect(plan.retained.measurements == live.measurements.filter { $0.key != metric })
-    #expect(plan.retained.snapshot.sleep == sleep)
+    #expect(plan.retained.snapshot.sleep == (metric == .heartRateVariability ? nil : sleep))
   }
 
-  @Test func `sleep observation and authorization preserve all verified measurement cards`() {
+  @Test func `sleep observation and authorization also refresh HRV and preserve unrelated cards`() {
     let now = Date.now
     let calendar = Calendar.current
     let live = HealthRefreshState(
@@ -37,7 +37,7 @@ struct HealthRefreshPlanTests {
       sleep: SleepSummary(startDate: now.addingTimeInterval(-60), endDate: now, stageDurations: [.core: 60])
     )
     let sleepOnly = HealthRefreshPlan(request: .changes([.sleep]), previous: live, now: now, calendar: calendar)
-    #expect(sleepOnly.metrics.isEmpty)
+    #expect(sleepOnly.metrics == [.heartRateVariability])
     #expect(sleepOnly.retained.snapshot.sleep == nil)
     #expect(sleepOnly.retained.synchronized == live.synchronized)
     #expect(sleepOnly.retained.measurements == live.measurements)
@@ -45,7 +45,7 @@ struct HealthRefreshPlanTests {
     let connect = HealthRefreshPlan(request: .connect(.sleep), previous: live, now: now, calendar: calendar)
     #expect(connect.requestsSleepAuthorization)
     #expect(connect.includesSleep)
-    #expect(connect.metrics.isEmpty)
+    #expect(connect.metrics == [.heartRateVariability])
     #expect(connect.retained.measurements == live.measurements)
   }
 

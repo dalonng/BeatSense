@@ -206,43 +206,84 @@
         }
       }
     },
+    "today.baseline.hrvBuilding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für deinen Basiswert fehlen noch HRV-Messungen im Schlaf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More HRV readings during sleep are needed for your baseline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesitan más lecturas de VFC durante el sueño para calcular tu valor de referencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut plus de mesures de VFC pendant le sommeil pour établir votre référence"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準値の算出には、睡眠中の心拍変動の記録がさらに必要です"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立基线还需更多睡眠期间的 HRV 记录"
+          }
+        }
+      }
+    },
     "today.baseline.hrvRules" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir vergleichen ähnlich lange Messungen aus derselben Quelle und vom selben Gerät. Für jeden Zeitraum wählen wir das zweistündige Zeitfenster mit den meisten Messtagen. Dein Basiswert ist der Median der Tagesmediane in diesem Zeitfenster."
+            "value" : "Wir vergleichen ähnlich lange Messungen derselben Quelle und desselben Geräts im Hauptschlaf. Wachphasen zählen nicht. Der Basiswert ist der Median der Schlafmediane nach Aufwachdatum."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We compare readings of similar length from the same source and device. For each period, we choose the two-hour slot with readings on the most days. Your baseline is the median of the daily medians for that slot."
+            "value" : "We use readings of similar duration from the same source and device during your main sleep, excluding awake periods. Each sleep counts once on the day you wake up. Your baseline is the median of those sleep medians."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparamos mediciones de duración similar de la misma fuente y del mismo dispositivo. En cada periodo elegimos la franja de dos horas con más días registrados. Tu referencia es la mediana de las medianas diarias de esa franja."
+            "value" : "Usamos lecturas de duración similar, de la misma fuente y dispositivo, durante el sueño principal. Excluimos la vigilia. Tu referencia es la mediana de las medianas de sueño por fecha de despertar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous comparons les mesures de durée similaire provenant de la même source et du même appareil. Pour chaque période, nous retenons le créneau de deux heures qui couvre le plus de jours. Votre référence est la médiane des médianes quotidiennes de ce créneau."
+            "value" : "Les mesures de durée similaire doivent provenir de la même source et du même appareil pendant le sommeil principal, hors éveil. Votre référence est la médiane des médianes de sommeil par date de réveil."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同じデータソースとデバイスで、測定時間の長さが近い記録を比べます。1日を2時間ごとに区切り、各期間で記録のある日が最も多い時間帯を選びます。その時間帯の中央値を日ごとに求め、さらにそれらの中央値を基準値とします。"
+            "value" : "主な睡眠中に同じソースとデバイスで測定した、記録時間の近い値を使います。覚醒中を除き、目覚めた日ごとに中央値を求めます。その中央値を基準値とします。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只比较同一来源、同一设备上测量时长相近的读数。每天按两小时划分时段，在每个周期内选出有记录天数最多的时段。先算出每天这个时段的 HRV 中位数，再取这些日值的中位数作为基线。"
+            "value" : "按醒来日期统计主睡眠期间的 HRV，排除清醒时段。只比较来源和设备相同、测量时长接近的读数。每天先取中位数，再取这些中位数的中位数作为个人基线。"
           }
         }
       }
@@ -294,37 +335,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heute kein vergleichbarer Messwert"
+            "value" : "Heute keine vergleichbare HRV-Messung im Schlaf"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No comparable reading today"
+            "value" : "No comparable sleep HRV reading today"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoy no hay mediciones comparables"
+            "value" : "Hoy no hay lecturas comparables de VFC durante el sueño"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune mesure comparable aujourd’hui"
+            "value" : "Aucune mesure de VFC comparable pendant le sommeil aujourd’hui"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の比較可能な測定値はありません"
+            "value" : "今日は比較できる睡眠中の心拍変動の記録がありません"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日暂无可比读数"
+            "value" : "今天没有可比较的睡眠 HRV 读数"
           }
         }
       }

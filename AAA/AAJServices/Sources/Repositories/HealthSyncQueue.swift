@@ -8,12 +8,14 @@ actor HealthSyncQueue<Value: Sendable> {
   private final class Import: Sendable {
     let day: Date
     let calendar: Calendar
+    let sleepRevision: UUID?
     let task: Task<Value, any Error>
     private let consumers = Mutex(1)
 
-    init(day: Date, calendar: Calendar, task: Task<Value, any Error>) {
+    init(day: Date, calendar: Calendar, sleepRevision: UUID?, task: Task<Value, any Error>) {
       self.day = day
       self.calendar = calendar
+      self.sleepRevision = sleepRevision
       self.task = task
     }
 
@@ -41,13 +43,15 @@ actor HealthSyncQueue<Value: Sendable> {
   private var imports: [HealthChange: Import] = [:]
 
   func run(
-    _ type: HealthChange, at date: Date, calendar: Calendar,
+    _ type: HealthChange, at date: Date, calendar: Calendar, sleepRevision: UUID? = nil,
     operation: @escaping @Sendable () async throws -> Value
   ) async throws -> Value {
     try Task.checkCancellation()
     let day = calendar.startOfDay(for: date)
     let current: Import
-    if let active = imports[type], active.day == day, active.calendar == calendar, active.join() {
+    if let active = imports[type], active.day == day, active.calendar == calendar,
+       active.sleepRevision == sleepRevision, active.join()
+    {
       current = active
     } else {
       let previous = imports[type]?.task
@@ -58,7 +62,7 @@ actor HealthSyncQueue<Value: Sendable> {
         try Task.checkCancellation()
         return try await operation()
       }
-      current = Import(day: day, calendar: calendar, task: task)
+      current = Import(day: day, calendar: calendar, sleepRevision: sleepRevision, task: task)
       imports[type] = current
     }
     let result = await withTaskCancellationHandler {

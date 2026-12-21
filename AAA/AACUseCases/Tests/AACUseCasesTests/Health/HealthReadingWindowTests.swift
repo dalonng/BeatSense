@@ -16,20 +16,29 @@ struct HealthReadingWindowTests {
     }
   }
 
-  @Test func `HRV uses two hour local periods even when the clock repeats an hour`() throws {
+  @Test func `a repeated hour belongs to one local wake day`() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
-    let periods = [
-      ("2026-11-01T03:59:59Z", 11),
-      ("2026-11-01T04:00:00Z", 0),
-      ("2026-11-01T05:59:59Z", 0),
-      ("2026-11-01T06:59:59Z", 0),
-      ("2026-11-01T07:00:00Z", 1),
-    ]
-    #expect(PersonalHealthBaseline.periodCount == 12)
-    for (timestamp, period) in periods {
+    let now = try Date("2026-11-01T15:00:00Z", strategy: .iso8601)
+    let today = try #require(ReadTodayHealth(now: now, calendar: calendar))
+    let interval = try DateInterval(
+      start: Date("2026-11-01T03:00:00Z", strategy: .iso8601),
+      end: Date("2026-11-01T12:00:00Z", strategy: .iso8601)
+    )
+    let day = calendar.startOfDay(for: now)
+    let samples = try [("2026-11-01T05:30:00Z", 40.0), ("2026-11-01T06:30:00Z", 60.0)].map { timestamp, value in
       let date = try Date(timestamp, strategy: .iso8601)
-      #expect(PersonalHealthBaseline.period(for: date, calendar: calendar) == period)
+      return HealthMeasurement(
+        metric: .heartRateVariability,
+        healthKitUUID: UUID(),
+        ordinal: 0,
+        startDate: date,
+        endDate: date,
+        value: value,
+        sourceIdentifier: "watch",
+        deviceIdentifier: nil
+      )
     }
+    #expect(today(.heartRateVariability, from: samples, asleepByWakeDay: [day: [interval]]).sleepMedians == [day: 50])
   }
 }

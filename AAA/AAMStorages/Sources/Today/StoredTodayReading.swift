@@ -36,7 +36,10 @@ enum StoredTodayReading: Codable, Equatable {
       }
     }
 
-    func assessment(todayValue: Double?, windowDays: Int?) -> TodayBaselineAssessment? {
+    func assessment(todayValue: Double?, windowDays: Int?, median: Double?) -> TodayBaselineAssessment? {
+      if let median, !median.isFinite || median < 0 {
+        return nil
+      }
       if let todayValue, !todayValue.isFinite || todayValue < 0 {
         return nil
       }
@@ -44,7 +47,7 @@ enum StoredTodayReading: Codable, Equatable {
         return nil
       }
       if self == .building {
-        guard windowDays == nil else {
+        guard windowDays == nil, median == nil else {
           return nil
         }
         return TodayBaselineAssessment(todayValue: todayValue, status: status, window: nil)
@@ -53,7 +56,7 @@ enum StoredTodayReading: Codable, Equatable {
       guard let windowDays, let window = PersonalHealthBaseline.Window(rawValue: windowDays) else {
         return nil
       }
-      return TodayBaselineAssessment(todayValue: todayValue, status: status, window: window)
+      return TodayBaselineAssessment(todayValue: todayValue, status: status, window: window, baselineMedian: median)
     }
 
     private var status: TodayBaselineAssessment.Status {
@@ -70,7 +73,8 @@ enum StoredTodayReading: Codable, Equatable {
   case empty
   case latest(Sample)
   case respiratoryRateAverage(day: Date, value: Double)
-  case baseline(Sample?, Double?, Comparison, windowDays: Int?)
+  case baseline(Sample?, Double?, Comparison, windowDays: Int?, median: Double? = nil)
+  case sleepHRV(Sample?, Double?, Comparison, windowDays: Int?, median: Double?)
   case heart(Sample, average: Double, minimum: Double, maximum: Double, buckets: [Bucket])
 
   init?(_ reading: TodayHealthReading) {
@@ -84,12 +88,14 @@ enum StoredTodayReading: Codable, Equatable {
     case let .restingHeartRate(sample, assessment):
       self = .baseline(
         sample.map { Sample(value: $0.beatsPerMinute, date: $0.date) },
-        assessment.todayValue, Comparison(assessment.status), windowDays: assessment.window?.rawValue
+        assessment.todayValue, Comparison(assessment.status), windowDays: assessment.window?.rawValue,
+        median: assessment.baselineMedian
       )
     case let .heartRateVariability(sample, assessment):
-      self = .baseline(
+      self = .sleepHRV(
         sample.map { Sample(value: $0.sdnnMilliseconds, date: $0.date) },
-        assessment.todayValue, Comparison(assessment.status), windowDays: assessment.window?.rawValue
+        assessment.todayValue, Comparison(assessment.status), windowDays: assessment.window?.rawValue,
+        median: assessment.baselineMedian
       )
     case let .heartRate(summary):
       self = .heart(
@@ -114,11 +120,16 @@ enum StoredTodayReading: Codable, Equatable {
         return nil
       }
       return .respiratoryRateAverage(.init(day: day, value: value))
-    case let .baseline(sample, todayValue, comparison, windowDays):
-      guard let assessment = comparison.assessment(todayValue: todayValue, windowDays: windowDays) else {
+    case let .baseline(sample, todayValue, comparison, windowDays, median) where metric == .restingHeartRate,
+         let .sleepHRV(sample, todayValue, comparison, windowDays, median) where metric == .heartRateVariability:
+      guard let assessment = comparison.assessment(todayValue: todayValue, windowDays: windowDays, median: median)
+      else {
         return nil
       }
       return baselineReading(for: metric, in: interval, sample: sample, assessment: assessment)
+    case .baseline, .sleepHRV:
+      // Legacy HRV previews used .baseline for the clock-based median. Never relabel them as sleep.
+      return nil
     case let .heart(sample, average, minimum, maximum, buckets):
       guard metric == .heartRate, sample.valid(for: metric, in: interval),
             minimum > 0, maximum.isFinite, minimum <= average, average <= maximum,

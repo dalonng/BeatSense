@@ -5,46 +5,76 @@ import Testing
 
 struct HeartRateVariabilityHistoryTests {
   private let metric = TodayHealthMetric.heartRateVariability
-  private let calendar = Calendar.current
-
-  @Test func `new measurements and deletions update the computed range`() throws {
-    let now = Date.now
-    let today = calendar.startOfDay(for: now)
-    let original = try history(21, endingAt: today, hour: 4, value: 50)
-    let extra = try history(26, endingAt: today, hour: 2, value: 90)
-    let read = try #require(ReadTodayHealth(now: now, calendar: calendar))
-    #expect(read(metric, from: original).baseline?.range.median == 50)
-    #expect(read(metric, from: original + extra).baseline?.range.median == 90)
-    #expect(read(metric, from: original + extra.prefix(20)).baseline?.range.median == 50)
-    #expect(read(metric, from: Array(original.prefix(20))).baseline?.window == .twoWeeks)
+  private let today = Date(timeIntervalSince1970: 1_767_225_600)
+  private var calendar: Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    return calendar
   }
 
-  @Test func `shows the latest HRV separately from the comparable daily median`() throws {
-    let now = Date.now
-    let today = calendar.startOfDay(for: now)
-    let past = try history(21, endingAt: today, hour: 0, value: 40)
-    let latestDate = today.addingTimeInterval(min(1, now.timeIntervalSince(today) / 2))
-    let current = [
-      measurement(metric, value: 50, date: today, duration: 60),
-      measurement(metric, value: 70, date: latestDate, duration: 60),
-    ]
-    let read = try #require(ReadTodayHealth(now: now, calendar: calendar))
-    let result = read(metric, from: current + past)
+  @Test func `sleep corrections alone change the baseline and removing sleep preserves only the latest reading`(
+  ) throws {
+    let now = today.addingTimeInterval(12 * 3600)
+    let trend = try #require(ReadDailyHealthTrend(now: now, calendar: calendar))
+    let days = (0 ... 21).map { today.addingTimeInterval(-Double($0) * 86400) }
+    let samples = days.flatMap { day in
+      [
+        measurement(metric, value: 50, date: day.addingTimeInterval(4 * 3600), duration: 60),
+        measurement(metric, value: 90, date: day.addingTimeInterval(2 * 3600), duration: 60),
+      ]
+    }
+    var sleep = Dictionary(uniqueKeysWithValues: days.map { day in
+      (day, [DateInterval(start: day, duration: 5 * 3600)])
+    })
+    let initial = trend(metric, from: samples, asleepByWakeDay: sleep)
+    #expect(initial.baseline?.range.median == 70)
+    for day in days {
+      sleep[day] = [DateInterval(start: day.addingTimeInterval(3 * 3600), duration: 2 * 3600)]
+    }
+    let corrected = trend(metric, from: samples, asleepByWakeDay: sleep)
+    #expect(corrected.baseline?.range.median == 50)
+    #expect(corrected.readings.last?.value == 50)
+    sleep[days[21]] = nil
+    #expect(trend(metric, from: samples, asleepByWakeDay: sleep).baseline?.window == .twoWeeks)
+    let missing = trend(metric, from: samples, asleepByWakeDay: [:])
+    #expect(missing.readings.isEmpty)
+    #expect(missing.baseline == nil)
+    let result = trend.readToday(metric, from: samples, asleepByWakeDay: [:])
     guard case let .heartRateVariability(latest, assessment) = result.reading else {
       Issue.record("Missing HRV reading")
       return
     }
-    #expect(latest == HeartRateVariabilitySample(sdnnMilliseconds: 70, date: latestDate))
-    #expect(assessment.todayValue == 60)
-    #expect(assessment.status == .compared(difference: 20, position: .aboveRange))
-    #expect(result.baseline?.range.median == 40)
+    #expect(latest?.sdnnMilliseconds == 50)
+    #expect(assessment.todayValue == nil)
+    #expect(assessment.status == .building)
   }
 
-  private func history(_ days: Int, endingAt today: Date, hour: Int, value: Double) throws -> [HealthMeasurement] {
-    try (1 ... days).map { offset in
-      let day = try #require(calendar.date(byAdding: .day, value: -offset, to: today))
-      let date = try #require(calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day))
-      return measurement(metric, value: value, date: date, duration: 60)
+  @Test func `the first chart night and oldest baseline night include their prior evening`() throws {
+    let now = today.addingTimeInterval(12 * 3600)
+    let trend = try #require(ReadDailyHealthTrend(now: now, calendar: calendar))
+    let days = (0 ... 29).map { today.addingTimeInterval(-Double($0) * 86400) }
+    let sleep = Dictionary(uniqueKeysWithValues: days.map { day in
+      (day, [DateInterval(start: day.addingTimeInterval(-2 * 3600), duration: 8 * 3600)])
+    })
+    var samples = days.map { day in
+      measurement(metric, value: day == today ? 50 : 40, date: day.addingTimeInterval(-3600), duration: 60)
     }
+    samples.insert(measurement(metric, value: 70, date: today.addingTimeInterval(2 * 3600), duration: 60), at: 0)
+    samples.insert(measurement(metric, value: 99, date: now.addingTimeInterval(-1), duration: 300), at: 0)
+    let projected = trend(metric, from: samples, asleepByWakeDay: sleep)
+    #expect(projected.readings.count == 30)
+    #expect(projected.readings.first?.day == trend.interval.start)
+    #expect(projected.readings.last?.value == 60)
+    let visible = samples.filter { trend.readToday.queryInterval(for: metric).contains($0.endDate) }
+    let result = trend.readToday(metric, from: visible, asleepByWakeDay: sleep)
+    guard case let .heartRateVariability(latest, assessment) = result.reading else {
+      Issue.record("Missing HRV reading")
+      return
+    }
+    #expect(latest == HeartRateVariabilitySample(sdnnMilliseconds: 99, date: now.addingTimeInterval(-1)))
+    #expect(assessment.todayValue == 60)
+    #expect(assessment.status == .compared(difference: 20, position: .aboveRange))
+    #expect(result.baseline == projected.baseline)
+    #expect(result.baseline?.validDays == 28)
   }
 }

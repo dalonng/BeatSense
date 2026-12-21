@@ -49,7 +49,12 @@ struct TodaySnapshotStoreTests {
       .respiratoryRate: .respiratoryRateAverage(.init(day: calendar.startOfDay(for: now), value: 14.125)),
       .heartRateVariability: .heartRateVariability(
         .init(sdnnMilliseconds: 27, date: date),
-        assessment: .init(todayValue: 22, status: .compared(difference: -5, position: .belowRange), window: .twoWeeks)
+        assessment: .init(
+          todayValue: 22,
+          status: .compared(difference: -5, position: .belowRange),
+          window: .twoWeeks,
+          baselineMedian: 27
+        )
       ),
       .restingHeartRate: .restingHeartRate(
         nil,

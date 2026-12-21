@@ -8,7 +8,7 @@ struct SynchronizeMeasurementHistory: Sendable {
   @Dependency(\.healthMeasurementRepository) private var repository
 
   func callAsFunction(
-    _ metric: TodayHealthMetric, trend: ReadDailyHealthTrend
+    _ metric: TodayHealthMetric, trend: ReadDailyHealthTrend, sleep: SleepSummaryRepository.RecentSleep? = nil
   ) async throws -> HealthMeasurementRepository.SyncTiming {
     try Task.checkCancellation()
     #if AABDEVELOP
@@ -18,9 +18,9 @@ struct SynchronizeMeasurementHistory: Sendable {
       defer { trace?.record(scope, .sync, start.duration(to: .now)) }
     #endif
     let timing = try await repository.synchronize(
-      metric, in: trend.queryInterval, calendar: trend.calendar
+      metric, in: trend.queryInterval, calendar: trend.calendar, sleep: sleep
     ) { samples in
-      trend(metric, from: samples)
+      trend(metric, from: samples, asleepByWakeDay: sleep?.asleepByWakeDay ?? [:])
     }
     #if AABDEVELOP
       trace?.record(scope, .acquire, timing.acquire)

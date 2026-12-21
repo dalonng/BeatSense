@@ -165,43 +165,43 @@
         }
       }
     },
-    "today.baseline.referenceMedian" : {
+    "today.baseline.sleepMedian" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heutiger Median im Referenzzeitfenster"
+            "value" : "Median im Schlaf"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today’s median in the reference period"
+            "value" : "Sleep median"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mediana de hoy en la franja de referencia"
+            "value" : "Mediana durante el sueño"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Médiane du jour sur le créneau de référence"
+            "value" : "Médiane pendant le sommeil"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の基準時間帯の中央値"
+            "value" : "睡眠中の中央値"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日参考时段中位数"
+            "value" : "睡眠期间中位数"
           }
         }
       }
@@ -947,7 +947,7 @@
         }
       }
     },
-    "trends.baseline" : {
+    "health.personalBaseline" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1111,43 +1111,43 @@
         }
       }
     },
-    "trends.dailyMedian" : {
+    "trends.sleepMedian" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Tagesmedian stammt aus dem Zeitfenster der letzten Messung des Tages. Der Basiswert nutzt ein eigenes Referenzzeitfenster."
+            "value" : "Median vergleichbarer Messungen im Hauptschlaf, nach Aufwachdatum. Wachphasen zählen nicht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each day’s median uses the time block of its latest reading. The baseline uses one reference block."
+            "value" : "Median of comparable readings during your main sleep, grouped by wake date. Awake periods are excluded."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La mediana diaria usa la franja de la última medición del día. La referencia usa una misma franja horaria."
+            "value" : "Mediana de las lecturas comparables del sueño principal, por fecha de despertar. Se excluyen los periodos de vigilia."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La médiane de chaque jour utilise le créneau de sa dernière mesure. La référence utilise un seul créneau."
+            "value" : "Médiane des mesures comparables pendant le sommeil principal, par date de réveil. Les périodes d’éveil sont exclues."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日ごとの中央値は、その日の最終測定と同じ時間帯から算出します。基準値には共通の時間帯を使います。"
+            "value" : "主な睡眠中の比較可能な測定値の中央値を、目覚めた日ごとに表示します。覚醒中の測定値は除きます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每日中位数取当天最后一次读数所在的时段。基线取同一参考时段。"
+            "value" : "按醒来日期显示主睡眠期间的 HRV 中位数，排除清醒时段和不可比的读数。"
           }
         }
       }

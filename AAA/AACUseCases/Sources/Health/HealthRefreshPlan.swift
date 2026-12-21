@@ -66,13 +66,18 @@ struct HealthRefreshPlan: Sendable {
       retained = HealthRefreshState(day: day, timeZone: calendar.timeZone)
       return
     }
-    metrics = Set(changes.compactMap { change in
+    var affected = Set(changes.compactMap { change -> TodayHealthMetric? in
       guard case let .measurement(metric) = change else {
         return nil
       }
       return metric
     })
-    includesSleep = changes.contains(.sleep)
+    // Recheck both inputs even for a correction to just one of them.
+    includesSleep = changes.contains(.sleep) || affected.contains(.heartRateVariability)
+    if includesSleep {
+      affected.insert(.heartRateVariability)
+    }
+    metrics = affected
     var state = previous
     // An interrupted or failed metric must not inherit an earlier successful verification.
     for metric in metrics {

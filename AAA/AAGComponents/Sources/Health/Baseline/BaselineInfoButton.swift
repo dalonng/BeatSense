@@ -15,7 +15,7 @@ public struct BaselineInfoButton: View {
       showsRules = true
     } label: {
       HStack(alignment: .firstTextBaseline, spacing: AppSpacing.tiny) {
-        Text(.todayBaselineBuilding)
+        Text(buildingLabel)
           .font(.footnote.weight(.medium))
           .foregroundStyle(AppColors.secondaryText)
           .multilineTextAlignment(.leading)
@@ -40,7 +40,7 @@ public struct BaselineInfoButton: View {
     .buttonStyle(.plain)
     .tint(metric.tintColor)
     .accessibilityLabel(Text(title))
-    .accessibilityValue(Text(.todayBaselineBuilding))
+    .accessibilityValue(Text(buildingLabel))
   }
 
   private var explanation: some View {
@@ -60,6 +60,10 @@ public struct BaselineInfoButton: View {
     .font(.subheadline)
     .foregroundStyle(.primary)
     .multilineTextAlignment(.leading)
+  }
+
+  private var buildingLabel: LocalizedStringResource {
+    metric == .heartRateVariability ? .todayBaselineHrvBuilding : .todayBaselineBuilding
   }
 
   private var title: LocalizedStringResource {

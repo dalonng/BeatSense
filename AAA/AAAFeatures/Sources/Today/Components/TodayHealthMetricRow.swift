@@ -4,6 +4,8 @@ import AAODesignSystem
 import SwiftUI
 
 struct TodayHealthMetricRow: View {
+  @Environment(\.locale) private var locale
+
   let metric: TodayHealthMetric
   let measurement: TodayViewModel.MeasurementState
   let today: DateInterval?
@@ -12,8 +14,7 @@ struct TodayHealthMetricRow: View {
     TodayMetricRow(
       title: metric == .respiratoryRate ? .todayHealthRespiratoryRateAverage : metric.localizedTitle,
       systemImage: metric.titleSystemImage,
-      timestamp: measurement.timestamp,
-      today: today
+      detail: headerDetail
     ) {
       switch measurement {
       case .loading:
@@ -36,29 +37,39 @@ struct TodayHealthMetricRow: View {
           // The previous day's verified cards may still be mounted while a date change refreshes.
           ProgressView(.todayHealthLoading)
         }
-      case let .baselineSample(value, _, assessment):
-        if let value {
-          if metric == .heartRateVariability {
-            Text(.todayHealthLatestReading)
-              .font(.caption)
+      case let .baselineSample(latest, _, assessment):
+        if metric == .heartRateVariability, assessment.todayValue != nil || latest != nil {
+          Text(assessment.todayValue == nil ? .todayHealthLatestReading : .todayBaselineSleepMedian)
+            .font(.caption)
+            .foregroundStyle(AppColors.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        if assessment.todayValue == nil {
+          if let latest {
+            TodayMetricValue(metric: metric, value: latest, style: .prominent)
+          } else {
+            Text(.todayHealthEmpty)
               .foregroundStyle(AppColors.secondaryText)
           }
-          TodayMetricValue(metric: metric, value: value, style: .prominent)
-        } else {
-          Text(.todayHealthEmpty)
-            .foregroundStyle(AppColors.secondaryText)
-        }
-        if metric == .heartRateVariability, let referenceMedian = assessment.todayValue {
-          HStack(alignment: .firstTextBaseline, spacing: AppSpacing.small) {
-            Text(.todayBaselineReferenceMedian)
-            TodayMetricValue(metric: metric, value: referenceMedian, style: .statistic)
-          }
-          .font(.footnote)
-          .foregroundStyle(AppColors.secondaryText)
         }
         TodayBaselineStatusView(metric: metric, assessment: assessment)
       }
     }
     .tint(metric.tintColor)
+  }
+
+  @ViewBuilder
+  private var headerDetail: some View {
+    if metric == .heartRateVariability, case let .baselineSample(latest?, _, assessment) = measurement,
+       assessment.todayValue != nil
+    {
+      TodayMetricValue(metric: metric, value: latest, style: .statistic)
+        .accessibilityLabel(Text(.todayHealthLatestReading))
+        .accessibilityValue(TodayMetricValue.label(metric: metric, value: latest, locale: locale, spoken: true))
+    }
+    if let date = measurement.timestamp {
+      TodayMetricTimestamp(date, today: today)
+        .fixedSize(horizontal: false, vertical: true)
+    }
   }
 }

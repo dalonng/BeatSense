@@ -20,10 +20,17 @@ public struct SleepHistoryChanges: Sendable {
     /// The main sleep for today's local wake day, when this batch reconciles it.
     public let todaySession: SleepSession?
 
-    public init(wakeDays: ClosedRange<Date>, summaries: [SleepSummary], todaySession: SleepSession? = nil) {
+    /// Transient main-sleep coverage for HRV. No historical stage labels are persisted.
+    public let asleepByWakeDay: [Date: [DateInterval]]
+
+    public init(
+      wakeDays: ClosedRange<Date>, summaries: [SleepSummary], todaySession: SleepSession? = nil,
+      asleepByWakeDay: [Date: [DateInterval]] = [:]
+    ) {
       self.wakeDays = wakeDays
       self.summaries = summaries
       self.todaySession = todaySession
+      self.asleepByWakeDay = asleepByWakeDay
     }
   }
 

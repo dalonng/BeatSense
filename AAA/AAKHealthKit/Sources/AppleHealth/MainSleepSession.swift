@@ -13,7 +13,16 @@ enum MainSleepSession {
     let todaySession = currentDay.flatMap { day in
       resolved.last { calendar.isDate($0.summary.endDate, inSameDayAs: day) }
     }
-    return SleepHistoryChanges.Batch(wakeDays: wakeDays, summaries: resolved.map(\.summary), todaySession: todaySession)
+    var asleepByWakeDay: [Date: [DateInterval]] = [:]
+    if let currentDay, let first = HealthHistory.trendStart(at: currentDay, calendar: calendar) {
+      for session in resolved where session.summary.endDate >= first {
+        asleepByWakeDay[calendar.startOfDay(for: session.summary.endDate)] = session.asleepIntervals
+      }
+    }
+    return SleepHistoryChanges.Batch(
+      wakeDays: wakeDays, summaries: resolved.map(\.summary), todaySession: todaySession,
+      asleepByWakeDay: asleepByWakeDay
+    )
   }
 
   static func sessions(
