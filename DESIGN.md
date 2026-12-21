@@ -21,10 +21,11 @@ SwiftUI 的 `.foregroundStyle(.tint)` 读取当前视图环境，`.foregroundSty
 
 ### 指标对照
 
-按 [Today 首页](AAA/AAAFeatures/Sources/Today/Screen/TodayScreen.swift) 排列。静息心率、睡眠心率和 HRV 共用一张卡，各自有标题、颜色和详情入口。下表的色名对应标题、符号和数据标记，主要读数沿用正文色。
+[Today 首页](AAA/AAAFeatures/Sources/Today/Screen/TodayScreen.swift)和 [Trends](AAA/AAAFeatures/Sources/Trends/Screen/TrendsScreen.swift) 均将睡眠置顶，其余指标[共用排列顺序](AAA/AAAFeatures/Sources/Health/HealthCardMetric+Order.swift)。静息心率、睡眠心率和 HRV 在 Today 共用一张卡，Trends 逐项展示独立图表。下表的色名对应标题、符号和数据标记，主要读数沿用正文色。
 
 | 指标 | Today 标题和 SF Symbol | 日内详情 | Trends 近 7 天或 30 天 |
 | --- | --- | --- | --- |
+| 睡眠 | 正文色标题，青绿 `.teal` · `bed.double.fill` | 当天醒来的主睡眠分期 | 青绿色点线，按醒来日显示主睡眠时长 |
 | 静息心率 | 橙 `.orange` · `heart.circle.fill` | 橙色散点 | 橙色点线，每日最后一次读数 |
 | 睡眠心率 | 靛蓝 `.indigo` · `moon.stars.fill` | 7 天或 30 天的主睡眠心率中位数 | 靛蓝色散点，按醒来日显示主睡眠心率中位数 |
 | 心率变异性 HRV | 紫 `.purple` · `waveform.path.ecg` | 紫色散点 | 紫色散点，按醒来日显示主睡眠期间的中位数 |
@@ -35,6 +36,8 @@ SwiftUI 的 `.foregroundStyle(.tint)` 读取当前视图环境，`.foregroundSty
 [指标行](AAA/AAAFeatures/Sources/Today/Components/TodayHealthMetricRow.swift)、[指标详情](AAA/AAAFeatures/Sources/Today/Screen/TodayMetricDetailScreen.swift)和[趋势卡片](AAA/AAAFeatures/Sources/Trends/HealthTrendCard.swift)注入 `.tint(metric.tintColor)`。组件优先读取该值。首页[心率分布](AAA/AAGComponents/Sources/Today/HeartRate/TodayHeartRateDistribution.swift)的进度条也继承心率色，并显示区间和百分比。
 
 ### 图表中的信息层次
+
+Trends 各卡片默认显示近 7 天或 30 天的平均值，并标明该指标有记录的天数。按上表的日值等权计算，缺日不补零。睡眠心率和 HRV 取各晚中位数的平均值，个人基线仍独立计算。点选日期显示单日值或无数据提示，再次点选同一天或切换周期后恢复区间平均值。Today 睡眠心率详情仍默认显示最近一次有记录的夜晚。
 
 | 图表元素 | 当前表现 | 设计意图 |
 | --- | --- | --- |
@@ -67,7 +70,9 @@ HRV 主数值为当天醒来的主睡眠中的 SDNN 中位数。最近一次单�
 
 ### 睡眠
 
-[睡眠卡](AAA/AAAFeatures/Sources/Today/Components/TodaySleepCard.swift)位于首页首位，独立于五项定量指标。床和时长图标用青绿 `.teal`，时段图标用靛蓝 `.indigo`。[两个胶囊](AAA/AAGComponents/Sources/Today/TodaySleepMetrics.swift)各用对应颜色的 15% 不透明度作为底色。Trends 目前没有睡眠序列。
+[睡眠卡](AAA/AAAFeatures/Sources/Today/Components/TodaySleepCard.swift)位于首页首位，独立于五项定量指标。床和时长图标用青绿 `.teal`，时段图标用靛蓝 `.indigo`。[两个胶囊](AAA/AAGComponents/Sources/Today/TodaySleepMetrics.swift)各用对应颜色的 15% 不透明度作为底色。
+
+Trends 按本地醒来日绘制主睡眠时长，计入跨夜片段，排除清醒、采样空白和单独小睡。只对有记录的夜晚按秒求平均，再沿用 Today 的小时、分钟格式。缺日断线，整个区间无记录时显示空状态。
 
 已核对的主睡眠时长低于 [NSF 每日建议范围](https://www.thensf.org/sleep-duration-recommendations/)下限时，时长胶囊改用橙色和 `exclamationmark.circle.fill`，VoiceOver 朗读「主睡眠时长低于建议范围」。比较使用实际睡着秒数，显示时舍去不足一分钟的尾数。冷启动预览、无样本和读取失败时不显示不足提示。
 

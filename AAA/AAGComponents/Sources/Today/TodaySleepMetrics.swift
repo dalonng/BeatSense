@@ -27,7 +27,7 @@ public struct TodaySleepMetrics: View {
   @ViewBuilder private var badges: some View {
     let tint = isShort ? AppColors.warning : Color.teal
     Label {
-      summary.durationText(width: .abbreviated)
+      Text.sleepDuration(summary.asleepDuration, width: .abbreviated)
     } icon: {
       Image(systemName: isShort ? "exclamationmark.circle.fill" : "timer")
         .foregroundStyle(tint)
@@ -36,7 +36,7 @@ public struct TodaySleepMetrics: View {
     .padding(.vertical, AppPadding.tiny)
     .background(tint.opacity(0.15), in: Capsule())
     .accessibilityLabel(Text(isShort ? .todaySleepRecommendationBelow : .todaySleepDuration))
-    .accessibilityValue(summary.durationText(width: .wide))
+    .accessibilityValue(Text.sleepDuration(summary.asleepDuration, width: .wide))
 
     Label {
       SleepTimeRange(summary: summary)
@@ -67,19 +67,8 @@ struct SleepTimeRange: View {
   }
 }
 
-extension SleepSummary {
-  /// Rounding 6 h 59 min up to 7 h would contradict the short-sleep indicator.
-  func durationText(width: Duration.UnitsFormatStyle.UnitWidth) -> Text {
-    guard asleepDuration >= 60 else {
-      return Text(.todaySleepStageUnderMinute)
-    }
-    return Text(
-      Duration.seconds(asleepDuration),
-      format: .units(allowed: [.hours, .minutes], width: width, fractionalPart: .hide(rounded: .down))
-    )
-  }
-
-  fileprivate var spokenPeriod: Text {
+private extension SleepSummary {
+  var spokenPeriod: Text {
     Text(startDate ..< endDate, format: .interval.month(.abbreviated).day().hour().minute())
   }
 }

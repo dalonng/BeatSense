@@ -13,6 +13,7 @@ final class TrendsViewModel {
   }
 
   private(set) var phase = Phase.loading
+  private(set) var sleepDuration: RefreshHealthTrends.Series?
   private(set) var sleepHeartRate = SleepHeartRate.loading
   private(set) var loadID: UUID?
   private(set) var isLoading = true
@@ -30,12 +31,16 @@ final class TrendsViewModel {
     case let .synchronized(metrics):
       synchronized = metrics
       loadID = UUID()
+    case let .sleep(_, durations):
+      sleepDuration = .readings(durations)
+    case .sleepFailed:
+      sleepDuration = .failed
     case let .sleepHeartRate(result):
       if sleepHeartRate != result {
         sleepHeartRate = result
       }
     case .failed: reset(to: .failed)
-    case .snapshot, .measurement, .sleep, .sleepFailed: break
+    case .snapshot, .measurement: break
     }
   }
 
@@ -78,6 +83,7 @@ final class TrendsViewModel {
       self.phase = phase
     }
     loadID = nil
+    sleepDuration = nil
     sleepHeartRate = .loading
     isLoading = phase == .loading
     synchronized = []

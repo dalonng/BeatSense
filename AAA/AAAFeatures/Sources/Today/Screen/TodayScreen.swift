@@ -15,14 +15,9 @@ struct TodayScreen: View {
         VStack(spacing: AppSpacing.regular) {
           if model.phase == .ready {
             TodaySleepCard(model: model)
-            TodayHealthMetricCard(
-              metrics: [.measurement(.restingHeartRate), .sleepHeartRate, .measurement(.heartRateVariability)],
-              model: model,
-              today: today
-            )
-            TodayHealthMetricCard(metrics: [.measurement(.bloodOxygen)], model: model, today: today)
-            TodayHealthMetricCard(metrics: [.measurement(.respiratoryRate)], model: model, today: today)
-            TodayHealthMetricCard(metrics: [.measurement(.heartRate)], model: model, today: today)
+            ForEach(HealthCardMetric.todayGroups, id: \.self) { metrics in
+              TodayHealthMetricCard(metrics: metrics, model: model, today: today)
+            }
           } else {
             TodayLoadStatusView(phase: model.phase)
           }

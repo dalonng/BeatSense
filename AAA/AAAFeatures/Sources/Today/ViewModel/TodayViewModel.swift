@@ -139,7 +139,7 @@ final class TodayViewModel {
       break
     case .snapshot, .readingMeasurements:
       showCards(for: update)
-    case let .sleep(session):
+    case let .sleep(session, _):
       applySleep(session.map(SleepState.session) ?? .empty)
     case .sleepFailed:
       applySleep(.failed)

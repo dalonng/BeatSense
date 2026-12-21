@@ -4,6 +4,19 @@ import Charts
 import SwiftUI
 
 public struct HealthTrendChart: View {
+  public enum Metric: Equatable, Sendable {
+    /// Daily values are seconds asleep, grouped by local wake date.
+    case sleepDuration
+    case reading(HealthCardMetric)
+
+    var connectsPoints: Bool {
+      switch self {
+      case .sleepDuration: true
+      case let .reading(card): !card.usesSleepMedian
+      }
+    }
+  }
+
   public struct Baseline {
     let range: HealthBaselineRange
     let medianLabel: LocalizedStringResource
@@ -33,21 +46,23 @@ public struct HealthTrendChart: View {
   @ScaledMetric(relativeTo: .caption) private var chartHeight = 144.0
   @State private var selectedDay: Date?
 
-  private let metric: HealthCardMetric
+  private let metric: Metric
   private let title: LocalizedStringResource
   private let noReadingLabel: LocalizedStringResource
   private let readings: [DailyHealthValue]
   private let interval: DateInterval
   private let calendar: Calendar
+  private let defaultSummary: DefaultSummary
   private let baseline: Baseline?
 
   public init(
-    metric: HealthCardMetric,
+    metric: Metric,
     title: LocalizedStringResource,
     noReadingLabel: LocalizedStringResource,
     readings: [DailyHealthValue],
     interval: DateInterval,
     calendar: Calendar,
+    defaultSummary: DefaultSummary,
     baseline: Baseline?
   ) {
     self.metric = metric
@@ -56,29 +71,19 @@ public struct HealthTrendChart: View {
     self.readings = readings
     self.interval = interval
     self.calendar = calendar
+    self.defaultSummary = defaultSummary
     self.baseline = baseline
   }
 
   public var body: some View {
     let selection = selectedDay.flatMap { interval.start <= $0 && $0 < interval.end ? $0 : nil }
-    let reading = if let selection {
-      readings.first { $0.day == selection }
-    } else {
-      readings.last
-    }
-    if let date = selection ?? reading?.day {
-      VStack(alignment: .leading, spacing: AppSpacing.tiny) {
-        if let reading {
-          TodayMetricValue(metric: metric.valueMetric, value: reading.value, style: .prominent)
-        } else {
-          Text(noReadingLabel)
-            .font(.title2.weight(.semibold))
-        }
-        Text(date, format: dateFormat)
-          .font(.caption)
-          .foregroundStyle(AppColors.secondaryText)
-      }
-      .accessibilityElement(children: .combine)
+    switch summary(for: selection) {
+    case let .periodAverage(value, days):
+      header(value: value, caption: Text(.trendsChartPeriodAverage(days, readings.count)))
+    case let .day(date, value):
+      header(value: value, caption: Text(date, format: dateFormat))
+    case nil:
+      EmptyView()
     }
 
     Chart {
@@ -97,8 +102,8 @@ public struct HealthTrendChart: View {
 
       ForEach(points) { point in
         let day = PlottableValue.value(.trendsChartDate, point.reading.day, unit: .day, calendar: calendar)
-        let value = PlottableValue.value(Text(title), point.reading.value)
-        if !metric.usesSleepMedian {
+        let value = PlottableValue.value(Text(title), axisValue(point.reading.value))
+        if metric.connectsPoints {
           LineMark(x: day, y: value, series: .value(Text(title), point.segment))
             .foregroundStyle(.tint)
             .accessibilityHidden(true)
@@ -107,12 +112,7 @@ public struct HealthTrendChart: View {
           .foregroundStyle(.tint)
           .symbolSize(18)
           .accessibilityLabel(Text(point.reading.day, format: dateFormat))
-          .accessibilityValue(TodayMetricValue.label(
-            metric: metric.valueMetric,
-            value: point.reading.value,
-            locale: locale,
-            spoken: true
-          ))
+          .accessibilityValue(spokenValue(point.reading.value))
       }
 
       if let selection {
@@ -122,7 +122,15 @@ public struct HealthTrendChart: View {
       }
     }
     .chartXScale(domain: interval.start ... interval.end)
-    .chartYScale(domain: .automatic(includesZero: false))
+    .chartYScale(domain: .automatic(includesZero: false, dataType: Double.self) { domain in
+      // Keep a legible time scale even for a single night or nearly equal sleep durations.
+      guard metric == .sleepDuration, let low = domain.min(), let high = domain.max(), high - low < 1 else {
+        return
+      }
+      let hours = (low + high) / 2
+      domain.append(max(0, hours - 0.5))
+      domain.append(hours + 0.5)
+    })
     .chartXAxis {
       AxisMarks(values: axisDays) { mark in
         let anchor: UnitPoint = if mark.index == 0 {
@@ -137,9 +145,13 @@ public struct HealthTrendChart: View {
       }
     }
     .chartYAxis {
-      AxisMarks(values: .automatic(desiredCount: 3)) {
+      AxisMarks(values: .automatic(desiredCount: 3)) { mark in
         AxisGridLine()
-        if metric == .measurement(.bloodOxygen) {
+        if metric == .sleepDuration, let hours = mark.as(Double.self) {
+          AxisValueLabel {
+            Text(Duration.seconds(hours * 3600), format: .units(allowed: [.hours, .minutes], width: .narrow))
+          }
+        } else if metric == .reading(.measurement(.bloodOxygen)) {
           AxisValueLabel(
             format: FloatingPointFormatStyle<Double>.Percent(locale: locale)
               .precision(.fractionLength(0 ... 1))
@@ -172,9 +184,53 @@ public struct HealthTrendChart: View {
     .environment(\.timeZone, calendar.timeZone)
     .frame(height: chartHeight)
     .accessibilityLabel(Text(title))
+    .onChange(of: interval) {
+      // Even a day shared by both ranges must give way to the new period average.
+      if defaultSummary == .periodAverage {
+        selectedDay = nil
+      }
+    }
 
-    if let baseline {
-      HealthTrendBaselineLegend(metric: metric.valueMetric, baseline: baseline)
+    if let baseline, case let .reading(card) = metric {
+      HealthTrendBaselineLegend(metric: card.valueMetric, baseline: baseline)
+    }
+  }
+
+  private func header(value: Double?, caption: Text) -> some View {
+    VStack(alignment: .leading, spacing: AppSpacing.tiny) {
+      if let value {
+        switch metric {
+        case .sleepDuration:
+          Text.sleepDuration(value, width: .abbreviated)
+            .font(.title.weight(.semibold).monospacedDigit())
+            .accessibilityLabel(spokenValue(value))
+        case let .reading(card):
+          TodayMetricValue(metric: card.valueMetric, value: value, style: .prominent)
+        }
+      } else {
+        Text(noReadingLabel)
+          .font(.title2.weight(.semibold))
+      }
+      caption
+        .font(.caption)
+        .foregroundStyle(AppColors.secondaryText)
+    }
+    .accessibilityElement(children: .combine)
+  }
+
+  private func axisValue(_ value: Double) -> Double {
+    metric == .sleepDuration ? value / 3600 : value
+  }
+
+  private func spokenValue(_ value: Double) -> Text {
+    switch metric {
+    case .sleepDuration: Text.sleepDuration(value, width: .wide)
+    case let .reading(card): TodayMetricValue.label(
+        metric: card.valueMetric,
+        value: value,
+        locale: locale,
+        spoken: true
+      )
     }
   }
 
@@ -199,6 +255,39 @@ public struct HealthTrendChart: View {
       }
       previousDay = reading.day
       return Point(reading: reading, segment: segment)
+    }
+  }
+}
+
+extension HealthTrendChart {
+  public enum DefaultSummary: Sendable {
+    case periodAverage
+    case latest
+  }
+
+  enum Summary: Equatable {
+    case periodAverage(value: Double, days: Int)
+    case day(Date, value: Double?)
+  }
+
+  func summary(for selection: Date?) -> Summary? {
+    if let selection {
+      return .day(selection, value: readings.first { $0.day == selection }?.value)
+    }
+    guard let latest = readings.last else {
+      return nil
+    }
+    switch defaultSummary {
+    case .periodAverage:
+      // Count through the final evening. A midnight DST jump can make the first day start at 01:00.
+      guard let span = calendar.dateComponents([.day], from: interval.start, to: interval.end - 1).day else {
+        return nil
+      }
+      // Each visible day contributes once, regardless of its underlying sample count.
+      let mean = readings.reduce(0) { $0 + $1.value } / Double(readings.count)
+      return .periodAverage(value: mean, days: span + 1)
+    case .latest:
+      return .day(latest.day, value: latest.value)
     }
   }
 }

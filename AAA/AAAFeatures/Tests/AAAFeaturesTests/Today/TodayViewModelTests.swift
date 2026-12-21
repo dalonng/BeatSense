@@ -108,7 +108,7 @@ struct TodayViewModelTests {
     model.apply(.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.97, date: date))))
     model.apply(.measurement(.heartRate, .empty))
     model.apply(.measurement(.respiratoryRate, .failed))
-    model.apply(.sleep(nil))
+    model.apply(.sleep(nil, durations: []))
 
     #expect(model.phase == .ready)
     #expect(model.sleepState == .empty)
@@ -119,7 +119,7 @@ struct TodayViewModelTests {
     #expect(model.refreshID(for: .bloodOxygen) == model.refresh.loadID)
     model.apply(.sleepFailed)
     #expect(model.sleepState == .failed)
-    model.apply(.sleep(nil))
+    model.apply(.sleep(nil, durations: []))
     #expect(model.sleepState == .empty)
     #expect(model.measurement(for: .bloodOxygen) == .sample(value: 0.97, date: date))
   }
@@ -136,11 +136,11 @@ struct TodayViewModelTests {
       SleepSample(interval: first, state: .core), SleepSample(interval: second, state: .deep),
     ]))
     #expect(night.summary == corrected.summary)
-    model.apply(.sleep(night))
+    model.apply(.sleep(night, durations: []))
     #expect(model.sleepState == .session(night))
-    model.apply(.sleep(corrected))
+    model.apply(.sleep(corrected, durations: []))
     #expect(model.sleepState == .session(corrected))
-    model.apply(.sleep(nil))
+    model.apply(.sleep(nil, durations: []))
     #expect(model.sleepState == .empty)
   }
 
@@ -149,7 +149,7 @@ struct TodayViewModelTests {
     let interval = DateInterval(start: .now, duration: 3600)
     let session = try #require(SleepSession(stages: [.init(interval: interval, state: .core)]))
     model.apply(.readingMeasurements)
-    model.apply(.sleep(session))
+    model.apply(.sleep(session, durations: []))
     #expect(model.sleepSummary == session.summary)
     #expect(model.sleepDurationPosition == nil)
     model.calendarDidChange()
@@ -221,7 +221,7 @@ struct TodayViewModelTests {
     model.apply(.measurement(.bloodOxygen, .bloodOxygen(sample)))
     #expect(model.refreshID(for: .bloodOxygen) == model.refresh.loadID)
     model.apply(.measurement(.heartRate, .failed))
-    model.apply(.sleep(nil))
+    model.apply(.sleep(nil, durations: []))
     model.apply(.snapshot(snapshot))
     #expect(model.measurement(for: .heartRate) == .failed)
     #expect(model.sleepSummary == nil)

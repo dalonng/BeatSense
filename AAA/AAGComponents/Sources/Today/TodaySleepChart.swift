@@ -37,7 +37,7 @@ public struct TodaySleepChart: View {
       Text(.todaySleepDuration)
         .font(.subheadline.weight(.medium))
         .foregroundStyle(AppColors.secondaryText)
-      summary.durationText(width: .abbreviated)
+      Text.sleepDuration(summary.asleepDuration, width: .abbreviated)
         .font(summary.asleepDuration < 60 ? .title2 : .largeTitle.weight(.semibold).monospacedDigit())
       Text(summary.endDate, format: .dateTime.year().month(.wide).day())
         .font(.headline)

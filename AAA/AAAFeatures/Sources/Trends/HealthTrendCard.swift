@@ -7,13 +7,15 @@ import SwiftUI
 
 struct HealthTrendCard: View {
   enum Content {
+    case sleepDuration(RefreshHealthTrends.Series?)
     case measurement(TodayHealthMetric, series: RefreshHealthTrends.Series, baseline: RefreshHealthTrends.Baseline?)
     case sleepHeartRate(SleepHeartRate)
 
-    var metric: HealthCardMetric {
+    var metric: HealthTrendChart.Metric {
       switch self {
-      case let .measurement(metric, _, _): .measurement(metric)
-      case .sleepHeartRate: .sleepHeartRate
+      case .sleepDuration: .sleepDuration
+      case let .measurement(metric, _, _): .reading(.measurement(metric))
+      case .sleepHeartRate: .reading(.sleepHeartRate)
       }
     }
   }
@@ -21,34 +23,32 @@ struct HealthTrendCard: View {
   let content: Content
   let interval: DateInterval
   let calendar: Calendar
+  var defaultSummary = HealthTrendChart.DefaultSummary.periodAverage
   var isLoading = false
   var retryRead: (@MainActor () -> Void)?
 
   var body: some View {
+    let metric = content.metric
     VStack(alignment: .leading, spacing: AppSpacing.small) {
       VStack(alignment: .leading, spacing: AppSpacing.tiny) {
-        Label {
-          Text(content.metric.localizedTitle)
-            .foregroundStyle(.tint)
-        } icon: {
-          Image(systemName: content.metric.titleSystemImage)
-            .foregroundStyle(.tint)
-            .accessibilityHidden(true)
-        }
-        .font(.headline)
-        .accessibilityAddTraits(.isHeader)
+        Label(metric.localizedTitle, systemImage: metric.titleSystemImage)
+          .foregroundStyle(.tint)
+          .font(.headline)
+          .accessibilityAddTraits(.isHeader)
 
-        Text(aggregation)
+        Text(metric.aggregation)
           .font(.subheadline)
           .foregroundStyle(AppColors.secondaryText)
       }
 
       switch content {
+      case let .sleepDuration(.readings(readings)):
+        chart(readings: readings, baseline: nil)
       case let .measurement(_, .readings(readings), baseline), let .sleepHeartRate(.ready(_, readings, baseline)):
         chart(readings: readings, baseline: baseline)
-      case .sleepHeartRate(.loading):
+      case .sleepDuration(nil), .sleepHeartRate(.loading):
         ProgressView(.todayHealthLoading)
-      case .measurement(_, .failed, _), .sleepHeartRate(.failed):
+      case .sleepDuration(.failed), .measurement(_, .failed, _), .sleepHeartRate(.failed):
         if let retryRead {
           HealthRetryView(
             message: Text(.todayHealthMetricFailed).foregroundStyle(AppColors.secondaryText),
@@ -63,7 +63,7 @@ struct HealthTrendCard: View {
     }
     .fontDesign(.rounded)
     .healthCardContent()
-    .tint(content.metric.tintColor)
+    .tint(metric.tintColor)
   }
 
   @ViewBuilder
@@ -82,6 +82,7 @@ struct HealthTrendCard: View {
         readings: visibleReadings,
         interval: interval,
         calendar: calendar,
+        defaultSummary: defaultSummary,
         baseline: baseline.map {
           .init(
             range: $0.range,
@@ -91,16 +92,40 @@ struct HealthTrendCard: View {
         }
       )
     }
-    if baseline == nil, metric.supportsBaseline {
-      BaselineInfoButton(metric: metric)
+    if baseline == nil, case let .reading(card) = metric, card.supportsBaseline {
+      BaselineInfoButton(metric: card)
+    }
+  }
+}
+
+private extension HealthTrendChart.Metric {
+  var localizedTitle: LocalizedStringResource {
+    switch self {
+    case .sleepDuration: .todayHealthSleep
+    case let .reading(card): card.localizedTitle
     }
   }
 
-  private var aggregation: LocalizedStringResource {
-    switch content.metric {
-    case .measurement(.heartRate), .measurement(.respiratoryRate): .trendsDailyAverage
-    case .measurement(.heartRateVariability), .sleepHeartRate: .trendsSleepMedian
-    case .measurement(.restingHeartRate), .measurement(.bloodOxygen): .trendsDailyLatest
+  var titleSystemImage: String {
+    switch self {
+    case .sleepDuration: "bed.double.fill"
+    case let .reading(card): card.titleSystemImage
+    }
+  }
+
+  var tintColor: Color {
+    switch self {
+    case .sleepDuration: .teal
+    case let .reading(card): card.tintColor
+    }
+  }
+
+  var aggregation: LocalizedStringResource {
+    switch self {
+    case .sleepDuration: .trendsSleepDuration
+    case .reading(.measurement(.heartRate)), .reading(.measurement(.respiratoryRate)): .trendsDailyAverage
+    case .reading(.measurement(.heartRateVariability)), .reading(.sleepHeartRate): .trendsSleepMedian
+    case .reading(.measurement(.restingHeartRate)), .reading(.measurement(.bloodOxygen)): .trendsDailyLatest
     }
   }
 }

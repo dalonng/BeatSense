@@ -6,6 +6,40 @@ import Testing
 
 @MainActor
 struct TrendsViewModelTests {
+  @Test func `verified nights remain visible without a session today or a heart rate reading`() throws {
+    let app = AppViewModel()
+    let calendar = Calendar.current
+    let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: .now))
+    let earlier = DailyHealthValue(day: calendar.startOfDay(for: yesterday), value: 7.5 * 3600)
+    let update = RefreshHealthHistory.Update.sleep(nil, durations: [earlier])
+    app.today.apply(update)
+    app.trends.apply(update)
+    app.trends.apply(.sleepHeartRate(.failed))
+    app.trends.apply(.readingMeasurements)
+    #expect(app.today.sleepState == .empty)
+    #expect(app.trends.sleepDuration == .readings([earlier]))
+    #expect(app.trends.loadID == nil)
+
+    app.trends.apply(.sleep(nil, durations: []))
+    #expect(app.trends.sleepDuration == .readings([]))
+  }
+
+  @Test func `sleep errors and calendar changes invalidate the previous duration series`() throws {
+    let model = TrendsViewModel()
+    let calendar = Calendar.current
+    let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: .now)))
+    let verified = RefreshHealthHistory.Update.sleep(nil, durations: [.init(day: yesterday, value: 28800)])
+    model.apply(verified)
+    model.apply(.sleepFailed)
+    #expect(model.sleepDuration == .failed)
+    model.apply(verified)
+    model.calendarDidChange()
+    #expect(model.sleepDuration == nil)
+    model.apply(verified)
+    model.apply(.failed)
+    #expect(model.sleepDuration == nil)
+  }
+
   @Test func `sleep heart rate is shared with Today without triggering an independent trend read`() async throws {
     let app = AppViewModel()
     let day = Calendar.current.startOfDay(for: .now)
@@ -49,7 +83,7 @@ struct TrendsViewModelTests {
     #expect(model.loadID == nil)
     model.apply(.synchronized([.heartRate]))
     let loadID = try #require(model.loadID)
-    model.apply(.sleep(nil))
+    model.apply(.sleep(nil, durations: []))
     #expect(model.loadID == loadID)
     model.apply(.readingMeasurements)
     #expect(model.loadID == nil)

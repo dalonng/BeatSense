@@ -16,7 +16,7 @@ public final class RefreshHealthHistory {
     case snapshot(TodayHealthSnapshot)
     case readingMeasurements
     case synchronized(Set<TodayHealthMetric>)
-    case sleep(SleepSession?)
+    case sleep(SleepSession?, durations: [DailyHealthValue])
     case sleepFailed
     case sleepHeartRate(SleepHeartRate)
     case measurement(TodayHealthMetric, TodayHealthReading)
@@ -141,7 +141,7 @@ public final class RefreshHealthHistory {
       plan: plan, history: history, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
     )
     let sleep = await refreshSleep(
-      plan: plan, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
+      plan: plan, trend: history, loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate
     )
     var variability: MetricResult?
     if plan.metrics.contains(.heartRateVariability), !Task.isCancelled, isCurrent() {
@@ -321,6 +321,7 @@ private extension RefreshHealthHistory {
 private extension RefreshHealthHistory {
   func refreshSleep(
     plan: HealthRefreshPlan,
+    trend: ReadDailyHealthTrend,
     loadID: UUID,
     isCurrent: @MainActor () -> Bool,
     onUpdate: @MainActor (Update) -> Void
@@ -339,7 +340,7 @@ private extension RefreshHealthHistory {
         return (nil, .failed)
       }
       let session = try await readTodaySleep(now: plan.now, calendar: plan.calendar)
-      update = .sleep(session)
+      update = .sleep(session, durations: trend.sleepDurations(from: recent.asleepByWakeDay))
       history = .verified(recent)
       outcome = session == nil ? "empty" : "loaded"
     } catch {
@@ -356,7 +357,7 @@ private extension RefreshHealthHistory {
       return (nil, .failed)
     }
     onUpdate(update)
-    if case let .sleep(session) = update {
+    if case let .sleep(session, _) = update {
       return (session?.summary, history)
     }
     return (nil, history)

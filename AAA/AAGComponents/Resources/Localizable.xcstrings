@@ -4155,6 +4155,60 @@
           }
         }
       }
+    },
+    "trends.chart.periodAverage" : {
+      "comment" : "Below a trend card’s average. The first number is the selected range in days (7 or 30). The second is the number of days with a reading for this metric.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-Tage-Durchschnitt (davon %lld erfasst)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-day average (%lld recorded)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promedio de %lld días (%lld con datos)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyenne sur %lld jours (%lld avec données)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近%lld日間の平均（記録あり%lld日）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 %lld일 평균 (기록된 날 %lld일)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近 %lld 天平均（已记录 %lld 天）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近 %lld 天平均（已記錄 %lld 天）"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

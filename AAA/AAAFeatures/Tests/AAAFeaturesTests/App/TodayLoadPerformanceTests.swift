@@ -24,7 +24,7 @@ struct TodayLoadPerformanceTests {
     }
     load.record(.synchronized(Set(TodayHealthMetric.allCases)))
     try await Task.sleep(for: .milliseconds(3))
-    load.record(.sleep(nil))
+    load.record(.sleep(nil, durations: []))
 
     let summary = load.report(windowStart: start, isCurrent: true).logMessage
     #expect(summary.contains("trigger=initial outcome=completed"))
@@ -59,7 +59,7 @@ struct TodayLoadPerformanceTests {
     let start = ContinuousClock.now
     var load = TodayLoadPerformance(id: UUID(), trigger: .healthChange)
     load.record(.readingMeasurements)
-    load.record(.sleep(nil))
+    load.record(.sleep(nil, durations: []))
     load.record(.measurement(.heartRate, .failed))
     load.record(.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.98765, date: .now))))
     let summary = load.report(windowStart: start, isCurrent: true).logMessage
@@ -76,7 +76,7 @@ struct TodayLoadPerformanceTests {
       group.addTask {
         let start = ContinuousClock.now
         var load = TodayLoadPerformance(id: UUID(), trigger: .healthChange)
-        load.record(.sleep(nil))
+        load.record(.sleep(nil, durations: []))
         #expect(load.report(windowStart: start, isCurrent: true).logMessage.contains("outcome=cancelled"))
       }
     }

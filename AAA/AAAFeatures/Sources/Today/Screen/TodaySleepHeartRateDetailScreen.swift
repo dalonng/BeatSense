@@ -18,7 +18,8 @@ struct TodaySleepHeartRateDetailScreen: View {
           HealthTrendCard(
             content: .sleepHeartRate(model.sleepHeartRate),
             interval: interval,
-            calendar: .current
+            calendar: .current,
+            defaultSummary: .latest
           )
         } else {
           Text(.todayHealthReadFailedAutoRetry)

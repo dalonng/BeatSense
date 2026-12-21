@@ -54,6 +54,20 @@ struct ReadDailyHealthTrend: Sendable {
     return HealthTrend(readings: readings, baseline: comparison?.baseline)
   }
 
+  /// Main-sleep intervals are disjoint. Keep the entire first night, including time before the chart starts.
+  func sleepDurations(from asleepByWakeDay: [Date: [DateInterval]]) -> [DailyHealthValue] {
+    asleepByWakeDay.compactMap { day, intervals -> DailyHealthValue? in
+      guard interval.halfOpenRange.contains(day) else {
+        return nil
+      }
+      let seconds = intervals.reduce(0) { $0 + $1.duration }
+      guard seconds > 0 else {
+        return nil
+      }
+      return DailyHealthValue(day: day, value: seconds)
+    }.sorted { $0.day < $1.day }
+  }
+
   private func trendReading(
     for metric: TodayHealthMetric, from measurements: [HealthMeasurement], asleepByWakeDay: [Date: [DateInterval]]
   ) -> ReadTodayHealth.Result {

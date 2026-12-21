@@ -1,6 +1,5 @@
 import AACUseCases
 import AAGComponents
-import AANModels
 import AAODesignSystem
 import SwiftUI
 
@@ -28,17 +27,24 @@ struct TrendsScreen: View {
               .font(.subheadline)
               .foregroundStyle(AppColors.secondaryText)
 
-            ForEach(TodayHealthMetric.allCases, id: \.self) { metric in
-              HealthTrendCard(
-                content: .measurement(
-                  metric, series: snapshot.series[metric] ?? .failed, baseline: snapshot.baselines[metric]
-                ),
-                interval: interval,
-                calendar: snapshot.calendar,
-                isLoading: model.isLoading,
-                retryRead: model.synchronized.contains(metric) ? model.retryRead : nil
-              )
-              if metric == .restingHeartRate {
+            HealthTrendCard(
+              content: .sleepDuration(model.sleepDuration),
+              interval: interval,
+              calendar: snapshot.calendar
+            )
+            ForEach(HealthCardMetric.trendOrder, id: \.self) { card in
+              switch card {
+              case let .measurement(metric):
+                HealthTrendCard(
+                  content: .measurement(
+                    metric, series: snapshot.series[metric] ?? .failed, baseline: snapshot.baselines[metric]
+                  ),
+                  interval: interval,
+                  calendar: snapshot.calendar,
+                  isLoading: model.isLoading,
+                  retryRead: model.synchronized.contains(metric) ? model.retryRead : nil
+                )
+              case .sleepHeartRate:
                 HealthTrendCard(
                   content: .sleepHeartRate(model.sleepHeartRate),
                   interval: interval,

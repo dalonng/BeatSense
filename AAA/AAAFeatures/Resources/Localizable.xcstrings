@@ -1751,7 +1751,7 @@
       }
     },
     "today.health.sleep" : {
-      "comment" : "Title of the Today card for the main sleep session ending today.",
+      "comment" : "Title of the main sleep card in Today and Trends.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2174,6 +2174,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每日最後一次測量值"
+          }
+        }
+      }
+    },
+    "trends.sleepDuration" : {
+      "comment" : "Subtitle for the sleep trend. Each point is time asleep during the main session ending on that local date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafdauer im Hauptschlaf nach Aufwachdatum, ohne Wachphasen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main sleep duration by wake date, excluding time awake."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración del sueño principal por fecha de despertar, sin contar los periodos de vigilia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée du sommeil principal par date de réveil, hors périodes d’éveil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主な睡眠の長さを目覚めた日ごとに表示します。覚醒時間は除きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기상일별 주 수면 시간입니다. 깨어 있던 시간은 제외합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主睡眠时长按醒来日统计，不含清醒时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主要睡眠時間依醒來日統計，不含清醒時間。"
           }
         }
       }
