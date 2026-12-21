@@ -42,6 +42,7 @@ public struct HealthTrendChart: View {
     }
   }
 
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.locale) private var locale
   @ScaledMetric(relativeTo: .caption) private var chartHeight = 144.0
   @State private var selectedDay: Date?
@@ -51,6 +52,7 @@ public struct HealthTrendChart: View {
   private let noReadingLabel: LocalizedStringResource
   private let readings: [DailyHealthValue]
   private let interval: DateInterval
+  private let periodDays: Int?
   private let calendar: Calendar
   private let defaultSummary: DefaultSummary
   private let baseline: Baseline?
@@ -70,13 +72,15 @@ public struct HealthTrendChart: View {
     self.noReadingLabel = noReadingLabel
     self.readings = readings
     self.interval = interval
+    // Count through the final evening. A midnight DST jump can make the first day start at 01:00.
+    let span = calendar.dateComponents([.day], from: interval.start, to: interval.end - 1).day
+    periodDays = defaultSummary == .periodAverage ? span.map { $0 + 1 } : nil
     self.calendar = calendar
     self.defaultSummary = defaultSummary
     self.baseline = baseline
   }
 
   public var body: some View {
-    let selection = selectedDay.flatMap { interval.start <= $0 && $0 < interval.end ? $0 : nil }
     switch summary(for: selection) {
     case let .periodAverage(value, days):
       header(value: value, caption: Text(.trendsChartPeriodAverage(days, readings.count)))
@@ -86,6 +90,30 @@ public struct HealthTrendChart: View {
       EmptyView()
     }
 
+    ZStack {
+      // Interpolating different axis domains can detach points from lines and draw outside the plot.
+      chart
+        .id(periodDays)
+        .transition(.opacity.combined(with: .scale(scale: 0.975, anchor: .trailing)))
+    }
+    .animation(reduceMotion ? nil : .smooth(duration: 0.28), value: periodDays)
+    .onChange(of: interval) {
+      // Even a day shared by both ranges must give way to the new period average.
+      if defaultSummary == .periodAverage {
+        selectedDay = nil
+      }
+    }
+
+    if let baseline, case let .reading(card) = metric {
+      HealthTrendBaselineLegend(metric: card.valueMetric, baseline: baseline)
+    }
+  }
+
+  private var selection: Date? {
+    selectedDay.flatMap { interval.start <= $0 && $0 < interval.end ? $0 : nil }
+  }
+
+  private var chart: some View {
     Chart {
       if let baseline {
         RectangleMark(
@@ -184,16 +212,6 @@ public struct HealthTrendChart: View {
     .environment(\.timeZone, calendar.timeZone)
     .frame(height: chartHeight)
     .accessibilityLabel(Text(title))
-    .onChange(of: interval) {
-      // Even a day shared by both ranges must give way to the new period average.
-      if defaultSummary == .periodAverage {
-        selectedDay = nil
-      }
-    }
-
-    if let baseline, case let .reading(card) = metric {
-      HealthTrendBaselineLegend(metric: card.valueMetric, baseline: baseline)
-    }
   }
 
   private func header(value: Double?, caption: Text) -> some View {
@@ -279,13 +297,12 @@ extension HealthTrendChart {
     }
     switch defaultSummary {
     case .periodAverage:
-      // Count through the final evening. A midnight DST jump can make the first day start at 01:00.
-      guard let span = calendar.dateComponents([.day], from: interval.start, to: interval.end - 1).day else {
+      guard let periodDays else {
         return nil
       }
       // Each visible day contributes once, regardless of its underlying sample count.
       let mean = readings.reduce(0) { $0 + $1.value } / Double(readings.count)
-      return .periodAverage(value: mean, days: span + 1)
+      return .periodAverage(value: mean, days: periodDays)
     case .latest:
       return .day(latest.day, value: latest.value)
     }
