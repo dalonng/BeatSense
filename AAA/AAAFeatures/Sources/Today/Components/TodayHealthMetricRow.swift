@@ -20,9 +20,6 @@ struct TodayHealthMetricRow: View {
       case .loading:
         ProgressView()
           .accessibilityLabel(Text(.todayHealthLoading))
-      case .needsSleepConnection:
-        Text(.todaySleepConnectionRequired)
-          .foregroundStyle(AppColors.secondaryText)
       case .empty:
         Text(metric == .measurement(.respiratoryRate) ? .todayHealthEmptyToday : .todayHealthEmpty)
           .foregroundStyle(AppColors.secondaryText)

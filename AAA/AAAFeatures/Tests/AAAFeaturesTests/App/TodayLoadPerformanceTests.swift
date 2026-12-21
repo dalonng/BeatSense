@@ -47,7 +47,7 @@ struct TodayLoadPerformanceTests {
   @Test func `stopped or replaced reads do not report a completed load`() {
     let start = ContinuousClock.now
     var load = TodayLoadPerformance(id: UUID(), trigger: .revalidation)
-    load.record(.needsAuthorization)
+    load.record(.readingMeasurements)
     let stopped = load.report(windowStart: start, isCurrent: true).logMessage
     #expect(stopped.contains("outcome=stopped"))
     #expect(!stopped.contains("firstResultMs"))
@@ -59,7 +59,7 @@ struct TodayLoadPerformanceTests {
     let start = ContinuousClock.now
     var load = TodayLoadPerformance(id: UUID(), trigger: .healthChange)
     load.record(.readingMeasurements)
-    load.record(.sleepNeedsAuthorization)
+    load.record(.sleep(nil))
     load.record(.measurement(.heartRate, .failed))
     load.record(.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.98765, date: .now))))
     let summary = load.report(windowStart: start, isCurrent: true).logMessage

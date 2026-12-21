@@ -24,7 +24,7 @@ struct TodayScreen: View {
             TodayHealthMetricCard(metrics: [.measurement(.respiratoryRate)], model: model, today: today)
             TodayHealthMetricCard(metrics: [.measurement(.heartRate)], model: model, today: today)
           } else {
-            TodayAppleHealthSection(model: model)
+            TodayLoadStatusView(phase: model.phase)
           }
         }
         .healthPageContent()

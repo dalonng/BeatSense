@@ -19,7 +19,7 @@ struct TodayMetricDetailScreen: View {
     ScrollView {
       VStack(alignment: .leading, spacing: AppSpacing.regular) {
         if model.phase != .ready {
-          TodayAppleHealthSection(model: model)
+          TodayLoadStatusView(phase: model.phase)
         } else if let day {
           chart(for: day)
         } else {

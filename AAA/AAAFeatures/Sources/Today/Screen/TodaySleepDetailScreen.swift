@@ -9,7 +9,7 @@ struct TodaySleepDetailScreen: View {
     ScrollView {
       Group {
         if model.phase != .ready {
-          TodayAppleHealthSection(model: model)
+          TodayLoadStatusView(phase: model.phase)
         } else {
           sleepContent
         }
@@ -35,7 +35,7 @@ struct TodaySleepDetailScreen: View {
       }
     case .loading:
       ProgressView(.todayHealthLoading)
-    case .needsConnection, .failed:
+    case .failed:
       TodaySleepCard(model: model)
     }
   }

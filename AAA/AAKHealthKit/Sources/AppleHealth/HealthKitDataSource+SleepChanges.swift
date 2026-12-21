@@ -76,7 +76,7 @@ extension HealthKitDataSource {
     }
     let visible = HKQuery.predicateForSamples(withStart: access.visible.start, end: access.visible.end)
     let probe = HKSamplePredicate<HKCategorySample>.categorySample(type: type, predicate: visible)
-    return try await hasVisibleSamples(matching: probe, store: store) ? access : nil
+    return try await hasVisibleSamples(matching: [probe], store: store) ? access : nil
   }
 
   private func sleepPage(

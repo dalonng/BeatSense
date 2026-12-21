@@ -30,7 +30,7 @@ struct HealthRefreshPlanTests {
     #expect(plan.retained.snapshot.sleep == (metric == .heartRateVariability ? nil : sleep))
   }
 
-  @Test func `sleep observation and authorization also refresh HRV and preserve unrelated cards`() {
+  @Test func `sleep observation also refreshes HRV and preserves unrelated cards`() {
     let now = Date.now
     let calendar = Calendar.current
     let live = HealthRefreshState(
@@ -40,16 +40,11 @@ struct HealthRefreshPlanTests {
     )
     let sleepOnly = HealthRefreshPlan(request: .changes([.sleep]), previous: live, now: now, calendar: calendar)
     #expect(sleepOnly.metrics == [.heartRateVariability])
+    #expect(sleepOnly.includesSleep)
     #expect(sleepOnly.includesSleepHeartRate)
     #expect(sleepOnly.retained.snapshot.sleep == nil)
     #expect(sleepOnly.retained.synchronized == live.synchronized)
     #expect(sleepOnly.retained.measurements == live.measurements)
-
-    let connect = HealthRefreshPlan(request: .connect(.sleep), previous: live, now: now, calendar: calendar)
-    #expect(connect.requestsSleepAuthorization)
-    #expect(connect.includesSleep)
-    #expect(connect.metrics == [.heartRateVariability])
-    #expect(connect.retained.measurements == live.measurements)
   }
 
   @Test func `reusing sleep heart rate requires both verified revisions in the same local window`() {
@@ -89,8 +84,6 @@ struct HealthRefreshPlanTests {
     #expect(state.snapshot.sleepHeartRate == nil)
     let retry = HealthRefreshPlan(request: .automatic, previous: state, now: now, calendar: calendar)
     #expect(retry.reusableSleepHeartRate(heartRevision: heart, sleepRevision: sleep.revision) == nil)
-    state.sleepHeartRate = .needsAuthorization
-    #expect(state.snapshot.sleepHeartRate == nil)
   }
 
   @Test func `partial updates catch up a shared input only if another scene advanced its revision`() {
@@ -162,11 +155,15 @@ struct HealthRefreshPlanTests {
         .bloodOxygen: .init(reading: .bloodOxygen(sample), revision: revision, firstExpiringSample: sample.date),
         .heartRate: .init(reading: .failed, revision: revision),
         .respiratoryRate: .init(reading: .empty, revision: revision),
-      ]
+      ],
+      sleep: SleepSummary(startDate: now.addingTimeInterval(-60), endDate: now, stageDurations: [.core: 60])
     )
 
     let plan = HealthRefreshPlan(request: .automatic, previous: live, now: now, calendar: calendar)
     #expect(plan.metrics == Set(TodayHealthMetric.allCases))
+    #expect(plan.includesSleep)
+    #expect(plan.retained.measurements.isEmpty)
+    #expect(plan.retained.snapshot.sleep == nil)
     #expect(plan.reusableReading(for: .bloodOxygen, revision: revision)?.reading == .bloodOxygen(sample))
     #expect(plan.reusableReading(for: .respiratoryRate, revision: revision)?.reading == .empty)
     #expect(plan.reusableReading(for: .heartRate, revision: revision) == nil)

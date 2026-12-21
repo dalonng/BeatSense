@@ -561,17 +561,6 @@
         "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "汇总近 30 天的每日指标值"}}
       }
     },
-    "dashboard.todayLoad.subtitle.prepare" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit-Lesezugriff prüfen oder anfordern"}},
-        "en" : {"stringUnit" : {"state" : "translated", "value" : "Check or request read access to HealthKit"}},
-        "es" : {"stringUnit" : {"state" : "translated", "value" : "Comprobar o solicitar acceso de lectura a HealthKit"}},
-        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Vérifier ou demander l’accès en lecture à HealthKit"}},
-        "ja" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit の読み取り権限を確認またはリクエスト"}},
-        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "检查或请求 HealthKit 读取权限"}}
-      }
-    },
     "dashboard.todayLoad.subtitle.project" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -13,7 +13,7 @@ struct TodaySleepHeartRateDetailScreen: View {
     ScrollView {
       VStack(alignment: .leading, spacing: AppSpacing.regular) {
         if model.phase != .ready {
-          TodayAppleHealthSection(model: model)
+          TodayLoadStatusView(phase: model.phase)
         } else if let today, let interval = period.interval(endingAt: today.end, calendar: .current) {
           HealthTrendCard(
             content: .sleepHeartRate(model.sleepHeartRate),

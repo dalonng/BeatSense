@@ -32,10 +32,8 @@ public final class TodayLoadTrace: Sendable {
 
   public enum Step: String, CaseIterable, Sendable {
     case refresh = "RefreshHealthHistory"
-    case prepare = "PrepareHealthRead"
     case snapshotRead, snapshotWrite
     case sleep = "ReadTodaySleep"
-    case sleepAuthorization
     case sleepSync = "SynchronizeSleepHistory"
     case elapsed, sync = "SynchronizeMeasurementHistory"
     case acquire, cursor, healthKit = "HealthKit", commit

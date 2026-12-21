@@ -17,7 +17,7 @@ flowchart LR
 
 | 场景 | [用例入口](../../AAA/AACUseCases/Sources/Health/) | [AAJServices 仓库](../../AAA/AAJServices/Sources/Repositories/) |
 | --- | --- | --- |
-| 授权 | `PrepareHealthRead`、`SynchronizeSleepHistory` | `HealthAuthorizationRepository` |
+| 授权 | `PrepareHealthRead` | `HealthAuthorizationRepository` |
 | 前台监听 | `ObserveHealthChanges` | `HealthChangeRepository.shared` |
 | 定量指标 | `SynchronizeMeasurementHistory` | `HealthMeasurementRepository` |
 | 睡眠 | `SynchronizeSleepHistory` | `SleepSummaryRepository` |
@@ -39,15 +39,9 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）和
 
 ### 1. 读取授权
 
-`HealthAuthorizationRepository` 将业务范围映射到系统读取类型。自动刷新会检查授权请求状态，**只有用户显式连接才请求读取权限**。
+根页面通过 `PrepareHealthRead` 检查六项数据的授权请求状态。只有用户点击引导页的「继续」才会请求五项定量指标和睡眠分析的读取权限。已有安装若尚未处理睡眠请求，由同一入口补充。
 
-| 连接入口 | 请求范围 |
-| --- | --- |
-| Today 首次连接 | 可同时请求五项定量指标和睡眠 |
-| Today 睡眠卡 | 单独请求睡眠 |
-| Trends | 只请求五项定量指标 |
-
-> 请求完成不代表样本可读，空结果也不能证明用户拒绝了授权。
+系统处理过请求后，`HealthAuthorizationRepository.hasReadAccess()` 先检查限时授权起点，若没有，再用一次多类型查询查找任意日期的一个可见样本。两者满足其一即可进入。查询不保存样本。[HealthKit 无法区分完全授权与拒绝读取](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data)，因此完全授权但没有样本时也停留在引导页，提示检查权限或等待记录。单项为空继续由各卡片处理。
 
 ### 2. 窗口调度与监听
 

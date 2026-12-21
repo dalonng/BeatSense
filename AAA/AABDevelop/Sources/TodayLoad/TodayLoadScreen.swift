@@ -110,7 +110,6 @@ private extension TodayLoadTrace.Step {
   var subtitle: LocalizedStringResource? {
     switch self {
     case .refresh: .dashboardTodayLoadSubtitleRefresh
-    case .prepare: .dashboardTodayLoadSubtitlePrepare
     case .sleep: .dashboardTodayLoadSubtitleSleep
     case .sleepSync: .dashboardTodayLoadSubtitleSleepSync
     case .sync: .dashboardTodayLoadSubtitleSync
@@ -119,7 +118,7 @@ private extension TodayLoadTrace.Step {
     case .trendBaseline: .dashboardTodayLoadSubtitleTrendBaseline
     case .project: .dashboardTodayLoadSubtitleProject
     case .baseline: .dashboardTodayLoadSubtitleBaseline
-    case .snapshotRead, .snapshotWrite, .sleepAuthorization, .elapsed, .acquire,
+    case .snapshotRead, .snapshotWrite, .elapsed, .acquire,
          .cursor, .healthKit, .commit, .read: nil
     }
   }

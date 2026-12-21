@@ -31,6 +31,11 @@ public extension AppleHealthClient {
     try await source.needsAuthorizationRequest(for: scope)
   }
 
+  /// False means no access could be confirmed, including a fully authorized but empty store.
+  func hasReadAccess() async throws -> Bool {
+    try await source.hasReadAccess()
+  }
+
   /// Completion signals that the system finished the request. Read access remains private.
   func requestReadAuthorization(for scope: AppleHealthReadScope) async throws {
     try await source.requestReadAuthorization(for: scope)

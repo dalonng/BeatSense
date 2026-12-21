@@ -8,16 +8,12 @@ import Observation
 final class TodayViewModel {
   enum Phase: Equatable {
     case loading
-    case needsConnection
-    case unavailable
-    case restricted
     case ready
     case failed
   }
 
   enum SleepState: Equatable {
     case loading
-    case needsConnection
     case empty
     case session(SleepSession)
     case failed
@@ -25,7 +21,6 @@ final class TodayViewModel {
 
   enum MeasurementState: Equatable, Sendable {
     case loading
-    case needsSleepConnection
     case empty
     case sample(value: Double, date: Date)
     case respiratoryRateAverage(DailyHealthValue)
@@ -38,7 +33,7 @@ final class TodayViewModel {
       case let .heartRate(summary): summary.latest.date
       case let .sample(_, date): date
       case let .baselineSample(_, date, _): date
-      case .loading, .needsSleepConnection, .empty, .failed, .respiratoryRateAverage: nil
+      case .loading, .empty, .failed, .respiratoryRateAverage: nil
       }
     }
   }
@@ -59,9 +54,6 @@ final class TodayViewModel {
   /// The card can show a summary while the detail still waits for verified session intervals.
   private(set) var sleepSummary: SleepSummary?
   let refresh: HealthRefreshCoordinator
-  var isLoading: Bool {
-    refresh.isLoading
-  }
 
   /// Each card tracks its own reading independently.
   private let measurements = Dictionary(uniqueKeysWithValues: TodayHealthMetric.allCases.map { ($0, Measurement()) })
@@ -84,7 +76,6 @@ final class TodayViewModel {
         return .loading
       }
       assessment = sleepHeartRatePreview
-    case .needsAuthorization: return .needsSleepConnection
     case .failed: return .failed
     case let .ready(verified, _, _): assessment = verified
     }
@@ -108,36 +99,19 @@ final class TodayViewModel {
     return readings
   }
 
-  func connect() {
-    guard phase == .needsConnection else {
-      return
-    }
-    refresh.connect(.all)
-  }
-
-  func connectSleep() {
-    guard sleepState == .needsConnection, !isLoading else {
-      return
-    }
-    refresh.connect(.sleep)
-  }
-
   func apply(_ update: RefreshHealthHistory.Update) {
     switch update {
-    case .needsAuthorization:
-      showStatus(.needsConnection)
-    case .unavailable:
-      showStatus(.unavailable)
-    case .restricted:
-      showStatus(.restricted)
     case .failed:
-      showStatus(.failed)
+      phase = .failed
+      clearReadings()
     case .synchronized:
       break
     case .snapshot, .readingMeasurements:
       showCards(for: update)
-    case .sleepNeedsAuthorization, .sleep, .sleepFailed:
-      applySleep(update)
+    case let .sleep(session):
+      applySleep(session.map(SleepState.session) ?? .empty)
+    case .sleepFailed:
+      applySleep(.failed)
     case let .sleepHeartRate(result):
       sleepHeartRatePreview = nil
       if sleepHeartRate != result {
@@ -167,16 +141,11 @@ private extension TodayViewModel {
     }
   }
 
-  func applySleep(_ update: RefreshHealthHistory.Update) {
-    let nextState: SleepState
-    var summary: SleepSummary?
-    switch update {
-    case .sleepNeedsAuthorization: nextState = .needsConnection
-    case .sleepFailed: nextState = .failed
-    case let .sleep(session):
-      nextState = session.map(SleepState.session) ?? .empty
-      summary = session?.summary
-    default: return
+  func applySleep(_ nextState: SleepState) {
+    let summary: SleepSummary? = if case let .session(session) = nextState {
+      session.summary
+    } else {
+      nil
     }
     if sleepSummary != summary {
       sleepSummary = summary
@@ -187,8 +156,7 @@ private extension TodayViewModel {
   }
 
   func clearReadings() {
-    sleepSummary = nil
-    sleepState = .loading
+    applySleep(.loading)
     sleepHeartRatePreview = nil
     sleepHeartRate = .loading
     for measurement in measurements.values {
@@ -206,11 +174,6 @@ private extension TodayViewModel {
       measurement.state = state
     }
     measurement.refreshID = state == .failed ? nil : refresh.loadID
-  }
-
-  func showStatus(_ phase: Phase) {
-    self.phase = phase
-    clearReadings()
   }
 
   func measurementState(for reading: TodayHealthReading) -> MeasurementState {

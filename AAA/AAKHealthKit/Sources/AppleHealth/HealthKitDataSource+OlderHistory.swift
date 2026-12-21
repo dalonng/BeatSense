@@ -128,7 +128,7 @@ extension HealthKitDataSource {
         throw AppleHealthError.queryFailed
       }
       let probe = matching(HKQuery.predicateForSamples(withStart: start, end: cutoff))
-      guard try await hasVisibleSamples(matching: probe, store: store) else {
+      guard try await hasVisibleSamples(matching: [probe], store: store) else {
         return nil
       }
     }

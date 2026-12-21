@@ -47,6 +47,16 @@ public struct HealthAuthorizationRepository: Sendable {
     }
   }
 
+  /// Checks for a limited grant or a visible sample. An empty result cannot establish denial.
+  public func hasReadAccess() async throws -> Bool {
+    try Task.checkCancellation()
+    do {
+      return try await appleHealth.hasReadAccess()
+    } catch let error as AppleHealthError {
+      throw Failure(error)
+    }
+  }
+
   public func requestReadAuthorization(for scope: HealthReadScope) async throws {
     try Task.checkCancellation()
     do {

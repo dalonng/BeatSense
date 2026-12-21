@@ -23,7 +23,7 @@ extension HealthKitDataSource {
       let visible = access.visible
       // An empty scope only needs a visibility probe, even on launches without a saved anchor.
       let probe = Self.measurementPredicate(for: metric, in: visible)
-      guard try await hasVisibleSamples(matching: probe, store: store) else {
+      guard try await hasVisibleSamples(matching: [probe], store: store) else {
         return Self.emptyWindow
       }
       if let anchor = MeasurementAnchor.resume(

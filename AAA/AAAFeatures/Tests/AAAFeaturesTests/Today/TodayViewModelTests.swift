@@ -29,13 +29,11 @@ struct TodayViewModelTests {
     let older = DailyHealthValue(day: day.addingTimeInterval(-86400), value: 53.5)
     model.apply(.sleepHeartRate(.ready(assessment: missing, readings: [older], baseline: nil)))
     #expect(model.sleepHeartRateMeasurement == .baselineSample(value: nil, date: nil, assessment: missing))
-    model.apply(.sleepHeartRate(.needsAuthorization))
-    #expect(model.sleepHeartRateMeasurement == .needsSleepConnection)
     model.apply(.sleepHeartRate(.failed))
     #expect(model.sleepHeartRateMeasurement == .failed)
     #expect(model.measurement(for: .restingHeartRate) == .baselineSample(value: 61, date: day, assessment: resting))
     #expect(model.measurement(for: .heartRate) == .empty)
-    model.apply(.needsAuthorization)
+    model.apply(.failed)
     #expect(model.sleepHeartRateMeasurement == .loading)
   }
 
@@ -68,7 +66,6 @@ struct TodayViewModelTests {
     let preview = RefreshHealthHistory.Update.snapshot(.init(readings: [:], sleep: nil, sleepHeartRate: cached))
     for (result, expected) in [
       (SleepHeartRate.loading, TodayViewModel.MeasurementState.loading),
-      (.needsAuthorization, .needsSleepConnection),
       (.failed, .failed),
     ] {
       let model = makeModel()
@@ -96,10 +93,10 @@ struct TodayViewModelTests {
     let firstWindow = AppViewModel()
     let secondWindow = AppViewModel()
     let today = firstWindow.today
-    today.apply(.needsAuthorization)
+    today.apply(.readingMeasurements)
 
     #expect(firstWindow.today === today)
-    #expect(firstWindow.today.phase == .needsConnection)
+    #expect(firstWindow.today.phase == .ready)
     #expect(secondWindow.today !== today)
     #expect(secondWindow.today.phase == .loading)
   }
@@ -111,10 +108,10 @@ struct TodayViewModelTests {
     model.apply(.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.97, date: date))))
     model.apply(.measurement(.heartRate, .empty))
     model.apply(.measurement(.respiratoryRate, .failed))
-    model.apply(.sleepNeedsAuthorization)
+    model.apply(.sleep(nil))
 
     #expect(model.phase == .ready)
-    #expect(model.sleepState == .needsConnection)
+    #expect(model.sleepState == .empty)
     #expect(model.measurement(for: .bloodOxygen) == .sample(value: 0.97, date: date))
     #expect(model.measurement(for: .heartRate) == .empty)
     #expect(model.measurement(for: .respiratoryRate) == .failed)
@@ -165,14 +162,17 @@ struct TodayViewModelTests {
     #expect(model.refreshID(for: .bloodOxygen) != original)
   }
 
-  @Test func `authorization loss clears visible readings`() {
+  @Test func `a failed refresh clears visible readings until the next round`() {
     let model = makeModel()
     model.apply(.readingMeasurements)
     model.apply(.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.97, date: .now))))
-    model.apply(.needsAuthorization)
-    #expect(model.phase == .needsConnection)
+    model.apply(.failed)
+    #expect(model.phase == .failed)
     #expect(model.measurement(for: .bloodOxygen) == .loading)
     #expect(model.refreshID(for: .bloodOxygen) == nil)
+    model.apply(.readingMeasurements)
+    #expect(model.phase == .ready)
+    #expect(model.measurement(for: .bloodOxygen) == .loading)
   }
 
   @Test func `a preview populates cards only until confirmed data arrives`() {
@@ -206,7 +206,7 @@ struct TodayViewModelTests {
     #expect(model.measurement(for: .bloodOxygen) == .empty)
   }
 
-  @Test func `backgrounding preserves the preview while authorization loss clears it`() {
+  @Test func `backgrounding preserves the preview while a failed refresh clears it`() {
     let app = AppViewModel()
     let summary = SleepSummary(startDate: .now.addingTimeInterval(-600), endDate: .now, stageDurations: [.rem: 600])
     let cached = TodayBaselineAssessment(todayValue: 54, status: .building, window: nil)
@@ -218,8 +218,8 @@ struct TodayViewModelTests {
     #expect(app.today.sleepHeartRateMeasurement == .baselineSample(value: nil, date: nil, assessment: cached))
     #expect(app.today.measurement(for: .heartRate) == .empty)
 
-    app.today.apply(.needsAuthorization)
-    #expect(app.today.phase == .needsConnection)
+    app.today.apply(.failed)
+    #expect(app.today.phase == .failed)
     #expect(app.today.sleepSummary == nil)
     #expect(app.today.sleepHeartRateMeasurement == .loading)
     #expect(app.today.measurement(for: .heartRate) == .loading)

@@ -26,7 +26,7 @@ struct TrendsViewModelTests {
     #expect(app.trends.phase == .loading)
     #expect(app.trends.sleepHeartRate == .loading)
     app.trends.apply(.sleepHeartRate(result))
-    app.trends.apply(.needsAuthorization)
+    app.trends.apply(.failed)
     #expect(app.trends.sleepHeartRate == .loading)
   }
 
@@ -92,10 +92,8 @@ struct TrendsViewModelTests {
     model.retryRead()
     #expect(model.loadID == nil)
     #expect(!model.isLoading)
-    model.apply(.needsAuthorization)
-    guard case .needsConnection = model.phase else {
-      Issue.record("Authorization status should replace the previous snapshot.")
-      return
-    }
+    model.apply(.failed)
+    #expect(model.phase == .failed)
+    #expect(model.synchronized.isEmpty)
   }
 }

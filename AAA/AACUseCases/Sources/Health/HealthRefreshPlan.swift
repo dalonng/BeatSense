@@ -4,7 +4,6 @@ import Foundation
 
 struct HealthRefreshState: Sendable {
   enum SleepHistory: Sendable {
-    case needsAuthorization
     case failed
     case verified(SleepSummaryRepository.RecentSleep)
 
@@ -37,7 +36,7 @@ struct HealthRefreshState: Sendable {
   var snapshot: TodayHealthSnapshot {
     let assessment: TodayBaselineAssessment? = switch sleepHeartRate {
     case let .ready(assessment, _, _): assessment
-    case .loading, .failed, .needsAuthorization: nil
+    case .loading, .failed: nil
     }
     return TodayHealthSnapshot(readings: measurements.mapValues(\.reading), sleep: sleep, sleepHeartRate: assessment)
   }
@@ -46,7 +45,6 @@ struct HealthRefreshState: Sendable {
 struct HealthRefreshPlan: Sendable {
   let now: Date
   let calendar: Calendar
-  let requestsSleepAuthorization: Bool
   private(set) var metrics: Set<TodayHealthMetric>
   private(set) var includesSleep: Bool
   private let previousWindow: HealthRefreshState?
@@ -123,17 +121,10 @@ struct HealthRefreshPlan: Sendable {
   init(request: RefreshHealthHistory.Request, previous: HealthRefreshState, now: Date, calendar: Calendar) {
     self.now = now
     self.calendar = calendar
-    requestsSleepAuthorization = request == .connect(.sleep)
     let day = calendar.startOfDay(for: now)
     let sameWindow = previous.day == day && previous.timeZone == calendar.timeZone
     previousWindow = sameWindow ? previous : nil
-    let changes: Set<HealthChange>
-    switch request {
-    case let .changes(types) where sameWindow:
-      changes = types
-    case .connect(.sleep) where sameWindow:
-      changes = [.sleep]
-    default:
+    guard sameWindow, case let .changes(changes) = request else {
       metrics = Set(TodayHealthMetric.allCases)
       includesSleep = true
       return

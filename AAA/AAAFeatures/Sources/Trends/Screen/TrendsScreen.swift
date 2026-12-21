@@ -10,14 +10,18 @@ struct TrendsScreen: View {
   @State private var period = TrendsPeriod.thirtyDays
 
   let model: TrendsViewModel
-  let connect: @MainActor () -> Void
 
   var body: some View {
     let loadID = scenePhase == .background ? nil : model.loadID
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: AppSpacing.regular) {
-          if case let .ready(snapshot) = model.phase {
+          switch model.phase {
+          case .loading:
+            HealthLoadStatusView(.loading(.todayHealthLoading))
+          case .failed:
+            HealthLoadStatusView(.failed)
+          case let .ready(snapshot):
             let interval = period.interval(endingAt: snapshot.interval.end, calendar: snapshot.calendar)
               ?? snapshot.interval
             Text(dateRange(interval, calendar: snapshot.calendar))
@@ -42,8 +46,6 @@ struct TrendsScreen: View {
                 )
               }
             }
-          } else if let connectionStatus {
-            HealthConnectionStatusView(connectionStatus)
           }
         }
         .healthPageContent(alignment: .leading)
@@ -60,17 +62,6 @@ struct TrendsScreen: View {
         return
       }
       await model.load(id: loadID)
-    }
-  }
-
-  private var connectionStatus: HealthConnectionStatus? {
-    switch model.phase {
-    case .loading: .loading(.todayHealthLoading)
-    case .needsConnection: .needsConnection(description: .trendsConnectDescription, connect: connect)
-    case .unavailable: .unavailable
-    case .restricted: .restricted
-    case .failed: .failed
-    case .ready: nil
     }
   }
 

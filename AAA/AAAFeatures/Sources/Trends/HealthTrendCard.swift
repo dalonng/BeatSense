@@ -48,9 +48,6 @@ struct HealthTrendCard: View {
         chart(readings: readings, baseline: baseline)
       case .sleepHeartRate(.loading):
         ProgressView(.todayHealthLoading)
-      case .sleepHeartRate(.needsAuthorization):
-        Text(.todaySleepConnectionRequired)
-          .foregroundStyle(AppColors.secondaryText)
       case .measurement(_, .failed, _), .sleepHeartRate(.failed):
         if let retryRead {
           HealthRetryView(

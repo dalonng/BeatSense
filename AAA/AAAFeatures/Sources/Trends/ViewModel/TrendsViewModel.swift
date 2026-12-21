@@ -8,9 +8,6 @@ import Observation
 final class TrendsViewModel {
   enum Phase: Equatable {
     case loading
-    case needsConnection
-    case unavailable
-    case restricted
     case ready(RefreshHealthTrends.Snapshot)
     case failed
   }
@@ -37,11 +34,8 @@ final class TrendsViewModel {
       if sleepHeartRate != result {
         sleepHeartRate = result
       }
-    case .needsAuthorization: reset(to: .needsConnection)
-    case .unavailable: reset(to: .unavailable)
-    case .restricted: reset(to: .restricted)
     case .failed: reset(to: .failed)
-    case .snapshot, .measurement, .sleepNeedsAuthorization, .sleep, .sleepFailed: break
+    case .snapshot, .measurement, .sleep, .sleepFailed: break
     }
   }
 

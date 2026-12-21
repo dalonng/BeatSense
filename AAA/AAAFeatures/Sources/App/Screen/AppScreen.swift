@@ -3,22 +3,71 @@ import SwiftUI
 
 public struct AppScreen: View {
   @Environment(\.scenePhase) private var scenePhase
-  @State private var model = AppViewModel()
+  @State private var access = HealthAccessViewModel()
   @State private var launchTimedOut = false
 
   public init() {}
 
   public var body: some View {
-    let loadID = scenePhase == .background || model.isSuspended ? nil : model.history.loadID
-    let changeID = scenePhase == .active ? model.history.healthChangeID : nil
+    let check = access.check
+    ZStack {
+      switch access.phase {
+      case .checking:
+        if launchTimedOut {
+          ProgressView(.onboardingChecking)
+        } else {
+          launchScreen
+        }
+      case let .onboarding(reason):
+        HealthOnboardingScreen(reason: reason, isChecking: check != nil, proceed: access.continueOnboarding)
+          .onAppear { launchTimedOut = true }
+      case let .connected(model):
+        tabs(model)
+      }
+    }
+    .tint(AppColors.tint)
+    .task(id: check) {
+      if let check {
+        await access.run(check)
+      }
+    }
+    .task(id: check) {
+      // HealthKit can be slow to respond after a reboot. Never time out a person's choice on the sheet.
+      guard let check, !check.requestAccess else {
+        return
+      }
+      do {
+        try await Task.sleep(for: .seconds(15))
+        access.finish(.blocked(.failed), for: check)
+      } catch {
+        // Completing or superseding this check cancels the deadline.
+      }
+    }
+    .onChange(of: scenePhase, initial: true) { _, phase in
+      switch phase {
+      case .active: access.activate()
+      case .background: access.suspend()
+      case .inactive:
+        if case .connected = access.phase {
+          access.suspend()
+        }
+      @unknown default: access.suspend()
+      }
+    }
+  }
+
+  private func tabs(_ model: AppViewModel) -> some View {
+    let active = scenePhase == .active && !model.isSuspended && access.check == nil
+    let loadID = active ? model.history.loadID : nil
+    let changeID = active ? model.history.healthChangeID : nil
     let showLaunch = !launchTimedOut && model.showsLaunchScreen
-    TabView {
+    return TabView {
       Tab(.tabToday, systemImage: "heart.fill") {
         TodayScreen(model: model.today, today: model.currentDay)
       }
 
       Tab(.tabTrends, systemImage: "chart.bar.fill") {
-        TrendsScreen(model: model.trends, connect: { model.history.connect(.measurements) })
+        TrendsScreen(model: model.trends)
       }
 
       Tab(.tabLongevity, systemImage: "hourglass") {
@@ -30,31 +79,20 @@ public struct AppScreen: View {
       }
     }
     .background(AppColors.background.ignoresSafeArea())
-    .tint(AppColors.tint)
-    .allowsHitTesting(!showLaunch)
-    .accessibilityHidden(showLaunch)
+    .allowsHitTesting(active && !showLaunch)
+    .accessibilityHidden(!active || showLaunch)
     .overlay {
       if showLaunch {
-        // Keep the tabs and their tasks mounted while matching the system launch screen.
-        Color("LaunchBackground", bundle: .main)
-          .overlay { Image(decorative: "LaunchMark", bundle: .main) }
-          .ignoresSafeArea()
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(Text(.todayHealthLoading))
-          .task {
-            // A slow authorization check must not keep the normal loading UI and tabs out of reach.
-            do {
-              try await Task.sleep(for: .seconds(1))
-              launchTimedOut = true
-            } catch {
-              // The overlay went away as soon as Today had a state to present.
-            }
-          }
+        launchScreen
+      } else if !active {
+        // Preserve navigation while concealing prior readings until revalidation finishes.
+        AppColors.background.ignoresSafeArea()
+          .overlay { ProgressView(.onboardingChecking) }
       }
     }
     .task(id: loadID) {
       if let loadID {
-        await model.refresh(id: loadID)
+        await access.refresh(id: loadID)
       }
     }
     .task(id: changeID) {
@@ -62,20 +100,26 @@ public struct AppScreen: View {
         await model.history.refreshAfterHealthChange(id: changeID)
       }
     }
-    .task(id: scenePhase == .active) {
-      guard scenePhase == .active else {
-        return
-      }
-      await model.observeForeground()
-    }
-    .onChange(of: scenePhase, initial: true) { _, phase in
-      if phase == .background {
-        model.suspend()
-      } else if phase == .active {
-        model.activate()
-      } else {
-        model.history.discardPendingHealthRefresh()
+    .task(id: active) {
+      if active {
+        await model.observeForeground()
       }
     }
+  }
+
+  private var launchScreen: some View {
+    Color("LaunchBackground", bundle: .main)
+      .overlay { Image(decorative: "LaunchMark", bundle: .main) }
+      .ignoresSafeArea()
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Text(.onboardingChecking))
+      .task {
+        do {
+          try await Task.sleep(for: .seconds(1))
+          launchTimedOut = true
+        } catch {
+          // The window has a result to display.
+        }
+      }
   }
 }

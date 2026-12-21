@@ -6,31 +6,16 @@ import Foundation
 
 @MainActor
 public final class RefreshHealthHistory {
-  public typealias Connection = HealthReadScope
-
   public enum Request: Sendable, Equatable {
     case automatic
     case changes(Set<HealthChange>)
-    case connect(Connection)
-
-    /// Sleep-only requests belong to SynchronizeSleepHistory. The measurement pass only checks status in that case.
-    var measurementAuthorization: HealthReadScope? {
-      guard case let .connect(scope) = self, scope != .sleep else {
-        return nil
-      }
-      return scope
-    }
   }
 
   public enum Update: Sendable {
-    case needsAuthorization
-    case unavailable
-    case restricted
     case failed
     case snapshot(TodayHealthSnapshot)
     case readingMeasurements
     case synchronized(Set<TodayHealthMetric>)
-    case sleepNeedsAuthorization
     case sleep(SleepSession?)
     case sleepFailed
     case sleepHeartRate(SleepHeartRate)
@@ -40,7 +25,6 @@ public final class RefreshHealthHistory {
   private nonisolated static let logger = AppLogging.logger(category: "HealthHistory")
   private nonisolated static let performance = AppLogging.logger(category: "TodayPerformance")
   @Dependency(\.todaySnapshotRepository) private var snapshots
-  private let prepareRead = PrepareHealthRead()
   private let synchronizeMeasurement = SynchronizeMeasurementHistory()
   private let synchronizeSleep = SynchronizeSleepHistory()
   private let readTodaySleep = ReadTodaySleep()
@@ -50,11 +34,7 @@ public final class RefreshHealthHistory {
 
   public init() {}
 
-  public func discardReadings() {
-    live = HealthRefreshState()
-  }
-
-  /// Deliver incremental updates and check the caller's refresh identity on the same actor.
+  /// The window must confirm read access before starting a refresh, including the local launch preview.
   public func callAsFunction(
     _ request: Request = .automatic,
     loadID: UUID = UUID(),
@@ -67,22 +47,11 @@ public final class RefreshHealthHistory {
     }
     let started = ContinuousClock.now
     defer { TodayLoadTrace.current?.record(.refresh, .refresh, started.duration(to: .now)) }
-    async let preparation = prepareRead(requesting: request.measurementAuthorization)
     if restoreSnapshot, request == .automatic {
       await previewToday(loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate)
-    }
-    let status = await preparation
-    guard !Task.isCancelled, isCurrent() else {
-      return
-    }
-    if let update = authorizationUpdate(for: status) {
-      discardReadings()
-      onUpdate(update)
-      await saveSnapshot(.init(readings: [:], sleep: nil), asOf: .now, timeZone: .current, started: started)
-      return
-    }
-    guard status == .ready else {
-      return
+      guard !Task.isCancelled, isCurrent() else {
+        return
+      }
     }
 
     let now = Date.now
@@ -203,7 +172,6 @@ public final class RefreshHealthHistory {
     for state: HealthRefreshState, plan: HealthRefreshPlan, history: ReadDailyHealthTrend
   ) async -> SleepHeartRate {
     switch state.sleepHistory {
-    case .needsAuthorization: return .needsAuthorization
     case .failed: return .failed
     case let .verified(sleep):
       guard let revision = state.measurements[.heartRate]?.revision else {
@@ -366,9 +334,7 @@ private extension RefreshHealthHistory {
     let update: Update
     let outcome: String
     do {
-      let recent = try await synchronizeSleep(
-        now: plan.now, calendar: plan.calendar, requestAuthorization: plan.requestsSleepAuthorization
-      )
+      let recent = try await synchronizeSleep(now: plan.now, calendar: plan.calendar)
       guard !Task.isCancelled, isCurrent() else {
         return (nil, .failed)
       }
@@ -376,14 +342,6 @@ private extension RefreshHealthHistory {
       update = .sleep(session)
       history = .verified(recent)
       outcome = session == nil ? "empty" : "loaded"
-    } catch SynchronizeSleepHistory.Failure.needsAuthorization {
-      update = .sleepNeedsAuthorization
-      history = .needsAuthorization
-      outcome = "needsAuthorization"
-    } catch is CancellationError where plan.requestsSleepAuthorization {
-      update = .sleepNeedsAuthorization
-      history = .needsAuthorization
-      outcome = "needsAuthorization"
     } catch {
       update = .sleepFailed
       history = .failed
@@ -402,15 +360,5 @@ private extension RefreshHealthHistory {
       return (session?.summary, history)
     }
     return (nil, history)
-  }
-
-  func authorizationUpdate(for status: PrepareHealthRead.Status) -> Update? {
-    switch status {
-    case .ready, .cancelled: nil
-    case .needsAuthorization: .needsAuthorization
-    case .unavailable: .unavailable
-    case .restricted: .restricted
-    case .failed: .failed
-    }
   }
 }

@@ -24,6 +24,9 @@ struct HealthAuthorizationRepositoryTests {
       group.cancelAll()
       group.addTask {
         await #expect(throws: CancellationError.self) {
+          try await repository.hasReadAccess()
+        }
+        await #expect(throws: CancellationError.self) {
           try await repository.needsAuthorizationRequest(for: .measurements)
         }
         await #expect(throws: CancellationError.self) {

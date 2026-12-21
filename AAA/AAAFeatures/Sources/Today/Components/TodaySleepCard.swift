@@ -85,12 +85,6 @@ struct TodaySleepCard: View {
     case .loading, .session:
       ProgressView()
         .accessibilityLabel(Text(.todayHealthLoading))
-    case .needsConnection:
-      Button(action: model.connectSleep) {
-        Text(.todaySleepConnect)
-      }
-      .buttonStyle(.bordered)
-      .disabled(model.isLoading)
     case .empty:
       Text(.todaySleepEmpty)
         .foregroundStyle(AppColors.secondaryText)

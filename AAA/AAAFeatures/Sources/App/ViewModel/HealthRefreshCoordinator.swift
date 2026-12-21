@@ -91,10 +91,6 @@ final class HealthRefreshCoordinator {
     }
 
     let request = pendingRequest
-    // Reactivation after the permission sheet should only check the resulting access.
-    if case .connect = pendingRequest {
-      pendingRequest = .automatic
-    }
     observerFilter.beginRefresh(for: request)
     isLoading = true
 
@@ -117,27 +113,17 @@ final class HealthRefreshCoordinator {
     switch update {
     case .readingMeasurements:
       canObserveHealthChanges = true
-    case .needsAuthorization, .unavailable, .restricted, .failed:
+    case .failed:
       canObserveHealthChanges = false
       observerFilter.endRefresh()
       discardPendingHealthRefresh()
-    case .sleep, .sleepFailed, .sleepNeedsAuthorization:
+    case .sleep, .sleepFailed:
       observerFilter.complete(.sleep)
     case let .measurement(metric, _):
       observerFilter.complete(.measurement(metric))
     case .snapshot, .synchronized, .sleepHeartRate:
       break
     }
-  }
-
-  func connect(_ scope: RefreshHealthHistory.Connection) {
-    guard !isLoading else {
-      return
-    }
-    pendingRequest = .connect(scope)
-    trigger = .connect
-    isLoading = true
-    loadID = UUID()
   }
 
   private func finishLoad(id: UUID, token: UUID) {
@@ -218,16 +204,10 @@ struct HealthChangeDeliveryFilter: Sendable {
 
   private static func expectedChanges(for request: RefreshHealthHistory.Request) -> Set<HealthChange> {
     switch request {
-    case .automatic, .connect(.all):
+    case .automatic:
       var all = Set(TodayHealthMetric.allCases.map(HealthChange.measurement))
       all.insert(.sleep)
       return all
-    case .connect(.measurements):
-      return Set(TodayHealthMetric.allCases.map(HealthChange.measurement))
-    case .connect(.heartRate):
-      return [.measurement(.heartRate)]
-    case .connect(.sleep):
-      return [.sleep]
     case let .changes(changes):
       return changes
     }

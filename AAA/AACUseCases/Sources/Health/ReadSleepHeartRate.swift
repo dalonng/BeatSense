@@ -7,7 +7,6 @@ import Foundation
 /// One projection for both tabs. Sleep heart rate has no independent HealthKit type or anchor.
 public enum SleepHeartRate: Equatable, Sendable {
   case loading
-  case needsAuthorization
   case failed
   case ready(assessment: TodayBaselineAssessment, readings: [DailyHealthValue], baseline: RefreshHealthTrends.Baseline?)
 }

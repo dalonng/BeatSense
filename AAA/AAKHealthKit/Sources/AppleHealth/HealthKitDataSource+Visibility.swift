@@ -1,10 +1,30 @@
 import HealthKit
 
 extension HealthKitDataSource {
+  static let readAccessPredicates: [HKSamplePredicate<HKSample>] = AppleHealthReadScope.all.readTypes.map {
+    .sample(type: $0)
+  }
+
+  func hasReadAccess() async throws -> Bool {
+    let store = try availableSession().store
+    do {
+      // Only limited grants have a start date. Full access and denial both omit the type.
+      let limited = try await store.earliestAuthorizedSampleDate(for: AppleHealthReadScope.all.readTypes)
+      try Task.checkCancellation()
+      if !limited.isEmpty {
+        return true
+      }
+      // A single visible sample of any age confirms access, even outside the sync window.
+      return try await hasVisibleSamples(matching: Self.readAccessPredicates, store: store)
+    } catch {
+      throw Self.serviceError(for: error, fallback: .queryFailed)
+    }
+  }
+
   func hasVisibleSamples(
-    matching predicate: HKSamplePredicate<some HKSample>, store: HKHealthStore
+    matching predicates: [HKSamplePredicate<some HKSample>], store: HKHealthStore
   ) async throws -> Bool {
-    let probe = HKSampleQueryDescriptor(predicates: [predicate], sortDescriptors: [], limit: 1)
+    let probe = HKSampleQueryDescriptor(predicates: predicates, sortDescriptors: [], limit: 1)
     let visible: Bool
     do {
       visible = try await !probe.result(for: store).isEmpty

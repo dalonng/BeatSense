@@ -14,14 +14,10 @@ struct HealthRefreshCoordinatorTests {
     #expect(app.history.isLoading)
   }
 
-  @Test func `a cache miss reveals live cards or an access or error state`() {
+  @Test func `a cache miss reveals live cards or a read error`() {
     let app = AppViewModel()
     app.today.apply(.readingMeasurements)
     #expect(!app.showsLaunchScreen)
-
-    let firstRun = AppViewModel()
-    firstRun.today.apply(.needsAuthorization)
-    #expect(!firstRun.showsLaunchScreen)
 
     let failure = AppViewModel()
     failure.today.apply(.failed)
@@ -87,11 +83,11 @@ struct HealthRefreshCoordinatorTests {
     #expect(history.isLoading)
   }
 
-  @Test func `suspending the scene or losing access discards delayed refreshes`() {
+  @Test func `suspending the scene or a failed refresh discards delayed refreshes`() {
     let history = HealthRefreshCoordinator()
     history.apply(.readingMeasurements)
     history.receiveHealthChange([.measurement(.heartRate)])
-    history.apply(.needsAuthorization)
+    history.apply(.failed)
     #expect(!history.canObserveHealthChanges)
     #expect(history.healthChangeID == nil)
     history.apply(.readingMeasurements)

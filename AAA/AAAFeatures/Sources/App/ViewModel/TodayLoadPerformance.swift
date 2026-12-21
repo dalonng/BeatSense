@@ -8,7 +8,7 @@ import Foundation
 /// One foreground read, including the time spent delivering results to the window's models.
 struct TodayLoadPerformance {
   enum Trigger: String {
-    case initial, revalidation, healthChange, connect
+    case initial, revalidation, healthChange
   }
 
   private static let logger = AppLogging.logger(category: "TodayPerformance")
@@ -36,12 +36,12 @@ struct TodayLoadPerformance {
     case .readingMeasurements:
       milestones.append(("ready", elapsed))
       return
-    case .synchronized, .needsAuthorization, .unavailable, .restricted:
+    case .synchronized:
       return
     case .failed:
       failed = true
       return
-    case .sleep, .sleepNeedsAuthorization:
+    case .sleep:
       name = "sleep"
     case .sleepFailed:
       name = "sleep"
