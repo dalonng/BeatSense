@@ -13,6 +13,7 @@ struct HealthTrendChartTests {
     .reading(.measurement(.bloodOxygen)),
     .reading(.measurement(.respiratoryRate)),
     .reading(.measurement(.heartRate)),
+    .reading(.measurement(.vo2Max)),
   ])
   func `trend averages give recorded days equal weight and preserve units`(
     days: Int, metric: HealthTrendChart.Metric
@@ -30,6 +31,7 @@ struct HealthTrendChartTests {
     case .reading(.measurement(.bloodOxygen)): ([0.96, 0.98], 0.97)
     case .reading(.measurement(.heartRateVariability)): ([0, 51], 25.5)
     case .reading(.measurement(.respiratoryRate)): ([12.25, 15.5], 13.875)
+    case .reading(.measurement(.vo2Max)): ([42.5, 43], 42.75)
     case .reading: ([55, 60], 57.5)
     }
     let readings = [
@@ -65,5 +67,19 @@ struct HealthTrendChartTests {
       interval: interval, calendar: .current, defaultSummary: .latest, baseline: nil
     )
     #expect(heartRate.summary(for: nil) == .day(day, value: 60))
+  }
+
+  @Test func `cardio fitness detail shows a single older estimate and preserves gaps`() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+    let interval = DateInterval(start: Date(timeIntervalSince1970: 0), duration: 90 * 86400)
+    let day = interval.start.addingTimeInterval(86400)
+    let chart = HealthTrendChart(
+      metric: .reading(.measurement(.vo2Max)), title: "Cardio Fitness", noReadingLabel: "No reading",
+      readings: [.init(day: day, value: 42.6)], interval: interval, calendar: calendar,
+      defaultSummary: .latest, baseline: nil
+    )
+    #expect(chart.summary(for: nil) == .day(day, value: 42.6))
+    #expect(chart.summary(for: interval.end - 86400) == .day(interval.end - 86400, value: nil))
   }
 }

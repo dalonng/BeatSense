@@ -38,6 +38,7 @@ struct ReadTodayHealth: Sendable {
 
   func queryInterval(for metric: TodayHealthMetric) -> DateInterval {
     switch metric {
+    case .vo2Max: calculateBaseline.vo2MaxInterval
     case .restingHeartRate: calculateBaseline.queryInterval
     case .heartRateVariability:
       // Include the evening preceding the oldest of 28 completed wake days.
@@ -87,6 +88,8 @@ struct ReadTodayHealth: Sendable {
       )
     case .respiratoryRate:
       return respiratoryRate(from: measurements)
+    case .vo2Max:
+      return vo2Max(from: measurements)
     case .bloodOxygen:
       guard let sample = measurements.first(where: {
         metric.isUsableForProjection($0.value) && recentInterval.halfOpenRange.contains($0.endDate)
@@ -125,6 +128,20 @@ struct ReadTodayHealth: Sendable {
     let interval = TodayLoadTrace.current?.start(.measurement(.restingHeartRate), TodayLoadTrace.baselineStep)
     defer { interval?.finish() }
     return calculateBaseline.restingHeartRate(readings)
+  }
+
+  private func vo2Max(from measurements: [HealthMeasurement]) -> Result {
+    let readings = measurements.map { $0.sourced(VO2MaxSample(
+      millilitersPerKilogramPerMinute: $0.value, date: $0.endDate
+    )) }
+    let interval = TodayLoadTrace.current?.start(.measurement(.vo2Max), TodayLoadTrace.baselineStep)
+    defer { interval?.finish() }
+    let result = calculateBaseline.vo2Max(readings)
+    guard let latest = result.latest else {
+      return Result(reading: .empty)
+    }
+    // This window only expires at local midnight, when the refresh plan invalidates all cards.
+    return Result(reading: .vo2Max(latest, assessment: result.assessment), baseline: result.baseline)
   }
 
   private func respiratoryRate(

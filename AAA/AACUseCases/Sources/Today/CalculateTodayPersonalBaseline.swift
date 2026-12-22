@@ -11,16 +11,19 @@ struct CalculateTodayPersonalBaseline: Sendable {
   }
 
   let queryInterval: DateInterval
+  let vo2MaxInterval: DateInterval
   private let calendar: Calendar
   private let todayStart: Date
   private let recentStart: Date
 
   init?(recentInterval: DateInterval, calendar: Calendar) {
-    guard let history = PersonalHealthBaseline.Window.fourWeeks.history(before: recentInterval.end, calendar: calendar)
+    guard let history = PersonalHealthBaseline.Window.fourWeeks.history(before: recentInterval.end, calendar: calendar),
+          let vo2MaxInterval = HealthHistory.interval(through: recentInterval.end, calendar: calendar)
     else {
       return nil
     }
     queryInterval = DateInterval(start: history.start, end: recentInterval.end)
+    self.vo2MaxInterval = vo2MaxInterval
     self.calendar = calendar
     todayStart = history.end
     recentStart = recentInterval.start
@@ -32,8 +35,24 @@ struct CalculateTodayPersonalBaseline: Sendable {
     let aggregation = AggregateComparableHealthReadings<RestingHeartRateSample>(
       value: \.beatsPerMinute, date: \.date, metric: .restingHeartRate
     )
-    let usable = samples.filter { queryInterval.halfOpenRange.contains($0.sample.date) && aggregation.isUsable($0) }
-    let days = Dictionary(grouping: usable) { calendar.startOfDay(for: $0.sample.date) }
+    return dailyReadings(samples, in: queryInterval, using: aggregation)
+  }
+
+  func vo2Max(_ samples: [SourcedHealthSample<VO2MaxSample>]) -> Reading<VO2MaxSample> {
+    let aggregation = AggregateComparableHealthReadings<VO2MaxSample>(
+      value: \.millilitersPerKilogramPerMinute, date: \.date, metric: .vo2Max
+    )
+    return dailyReadings(samples, in: vo2MaxInterval, using: aggregation)
+  }
+
+  private func dailyReadings<Sample: Sendable>(
+    _ samples: [SourcedHealthSample<Sample>], in interval: DateInterval,
+    using aggregation: AggregateComparableHealthReadings<Sample>
+  ) -> Reading<Sample> {
+    let usable = samples.filter {
+      interval.halfOpenRange.contains($0.sample[keyPath: aggregation.date]) && aggregation.isUsable($0)
+    }
+    let days = Dictionary(grouping: usable) { calendar.startOfDay(for: $0.sample[keyPath: aggregation.date]) }
     return assess(days, using: aggregation)
   }
 
@@ -107,7 +126,9 @@ struct CalculateTodayPersonalBaseline: Sendable {
   ) -> Reading<Sample> {
     // Only a reading eligible for this comparison may change its reference device or duration.
     let reference = days.keys.max().flatMap { aggregation.latest(in: days[$0, default: []]) }
-    let recent = (latest ?? reference).flatMap { $0.sample[keyPath: aggregation.date] >= recentStart ? $0.sample : nil }
+    let isVO2Max = aggregation.metric == .vo2Max
+    let start = isVO2Max ? vo2MaxInterval.start : recentStart
+    let recent = (latest ?? reference).flatMap { $0.sample[keyPath: aggregation.date] >= start ? $0.sample : nil }
     guard let reference else {
       return Reading(
         latest: recent,
@@ -120,8 +141,13 @@ struct CalculateTodayPersonalBaseline: Sendable {
     let dailyValues = days.compactMapValues { readings in
       aggregation.dailyValue(in: readings.filter { aggregation.matchesRecording($0, to: recording) })
     }
-    let todayValue = dailyValues[todayStart]
-    let baseline = baseline(for: dailyValues, recording: recording)
+    // A sparse last reading can be weeks old. Never include that day in its own reference range.
+    let comparisonDay = isVO2Max ? calendar.startOfDay(for: reference.sample[keyPath: aggregation.date]) : todayStart
+    let todayValue = dailyValues[comparisonDay]
+    let baseline = baseline(
+      for: dailyValues, recording: recording, before: comparisonDay,
+      windows: isVO2Max ? [.ninetyDays] : PersonalHealthBaseline.Window.adaptive
+    )
     let status = Self.status(for: todayValue, baseline: baseline?.range)
     let assessment = TodayBaselineAssessment(
       todayValue: todayValue, status: status, window: baseline?.window, baselineMedian: baseline?.range.median
@@ -131,14 +157,14 @@ struct CalculateTodayPersonalBaseline: Sendable {
 
   private func baseline(
     for dailyValues: [Date: Double],
-    recording: ComparableHealthReference
+    recording: ComparableHealthReference, before comparisonDay: Date, windows: [PersonalHealthBaseline.Window]
   ) -> PersonalHealthBaseline? {
-    for window in PersonalHealthBaseline.Window.allCases {
-      guard let history = window.history(before: todayStart, calendar: calendar) else {
+    for window in windows {
+      guard let history = window.history(before: queryInterval.end, calendar: calendar) else {
         continue
       }
       let values = dailyValues.compactMap { day, value in
-        history.halfOpenRange.contains(day) ? value : nil
+        day < comparisonDay && history.halfOpenRange.contains(day) ? value : nil
       }.sorted()
       guard values.count >= window.minimumValidDays,
             let lower = healthPercentile(0.1, of: values),

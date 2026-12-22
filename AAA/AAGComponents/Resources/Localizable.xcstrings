@@ -160,6 +160,166 @@
         }
       }
     },
+    "today.baseline.fitnessDifference" : {
+      "comment" : "VoiceOver. The value is a localized, signed percentage relative to the personal VO₂ max median.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gegenüber dem Basiswert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs baseline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ respecto a tu referencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ par rapport à votre référence"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準値と比べて%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준선 대비 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较个人基线 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相較於個人基準值 %@"
+          }
+        }
+      }
+    },
+    "today.baseline.fitnessRules" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir vergleichen deinen neuesten Messwert mit früheren Werten aus derselben Quelle und vom selben Gerätemodell. Der Tag der letzten Messung zählt nicht mit. Dein Basiswert ist der Median des jeweils letzten Messwerts der übrigen Tage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We compare your latest reading with earlier readings from the same source and device model. We skip the day of your latest reading. Your baseline is the median of the last reading from each remaining day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparamos tu última medición con las anteriores de la misma fuente y modelo de dispositivo. Excluimos el día de la última medición. Tu referencia es la mediana de las últimas mediciones de cada uno de los demás días."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous comparons votre dernière mesure aux précédentes issues de la même source et du même modèle d’appareil. Nous excluons le jour de cette mesure. Votre référence est la médiane des dernières mesures de chacun des autres jours."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新の測定日を除き、最新の測定値と同じデータソース、同じデバイスモデルの記録を使います。各日の最後の測定値を集め、その中央値を基準値とします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가장 최근 측정일을 제외하고 최신 측정값과 출처 및 기기 모델이 같은 기록을 사용합니다. 각 날짜의 마지막 측정값을 모아 그 중앙값을 기준선으로 삼습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们用同一来源、同一设备型号的历史记录与最近一次读数比较。排除最近一次测量当天的记录后，取其余各天最后一次读数的中位数作为个人基线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們用相同來源、相同裝置機型的歷史紀錄與最新讀數比較。排除最近一次測量當天的紀錄後，取其餘各天最後一次讀數的中位數作為個人基準值。"
+          }
+        }
+      }
+    },
+    "today.baseline.fitnessRulesTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So entsteht dein VO₂max-Basiswert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How your VO₂ max baseline works"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo calculamos tu referencia de VO₂ máx."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment est calculée votre référence de VO₂ max ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大酸素摂取量の基準値の求め方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최대 산소 섭취량 기준선 계산 방법"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的最大摄氧量基线怎么算？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何計算最大攝氧量的個人基準值？"
+          }
+        }
+      }
+    },
     "today.baseline.heartRateDifference" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1329,6 +1489,60 @@
         }
       }
     },
+    "today.dayChart.fitnessUnit" : {
+      "comment" : "VO₂ max axis unit in milliliters per kilogram per minute.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mL/kg/min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mL/kg/min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mL/kg/min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mL/kg/min"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mL/kg/min"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mL/kg/min"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mL/kg/min"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mL/kg/min"
+          }
+        }
+      }
+    },
     "today.dayChart.milliseconds" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1541,6 +1755,112 @@
         }
       }
     },
+    "today.fitness.aboutBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die maximale Sauerstoffaufnahme (VO₂max) gibt an, wie viel Sauerstoff dein Körper bei maximaler Belastung aufnehmen kann. Sie ist ein Maß für deine Ausdauer.\n\nDie Apple Watch kann diesen Wert beim Gehen oder Laufen im Freien und beim Wandern schätzen. Es kann mehrere Trainingseinheiten dauern, bis der erste Wert vorliegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VO₂ max is the most oxygen your body can use during intense exercise. It’s a measure of your cardio fitness.\n\nApple Watch can estimate VO₂ max during outdoor walks, outdoor runs and hikes. It may take several workouts to get your first estimate."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El VO₂ máx. es la cantidad máxima de oxígeno que tu cuerpo puede utilizar durante el ejercicio intenso. Es una medida de tu capacidad aeróbica.\n\nEl Apple Watch puede estimarlo cuando caminas o corres al aire libre o haces senderismo. Es posible que necesites varios entrenamientos para obtener la primera estimación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VO₂ max est la quantité maximale d’oxygène que votre corps peut utiliser pendant un effort intense. Elle permet d’évaluer votre capacité cardiorespiratoire.\n\nL’Apple Watch peut l’estimer pendant la marche ou la course en plein air et la randonnée. Plusieurs séances peuvent être nécessaires pour obtenir une première estimation."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大酸素摂取量（VO₂ Max）は、激しい運動中に体が取り込んで使える酸素の最大量で、心肺機能の目安です。\n\nApple Watch は屋外でのウォーキングやランニング、ハイキング中にこの値を推定します。最初の推定値が出るまでに複数回のワークアウトが必要な場合があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최대 산소 섭취량(VO₂ Max)은 격렬한 운동 중 몸이 사용할 수 있는 최대 산소량으로, 심폐 체력을 나타냅니다.\n\nApple Watch는 실외 걷기, 실외 달리기 또는 하이킹 중에 이 값을 추정할 수 있습니다. 첫 추정값이 나오기까지 여러 번 운동해야 할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大摄氧量（VO₂ Max）是高强度运动时身体能利用的最大氧气量，可反映心肺适能。\n\nApple Watch 可以在户外步行、户外跑步或徒步时估算这个数值。可能需要完成几次锻炼，才会出现首次估算结果。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大攝氧量（VO₂ Max）是高強度運動時身體能利用的最大氧氣量，可反映心肺適能。\n\nApple Watch 可以在戶外步行、戶外跑步或健行時估算這個數值。你可能需要完成幾次體能訓練，才會看到第一次估算結果。"
+          }
+        }
+      }
+    },
+    "today.fitness.aboutSource" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Support · Cardiofitness erfassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Support · Track your cardio fitness"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soporte de Apple · Registrar tu capacidad aeróbica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistance Apple · Suivre votre capacité cardiorespiratoire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple サポート · 心肺機能レベルを確認する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 지원 · 심폐 체력 수준 확인하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 支持 · 跟踪心肺适能水平"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 支援 · 追蹤心肺適能等級"
+          }
+        }
+      }
+    },
     "today.health.failed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1590,6 +1910,113 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法讀取「健康」App 的資料。回到 App 時會自動再試一次。"
+          }
+        }
+      }
+    },
+    "today.health.fitnessSpokenValue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Milliliter pro Kilogramm und Minute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ milliliters per kilogram per minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mililitros por kilogramo por minuto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ millilitres par kilogramme et par minute"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体重1キログラムあたり毎分%@ミリリットル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체중 1킬로그램당 분당 %@밀리리터"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每千克体重每分钟 %@ 毫升"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每公斤體重每分鐘 %@ 毫升"
+          }
+        }
+      }
+    },
+    "today.health.fitnessValue" : {
+      "comment" : "A localized VO₂ max reading and its compact unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
           }
         }
       }

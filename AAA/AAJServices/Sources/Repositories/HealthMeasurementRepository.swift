@@ -108,7 +108,7 @@ public actor HealthMeasurementRepository {
   private func canReuseProjection(for metric: TodayHealthMetric, sleepRevision: UUID?) -> Bool {
     switch metric {
     case .heartRateVariability: verified[metric] != nil && verified[metric]?.projection.sleepRevision == sleepRevision
-    case .respiratoryRate, .restingHeartRate: verified[metric] != nil
+    case .respiratoryRate, .restingHeartRate, .vo2Max: verified[metric] != nil
     case .heartRate, .bloodOxygen: true
     }
   }
@@ -124,7 +124,7 @@ public actor HealthMeasurementRepository {
     var cursor = try await store.resumeCursor(for: metric)
     let cursorDuration = cursorStart.duration(to: .now)
     let allowProjectionReuse = canReuseProjection(for: metric, sleepRevision: projection.sleepRevision)
-    // The 90-day history and 30-day projection have different lifetimes. A V4/V5 30-day
+    // Most charts project only the last 30 days of the 90-day history. A V4/V5 30-day
     // cursor cannot cover the earlier start, so HealthKit rebuilds that metric once.
     var healthKitDuration: Duration = .zero
     var commitDuration: Duration = .zero

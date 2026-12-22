@@ -33,9 +33,7 @@ struct TodaySnapshotStoreTests {
     return result
   }
 
-  @Test func `one sealed binary plist restores every card without a database`() async throws {
-    defer { UserDefaults.standard.removeObject(forKey: name) }
-    #expect(try await store.read(now: now, calendar: calendar) == nil)
+  private var allCards: TodayHealthSnapshot {
     let date = now.addingTimeInterval(-60)
     let summary = SleepSummary(
       startDate: date.addingTimeInterval(-3600), endDate: date, stageDurations: [
@@ -66,8 +64,15 @@ struct TodaySnapshotStoreTests {
         nil,
         assessment: .init(todayValue: nil, status: .noCurrentReading, window: .oneWeek)
       ),
+      .vo2Max: .vo2Max(
+        .init(millilitersPerKilogramPerMinute: 42.5, date: date.addingTimeInterval(-30 * 86400)),
+        assessment: .init(
+          todayValue: 42.5, status: .compared(difference: 2.5, position: .aboveRange),
+          window: .ninetyDays, baselineMedian: 40
+        )
+      ),
     ]
-    let snapshot = TodayHealthSnapshot(
+    return TodayHealthSnapshot(
       readings: readings,
       sleep: summary,
       sleepHeartRate: .init(
@@ -77,6 +82,12 @@ struct TodaySnapshotStoreTests {
         baselineMedian: 58
       )
     )
+  }
+
+  @Test func `one sealed binary plist restores every card without a database`() async throws {
+    defer { UserDefaults.standard.removeObject(forKey: name) }
+    #expect(try await store.read(now: now, calendar: calendar) == nil)
+    let snapshot = allCards
     try await store.replace(snapshot, asOf: now, timeZone: .gmt)
     let data = try #require(UserDefaults.standard.data(forKey: name))
     let key = try SymmetricKey(data: Data(contentsOf: keyURL))
@@ -84,6 +95,21 @@ struct TodaySnapshotStoreTests {
     #expect(plaintext.starts(with: "bplist00".utf8))
     let reopened = TodaySnapshotStore(name: name, directory: directory.url)
     #expect(try await reopened.read(now: now, calendar: calendar) == snapshot)
+  }
+
+  @Test func `VO2 Max restores sparse readings only inside the verified local history`() throws {
+    var local = calendar
+    local.timeZone = try #require(TimeZone(identifier: "Asia/Kathmandu"))
+    let first = try #require(local.date(byAdding: .day, value: -89, to: local.startOfDay(for: now)))
+    for date in [first.addingTimeInterval(-1), first, now] {
+      let reading = TodayHealthReading.vo2Max(
+        .init(millilitersPerKilogramPerMinute: 41.2, date: date),
+        assessment: .init(todayValue: 41.2, status: .building, window: nil)
+      )
+      let snapshot = TodayHealthSnapshot(readings: [.heartRate: .empty, .vo2Max: reading], sleep: nil)
+      let stored = try #require(try StoredTodaySnapshot(snapshot, asOf: now, timeZone: local.timeZone))
+      #expect(try stored.preview(now: now, calendar: local) == (date == first ? snapshot : preview))
+    }
   }
 
   @Test func `a sleep heart rate baseline can change without a current reading or other cards`() async throws {

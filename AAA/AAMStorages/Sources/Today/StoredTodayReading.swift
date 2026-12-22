@@ -36,7 +36,9 @@ enum StoredTodayReading: Codable, Equatable {
       }
     }
 
-    func assessment(todayValue: Double?, windowDays: Int?, median: Double?) -> TodayBaselineAssessment? {
+    func assessment(
+      for metric: TodayHealthMetric, todayValue: Double?, windowDays: Int?, median: Double?
+    ) -> TodayBaselineAssessment? {
       if let median, !median.isFinite || median < 0 {
         return nil
       }
@@ -53,7 +55,9 @@ enum StoredTodayReading: Codable, Equatable {
         return TodayBaselineAssessment(todayValue: todayValue, status: status, window: nil)
       }
       // A legacy comparison has no window. Wait for verification instead of guessing the period.
-      guard let windowDays, let window = PersonalHealthBaseline.Window(rawValue: windowDays) else {
+      guard let windowDays, let window = PersonalHealthBaseline.Window(rawValue: windowDays),
+            window.applies(to: metric)
+      else {
         return nil
       }
       return TodayBaselineAssessment(todayValue: todayValue, status: status, window: window, baselineMedian: median)
@@ -91,6 +95,12 @@ enum StoredTodayReading: Codable, Equatable {
         assessment.todayValue, Comparison(assessment.status), windowDays: assessment.window?.rawValue,
         median: assessment.baselineMedian
       )
+    case let .vo2Max(sample, assessment):
+      self = .baseline(
+        Sample(value: sample.millilitersPerKilogramPerMinute, date: sample.date),
+        assessment.todayValue, Comparison(assessment.status), windowDays: assessment.window?.rawValue,
+        median: assessment.baselineMedian
+      )
     case let .heartRateVariability(sample, assessment):
       self = .sleepHRV(
         sample.map { Sample(value: $0.sdnnMilliseconds, date: $0.date) },
@@ -120,10 +130,12 @@ enum StoredTodayReading: Codable, Equatable {
         return nil
       }
       return .respiratoryRateAverage(.init(day: day, value: value))
-    case let .baseline(sample, todayValue, comparison, windowDays, median) where metric == .restingHeartRate,
+    case let .baseline(sample, todayValue, comparison, windowDays, median)
+      where metric == .restingHeartRate || metric == .vo2Max,
          let .sleepHRV(sample, todayValue, comparison, windowDays, median) where metric == .heartRateVariability:
-      guard let assessment = comparison.assessment(todayValue: todayValue, windowDays: windowDays, median: median)
-      else {
+      guard let assessment = comparison.assessment(
+        for: metric, todayValue: todayValue, windowDays: windowDays, median: median
+      ) else {
         return nil
       }
       return baselineReading(for: metric, in: interval, sample: sample, assessment: assessment)
@@ -178,6 +190,23 @@ enum StoredTodayReading: Codable, Equatable {
     case .heartRateVariability:
       return .heartRateVariability(
         sample.map { HeartRateVariabilitySample(sdnnMilliseconds: $0.value, date: $0.date) }, assessment: assessment
+      )
+    case .vo2Max:
+      guard let sample, assessment.todayValue == sample.value else {
+        return nil
+      }
+      switch assessment.status {
+      case .building: break
+      case .noCurrentReading: return nil
+      case let .compared(difference, _):
+        guard let median = assessment.baselineMedian, metric.isValidMeasurementValue(median),
+              difference == sample.value - median
+        else {
+          return nil
+        }
+      }
+      return .vo2Max(
+        .init(millilitersPerKilogramPerMinute: sample.value, date: sample.date), assessment: assessment
       )
     default: return nil
     }

@@ -49,19 +49,32 @@ public struct TodayBaselineStatusView: View {
       .fixedSize(horizontal: false, vertical: true)
   }
 
+  @ViewBuilder
   private func comparison(value: Double, difference: Double, position: TodayBaselineAssessment.Position) -> some View {
-    comparisonReading(value, difference: Difference(difference, locale: locale))
-      .todayReadingStatus(position.localizedLabel, indicator: position.indicator(for: metric, colorScheme: colorScheme))
+    let delta = metric == .measurement(.vo2Max)
+      ? Difference(difference, relativeTo: assessment.baselineMedian, locale: locale)
+      : Difference(difference, locale: locale)
+    if let delta {
+      comparisonReading(value, difference: delta)
+        .todayReadingStatus(
+          position.localizedLabel,
+          indicator: position.indicator(for: metric, colorScheme: colorScheme)
+        )
+    } else {
+      TodayMetricValue(metric: metric.valueMetric, value: value, style: .prominent)
+    }
   }
 
   private func comparisonReading(_ reading: Double, difference: Difference) -> some View {
+    let spokenDifference: LocalizedStringResource = switch metric {
+    case .measurement(.vo2Max): .todayBaselineFitnessDifference(difference.number)
+    case .measurement(.heartRateVariability): .todayBaselineHeartRateVariabilityDifference(difference.number)
+    default: .todayBaselineHeartRateDifference(difference.number)
+    }
     let delta = Text(verbatim: difference.number)
       .font(.footnote.weight(.semibold).monospacedDigit())
       .foregroundStyle(difference.color(for: metric, colorScheme: colorScheme))
-      .accessibilityLabel(Text(
-        metric == .measurement(.heartRateVariability) ? .todayBaselineHeartRateVariabilityDifference(difference.number)
-          : .todayBaselineHeartRateDifference(difference.number)
-      ))
+      .accessibilityLabel(Text(spokenDifference))
     return ViewThatFits(in: .horizontal) {
       if let parts = TodayMetricValue.numberAndUnit(metric: metric.valueMetric, value: reading, locale: locale) {
         HStack(alignment: .lastTextBaseline, spacing: AppSpacing.tiny) {
@@ -97,6 +110,20 @@ public struct TodayBaselineStatusView: View {
       )
     }
 
+    init?(_ difference: Double, relativeTo median: Double?, locale: Locale) {
+      guard let median, median.isFinite, median > 0 else {
+        return nil
+      }
+      let fraction = difference / median
+      guard fraction.isFinite else {
+        return nil
+      }
+      value = abs(fraction) <= 0.0005 ? 0 : fraction
+      number = value.formatted(
+        .percent.precision(.fractionLength(0 ... 1)).sign(strategy: .always(includingZero: false)).locale(locale)
+      )
+    }
+
     func color(for metric: HealthCardMetric, colorScheme: ColorScheme) -> Color {
       guard value != 0 else {
         return AppColors.secondaryText
@@ -104,7 +131,7 @@ public struct TodayBaselineStatusView: View {
       let favorable: Bool
       switch metric {
       case .measurement(.restingHeartRate), .sleepHeartRate: favorable = value < 0
-      case .measurement(.heartRateVariability): favorable = value > 0
+      case .measurement(.heartRateVariability), .measurement(.vo2Max): favorable = value > 0
       case .measurement: return AppColors.secondaryText
       }
       return favorable ? colorScheme.baselineGreen : AppColors.warning.mix(with: AppColors.primaryText, by: 0.4)

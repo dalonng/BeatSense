@@ -21,7 +21,7 @@ struct TodayHealthMetricRow: View {
         ProgressView()
           .accessibilityLabel(Text(.todayHealthLoading))
       case .empty:
-        Text(metric == .measurement(.respiratoryRate) ? .todayHealthEmptyToday : .todayHealthEmpty)
+        Text(emptyLabel)
           .foregroundStyle(AppColors.secondaryText)
       case .failed:
         Text(.todayHealthMetricFailed)
@@ -37,7 +37,7 @@ struct TodayHealthMetricRow: View {
           // The previous day's verified cards may still be mounted while a date change refreshes.
           ProgressView(.todayHealthLoading)
         }
-      case let .baselineSample(latest, _, assessment):
+      case let .baselineSample(latest, date, assessment):
         if metric.usesSleepMedian, assessment.todayValue != nil || latest != nil {
           Text(assessment.todayValue == nil ? .todayHealthLatestReading : .todayBaselineSleepMedian)
             .font(.caption)
@@ -53,9 +53,27 @@ struct TodayHealthMetricRow: View {
           }
         }
         TodayBaselineStatusView(metric: metric, assessment: assessment)
+        if metric == .measurement(.vo2Max), let date {
+          // Infrequent estimates often include both a date and time. Keep the full title on its own line.
+          HStack(alignment: .firstTextBaseline, spacing: AppSpacing.small) {
+            Text(.todayHealthLatestReading)
+            TodayMetricTimestamp(date, today: today)
+          }
+          .font(.caption)
+          .foregroundStyle(AppColors.secondaryText)
+          .fixedSize(horizontal: false, vertical: true)
+        }
       }
     }
     .tint(metric.tintColor)
+  }
+
+  private var emptyLabel: LocalizedStringResource {
+    switch metric {
+    case .measurement(.respiratoryRate): .todayHealthEmptyToday
+    case .measurement(.vo2Max): .todayHealthEmptyCardioFitness
+    default: .todayHealthEmpty
+    }
   }
 
   @ViewBuilder
@@ -72,7 +90,7 @@ struct TodayHealthMetricRow: View {
           spoken: true
         ))
     }
-    if let date = measurement.timestamp {
+    if metric != .measurement(.vo2Max), let date = measurement.timestamp {
       TodayMetricTimestamp(date, today: today)
         .fixedSize(horizontal: false, vertical: true)
     }

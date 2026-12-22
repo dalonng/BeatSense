@@ -125,7 +125,8 @@ private extension HealthTrendChart.Metric {
     case .sleepDuration: .trendsSleepDuration
     case .reading(.measurement(.heartRate)), .reading(.measurement(.respiratoryRate)): .trendsDailyAverage
     case .reading(.measurement(.heartRateVariability)), .reading(.sleepHeartRate): .trendsSleepMedian
-    case .reading(.measurement(.restingHeartRate)), .reading(.measurement(.bloodOxygen)): .trendsDailyLatest
+    case .reading(.measurement(.restingHeartRate)), .reading(.measurement(.bloodOxygen)),
+         .reading(.measurement(.vo2Max)): .trendsDailyLatest
     }
   }
 }

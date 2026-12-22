@@ -111,7 +111,7 @@ public struct TodayMetricValue: View {
     locale: Locale,
     spoken: Bool
   ) -> LocalizedStringResource? {
-    let digits = metric == .respiratoryRate ? 1 ... 1 : 0 ... 1
+    let digits = metric == .respiratoryRate || metric == .vo2Max ? 1 ... 1 : 0 ... 1
     let number = value.formatted(.number.precision(.fractionLength(digits)).locale(locale))
     switch metric {
     case .heartRate, .restingHeartRate:
@@ -121,6 +121,8 @@ public struct TodayMetricValue: View {
     case .heartRateVariability:
       return spoken ? .todayHealthHeartRateVariabilitySpokenValue(number) :
         .todayHealthHeartRateVariabilityValue(number)
+    case .vo2Max:
+      return spoken ? .todayHealthFitnessSpokenValue(number) : .todayHealthFitnessValue(number)
     case .bloodOxygen:
       return nil
     }

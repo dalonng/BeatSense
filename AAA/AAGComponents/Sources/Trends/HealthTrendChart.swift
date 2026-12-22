@@ -74,7 +74,8 @@ public struct HealthTrendChart: View {
     self.interval = interval
     // Count through the final evening. A midnight DST jump can make the first day start at 01:00.
     let span = calendar.dateComponents([.day], from: interval.start, to: interval.end - 1).day
-    periodDays = defaultSummary == .periodAverage ? span.map { $0 + 1 } : nil
+    let resetsSelection = defaultSummary == .periodAverage || metric == .reading(.measurement(.vo2Max))
+    periodDays = resetsSelection ? span.map { $0 + 1 } : nil
     self.calendar = calendar
     self.defaultSummary = defaultSummary
     self.baseline = baseline
@@ -98,8 +99,8 @@ public struct HealthTrendChart: View {
     }
     .animation(reduceMotion ? nil : .smooth(duration: 0.28), value: periodDays)
     .onChange(of: interval) {
-      // Even a day shared by both ranges must give way to the new period average.
-      if defaultSummary == .periodAverage {
+      // Even a day shared by both ranges must give way to the new period's summary.
+      if periodDays != nil {
         selectedDay = nil
       }
     }
@@ -151,13 +152,15 @@ public struct HealthTrendChart: View {
     }
     .chartXScale(domain: interval.start ... interval.end)
     .chartYScale(domain: .automatic(includesZero: false, dataType: Double.self) { domain in
-      // Keep a legible time scale even for a single night or nearly equal sleep durations.
-      guard metric == .sleepDuration, let low = domain.min(), let high = domain.max(), high - low < 1 else {
+      // A single night or a sparse set of very similar VO₂ estimates still needs legible ticks.
+      guard metric == .sleepDuration || metric == .reading(.measurement(.vo2Max)),
+            let low = domain.min(), let high = domain.max(), high - low < 1
+      else {
         return
       }
-      let hours = (low + high) / 2
-      domain.append(max(0, hours - 0.5))
-      domain.append(hours + 0.5)
+      let center = (low + high) / 2
+      domain.append(max(0, center - 0.5))
+      domain.append(center + 0.5)
     })
     .chartXAxis {
       AxisMarks(values: axisDays) { mark in
@@ -184,6 +187,8 @@ public struct HealthTrendChart: View {
             format: FloatingPointFormatStyle<Double>.Percent(locale: locale)
               .precision(.fractionLength(0 ... 1))
           )
+        } else if metric == .reading(.measurement(.vo2Max)) {
+          AxisValueLabel(format: FloatingPointFormatStyle<Double>(locale: locale).precision(.fractionLength(1)))
         } else {
           AxisValueLabel()
         }

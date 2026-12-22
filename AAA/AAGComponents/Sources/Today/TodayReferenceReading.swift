@@ -38,7 +38,7 @@ struct TodayReferenceComparison {
       bounds = Self.respiratoryRate
       tenths = (value * 10).rounded(.toNearestOrEven)
       range = .todayRespiratoryRateReferenceRange(bounds.lowerBound, bounds.upperBound)
-    case .heartRate, .restingHeartRate, .heartRateVariability:
+    case .heartRate, .restingHeartRate, .heartRateVariability, .vo2Max:
       return nil
     }
     if tenths < Double(bounds.lowerBound * 10) {

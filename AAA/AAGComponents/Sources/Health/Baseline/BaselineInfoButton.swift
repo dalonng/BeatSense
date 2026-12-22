@@ -48,9 +48,12 @@ public struct BaselineInfoButton: View {
       Text(title)
         .font(.headline)
         .accessibilityAddTraits(.isHeader)
-      Text(.todayBaselineWindowSelection)
+      if metric != .measurement(.vo2Max) {
+        Text(.todayBaselineWindowSelection)
+      }
       VStack(alignment: .leading, spacing: AppSpacing.tiny) {
-        ForEach(PersonalHealthBaseline.Window.allCases, id: \.self) { window in
+        let windows = metric == .measurement(.vo2Max) ? [.ninetyDays] : PersonalHealthBaseline.Window.adaptive
+        ForEach(windows, id: \.self) { window in
           Text(.todayBaselineWindowRequirement(window.minimumValidDays, window.rawValue))
         }
       }
@@ -74,6 +77,7 @@ public struct BaselineInfoButton: View {
     switch metric {
     case .sleepHeartRate: .todayBaselineSleepHeartRateRulesTitle
     case .measurement(.heartRateVariability): .todayBaselineHrvRulesTitle
+    case .measurement(.vo2Max): .todayBaselineFitnessRulesTitle
     case .measurement: .todayBaselineRestingRulesTitle
     }
   }
@@ -82,6 +86,7 @@ public struct BaselineInfoButton: View {
     switch metric {
     case .sleepHeartRate: .todayBaselineSleepHeartRateRules
     case .measurement(.heartRateVariability): .todayBaselineHrvRules
+    case .measurement(.vo2Max): .todayBaselineFitnessRules
     case .measurement: .todayBaselineRestingRules
     }
   }

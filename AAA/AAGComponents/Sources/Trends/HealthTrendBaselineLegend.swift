@@ -45,7 +45,8 @@ struct HealthTrendBaselineLegend: View {
   }
 
   private var formattedRange: String {
-    let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0 ... 1)).locale(locale)
+    let digits = metric == .vo2Max ? 1 ... 1 : 0 ... 1
+    let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(digits)).locale(locale)
     let lower = baseline.range.lowerBound.formatted(style)
     let upper = baseline.range.upperBound.formatted(style)
     return lower == upper ? lower : "\(lower)–\(upper)"

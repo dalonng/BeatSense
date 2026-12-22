@@ -30,7 +30,7 @@ struct HealthOnboardingArtwork: View {
         metric(.measurement(.restingHeartRate), in: size, at: (0.255, 0.56), scale: 0.095)
         metric(.measurement(.bloodOxygen), in: size, at: (0.745, 0.56), scale: 0.092)
         metric(.measurement(.heartRate), in: size, at: (0.09, 0.64), scale: 0.058)
-        symbol("circle.hexagongrid.fill", .mint, in: size, at: (0.918, 0.65), scale: 0.067)
+        metric(.measurement(.vo2Max), in: size, at: (0.918, 0.65), scale: 0.067)
         metric(.measurement(.heartRateVariability), in: size, at: (0.50, 0.76), scale: 0.115)
         symbol("list.clipboard", .indigo, in: size, at: (0.28, 0.82), scale: 0.076)
         symbol("timer", .teal, in: size, at: (0.72, 0.82), scale: 0.067)

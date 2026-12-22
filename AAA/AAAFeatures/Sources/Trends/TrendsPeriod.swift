@@ -4,11 +4,13 @@ import SwiftUI
 enum TrendsPeriod: Int, CaseIterable {
   case sevenDays = 7
   case thirtyDays = 30
+  case ninetyDays = 90
 
   var label: LocalizedStringResource {
     switch self {
     case .sevenDays: .trendsSevenDays
     case .thirtyDays: .trendsThirtyDays
+    case .ninetyDays: .trendsNinetyDays
     }
   }
 
@@ -22,10 +24,11 @@ enum TrendsPeriod: Int, CaseIterable {
 
 struct TrendsPeriodPicker: View {
   @Binding var period: TrendsPeriod
+  var periods: [TrendsPeriod] = [.sevenDays, .thirtyDays]
 
   var body: some View {
     Picker(selection: $period) {
-      ForEach(TrendsPeriod.allCases, id: \.self) { period in
+      ForEach(periods, id: \.self) { period in
         Text(period.label)
           .tag(period)
       }

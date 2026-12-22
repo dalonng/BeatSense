@@ -7,6 +7,7 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
     case restingHeartRate
     case sleepHeartRate
     case heartRateVariability
+    case vo2Max
   }
 
   let value: KeyPath<Sample, Double>
@@ -18,6 +19,8 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
     switch metric {
     case .restingHeartRate:
       return TodayHealthMetric.restingHeartRate.isValidMeasurementValue(measurement)
+    case .vo2Max:
+      return TodayHealthMetric.vo2Max.isValidMeasurementValue(measurement)
     case .sleepHeartRate:
       return TodayHealthMetric.heartRate.isValidMeasurementValue(measurement)
         && reading.duration.isFinite && reading.duration >= 0
@@ -46,7 +49,7 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
       return false
     }
     switch metric {
-    case .restingHeartRate, .sleepHeartRate:
+    case .restingHeartRate, .sleepHeartRate, .vo2Max:
       return true
     case .heartRateVariability:
       guard let duration = reference.duration else {
@@ -62,7 +65,7 @@ struct AggregateComparableHealthReadings<Sample: Sendable> {
 
   func dailyValue(in readings: [SourcedHealthSample<Sample>]) -> Double? {
     switch metric {
-    case .restingHeartRate:
+    case .restingHeartRate, .vo2Max:
       latest(in: readings)?.sample[keyPath: value]
     case .sleepHeartRate, .heartRateVariability:
       healthPercentile(0.5, of: readings.map { $0.sample[keyPath: value] }.sorted())

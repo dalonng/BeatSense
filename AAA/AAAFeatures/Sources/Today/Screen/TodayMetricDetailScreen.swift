@@ -10,6 +10,7 @@ struct TodayMetricDetailScreen: View {
   @Environment(\.locale) private var locale
   @Environment(\.timeZone) private var timeZone
   @State private var period = TodayChartPeriod.day
+  @State private var fitnessPeriod = TrendsPeriod.ninetyDays
 
   let metric: TodayHealthMetric
   let model: TodayViewModel
@@ -31,8 +32,10 @@ struct TodayMetricDetailScreen: View {
     }
     .scrollIndicators(.never, axes: .vertical)
     .safeAreaInset(edge: .top, spacing: 0) {
-      if metric != .respiratoryRate {
-        periodPicker
+      switch metric {
+      case .vo2Max: TrendsPeriodPicker(period: $fitnessPeriod, periods: [.thirtyDays, .ninetyDays])
+      case .respiratoryRate: EmptyView()
+      default: periodPicker
       }
     }
     .background(AppColors.groupedBackground)
@@ -63,7 +66,16 @@ struct TodayMetricDetailScreen: View {
   }
 
   @ViewBuilder private func chart(for day: DateInterval) -> some View {
-    if metric == .respiratoryRate {
+    if metric == .vo2Max {
+      if model.measurement(for: metric) == .failed {
+        readError
+      } else if let refreshID = model.refreshID(for: metric) {
+        TodayCardioFitnessTrend(model: model, day: day, period: fitnessPeriod, refreshID: refreshID)
+          .id(refreshID)
+      } else {
+        ProgressView(.todayHealthLoading)
+      }
+    } else if metric == .respiratoryRate {
       readings(in: day) { readings in
         TodayRespiratoryRateReadings(
           title: .todayHealthRespiratoryRateAverage,

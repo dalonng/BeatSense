@@ -2,11 +2,11 @@ import ProjectDescription
 
 public enum AppTarget {
   private static let healthShareUsageDescription =
-    "BeatSense reads your heart rate, resting heart rate, blood oxygen, respiratory rate, and heart rate variability "
-      + "from Apple Health to show recent measurements and personal baselines. BeatSense also reads sleep data to show "
-      + "your sleep duration, sleep period, and recorded stages in Today. BeatSense saves your measurement history, "
-      + "personal baselines, and sleep summaries on this device. If you share your date of birth, BeatSense uses it "
-      + "only to show the recommended sleep duration for your age."
+    "BeatSense reads your heart rate, resting heart rate, blood oxygen, respiratory rate, heart rate variability, "
+      + "and VO₂ max from Apple Health to show recent measurements and personal baselines. BeatSense also reads sleep "
+      + "data to show your sleep duration, sleep period, and recorded stages in Today. BeatSense saves your "
+      + "measurement history, personal baselines, and sleep summaries on this device. If you share your date of birth, "
+      + "BeatSense uses it only to show the recommended sleep duration for your age."
 
   public static func make() -> Target {
     .target(

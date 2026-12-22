@@ -6,6 +6,7 @@ extension HealthCardMetric {
     [.measurement(.restingHeartRate), .sleepHeartRate, .measurement(.heartRateVariability)],
     [.measurement(.bloodOxygen)],
     [.measurement(.respiratoryRate)],
+    [.measurement(.vo2Max)],
     [.measurement(.heartRate)],
   ]
 

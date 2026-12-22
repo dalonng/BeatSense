@@ -98,7 +98,7 @@ struct ReadTodayHealthTests {
     let dates = switch metric {
     case .heartRate: [latest, oldest]
     case .respiratoryRate: [latest]
-    case .bloodOxygen, .restingHeartRate, .heartRateVariability: [oldest]
+    case .bloodOxygen, .restingHeartRate, .heartRateVariability, .vo2Max: [oldest]
     }
     let samples = dates.map { date in
       HealthMeasurement(
@@ -120,7 +120,7 @@ struct ReadTodayHealthTests {
     let plan = HealthRefreshPlan(request: .automatic, previous: live, now: later, calendar: calendar)
     let next = try #require(ReadTodayHealth(now: later, calendar: calendar))
     let recomputed = next(metric, from: samples).reading
-    if metric == .respiratoryRate {
+    if metric == .respiratoryRate || metric == .vo2Max {
       #expect(plan.reusableReading(for: metric, revision: revision)?.reading == recomputed)
     } else {
       #expect(plan.reusableReading(for: metric, revision: revision) == nil)

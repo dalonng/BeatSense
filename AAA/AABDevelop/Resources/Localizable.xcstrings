@@ -146,6 +146,59 @@
         "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "血氧濃度"}}
       }
     },
+    "dashboard.storage.cardioFitness" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kardiofitness (VO₂ Max)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio Fitness (VO₂ Max)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacidad aeróbica (VO₂ máx.)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacité cardio-respiratoire (VO₂ max)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心肺機能（VO₂ Max）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심폐 체력(VO₂ Max)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心肺适能（VO₂ Max）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心肺適能（VO₂ Max）"
+          }
+        }
+      }
+    },
     "dashboard.storage.dailyValues" : {
       "extractionState" : "manual",
       "localizations" : {

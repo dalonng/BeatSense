@@ -24,6 +24,7 @@ public enum TodayHealthReading: Equatable, Sendable {
   case respiratoryRateAverage(DailyHealthValue)
   case restingHeartRate(RestingHeartRateSample?, assessment: TodayBaselineAssessment)
   case heartRateVariability(HeartRateVariabilitySample?, assessment: TodayBaselineAssessment)
+  case vo2Max(VO2MaxSample, assessment: TodayBaselineAssessment)
   case failed
 }
 
@@ -40,6 +41,7 @@ public struct TodayBaselineAssessment: Equatable, Sendable {
     case compared(difference: Double, position: Position)
   }
 
+  /// The value being compared. For VO₂ Max this is the latest measurement in the verified window.
   public let todayValue: Double?
   public let baselineMedian: Double?
   public let status: Status

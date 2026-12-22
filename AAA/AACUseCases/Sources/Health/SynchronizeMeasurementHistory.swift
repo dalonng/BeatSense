@@ -16,7 +16,7 @@ struct SynchronizeMeasurementHistory: Sendable {
     let interval = trace?.start(scope, .sync)
     defer { interval?.finish() }
     let timing = try await repository.synchronize(
-      metric, in: trend.queryInterval, calendar: trend.calendar, sleep: sleep
+      metric, in: trend.queryInterval(for: metric), calendar: trend.calendar, sleep: sleep
     ) { samples in
       trend(metric, from: samples, asleepByWakeDay: sleep?.asleepByWakeDay ?? [:])
     }

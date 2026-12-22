@@ -54,6 +54,51 @@ struct PersonalBaselineStorageTests {
     #expect(try await store.baseline(for: metric) == range)
   }
 
+  @Test func `a sparse VO2 Max deletion commits the cursor and trend only after dropping the stale baseline`()
+    async throws
+  {
+    let history = DateInterval(start: today.addingTimeInterval(-89 * 86400), end: interval.end)
+    let samples = [3, 15, 33, 52, 70, 89].map { day in
+      let date = today.addingTimeInterval(-Double(day) * 86400)
+      return HealthMeasurement(
+        metric: .vo2Max, healthKitUUID: UUID(), ordinal: 0, startDate: date, endDate: date,
+        value: 42.5, sourceIdentifier: "test", deviceIdentifier: nil
+      )
+    }
+    let days = samples.reversed().map { DailyHealthValue(day: $0.endDate, value: $0.value) }
+    let baseline = try PersonalHealthBaseline(
+      range: #require(HealthBaselineRange(lowerBound: 42.5, median: 42.5, upperBound: 42.5)),
+      history: history, timeZone: .gmt, calculatedAt: history.end, validDays: 5,
+      sourceIdentifier: "test", deviceIdentifier: nil, recordingDuration: nil
+    )
+    let initial = HealthMeasurementChanges(
+      scope: .fullWindow, measurements: samples,
+      cursor: .init(anchor: Data([1]), predicateStart: history.start, window: history)
+    )
+    let trend = HealthTrend(readings: days, baseline: baseline)
+    do {
+      let store = HealthMeasurementStore(storage: .init(directory: directory.url))
+      try await store.apply(initial, for: .vo2Max, in: history, timeZone: .gmt) { _ in trend }
+    }
+    let reopened = HealthMeasurementStore(storage: .init(directory: directory.url))
+    #expect(try await reopened.trend(for: .vo2Max) == trend)
+    #expect(try await reopened.cursor(for: .restingHeartRate) == nil)
+    let deletion = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [samples[0].healthKitUUID]), measurements: [],
+      cursor: .init(anchor: Data([2]), predicateStart: history.start, window: history)
+    )
+    await #expect(throws: HealthMeasurementStore.StoreError.invalidBaseline) {
+      try await reopened.apply(deletion, for: .vo2Max, in: history, timeZone: .gmt) { _ in trend }
+    }
+    #expect(try await reopened.resumeCursor(for: .vo2Max) == initial.cursor)
+    #expect(try await reopened.measurements(for: .vo2Max, in: history) == samples)
+    let remaining = HealthTrend(readings: Array(days.dropLast()), baseline: nil)
+    try await reopened.apply(deletion, for: .vo2Max, in: history, timeZone: .gmt) { _ in remaining }
+    #expect(try await reopened.cursor(for: .vo2Max) == deletion.cursor)
+    #expect(try await reopened.trend(for: .vo2Max) == remaining)
+    #expect(try await reopened.measurements(for: .vo2Max, in: history) == Array(samples.dropFirst()))
+  }
+
   @Test func `invalid samples or incompatible ranges preserve measurements and baseline together`() async throws {
     let store = HealthMeasurementStore(storage: .init(directory: directory.url))
     let metric = TodayHealthMetric.restingHeartRate

@@ -2,21 +2,28 @@ import Foundation
 
 /// A range derived from completed local days and the recording conditions used for comparison.
 public struct PersonalHealthBaseline: Equatable, Sendable {
-  /// Try complete local days in this order so that the longest qualifying history wins.
   public enum Window: Int, CaseIterable, Sendable {
     case fourWeeks = 28
     case twoWeeks = 14
     case oneWeek = 7
+    case ninetyDays = 90
+
+    /// Heart rate and HRV try completed days in descending order. VO₂ Max has a separate fixed window.
+    public static let adaptive: [Self] = [.fourWeeks, .twoWeeks, .oneWeek]
 
     public var minimumValidDays: Int {
       switch self {
       case .fourWeeks: 21
       case .twoWeeks: 10
-      case .oneWeek: 5
+      case .oneWeek, .ninetyDays: 5
       }
     }
 
     public func history(before date: Date, calendar: Calendar) -> DateInterval? {
+      // Sparse VO₂ Max readings use the verified import, excluding the last measurement day in aggregation.
+      if self == .ninetyDays {
+        return HealthHistory.interval(through: date, calendar: calendar)
+      }
       let end = calendar.startOfDay(for: date)
       guard let start = calendar.date(byAdding: .day, value: -rawValue, to: end) else {
         return nil

@@ -23,12 +23,28 @@ struct StoredTodayReadingTests {
   }
 
   @Test func `baseline previews reject missing or unsupported windows without inventing a comparison`() {
-    for days in [nil, 0, 6, 15, 29] {
+    for days in [nil, 0, 6, 15, 29, 90] {
       let preview = StoredTodayReading.baseline(nil, nil, .missing, windowDays: days)
       #expect(preview.reading(for: .restingHeartRate, in: interval, dayStart: interval.start) == nil)
     }
     let building = StoredTodayReading.sleepHRV(nil, nil, .building, windowDays: 7, median: nil)
     #expect(building.reading(for: .heartRateVariability, in: interval, dayStart: interval.start) == nil)
+  }
+
+  @Test func `VO2 Max previews reject inconsistent samples and comparisons`() {
+    let sample = StoredTodayReading.Sample(value: 42, date: interval.start)
+    let invalid: [StoredTodayReading] = [
+      .baseline(nil, 42, .building, windowDays: nil),
+      .baseline(.init(value: 0, date: interval.start), 0, .building, windowDays: nil),
+      .baseline(sample, 40, .building, windowDays: nil),
+      .baseline(sample, 42, .missing, windowDays: 90, median: 40),
+      .baseline(sample, 42, .above(2), windowDays: 28, median: 40),
+      .baseline(sample, 42, .above(2), windowDays: 90, median: nil),
+      .baseline(sample, 42, .above(3), windowDays: 90, median: 40),
+    ]
+    for preview in invalid {
+      #expect(preview.reading(for: .vo2Max, in: interval, dayStart: interval.start) == nil)
+    }
   }
 
   @Test func `blood oxygen previews honor both fraction endpoints and exclude the interval end`() {

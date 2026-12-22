@@ -61,6 +61,7 @@ final class TodayViewModel {
   private let measurements = Dictionary(uniqueKeysWithValues: TodayHealthMetric.allCases.map { ($0, Measurement()) })
 
   private let readHealthTimeline = ReadHealthTimeline()
+  private let healthTrends = RefreshHealthTrends()
   private let readSleepRecommendation = ReadSleepRecommendation()
 
   init(refresh: HealthRefreshCoordinator) {
@@ -83,6 +84,9 @@ final class TodayViewModel {
     // A new local wake day must not compare yesterday's session with today's age bracket.
     applySleep(.loading)
     apply(.sleepHeartRate(.loading))
+    // The fitness card and detail both depend on the same local 90-day boundary.
+    measurements[.vo2Max]?.state = .loading
+    measurements[.vo2Max]?.refreshID = nil
   }
 
   func loadSleepRecommendation(requestAccess: Bool = false) async {
@@ -128,6 +132,16 @@ final class TodayViewModel {
       throw CancellationError()
     }
     return readings
+  }
+
+  func readCardioFitness(
+    in interval: DateInterval, calendar: Calendar, refreshID: UUID
+  ) async throws -> (readings: [DailyHealthValue], baseline: RefreshHealthTrends.Baseline?) {
+    let trend = try await healthTrends.read(for: .vo2Max, in: interval, calendar: calendar)
+    guard !Task.isCancelled, self.refreshID(for: .vo2Max) == refreshID else {
+      throw CancellationError()
+    }
+    return trend
   }
 
   func apply(_ update: RefreshHealthHistory.Update) {
@@ -218,6 +232,8 @@ private extension TodayViewModel {
       .baselineSample(value: sample?.beatsPerMinute, date: sample?.date, assessment: assessment)
     case let .heartRateVariability(sample, assessment):
       .baselineSample(value: sample?.sdnnMilliseconds, date: sample?.date, assessment: assessment)
+    case let .vo2Max(sample, assessment):
+      .baselineSample(value: sample.millilitersPerKilogramPerMinute, date: sample.date, assessment: assessment)
     }
   }
 }

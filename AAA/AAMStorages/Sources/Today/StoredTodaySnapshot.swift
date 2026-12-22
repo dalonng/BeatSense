@@ -44,7 +44,12 @@ struct StoredTodaySnapshot: Codable, Equatable {
     let dayStart = calendar.startOfDay(for: asOf)
     var cards: [TodayHealthMetric: TodayHealthReading] = [:]
     for metric in TodayHealthMetric.allCases {
-      cards[metric] = readings[metric.rawValue]?.reading(for: metric, in: recent, dayStart: dayStart)
+      guard let reading = readings[metric.rawValue] else {
+        continue
+      }
+      // Infrequent fitness measurements stay visible for the full verified history.
+      let interval = metric == .vo2Max ? HealthHistory.interval(through: asOf, calendar: calendar) : recent
+      cards[metric] = interval.flatMap { reading.reading(for: metric, in: $0, dayStart: dayStart) }
     }
 
     var summary: SleepSummary?
@@ -82,7 +87,9 @@ struct StoredTodaySnapshot: Codable, Equatable {
       if let median, !TodayHealthMetric.heartRate.isValidMeasurementValue(median) {
         return nil
       }
-      guard let result = comparison.assessment(todayValue: todayValue, windowDays: windowDays, median: median) else {
+      guard let result = comparison.assessment(
+        for: .heartRate, todayValue: todayValue, windowDays: windowDays, median: median
+      ) else {
         return nil
       }
       switch result.status {

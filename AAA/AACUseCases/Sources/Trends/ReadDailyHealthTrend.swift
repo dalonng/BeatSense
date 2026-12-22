@@ -21,6 +21,15 @@ struct ReadDailyHealthTrend: Sendable {
     self.calendar = calendar
   }
 
+  /// Only cardio fitness needs the entire verified import for its baseline and detail chart.
+  func queryInterval(for metric: TodayHealthMetric) -> DateInterval {
+    metric == .vo2Max ? readToday.queryInterval(for: metric) : queryInterval
+  }
+
+  func interval(for metric: TodayHealthMetric) -> DateInterval {
+    DateInterval(start: queryInterval(for: metric).start, end: interval.end)
+  }
+
   /// The merged window supplies measurements newest first, including a stable ordering for equal end dates.
   func callAsFunction(
     _ metric: TodayHealthMetric,
@@ -30,7 +39,7 @@ struct ReadDailyHealthTrend: Sendable {
     let timing = TodayLoadTrace.current?.start(.measurement(metric), .dailyTrend)
     defer { timing?.finish() }
     let comparison: ReadTodayHealth.Result? = switch metric {
-    case .restingHeartRate, .heartRateVariability:
+    case .restingHeartRate, .heartRateVariability, .vo2Max:
       trendReading(for: metric, from: measurements, asleepByWakeDay: asleepByWakeDay)
     case .heartRate, .bloodOxygen, .respiratoryRate: nil
     }
@@ -39,9 +48,11 @@ struct ReadDailyHealthTrend: Sendable {
       dailyMeans(for: metric, from: measurements)
     case .heartRateVariability:
       comparison?.sleepMedians.filter { interval.halfOpenRange.contains($0.key) } ?? [:]
-    case .restingHeartRate, .bloodOxygen:
+    case .restingHeartRate, .bloodOxygen, .vo2Max:
       measurements.reduce(into: [:]) { values, sample in
-        guard metric.isUsableForProjection(sample.value) else {
+        guard queryInterval(for: metric).halfOpenRange.contains(sample.endDate),
+              metric.isUsableForProjection(sample.value)
+        else {
           return
         }
         let day = calendar.startOfDay(for: sample.endDate)

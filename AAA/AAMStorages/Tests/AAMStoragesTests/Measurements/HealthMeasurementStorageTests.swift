@@ -93,6 +93,7 @@ struct HealthMeasurementStorageTests {
     let store = HealthMeasurementStore(storage: .init(directory: directory.url))
     for (metric, invalid) in [
       (TodayHealthMetric.bloodOxygen, 98.0), (.bloodOxygen, -0.1), (.restingHeartRate, 0.0), (.respiratoryRate, -1.0),
+      (.vo2Max, 0.0), (.vo2Max, -1.0), (.vo2Max, .infinity),
     ] {
       let original = sample(metric, at: window.start)
       try await store.replace([original], for: metric, in: window)

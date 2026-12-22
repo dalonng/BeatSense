@@ -5,7 +5,7 @@ public extension TodayHealthMetric {
       return false
     }
     switch self {
-    case .heartRate, .restingHeartRate, .respiratoryRate: return value > 0
+    case .heartRate, .restingHeartRate, .respiratoryRate, .vo2Max: return value > 0
     case .heartRateVariability: return value >= 0
     case .bloodOxygen: return (0 ... 1).contains(value)
     }

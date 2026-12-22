@@ -44,6 +44,12 @@ public struct TodayMetricAbout: View {
       )
     case .measurement(.heartRate):
       TodayHeartRateAbout()
+    case .measurement(.vo2Max):
+      card(
+        .todayFitnessAboutBody,
+        source: "https://support.apple.com/en-us/108790",
+        sourceTitle: .todayFitnessAboutSource
+      )
     }
   }
 

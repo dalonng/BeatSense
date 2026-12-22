@@ -26,7 +26,7 @@ flowchart LR
 
 ### 系统接入
 
-BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、睡眠分析和可选的出生日期。[App target](../../Tuist/ProjectDescriptionHelpers/AppTarget.swift) 配置 HealthKit entitlement 和 `NSHealthShareUsageDescription`。
+BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、心肺适能（VO₂ Max）、睡眠分析和可选的出生日期。[App target](../../Tuist/ProjectDescriptionHelpers/AppTarget.swift) 配置 HealthKit entitlement 和 `NSHealthShareUsageDescription`。
 
 需要访问 HealthKit 的仓库通过 `@Dependency(\.appleHealthClient)` 获取 [AAKHealthKit 的 AppleHealthClient](../../AAA/AAKHealthKit/Sources/AppleHealth/AppleHealthClient.swift)。生产环境共用同一个 `HealthKitDataSource` actor，由它按需创建 `HKHealthStore`。
 
@@ -40,7 +40,7 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 
 ### 1. 读取授权
 
-根页面通过 `PrepareHealthRead` 检查六项样本的授权请求状态。点击引导页的「继续」时一起申请五项定量指标、睡眠分析和出生日期。已处理六项样本请求的用户升级后可在睡眠详情单独申请出生日期。出生日期属于特征数据，不参与样本可见性、限时授权窗口、变更监听或同步。
+根页面通过 `PrepareHealthRead` 检查七项样本的授权请求状态。点击引导页的「继续」时一起申请六项定量指标、睡眠分析和出生日期。升级后仍有 VO₂ Max 样本请求待处理时，用户通过引导页补充授权。已处理七项样本请求的用户可在睡眠详情单独申请出生日期。出生日期属于特征数据，不参与样本可见性、限时授权窗口、变更监听或同步。
 
 窗口激活和本地日期变化时独立更新睡眠建议。系统适配器按公历和当前时区将出生日期换算为完整月龄。用例选择 [NSF 年龄段](https://www.thensf.org/sleep-duration-recommendations/)，年龄不可读时采用成人区间。窗口只保留推荐结果，出生日期、月龄和对照结果均不进入存储或遥测。此路径的失败不影响睡眠会话或其他指标。
 
@@ -68,8 +68,8 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 1. 客户端展开数量序列并转换单位。`HealthMeasurementStore` 将中间页与进度一起暂存。
 2. 最后一页合并后，存储层按需调用用例传入的计算逻辑。
 
-   - [ReadDailyHealthTrend](../../AAA/AACUseCases/Sources/Trends/ReadDailyHealthTrend.swift) 生成近 **30 日**的日值。
-   - `CalculateTodayPersonalBaseline` 分别为静息心率和 HRV 选择达标的最长窗口（此前 28、14 或 7 个完整本地日）计算基线。
+   - [ReadDailyHealthTrend](../../AAA/AACUseCases/Sources/Trends/ReadDailyHealthTrend.swift) 生成近 **30 日**的日值，低频的 VO₂ Max 使用完整 **90 日**窗口。
+   - `CalculateTodayPersonalBaseline` 分别为静息心率和 HRV 选择达标的最长窗口（此前 28、14 或 7 个完整本地日）计算基线。VO₂ Max 在近 90 日内排除最近测量日，按同来源、同型号的历史日值计算。
 
 3. `HealthMeasurementStore` 将测量、日值、适用的基线和正式游标原子提交。
 
@@ -89,8 +89,8 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 | --- | --- | --- |
 | Today 定量卡片 | `ReadTodayHealth` | 已核对的本地测量 |
 | Today 睡眠卡与睡眠详情 | `ReadTodaySleep` | 当天同一份 `SleepSession` |
-| 定量指标详情 | `ReadHealthTimeline` | 已核对区间内的测量，按需读取 |
-| Trends | `RefreshHealthTrends` | 已同步指标的日值与基线 |
+| 日内指标详情 | `ReadHealthTimeline` | 已核对区间内的测量，按需读取 |
+| Trends 与心肺适能详情 | `RefreshHealthTrends` | 已同步指标的日值与基线 |
 
 日期、时区和指标版本匹配且相关读数未过期时，Today 可复用上次成功计算的定量卡片结果。
 

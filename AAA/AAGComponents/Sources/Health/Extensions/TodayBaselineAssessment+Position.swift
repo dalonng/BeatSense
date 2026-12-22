@@ -4,7 +4,10 @@ import SwiftUI
 
 public extension PersonalHealthBaseline.Window {
   var shortBaselineLabel: LocalizedStringResource? {
-    self == .fourWeeks ? nil : .todayBaselineShortWindow(rawValue)
+    switch self {
+    case .oneWeek, .twoWeeks: .todayBaselineShortWindow(rawValue)
+    case .fourWeeks, .ninetyDays: nil
+    }
   }
 }
 
@@ -28,13 +31,13 @@ extension TodayBaselineAssessment.Position {
     switch (metric, self) {
     case (.measurement(.restingHeartRate), .belowRange), (.sleepHeartRate, .belowRange):
       ("arrow.down.circle.fill", colorScheme.baselineGreen)
-    case (.measurement(.heartRateVariability), .aboveRange):
+    case (.measurement(.heartRateVariability), .aboveRange), (.measurement(.vo2Max), .aboveRange):
       ("arrow.up.circle.fill", colorScheme.baselineGreen)
     case (.measurement(.restingHeartRate), .aboveRange), (.sleepHeartRate, .aboveRange),
-         (.measurement(.heartRateVariability), .belowRange):
+         (.measurement(.heartRateVariability), .belowRange), (.measurement(.vo2Max), .belowRange):
       ("exclamationmark.circle.fill", AppColors.warning.mix(with: AppColors.primaryText, by: 0.2))
     case (.measurement(.restingHeartRate), .withinRange), (.sleepHeartRate, .withinRange),
-         (.measurement(.heartRateVariability), .withinRange):
+         (.measurement(.heartRateVariability), .withinRange), (.measurement(.vo2Max), .withinRange):
       ("checkmark", colorScheme.baselineGreen)
     case (.measurement(.heartRate), _), (.measurement(.bloodOxygen), _), (.measurement(.respiratoryRate), _):
       nil

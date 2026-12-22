@@ -77,7 +77,7 @@ struct HealthStorageOverviewScreen: View {
           DisclosureGroup {
             recordDates(item.records)
             count(.dashboardStorageDailyValues, item.dailyValueCount)
-            if item.metric == .restingHeartRate || item.metric == .heartRateVariability {
+            if item.metric == .restingHeartRate || item.metric == .heartRateVariability || item.metric == .vo2Max {
               if let days = item.baselineValidDays {
                 count(.dashboardStorageBaselineDays, days)
               } else {
@@ -196,6 +196,7 @@ private extension TodayHealthMetric {
     case .respiratoryRate: .dashboardStorageRespiratoryRate
     case .restingHeartRate: .dashboardStorageRestingHeartRate
     case .heartRateVariability: .dashboardStorageHeartRateVariability
+    case .vo2Max: .dashboardStorageCardioFitness
     }
   }
 }

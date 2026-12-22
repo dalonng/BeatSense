@@ -71,7 +71,7 @@ public struct ReadHealthStorageOverview: Sendable {
     })
     let matching = today.restingHeartRate(from: readings).dailyValues.keys
 
-    return PersonalHealthBaseline.Window.allCases.reversed().compactMap { window in
+    return PersonalHealthBaseline.Window.adaptive.reversed().compactMap { window in
       guard let history = window.history(before: interval.end, calendar: calendar) else {
         return nil
       }

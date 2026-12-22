@@ -33,7 +33,7 @@ struct TodayReferenceComparisonTests {
     for value in [0, -1.0, .nan, .infinity] {
       #expect(TodayReferenceComparison(metric: .respiratoryRate, value: value) == nil)
     }
-    for metric in [TodayHealthMetric.heartRate, .restingHeartRate, .heartRateVariability] {
+    for metric in [TodayHealthMetric.heartRate, .restingHeartRate, .heartRateVariability, .vo2Max] {
       #expect(TodayReferenceComparison(metric: metric, value: 70) == nil)
     }
   }

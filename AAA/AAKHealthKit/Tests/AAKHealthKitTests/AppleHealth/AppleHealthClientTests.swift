@@ -28,6 +28,13 @@ struct AppleHealthClientTests {
       value: 1,
       expected: 60
     ),
+    QuantityCase(
+      metric: .vo2Max,
+      identifier: .vo2Max,
+      unit: .literUnit(with: .milli).unitDivided(by: .gramUnit(with: .kilo)).unitDivided(by: .second()),
+      value: 0.75,
+      expected: 45
+    ),
   ]) func `converts a scalar sample with its identity, interval, and normalized unit`(input: QuantityCase) async throws {
     let start = Date(timeIntervalSinceReferenceDate: 100)
     let end = start.addingTimeInterval(4)
@@ -57,10 +64,27 @@ struct AppleHealthClientTests {
     #expect(measurement.ordinal == 0)
     #expect(measurement.startDate == start)
     #expect(measurement.endDate == end)
-    #expect(measurement.value == input.expected)
+    // Converting compound units such as mL/kg/s to mL/kg/min can round by one ULP.
+    #expect(abs(measurement.value - input.expected) <= input.expected.ulp)
     #expect(measurement.sourceIdentifier == sample.sourceRevision.source.bundleIdentifier)
     #expect(measurement.deviceIdentifier == sample.sourceRevision.productType)
     #expect(measurement.deviceIdentifier != device.localIdentifier)
+  }
+
+  @Test func `a zero VO2 Max estimate cannot displace a valid earlier measurement`() async throws {
+    let metric = TodayHealthMetric.vo2Max
+    let window = DateInterval(start: Date(timeIntervalSinceReferenceDate: 0), duration: 3600)
+    let samples = [42.6, 0.0].enumerated().map { index, value in
+      let date = window.start.addingTimeInterval(Double(index))
+      return HKQuantitySample(
+        type: HKQuantityType(.vo2Max), quantity: HKQuantity(unit: metric.healthKitUnit, doubleValue: value),
+        start: date, end: date
+      )
+    }
+    let results = try await HealthKitDataSource.measurements(
+      for: metric, samples: samples, in: window, store: HKHealthStore()
+    )
+    #expect(results.map(\.healthKitUUID) == [samples[0].uuid])
   }
 
   @Test func `reads overlapping parent samples only within the requested date window`() throws {
@@ -70,6 +94,7 @@ struct AppleHealthClientTests {
       (.respiratoryRate, .respiratoryRate),
       (.restingHeartRate, .restingHeartRate),
       (.heartRateVariability, .heartRateVariabilitySDNN),
+      (.vo2Max, .vo2Max),
     ]
     let start = Date(timeIntervalSinceReferenceDate: 100)
     let end = start.addingTimeInterval(10)

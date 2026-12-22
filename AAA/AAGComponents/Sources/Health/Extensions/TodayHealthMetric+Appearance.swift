@@ -9,6 +9,7 @@ public extension TodayHealthMetric {
     case .respiratoryRate: "lungs.fill"
     case .restingHeartRate: "heart.circle.fill"
     case .heartRateVariability: "waveform.path.ecg"
+    case .vo2Max: "figure.run"
     }
   }
 
@@ -19,6 +20,7 @@ public extension TodayHealthMetric {
     case .respiratoryRate: .teal
     case .restingHeartRate: .orange
     case .heartRateVariability: .purple
+    case .vo2Max: .mint
     }
   }
 }

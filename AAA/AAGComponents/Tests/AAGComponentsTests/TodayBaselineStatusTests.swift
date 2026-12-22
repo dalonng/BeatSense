@@ -33,6 +33,29 @@ struct TodayBaselineStatusTests {
     let heartRate = try #require(TodayMetricValue.numberAndUnit(metric: .restingHeartRate, value: 54, locale: locale))
     #expect(heartRate.number == "54")
     #expect(heartRate.unit == (["zh-Hans": "次/分钟", "zh-Hant": "次/分鐘", "es": "lpm"][language] ?? "bpm"))
+    let fitness = try #require(TodayMetricValue.numberAndUnit(metric: .vo2Max, value: 42, locale: locale))
+    #expect(fitness.number == (["de", "es", "fr"].contains(language) ? "42,0" : "42.0"))
+    #expect(fitness.unit == "mL/kg/min")
+  }
+
+  @Test func `cardio fitness compares the latest reading as a percentage of its personal median`() throws {
+    let metric = HealthCardMetric.measurement(.vo2Max)
+    #expect(metric.supportsBaseline)
+    #expect(!metric.usesSleepMedian)
+    #expect(UIImage(systemName: metric.titleSystemImage) != nil)
+    #expect(PersonalHealthBaseline.Window.ninetyDays.shortBaselineLabel == nil)
+    let locale = Locale(identifier: "en_US")
+    let higher = try #require(TodayBaselineStatusView.Difference(42.6 - 40.5, relativeTo: 40.5, locale: locale))
+    let lower = try #require(TodayBaselineStatusView.Difference(-2, relativeTo: 40, locale: locale))
+    let rounded = try #require(TodayBaselineStatusView.Difference(-0.01, relativeTo: 40, locale: locale))
+    #expect(higher.number == "+5.2%")
+    #expect(higher.color(for: metric, colorScheme: .light) == ColorScheme.light.baselineGreen)
+    #expect(lower.number == "-5%")
+    #expect(lower.color(for: metric, colorScheme: .dark) == Color(uiColor: .systemOrange).mix(with: .primary, by: 0.4))
+    #expect(rounded.number == "0%")
+    #expect(rounded.color(for: metric, colorScheme: .light) == .secondary)
+    #expect(TodayBaselineStatusView.Difference(10, relativeTo: 0, locale: locale) == nil)
+    #expect(TodayBaselineStatusView.Difference(10, relativeTo: nil, locale: locale) == nil)
   }
 
   @Test(arguments: [ColorScheme.light, .dark])
@@ -94,6 +117,8 @@ struct TodayBaselineStatusTests {
     try check(.measurement(.restingHeartRate), .aboveRange, symbol: "exclamationmark.circle.fill", color: orange)
     try check(.sleepHeartRate, .belowRange, symbol: "arrow.down.circle.fill", color: scheme.baselineGreen)
     try check(.sleepHeartRate, .aboveRange, symbol: "exclamationmark.circle.fill", color: orange)
+    try check(.measurement(.vo2Max), .belowRange, symbol: "exclamationmark.circle.fill", color: orange)
+    try check(.measurement(.vo2Max), .aboveRange, symbol: "arrow.up.circle.fill", color: scheme.baselineGreen)
     try check(.measurement(.heartRateVariability), .belowRange, symbol: "exclamationmark.circle.fill", color: orange)
     try check(
       .measurement(.heartRateVariability),
@@ -115,4 +140,5 @@ private let baselineMetrics: [HealthCardMetric] = [
   .measurement(.restingHeartRate),
   .sleepHeartRate,
   .measurement(.heartRateVariability),
+  .measurement(.vo2Max),
 ]

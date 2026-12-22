@@ -138,6 +138,7 @@ public struct TodayMetricDayChart: View {
     case .heartRateVariability: .todayDayChartMilliseconds
     case .respiratoryRate: .todayDayChartBreathsPerMinute
     case .bloodOxygen: .todayDayChartPercent
+    case .vo2Max: .todayDayChartFitnessUnit
     }
   }
 }

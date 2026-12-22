@@ -4,4 +4,5 @@ public enum TodayHealthMetric: String, CaseIterable, Sendable {
   case respiratoryRate
   case restingHeartRate
   case heartRateVariability
+  case vo2Max
 }

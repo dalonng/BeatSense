@@ -6,7 +6,7 @@ struct HealthKitTypesTests {
   @Test func `only onboarding and the optional birth date request include the characteristic`() {
     let measurements: Set<HKObjectType> = [
       HKQuantityType(.heartRate), HKQuantityType(.restingHeartRate), HKQuantityType(.heartRateVariabilitySDNN),
-      HKQuantityType(.oxygenSaturation), HKQuantityType(.respiratoryRate),
+      HKQuantityType(.oxygenSaturation), HKQuantityType(.respiratoryRate), HKQuantityType(.vo2Max),
     ]
     let sleep: Set<HKObjectType> = [HKCategoryType(.sleepAnalysis)]
     let birthDate: Set<HKObjectType> = [HKCharacteristicType(.dateOfBirth)]
@@ -18,7 +18,7 @@ struct HealthKitTypesTests {
     #expect(AppleHealthReadScope.all.readTypes == measurements.union(sleep).union(birthDate))
   }
 
-  @Test func `the catalog groups five heart rate types, seven measurements, sleep and date of birth`() {
+  @Test func `the catalog groups five heart rate types, eight measurements, sleep and date of birth`() {
     let heartRateTypes: Set<HKSampleType> = [
       HKQuantityType(.heartRate),
       HKQuantityType(.restingHeartRate),
@@ -26,7 +26,9 @@ struct HealthKitTypesTests {
       HKQuantityType(.heartRateVariabilitySDNN),
       HKQuantityType(.heartRateRecoveryOneMinute),
     ]
-    let measurements = heartRateTypes.union([HKQuantityType(.oxygenSaturation), HKQuantityType(.respiratoryRate)])
+    let measurements = heartRateTypes.union([
+      HKQuantityType(.oxygenSaturation), HKQuantityType(.respiratoryRate), HKQuantityType(.vo2Max),
+    ])
 
     #expect(HealthKitTypes.heartRateTypes == heartRateTypes)
     #expect(HealthKitTypes.measurements == measurements)

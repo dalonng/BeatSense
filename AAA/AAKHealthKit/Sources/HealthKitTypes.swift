@@ -30,6 +30,7 @@ public enum HealthKitTypes {
     case .respiratoryRate: HKQuantityType(.respiratoryRate)
     case .restingHeartRate: restingHeartRate
     case .heartRateVariability: heartRateVariabilitySDNN
+    case .vo2Max: HKQuantityType(.vo2Max)
     }
   }
 }

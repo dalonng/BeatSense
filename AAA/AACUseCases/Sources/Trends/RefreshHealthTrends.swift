@@ -45,11 +45,9 @@ public struct RefreshHealthTrends: Sendable {
         continue
       }
       do {
-        let trend = try await repository.trend(for: metric, in: history.interval, calendar: history.calendar)
+        let trend = try await read(for: metric, in: history.interval(for: metric), calendar: history.calendar)
         series[metric] = .readings(trend.readings)
-        if let baseline = trend.baseline {
-          baselines[metric] = try Baseline(baseline)
-        }
+        baselines[metric] = trend.baseline
       } catch {
         try Task.checkCancellation()
         let code = (error as NSError).code
@@ -59,6 +57,15 @@ public struct RefreshHealthTrends: Sendable {
     }
     try Task.checkCancellation()
     return Snapshot(interval: history.interval, calendar: history.calendar, series: series, baselines: baselines)
+  }
+
+  /// The Trends tab and Today detail share the same verified projection and local-only retry.
+  public func read(
+    for metric: TodayHealthMetric, in interval: DateInterval, calendar: Calendar
+  ) async throws -> (readings: [DailyHealthValue], baseline: Baseline?) {
+    let trend = try await repository.trend(for: metric, in: interval, calendar: calendar)
+    try Task.checkCancellation()
+    return try (trend.readings, trend.baseline.map(Baseline.init))
   }
 }
 

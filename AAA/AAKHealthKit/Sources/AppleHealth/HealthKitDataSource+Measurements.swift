@@ -92,6 +92,10 @@ extension HealthKitDataSource {
       for (ordinal, entry) in entries.enumerated()
         where entry.value.isFinite && entry.interval.end >= interval.start && entry.interval.end < interval.end
       {
+        // Discard invalid estimates after assigning ordinals so one zero cannot block the whole import.
+        guard metric != .vo2Max || metric.isValidMeasurementValue(entry.value) else {
+          continue
+        }
         measurements.append(entry.measurement(sample: sample, metric: metric, ordinal: ordinal))
       }
     }

@@ -33,6 +33,6 @@ public enum HealthCardMetric: Hashable, Sendable {
   }
 
   public var supportsBaseline: Bool {
-    usesSleepMedian || self == .measurement(.restingHeartRate)
+    usesSleepMedian || self == .measurement(.restingHeartRate) || self == .measurement(.vo2Max)
   }
 }

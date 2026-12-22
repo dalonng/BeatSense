@@ -1,6 +1,6 @@
 # BeatSense 设计指南
 
-**红色心形和四色圆环把桌面图标、启动页、授权引导与 Today 联系起来。** 心形呼应心率，四段圆弧取自其余四项指标的色系。进入 Today 后，同一指标在卡片、详情和 Trends 中应保持相同的颜色、符号和单位。读数高低由数值和说明表达。
+**红色心形和四色圆环把桌面图标、启动页、授权引导与 Today 联系起来。** 心形呼应心率，四段圆弧取自静息心率、HRV、血氧和呼吸频率的色系。进入 Today 后，同一指标在卡片、详情和 Trends 中应保持相同的颜色、符号和单位。读数高低由数值和说明表达。
 
 这里维护跨页面的设计规则。下表记录当前实现，[待统一项](#待统一项)单独列出尚未落地的建议。链接中的资源和 Swift 类型提供颜色与布局的实际取值。
 
@@ -23,7 +23,7 @@ SwiftUI 的 `.foregroundStyle(.tint)` 读取当前视图环境，`.foregroundSty
 
 [Today 首页](AAA/AAAFeatures/Sources/Today/Screen/TodayScreen.swift)和 [Trends](AAA/AAAFeatures/Sources/Trends/Screen/TrendsScreen.swift) 均将睡眠置顶，其余指标[共用排列顺序](AAA/AAAFeatures/Sources/Health/HealthCardMetric+Order.swift)。静息心率、睡眠心率和 HRV 在 Today 共用一张卡，Trends 逐项展示独立图表。下表的色名对应标题、符号和数据标记，主要读数沿用正文色。
 
-| 指标 | Today 标题和 SF Symbol | 日内详情 | Trends 近 7 天或 30 天 |
+| 指标 | Today 标题和 SF Symbol | Today 详情 | Trends 近 7 天或 30 天 |
 | --- | --- | --- | --- |
 | 睡眠 | 正文色标题，青绿 `.teal` · `bed.double.fill` | 当天醒来的主睡眠分期 | 青绿色点线，按醒来日显示主睡眠时长 |
 | 静息心率 | 橙 `.orange` · `heart.circle.fill` | 橙色散点 | 橙色点线，每日最后一次读数 |
@@ -31,6 +31,7 @@ SwiftUI 的 `.foregroundStyle(.tint)` 读取当前视图环境，`.foregroundSty
 | 心率变异性 HRV | 紫 `.purple` · `waveform.path.ecg` | 紫色散点 | 紫色散点，按醒来日显示主睡眠期间的中位数 |
 | 血氧 | 蓝 `.blue` · `drop.fill` | 蓝色散点 | 蓝色点线，每日最后一次读数 |
 | 平均呼吸频率 | 青绿 `.teal` · `lungs.fill` | **系统蓝数据点**，次要色连线 | 青绿色点线，日均值 |
+| 心肺适能（VO₂ Max） | 薄荷绿 `.mint` · `figure.run` | [30 天或 90 天日值](AAA/AAAFeatures/Sources/Today/Components/TodayCardioFitnessTrend.swift)，默认 90 天 | 薄荷绿色点线，每日最后一次有效读数 |
 | 心率 | 红 `.red` · `heart.fill` | 红色散点 | 红色点线，日均值 |
 
 [指标行](AAA/AAAFeatures/Sources/Today/Components/TodayHealthMetricRow.swift)、[指标详情](AAA/AAAFeatures/Sources/Today/Screen/TodayMetricDetailScreen.swift)和[趋势卡片](AAA/AAAFeatures/Sources/Trends/HealthTrendCard.swift)注入 `.tint(metric.tintColor)`。组件优先读取该值。首页[心率分布](AAA/AAGComponents/Sources/Today/HeartRate/TodayHeartRateDistribution.swift)的进度条也继承心率色，并显示区间和百分比。
@@ -43,7 +44,7 @@ Trends 各卡片默认显示近 7 天或 30 天的平均值，并标明该指标
 | --- | --- | --- |
 | [通用日内图](AAA/AAGComponents/Sources/Today/TodayMetricDayChart.swift) | 用指标色画散点。空窗口保留时间轴和空状态说明 | 点表示实际测量，单次读数也可见 |
 | [趋势图](AAA/AAGComponents/Sources/Trends/HealthTrendChart.swift) | 同色点线，缺日断线。睡眠心率和 HRV 只画点。选中日期用次要色竖线 | 每个睡眠中位数来自独立的主睡眠，缺少可比记录时留空 |
-| [基线与图例](AAA/AAGComponents/Sources/Trends/HealthTrendBaselineLegend.swift) | 静息心率、睡眠心率和 HRV 有基线时，常用范围 P10–P90 用指标色 14% 不透明度，中位数用次要色虚线 | 用面积、线型和文字区分范围、中位数与测量值 |
+| [基线与图例](AAA/AAGComponents/Sources/Trends/HealthTrendBaselineLegend.swift) | 静息心率、睡眠心率、HRV 和心肺适能有基线时，常用范围 P10–P90 用指标色 14% 不透明度，中位数用次要色虚线 | 用面积、线型和文字区分范围、中位数与测量值 |
 | [呼吸日内图](AAA/AAGComponents/Sources/Today/RespiratoryRate/TodayRespiratoryRateChart.swift) | 连线用次要色 40% 不透明度。数据点和选中竖线用系统蓝。选中点放大，标签用白字，背景为系统蓝混入 15% 黑色 | 选中时仍能从大小、位置、时间和数值识别数据点 |
 
 [呼吸详情](AAA/AAGComponents/Sources/Today/RespiratoryRate/TodayRespiratoryRateReadings.swift)的肺部符号仍用青绿，底色为同色 16% 不透明度。
@@ -52,7 +53,7 @@ Today 首页和详情在读数下方用次要文字标出[参考范围](AAA/AAGC
 
 判断以显示精度为准，包含两个端点。范围内显示绿色「正常」与对勾，范围外显示橙色「低于参考范围」或「高于参考范围」与感叹号。状态与个人基线共用[靠右布局](AAA/AAGComponents/Sources/Health/Modifiers/View+TodayReadingStatus.swift)，没有读数时不显示状态。呼吸图选中标签保留蓝底白字。这里的「正常」仅表示符合对应参考范围。
 
-[静息心率、睡眠心率、HRV、血氧和呼吸频率详情](AAA/AAGComponents/Sources/Today/TodayMetricAbout.swift)与睡眠详情共用[说明卡片](AAA/AAGComponents/Sources/Health/HealthAboutCard.swift)。卡片上方的文档图标沿用指标色，标题与页面名称一致。正文下方提供原文链接。说明独立于图表的加载状态，无读数时也可查看。
+[静息心率、睡眠心率、HRV、血氧、呼吸频率和心肺适能详情](AAA/AAGComponents/Sources/Today/TodayMetricAbout.swift)与睡眠详情共用[说明卡片](AAA/AAGComponents/Sources/Health/HealthAboutCard.swift)。卡片上方的文档图标沿用指标色，标题与页面名称一致。正文下方提供原文链接。说明独立于图表的加载状态，无读数时也可查看。
 
 ### Today 个人基线
 
@@ -60,11 +61,13 @@ Today 首页和详情在读数下方用次要文字标出[参考范围](AAA/AAGC
 
 睡眠心率显示当天醒来的主睡眠心率中位数，单位沿用心率。缺少当天可比读数时显示空状态。点击进入[睡眠心率详情](AAA/AAAFeatures/Sources/Today/Screen/TodaySleepHeartRateDetailScreen.swift)，与 Trends 共用按醒来日绘制的趋势图。
 
+心肺适能显示近 90 个本地日的最近一次有效测量，读数下方标注测量时间，跨日时附带日期。主数值保留一位小数，单位为 mL/kg/min。差值显示相对个人基线中位数的百分比，颜色和状态方向与 HRV 一致。详情默认选取区间内最后一次有记录的日期。
+
 HRV 主数值为当天醒来的主睡眠中的 SDNN 中位数。最近一次单独测量值和时间位于标题行右侧、导航箭头左侧，跨日时附带日期。辅助字号下移到标题下方纵向排列。缺少当天睡眠中位数时，最近一次读数作为主数值并明确标注，标题行只保留时间，不显示差值或状态图标。详情图仍展示当天所有测量。
 
 [基线状态](AAA/AAGComponents/Sources/Today/TodayBaselineStatusView.swift)按个人常见范围 P10–P90 判断，包含两个端点。范围内的状态在简体中文、繁体中文和日语中显示为「正常」，韩语显示为「정상」，英语、德语、西班牙语和法语显示为「Normal」。状态文字与右侧图标同色，差值仍按相对 P50 的方向着色。
 
-| 状态 | 静息心率、睡眠心率 | HRV 睡眠期间中位数 | SF Symbol |
+| 状态 | 静息心率、睡眠心率 | HRV 睡眠期间中位数、心肺适能最近读数 | SF Symbol |
 | --- | --- | --- | --- |
 | 正向 | 偏低 | 偏高 | 绿色，按读数方向用 `arrow.down.circle.fill` 或 `arrow.up.circle.fill` |
 | 需留意 | 偏高 | 偏低 | 橙色 `exclamationmark.circle.fill` |
@@ -72,11 +75,11 @@ HRV 主数值为当天醒来的主睡眠中的 SDNN 中位数。最近一次单�
 
 正向差值、箭头和范围内的对勾共用同一浅绿色。浅色模式使用系统绿，深色模式混入 30% 主文字色提亮。橙色差值和感叹号分别混入 40% 和 20% 主文字色以增强对比度。
 
-共用卡片内，状态说明和图标靠右，图标靠最右。宽度不足时，状态另起一行靠右对齐。若主数值和单位列仍无法并排，保留带单位的主数值，差值移至下一行。状态说明供 VoiceOver 朗读。基线积累中或今天无可比读数时不显示图标。图标只描述当天与个人基线的比较，不代表长期趋势或医学结论。
+共用卡片内，状态说明和图标靠右，图标靠最右。宽度不足时，状态另起一行靠右对齐。若主数值和单位列仍无法并排，保留带单位的主数值，差值移至下一行。状态说明供 VoiceOver 朗读。基线积累中或今天无可比读数时不显示图标。图标只描述当前读数与个人基线的比较，不代表长期趋势或医学结论。
 
 ### 睡眠
 
-[睡眠卡](AAA/AAAFeatures/Sources/Today/Components/TodaySleepCard.swift)位于首页首位，独立于五项定量指标。床和时长图标用青绿 `.teal`，时段图标用靛蓝 `.indigo`。[两个胶囊](AAA/AAGComponents/Sources/Today/TodaySleepMetrics.swift)各用对应颜色的 15% 不透明度作为底色。
+[睡眠卡](AAA/AAAFeatures/Sources/Today/Components/TodaySleepCard.swift)位于首页首位，独立于六项定量指标。床和时长图标用青绿 `.teal`，时段图标用靛蓝 `.indigo`。[两个胶囊](AAA/AAGComponents/Sources/Today/TodaySleepMetrics.swift)各用对应颜色的 15% 不透明度作为底色。
 
 Trends 按本地醒来日绘制主睡眠时长，计入跨夜片段，排除清醒、采样空白和单独小睡。只对有记录的夜晚按秒求平均，再沿用 Today 的小时、分钟格式。缺日断线，整个区间无记录时显示空状态。
 

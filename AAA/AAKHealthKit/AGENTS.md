@@ -3,7 +3,7 @@
 通用约定见[仓库根 AGENTS.md](../../AGENTS.md)。本包负责只读 HealthKit 接入，向调用方返回 `AANModels` 值类型。
 
 - `Sources/AppleHealth/` 包含 `AppleHealthClient`、系统错误映射和 `HealthKitDataSource` actor。调用方通过 `@Dependency(\.appleHealthClient)` 获取客户端。生产环境的客户端共享同一个数据源 actor，由它按需创建一个 `HKHealthStore` 供授权、查询和监听使用。
-- `Sources/Authorization/` 管理多窗口授权请求。`AppleHealthReadScope.measurements` 对应五项定量指标，`.samples` 加上睡眠分析，`.all` 再包含可选的出生日期。`.heartRate`、`.sleep` 和 `.dateOfBirth` 用于单项请求。可见性检查、限时授权和变更监听仅针对样本。
+- `Sources/Authorization/` 管理多窗口授权请求。`AppleHealthReadScope.measurements` 对应六项定量指标（含以 mL/kg/min 读取的 VO₂ Max），`.samples` 加上睡眠分析，`.all` 再包含可选的出生日期。`.heartRate`、`.sleep` 和 `.dateOfBirth` 用于单项请求。可见性检查、限时授权和变更监听仅针对样本。
 - `AppleHealthClient.ageInMonths(asOf:timeZone:)` 按指定时区的公历日期返回完整月龄，出生日期不可见或无效时返回 `nil`。出生日期仅在数据源内用于换算，不持久化、不记录到日志。
 - `Sources/Queries/` 包含独立的心率和睡眠查询。最近一次心率以 BPM 返回。睡眠查询保留跨界样本的原始起止时间和分期，过滤卧床记录。
 - `AppleHealthClient.sleepChanges(in:calendar:since:refreshWakeDays:)` 通过睡眠锚点读取变更，按本地醒来日对账。`MainSleepSession` 合并重叠分期，每天选实际睡眠最长的一段，时长相同时取较晚醒来的一段。近期批次返回摘要、当天完整分期及最近 30 个醒来日的主睡眠睡着区间。`refreshWakeDays` 将冷启动需要的日期或缺少分期的当天合入受影响日期。更早的历史回填只返回摘要。

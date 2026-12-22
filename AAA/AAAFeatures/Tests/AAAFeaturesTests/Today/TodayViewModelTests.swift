@@ -10,6 +10,27 @@ struct TodayViewModelTests {
     AppViewModel().today
   }
 
+  @Test func `a VO2 Max preview retains the measurement date but cannot open a chart before verification`() {
+    let model = makeModel()
+    let date = Date.now.addingTimeInterval(-35 * 86400)
+    let sample = VO2MaxSample(millilitersPerKilogramPerMinute: 42.6, date: date)
+    let assessment = TodayBaselineAssessment(todayValue: 42.6, status: .building, window: nil)
+    let reading = TodayHealthReading.vo2Max(sample, assessment: assessment)
+    model.apply(.snapshot(.init(readings: [.vo2Max: reading], sleep: nil)))
+    #expect(model.measurement(for: .vo2Max) == .baselineSample(value: 42.6, date: date, assessment: assessment))
+    #expect(model.refreshID(for: .vo2Max) == nil)
+    model.apply(.measurement(.vo2Max, reading))
+    #expect(model.refreshID(for: .vo2Max) == model.refresh.loadID)
+    model.calendarDidChange()
+    #expect(model.measurement(for: .vo2Max) == .loading)
+    #expect(model.refreshID(for: .vo2Max) == nil)
+    model.apply(.measurement(.vo2Max, .empty))
+    #expect(model.measurement(for: .vo2Max) == .empty)
+    model.apply(.measurement(.vo2Max, .failed))
+    #expect(model.measurement(for: .vo2Max) == .failed)
+    #expect(model.refreshID(for: .vo2Max) == nil)
+  }
+
   @Test func `sleep heart rate has no latest pulse fallback and does not replace resting heart rate`() {
     let model = makeModel()
     let day = Calendar.current.startOfDay(for: .now)

@@ -19,6 +19,7 @@ extension TodayHealthMetric {
     case .respiratoryRate: .todayHealthRespiratoryRate
     case .restingHeartRate: .todayHealthRestingHeartRate
     case .heartRateVariability: .todayHealthHeartRateVariability
+    case .vo2Max: .todayHealthCardioFitness
     }
   }
 }
