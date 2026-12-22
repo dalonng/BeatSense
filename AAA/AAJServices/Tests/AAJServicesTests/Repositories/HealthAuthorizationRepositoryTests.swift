@@ -9,6 +9,8 @@ struct HealthAuthorizationRepositoryTests {
     #expect(HealthReadScope.sleep.appleHealthScope == .sleep)
     #expect(HealthReadScope.samples.appleHealthScope == .samples)
     #expect(HealthReadScope.dateOfBirth.appleHealthScope == .dateOfBirth)
+    #expect(HealthReadScope.longevityProfile.appleHealthScope == .longevityProfile)
+    #expect(HealthReadScope.physicalEffort.appleHealthScope == .physicalEffort)
     #expect(HealthReadScope.all.appleHealthScope == .all)
   }
 

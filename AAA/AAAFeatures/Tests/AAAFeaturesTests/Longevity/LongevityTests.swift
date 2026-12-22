@@ -1,0 +1,164 @@
+@testable import AAAFeatures
+@testable import AACUseCases
+import AANModels
+import SwiftUI
+import Testing
+
+@MainActor
+struct LongevityTests {
+  private typealias Metric = LongevityTrendRow.Metric
+
+  @Test func `only exact fitness ages have a status relative to actual age`() {
+    #expect(LongevityComparison.fitnessAge(.years(38), actual: 39) == .lower(.favorable))
+    #expect(LongevityComparison.fitnessAge(.years(42), actual: 40) == .higher(.unfavorable))
+    #expect(LongevityComparison.fitnessAge(.years(59), actual: 59) == .equal)
+    #expect(LongevityComparison.fitnessAge(.atMost(24), actual: 22) == nil)
+    #expect(LongevityComparison.fitnessAge(.atLeast(85), actual: 89) == nil)
+  }
+
+  @Test func `the same arrow can have opposite meanings for different metrics`() {
+    let increase = trend(61, 60)
+    let decrease = trend(60, 61)
+    for metric in [Metric.points, .fitness] {
+      #expect(metric.change(in: increase) == .higher(.favorable))
+      #expect(metric.change(in: decrease) == .lower(.unfavorable))
+    }
+    #expect(Metric.restingHeartRate.change(in: increase) == .higher(.unfavorable))
+    #expect(Metric.restingHeartRate.change(in: decrease) == .lower(.favorable))
+    #expect(Metric.regularity.change(in: trend(68 * 60, 66 * 60)) == .higher(.unfavorable))
+    #expect(Metric.regularity.change(in: trend(66 * 60, 68 * 60)) == .lower(.favorable))
+  }
+
+  @Test func `sleep compares the distance to the recommended range in whole minutes`() {
+    let adult = Metric.sleep(recommendedHours: 7 ... 9)
+    let older = Metric.sleep(recommendedHours: 7 ... 8)
+    #expect(adult.change(in: trend(388 * 60, 381 * 60)) == .higher(.favorable))
+    #expect(adult.change(in: trend(6 * 3600, 7 * 3600)) == .lower(.unfavorable))
+    #expect(adult.change(in: trend(9 * 3600, 10 * 3600)) == .lower(.favorable))
+    #expect(adult.change(in: trend(9 * 3600 + 59, 7 * 3600)) == .higher(.neutral))
+    #expect(adult.change(in: trend(10 * 3600, 6 * 3600)) == .higher(.neutral))
+    #expect(older.change(in: trend(9 * 3600, 8 * 3600)) == .higher(.unfavorable))
+    #expect(Metric.sleep(recommendedHours: nil).change(in: trend(8 * 3600, 6 * 3600)) == .higher(.neutral))
+  }
+
+  @Test func `trend symbols require three days on both sides and respect displayed precision`() {
+    let metric = Metric.points
+    #expect(metric.change(in: nil) == nil)
+    #expect(metric.change(in: .failed) == nil)
+    #expect(metric.change(in: .needsAuthorization) == nil)
+    #expect(metric.change(in: .comparison(recent: .init(value: 1, days: 3), previous: nil)) == nil)
+    #expect(metric.change(in: trend(1, 0, days: 2, previousDays: 3)) == nil)
+    #expect(metric.change(in: trend(1, 0, days: 3, previousDays: 2)) == nil)
+    #expect(metric.change(in: trend(1, 0, days: 3, previousDays: 3)) == .higher(.favorable))
+    #expect(metric.change(in: trend(3.25, 3.21)) == .equal)
+    #expect(Metric.regularity.change(in: trend(1259, 1200)) == .equal)
+  }
+
+  @Test func `only the changed sections reload and stale results do not replace a new generation`() throws {
+    let model = LongevityViewModel()
+    try populate(model)
+    #expect(model.pending.isEmpty)
+    model.invalidate([.measurement(.heartRate), .measurement(.bloodOxygen)])
+    #expect(model.pending.isEmpty)
+    model.invalidate([.measurement(.vo2Max), .sleep])
+    #expect(Set(model.pending.keys) == [.fitness, .sleep])
+    let stale = try #require(model.pending[.fitness])
+    model.invalidate([.measurement(.vo2Max)])
+    model.apply(.fitness(.failed, age: .failed, source: nil), id: stale)
+    #expect(model.age == .estimate(.years(37), actual: 39))
+    try model.apply(.fitness(.failed, age: .failed, source: nil), id: #require(model.pending[.fitness]))
+    #expect(model.age == .failed)
+    #expect(model.fitness == .failed)
+    #expect(model.sleep != nil)
+    let oldSleepID = try #require(model.pending[.sleep])
+    model.reset()
+    model.apply(.sleep(.failed, regularity: .failed), id: oldSleepID)
+    #expect(model.age == nil && model.sleep == nil && model.regularity == nil && model.fitness == nil)
+    #expect(model.heartPoints == nil && model.restingHeartRate == nil)
+    #expect(model.pending.count == 4)
+  }
+
+  @Test func `an empty period can coexist with optional requests and a retryable failure`() throws {
+    let model = LongevityViewModel()
+    let empty = ReadLongevity.Trend.comparison(recent: nil, previous: nil)
+    let fitness = ReadLongevity.Trend.comparison(recent: .init(value: 39.1, days: 3), previous: nil)
+    try model.apply(.restingHeartRate(empty), id: #require(model.pending[.restingHeartRate]))
+    try model.apply(
+      .fitness(fitness, age: .needsAuthorization, source: FitnessAge.source), id: #require(model.pending[.fitness])
+    )
+    try model.apply(.heartPoints(.needsAuthorization), id: #require(model.pending[.heartPoints]))
+    try model.apply(.sleep(.failed, regularity: .failed), id: #require(model.pending[.sleep]))
+    #expect(model.pending[.sleep] == nil)
+    #expect(model.fitness == fitness && model.age == .needsAuthorization)
+    #expect(model.heartPoints == .needsAuthorization)
+    #expect(model.effortObservationID == nil)
+    for locale in ["zh-Hans", "de"] {
+      try render(model, locale: locale, width: 320, typeSize: .large, name: "optional")
+    }
+    model.retry(.sleep)
+    #expect(model.pending[.sleep] != nil)
+  }
+
+  @Test(arguments: ["zh-Hans", "zh-Hant", "de", "en", "es", "fr", "ja", "ko"])
+  func `six month comparisons fit compact widths and accessibility sizes`(language: String) throws {
+    let model = LongevityViewModel()
+    try populate(model)
+    try render(model, locale: language, width: 320, typeSize: .large, name: "narrow")
+    try render(model, locale: language, width: 560, typeSize: .accessibility2, name: "large")
+    try render(model, locale: language, width: 393, typeSize: .large, name: "dark")
+  }
+
+  @Test func `age cards render across palette boundaries and handle bounds without an exact comparison`() throws {
+    for (actual, estimate) in [
+      (39, FitnessAge.years(38)),
+      (40, .years(42)),
+      (59, .years(59)),
+      (60, .years(58)),
+      (22, .atMost(24)),
+      (89, .atLeast(85)),
+    ] {
+      let model = LongevityViewModel()
+      try populate(model, age: .estimate(estimate, actual: actual))
+      try render(model, locale: "zh-Hans", width: 393, typeSize: .large, name: "age-\(actual)")
+    }
+  }
+
+  private func trend(
+    _ recent: Double, _ previous: Double, days: Int = 79, previousDays: Int = 61
+  ) -> ReadLongevity.Trend {
+    .comparison(recent: .init(value: recent, days: days), previous: .init(value: previous, days: previousDays))
+  }
+
+  private func populate(
+    _ model: LongevityViewModel, age: ReadLongevity.Age = .estimate(.years(37), actual: 39)
+  ) throws {
+    try model.apply(
+      .sleep(trend(388 * 60, 381 * 60), regularity: trend(68 * 60, 66 * 60)),
+      id: #require(model.pending[.sleep])
+    )
+    try model.apply(.heartPoints(trend(3.4, 9.2)), id: #require(model.pending[.heartPoints]))
+    try model.apply(.restingHeartRate(trend(59, 63)), id: #require(model.pending[.restingHeartRate]))
+    try model.apply(
+      .fitness(trend(38.7, 38.7), age: age, source: FitnessAge.source),
+      id: #require(model.pending[.fitness])
+    )
+  }
+
+  private func render(
+    _ model: LongevityViewModel, locale: String, width: CGFloat, typeSize: DynamicTypeSize, name: String
+  ) throws {
+    let content = LongevityContent(model: model, recommendedSleepHours: 7 ... 9, requesting: nil) { _ in }
+      .padding(16)
+      .background(Color(uiColor: .systemGroupedBackground))
+      .environment(\.locale, Locale(identifier: locale))
+      .environment(\.dynamicTypeSize, typeSize)
+      .environment(\.colorScheme, name == "dark" ? .dark : .light)
+    let renderer = ImageRenderer(content: content)
+    renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+    let image = try #require(renderer.uiImage)
+    #expect(image.size.width <= width && image.size.height > 0)
+    if locale == "zh-Hans" || locale == "de" {
+      try Attachment.record(#require(image.pngData()), named: "longevity-\(locale)-\(name).png")
+    }
+  }
+}

@@ -22,11 +22,12 @@ flowchart LR
 | 定量指标 | `SynchronizeMeasurementHistory` | `HealthMeasurementRepository` |
 | 睡眠 | `SynchronizeSleepHistory` | `SleepSummaryRepository` |
 | 睡眠时长建议 | [`ReadSleepRecommendation`](../../AAA/AACUseCases/Sources/Today/ReadSleepRecommendation.swift) | `HealthAuthorizationRepository`、`SleepSummaryRepository` |
+| 长寿 | [`ReadLongevity`](../../AAA/AACUseCases/Sources/Longevity/ReadLongevity.swift) | `HealthAuthorizationRepository`、`LongevityRepository` |
 | 首屏预览 | `RefreshHealthHistory` | `TodaySnapshotRepository` |
 
 ### 系统接入
 
-BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、心肺适能（VO₂ Max）、睡眠分析和可选的出生日期。[App target](../../Tuist/ProjectDescriptionHelpers/AppTarget.swift) 配置 HealthKit entitlement 和 `NSHealthShareUsageDescription`。
+BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、心肺适能（VO₂ Max）、睡眠分析和可选的出生日期。长寿页还可按需读取生理性别和体力消耗。[App target](../../Tuist/ProjectDescriptionHelpers/AppTarget.swift) 配置 HealthKit entitlement 和 `NSHealthShareUsageDescription`。
 
 需要访问 HealthKit 的仓库通过 `@Dependency(\.appleHealthClient)` 获取 [AAKHealthKit 的 AppleHealthClient](../../AAA/AAKHealthKit/Sources/AppleHealth/AppleHealthClient.swift)。生产环境共用同一个 `HealthKitDataSource` actor，由它按需创建 `HKHealthStore`。
 
@@ -42,7 +43,9 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 
 根页面通过 `PrepareHealthRead` 检查七项样本的授权请求状态。点击引导页的「继续」时一起申请六项定量指标、睡眠分析和出生日期。升级后仍有 VO₂ Max 样本请求待处理时，用户通过引导页补充授权。已处理七项样本请求的用户可在睡眠详情单独申请出生日期。出生日期属于特征数据，不参与样本可见性、限时授权窗口、变更监听或同步。
 
-窗口激活和本地日期变化时独立更新睡眠建议。系统适配器按公历和当前时区将出生日期换算为完整月龄。用例选择 [NSF 年龄段](https://www.thensf.org/sleep-duration-recommendations/)，年龄不可读时采用成人区间。窗口只保留推荐结果，出生日期、月龄和对照结果均不进入存储或遥测。此路径的失败不影响睡眠会话或其他指标。
+窗口激活和本地日期变化时独立更新睡眠建议。系统适配器按公历和当前时区将出生日期换算为完整月龄。用例选择 [NSF 年龄段](https://www.thensf.org/sleep-duration-recommendations/)，年龄不可读时采用成人区间。睡眠功能只保留推荐结果，出生日期、月龄和对照结果均不进入存储或遥测。此路径的失败不影响睡眠会话或其他指标。
+
+长寿页的两个按钮分别触发可选授权。`.longevityProfile` 请求出生日期和生理性别，用于估算心肺适能年龄。缺少可匹配资料时不估算。`.physicalEffort` 请求体力消耗样本，用于计算心脏点数。两项都不改变引导页请求范围和七项样本的访问检查。
 
 系统处理过请求后，`HealthAuthorizationRepository.hasReadAccess()` 先检查限时授权起点，若没有，再用一次多类型查询查找任意日期的一个可见样本。两者满足其一即可进入。查询不保存样本。[HealthKit 无法区分完全授权与拒绝读取](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data)，因此完全授权但没有样本时也停留在引导页，提示检查权限或等待记录。单项为空继续由各卡片处理。
 
@@ -53,7 +56,7 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 - **首次加载、重新激活、跨日或切换时区**时，窗口调用 [RefreshHealthHistory](../../AAA/AACUseCases/Sources/Health/RefreshHealthHistory.swift) 核对各类型。
 - **收到前台变更通知**时，窗口合并变更类型。若日期和时区未变，只核对受影响的类型。
 
-活跃窗口共享一组 `HKObserverQuery`。仓库只转发变更类型 `Set<HealthChange>`，最后一个订阅取消时停止系统监听。
+活跃窗口共享七项历史样本的 `HKObserverQuery`。仓库只转发变更类型 `Set<HealthChange>`，最后一个订阅取消时停止系统监听。窗口在长寿页按需读取心脏点数时启动独立的体力消耗监听，变更不进入历史同步。
 
 ### 3. 增量同步
 
@@ -83,7 +86,7 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 
 ### 5. 页面读取
 
-同步成功后，页面通过用例和仓库读取本地数据。**切换标签页和打开详情都不会触发 HealthKit 同步。**
+同步成功后，Today 和 Trends 通过用例和仓库读取本地数据。**切换标签页和打开详情都不会触发 HealthKit 同步。**
 
 | 展示位置 | 读取用例 | 数据来源 |
 | --- | --- | --- |
@@ -91,8 +94,11 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 | Today 睡眠卡与睡眠详情 | `ReadTodaySleep` | 当天同一份 `SleepSession` |
 | 日内指标详情 | `ReadHealthTimeline` | 已核对区间内的测量，按需读取 |
 | Trends 与心肺适能详情 | `RefreshHealthTrends` | 已同步指标的日值与基线 |
+| 长寿 | `ReadLongevity` | 通过 `LongevityRepository` 按需查询 HealthKit 当前可见的近六个月记录 |
 
 日期、时区和指标版本匹配且相关读数未过期时，Today 可复用上次成功计算的定量卡片结果。
+
+长寿的半年窗口超出近期核对范围，更早的本地记录可能尚未回填或已不再可见。直接按类型查询会增加长寿页的读取成本，但能遵守每项数据当前的可读范围。体力消耗按七天分批查询。页面按分区刷新和重试，无需等待历史回填或修改现有游标。
 
 ## 取舍与演进
 

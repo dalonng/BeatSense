@@ -3,7 +3,7 @@ import HealthKit
 import Testing
 
 struct HealthKitTypesTests {
-  @Test func `only onboarding and the optional birth date request include the characteristic`() {
+  @Test func `longevity requests remain separate from onboarding and sample visibility`() {
     let measurements: Set<HKObjectType> = [
       HKQuantityType(.heartRate), HKQuantityType(.restingHeartRate), HKQuantityType(.heartRateVariabilitySDNN),
       HKQuantityType(.oxygenSaturation), HKQuantityType(.respiratoryRate), HKQuantityType(.vo2Max),
@@ -15,10 +15,12 @@ struct HealthKitTypesTests {
     #expect(AppleHealthReadScope.sleep.readTypes == sleep)
     #expect(AppleHealthReadScope.samples.readTypes == measurements.union(sleep))
     #expect(AppleHealthReadScope.dateOfBirth.readTypes == birthDate)
+    #expect(AppleHealthReadScope.longevityProfile.readTypes == birthDate.union([HKCharacteristicType(.biologicalSex)]))
+    #expect(AppleHealthReadScope.physicalEffort.readTypes == [HKQuantityType(.physicalEffort)])
     #expect(AppleHealthReadScope.all.readTypes == measurements.union(sleep).union(birthDate))
   }
 
-  @Test func `the catalog groups five heart rate types, eight measurements, sleep and date of birth`() {
+  @Test func `the full catalog also covers the optional longevity types`() {
     let heartRateTypes: Set<HKSampleType> = [
       HKQuantityType(.heartRate),
       HKQuantityType(.restingHeartRate),
@@ -28,11 +30,14 @@ struct HealthKitTypesTests {
     ]
     let measurements = heartRateTypes.union([
       HKQuantityType(.oxygenSaturation), HKQuantityType(.respiratoryRate), HKQuantityType(.vo2Max),
+      HKQuantityType(.physicalEffort),
     ])
 
     #expect(HealthKitTypes.heartRateTypes == heartRateTypes)
     #expect(HealthKitTypes.measurements == measurements)
-    let others: Set<HKObjectType> = [HKCategoryType(.sleepAnalysis), HKCharacteristicType(.dateOfBirth)]
+    let others: Set<HKObjectType> = [
+      HKCategoryType(.sleepAnalysis), HKCharacteristicType(.dateOfBirth), HKCharacteristicType(.biologicalSex),
+    ]
     #expect(HealthKitTypes.all == others.union(measurements))
   }
 }

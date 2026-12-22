@@ -3,6 +3,53 @@ import Foundation
 import HealthKit
 
 extension HealthKitDataSource {
+  func physicalEffort(in interval: DateInterval) async throws -> [PhysicalEffortSample] {
+    try Task.checkCancellation()
+    guard interval.start.timeIntervalSinceReferenceDate.isFinite, interval.end.timeIntervalSinceReferenceDate.isFinite,
+          interval.duration.isFinite
+    else {
+      throw AppleHealthError.queryFailed
+    }
+    guard interval.duration > 0 else {
+      return []
+    }
+    let store = try availableSession().store
+    let type = HealthKitTypes.physicalEffort
+    do {
+      guard let window = try await queryWindow(for: type, in: interval, store: store) else {
+        return []
+      }
+      var result: [PhysicalEffortSample] = []
+      var start = window.visible.start
+      // Bound temporary HealthKit objects by elapsed time. The use case handles local day boundaries.
+      let pageDuration: TimeInterval = 7 * 24 * 3600
+      while start < window.visible.end {
+        try Task.checkCancellation()
+        let end = min(start.addingTimeInterval(pageDuration), window.visible.end)
+        guard end > start else {
+          throw AppleHealthError.queryFailed
+        }
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+        let query = HKSampleQueryDescriptor(
+          predicates: [.quantitySample(type: type, predicate: predicate)], sortDescriptors: []
+        )
+        do {
+          let samples = try await query.result(for: store)
+          let page = DateInterval(start: start, end: end)
+          result += try await Self.physicalEffort(samples: samples, in: page, store: store)
+        } catch let error as HKError where error.code == .errorNoData {
+          // Missing weeks do not invalidate adjacent pages.
+          try Task.checkCancellation()
+        }
+        start = end
+      }
+      try Task.checkCancellation()
+      return result
+    } catch {
+      throw Self.serviceError(for: error, fallback: .queryFailed)
+    }
+  }
+
   func measurements(for metric: TodayHealthMetric, in interval: DateInterval) async throws -> [HealthMeasurement] {
     try Task.checkCancellation()
     guard interval.start.timeIntervalSinceReferenceDate.isFinite, interval.end.timeIntervalSinceReferenceDate.isFinite,
@@ -47,62 +94,80 @@ extension HealthKitDataSource {
     store: HKHealthStore
   ) async throws -> [HealthMeasurement] {
     var result: [HealthMeasurement] = []
-    // Limit each series predicate and the temporary per-parent entries during a 30-day read.
-    let batchSize = 256
-    for start in stride(from: 0, to: samples.count, by: batchSize) {
-      try Task.checkCancellation()
-      let batch = samples[start ..< min(start + batchSize, samples.count)]
-      try await appendMeasurements(for: metric, samples: batch, in: interval, store: store, to: &result)
+    try await readQuantities(
+      type: HealthKitTypes.quantityType(for: metric), unit: metric.healthKitUnit, samples: samples, store: store
+    ) { sample, ordinal, entry in
+      // Discard invalid estimates after assigning ordinals so one zero cannot block the whole import.
+      guard entry.interval.end >= interval.start, entry.interval.end < interval.end,
+            metric != .vo2Max || metric.isValidMeasurementValue(entry.value)
+      else {
+        return
+      }
+      result.append(entry.measurement(sample: sample, metric: metric, ordinal: ordinal))
     }
-    try Task.checkCancellation()
     result.sort(using: HealthMeasurement.newestFirst)
     try Task.checkCancellation()
     return result
   }
 
-  private static func appendMeasurements(
-    for metric: TodayHealthMetric,
-    samples: ArraySlice<HKQuantitySample>,
-    in interval: DateInterval,
+  static func physicalEffort(
+    samples: [HKQuantitySample], in interval: DateInterval, store: HKHealthStore
+  ) async throws -> [PhysicalEffortSample] {
+    let met = HKUnit.kilocalorie().unitDivided(by: .gramUnit(with: .kilo)).unitDivided(by: .hour())
+    var result: [PhysicalEffortSample] = []
+    try await readQuantities(
+      type: HealthKitTypes.physicalEffort, unit: met, samples: samples, store: store
+    ) { _, _, entry in
+      // An entry crossing a page boundary contributes only its measured time in this page.
+      guard entry.value > 0, let visible = entry.interval.intersection(with: interval), visible.duration > 0 else {
+        return
+      }
+      result.append(PhysicalEffortSample(interval: visible, mets: entry.value))
+    }
+    return result
+  }
+
+  private static func readQuantities(
+    type: HKQuantityType,
+    unit: HKUnit,
+    samples: [HKQuantitySample],
     store: HKHealthStore,
-    to measurements: inout [HealthMeasurement]
+    consume: (HKQuantitySample, Int, QuantityEntry) -> Void
   ) async throws {
-    // Preserve the detailed interval for single-entry heart rate series as well.
-    let series = samples.filter { metric == .heartRate || $0.count > 1 }
-    var details = try await seriesEntries(for: metric, samples: series, store: store)
-    let unit = metric.healthKitUnit
-    for sample in samples {
+    // Limit each series predicate and the temporary per-parent entries.
+    let batchSize = 256
+    let expandSingles = type == HealthKitTypes.heartRate
+    for start in stride(from: 0, to: samples.count, by: batchSize) {
       try Task.checkCancellation()
-      let entries: [QuantityEntry]
-      if metric != .heartRate, sample.count == 1 {
-        entries = [
-          QuantityEntry(
+      let batch = samples[start ..< min(start + batchSize, samples.count)]
+      // Preserve the detailed interval for single-entry heart rate series as well.
+      let series = batch.filter { expandSingles || $0.count > 1 }
+      var details = try await seriesEntries(type: type, unit: unit, samples: series, store: store)
+      for sample in batch {
+        try Task.checkCancellation()
+        if !expandSingles, sample.count == 1 {
+          let entry = QuantityEntry(
             interval: DateInterval(start: sample.startDate, end: sample.endDate),
             value: sample.quantity.doubleValue(for: unit)
-          ),
-        ]
-      } else {
-        // A parent can be deleted or lose visibility between the sample and series queries.
-        guard let detail = details.removeValue(forKey: sample.uuid) else {
-          continue
+          )
+          if entry.value.isFinite {
+            consume(sample, 0, entry)
+          }
+        } else if let detail = details.removeValue(forKey: sample.uuid) {
+          // A parent can be deleted or lose visibility between the sample and series queries.
+          let entries = detail.sorted(by: QuantityEntry.precedes)
+          for (ordinal, entry) in entries.enumerated() where entry.value.isFinite {
+            consume(sample, ordinal, entry)
+          }
         }
-        entries = detail.sorted(by: QuantityEntry.precedes)
-      }
-
-      for (ordinal, entry) in entries.enumerated()
-        where entry.value.isFinite && entry.interval.end >= interval.start && entry.interval.end < interval.end
-      {
-        // Discard invalid estimates after assigning ordinals so one zero cannot block the whole import.
-        guard metric != .vo2Max || metric.isValidMeasurementValue(entry.value) else {
-          continue
-        }
-        measurements.append(entry.measurement(sample: sample, metric: metric, ordinal: ordinal))
       }
     }
+    try Task.checkCancellation()
   }
 
   private static func seriesEntries(
-    for metric: TodayHealthMetric,
+    type: HKQuantityType,
+    unit: HKUnit,
     samples: [HKQuantitySample],
     store: HKHealthStore
   ) async throws -> [UUID: [QuantityEntry]] {
@@ -112,13 +177,12 @@ extension HealthKitDataSource {
     let ids = Set(samples.map(\.uuid))
     let query = HKQuantitySeriesSampleQueryDescriptor(
       predicate: .quantitySample(
-        type: HealthKitTypes.quantityType(for: metric),
+        type: type,
         predicate: HKQuery.predicateForObjects(with: ids)
       ),
       options: .includeSample
     )
     var entries: [UUID: [QuantityEntry]] = [:]
-    let unit = metric.healthKitUnit
     do {
       for try await result in query.results(for: store) {
         guard let parent = result.sample, ids.contains(parent.uuid) else {

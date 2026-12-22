@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "metric": "treadmillVO2PeakP50",
+  "unit": "mL/kg/min",
+  "sourceURL": "https://www.sciencedirect.com/science/article/pii/S0025619621006455",
+  "ageGroups": [
+    { "minAge": 20, "maxAge": 29, "male": 46.5, "female": 36.6 },
+    { "minAge": 30, "maxAge": 39, "male": 39.7, "female": 28.3 },
+    { "minAge": 40, "maxAge": 49, "male": 35.3, "female": 25.7 },
+    { "minAge": 50, "maxAge": 59, "male": 29.2, "female": 22.9 },
+    { "minAge": 60, "maxAge": 69, "male": 24.6, "female": 19.6 },
+    { "minAge": 70, "maxAge": 79, "male": 20.6, "female": 17.2 },
+    { "minAge": 80, "maxAge": 89, "male": 17.6, "female": 15.4 }
+  ]
+}

@@ -12,6 +12,7 @@ final class AppViewModel {
   let history: HealthRefreshCoordinator
   let today: TodayViewModel
   let trends = TrendsViewModel()
+  let longevity = LongevityViewModel()
   private var timeZoneID = Calendar.current.timeZone.identifier
   private let observeHealthChanges = ObserveHealthChanges()
 
@@ -24,8 +25,11 @@ final class AppViewModel {
     today = TodayViewModel(refresh: history)
   }
 
-  /// A single foreground task drives both tabs, even when neither tab is on screen.
+  /// Invalidate only affected six-month summaries. The page reads them when visible.
   func refresh(id: UUID) async {
+    if id == history.loadID, case let .changes(changes) = history.pendingRequest {
+      longevity.invalidate(changes)
+    }
     await history.load(id: id) { update in
       today.apply(update)
       trends.apply(update)
@@ -46,6 +50,7 @@ final class AppViewModel {
   func suspend() {
     isSuspended = true
     history.suspend()
+    longevity.reset()
   }
 
   func observeForeground() async {
@@ -97,6 +102,7 @@ final class AppViewModel {
     timeZoneID = calendar.timeZone.identifier
     today.calendarDidChange()
     trends.calendarDidChange()
+    longevity.reset()
     history.revalidate()
     return true
   }

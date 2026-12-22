@@ -10,6 +10,8 @@ public enum HealthKitTypes {
   public static let heartRateRecoveryOneMinute = HKQuantityType(.heartRateRecoveryOneMinute)
   public static let sleepAnalysis = HKCategoryType(.sleepAnalysis)
   public static let dateOfBirth = HKCharacteristicType(.dateOfBirth)
+  static let biologicalSex = HKCharacteristicType(.biologicalSex)
+  static let physicalEffort = HKQuantityType(.physicalEffort)
 
   public static let heartRateTypes: Set<HKQuantityType> = [
     heartRate, restingHeartRate, walkingHeartRateAverage, heartRateVariabilitySDNN, heartRateRecoveryOneMinute,
@@ -20,8 +22,9 @@ public enum HealthKitTypes {
   /// Only samples can establish visibility or have a limited authorization window.
   static let historySamples = historyMeasurements.union([sleepAnalysis])
 
-  public static let measurements = historyMeasurements.union(heartRateTypes)
-  public static let all = (measurements as Set<HKObjectType>).union([sleepAnalysis, dateOfBirth])
+  /// Full type catalog. Permission requests use the narrower AppleHealthReadScope sets.
+  public static let measurements = historyMeasurements.union(heartRateTypes).union([physicalEffort])
+  public static let all = (measurements as Set<HKObjectType>).union([sleepAnalysis, dateOfBirth, biologicalSex])
 
   public static func quantityType(for metric: TodayHealthMetric) -> HKQuantityType {
     switch metric {

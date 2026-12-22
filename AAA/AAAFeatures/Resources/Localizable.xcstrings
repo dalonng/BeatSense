@@ -431,49 +431,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle aus, welche Daten BeatSense aus Apple Health lesen darf. Dein Geburtsdatum ist optional und dient nur dazu, die empfohlene Schlafdauer für dein Alter anzuzeigen. Deine Daten bleiben auf diesem Gerät."
+            "value" : "Wähle aus, was BeatSense aus Apple Health lesen darf. Dein Geburtsdatum ist optional und hilft bei altersgerechten Schlafempfehlungen. Wenn du die Schätzung deines Kardiofitness-Alters aktivierst, wird es auch dafür verwendet. Deine Gesundheitsdaten bleiben auf diesem Gerät."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose what BeatSense can read from Apple Health. Your date of birth is optional and used only to show the recommended sleep duration for your age. Your health data stays on this device."
+            "value" : "Choose what BeatSense can read from Apple Health. Sharing your date of birth is optional. It helps match sleep recommendations to your age and estimate cardio fitness age if you enable it. Your health data stays on this device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige qué datos puede leer BeatSense de Salud. Compartir tu fecha de nacimiento es opcional y solo sirve para mostrar la duración del sueño recomendada para tu edad. Tus datos se quedan en este dispositivo."
+            "value" : "Elige qué puede leer BeatSense de Salud. Compartir tu fecha de nacimiento es opcional y permite adaptar las recomendaciones de sueño a tu edad. También se usa para estimar tu edad aeróbica si activas esta función. Tus datos de salud se quedan en este dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez les données que BeatSense peut lire dans Santé. Votre date de naissance est facultative et sert uniquement à afficher la durée de sommeil recommandée pour votre âge. Vos données restent sur cet appareil."
+            "value" : "Choisissez les données que BeatSense peut lire dans Santé. Votre date de naissance est facultative. Elle permet d’adapter les recommandations de sommeil à votre âge et d’estimer votre âge cardio-respiratoire si vous activez cette option. Vos données de santé restent sur cet appareil."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSenseがヘルスケアから読み取れる項目を選んでください。生年月日の共有は任意で、年齢に応じた推奨睡眠時間の表示にのみ使用します。健康データはこのデバイス内に留まります。"
+            "value" : "BeatSenseがヘルスケアから読み取れる項目を選んでください。生年月日の共有は任意です。年齢に応じた推奨睡眠時間の表示と、心肺機能年齢の推定を有効にした場合に使用します。健康データはこのデバイス内に留まります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSense가 건강 앱에서 읽을 항목을 선택하세요. 생년월일 공유는 선택 사항이며, 공유된 생년월일은 연령별 권장 수면 시간을 표시하는 데만 사용됩니다. 건강 데이터는 이 기기에만 보관됩니다."
+            "value" : "BeatSense가 건강 앱에서 읽을 항목을 선택하세요. 생년월일 공유는 선택 사항이며, 연령별 권장 수면 시간을 표시하는 데 사용됩니다. 심폐 체력 나이 추정을 켜면 이 기능에도 사용됩니다. 건강 데이터는 이 기기에만 보관됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请选择允许 BeatSense 从 Apple 健康读取的数据。出生日期可选，仅用于显示你所在年龄段的建议睡眠时长。健康数据仅在本机处理。"
+            "value" : "请选择允许 BeatSense 从 Apple 健康读取的数据。你可以选择分享出生日期，以查看适合你年龄的睡眠建议。启用心肺适能年龄估算后，也会用到出生日期。健康数据仅在本机处理。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請選擇允許 BeatSense 從「健康」App 讀取的資料。你可以選擇是否分享出生日期，這項資料只用來顯示你所屬年齡層的建議睡眠時間。健康資料只會在此裝置上處理。"
+            "value" : "請選擇允許 BeatSense 從「健康」App 讀取的資料。你可以選擇分享出生日期，以查看適合你年齡的睡眠建議。啟用心肺適能年齡估算後，也會用到出生日期。健康資料只會在此裝置上處理。"
           }
         }
       }
@@ -2758,6 +2758,2078 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平常範圍"
+          }
+        }
+      }
+    },
+    "longevity.actualAge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tatsächliches Alter %@ Jahre"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual age %@ years"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edad real de %@ años"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âge réel de %@ ans"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実年齢 %@歳"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 나이 %@세"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实际年龄 %@ 岁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "實際年齡 %@ 歲"
+          }
+        }
+      }
+    },
+    "longevity.age" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Jahre"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ years"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ años"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ans"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@歳"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@세"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 岁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 歲"
+          }
+        }
+      }
+    },
+    "longevity.ageMethod" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir ermitteln den Median der jeweils letzten VO₂max-Messung pro Tag in den letzten 6 Monaten. Dann schätzen wir dein Alter durch Interpolation zwischen den Medianen der FRIEND-Laufbandtests für die Altersgruppen deines Geschlechts. Schätzwerte der Watch können von Labormessungen abweichen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We take the median of the last VO₂ max readings recorded each day over 6 months. To estimate your cardio fitness age, we interpolate between age group medians for your sex in the FRIEND treadmill tests. Watch estimates can differ from lab measurements."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomamos la última medición diaria de VO₂ máx. de los últimos 6 meses y calculamos la mediana. Estimamos tu edad por interpolación entre las medianas de los grupos de edad de tu sexo en las pruebas en cinta del registro FRIEND. Las estimaciones del reloj pueden diferir de las mediciones de laboratorio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous calculons la médiane des dernières mesures quotidiennes de VO₂ max sur 6 mois. Nous estimons votre âge par interpolation entre les médianes des groupes d’âge de votre sexe lors des tests sur tapis roulant du registre FRIEND. Les estimations de la montre peuvent différer des mesures en laboratoire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去6か月間の各日の最後の最大酸素摂取量から中央値を求めます。FRIENDのトレッドミル試験で同性の各年齢層の中央値を使い、その間を補間して心肺機能年齢を推定します。ウォッチの推定値は検査室での測定値と異なる場合があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 6개월 동안 매일 마지막으로 측정한 최대 산소 섭취량의 중앙값을 구합니다. FRIEND 트레드밀 검사에서 같은 성별의 연령대별 중앙값 사이를 보간해 심폐 체력 나이를 추정합니다. 워치 추정치와 실험실 측정값은 다를 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取近 6 个月每天最后一次最大摄氧量读数的中位数，对照 FRIEND 跑步机测试中同性别各年龄组的中位数，插值估算心肺适能年龄。手表估算值可能与实验室测量结果有差异。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取近 6 個月每天最後一次最大攝氧量讀數的中位數，比對 FRIEND 跑步機測試中同性別各年齡層的中位數，以內插法估算心肺適能年齡。手錶的估算值可能與實驗室測量結果有差異。"
+          }
+        }
+      }
+    },
+    "longevity.comparison" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesdurchschnitt der letzten 3 Monate im Vergleich zu den 3 Monaten davor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily averages for the last 3 months compared with the prior 3 months"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promedios diarios de los últimos 3 meses frente a los 3 meses anteriores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyennes quotidiennes des 3 derniers mois par rapport aux 3 mois précédents"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近3か月とその前の3か月の1日平均を比較"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 3개월과 그 이전 3개월의 일평균 비교"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近 3 个月与此前 3 个月的日均值对比"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比較近 3 個月與前 3 個月的每日平均值"
+          }
+        }
+      }
+    },
+    "longevity.days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage mit Daten %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days recorded %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días con datos %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours avec données %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録日数 %@日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 일수 %@일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录天数 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄天數 %@"
+          }
+        }
+      }
+    },
+    "longevity.disclaimer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Schätzungen dienen zur Orientierung. Sie liefern keine medizinische Diagnose und messen nicht, wie schnell du alterst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These estimates are for reference only. They don’t measure how fast you age or provide a medical diagnosis."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas estimaciones son orientativas. No miden el ritmo de envejecimiento ni constituyen un diagnóstico médico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces estimations sont fournies à titre indicatif. Elles ne mesurent pas la vitesse de vieillissement et ne constituent pas un diagnostic médical."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推定値は参考用です。医学的な診断や老化の速さを示すものではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추정치는 참고용이며 의학적 진단이나 노화 속도를 나타내지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算仅供参考，不能用于医学诊断或衡量衰老速度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算僅供參考，無法用於醫療診斷或衡量老化速度。"
+          }
+        }
+      }
+    },
+    "longevity.effortButton" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körperliche Anstrengung lesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Physical Effort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer esfuerzo físico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire l’effort physique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身体的負荷を読み取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신체 활동 강도 읽기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取体力消耗"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀取體力消耗"
+          }
+        }
+      }
+    },
+    "longevity.effortPrompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechne Kardiopunkte mit den Daten zur körperlichen Anstrengung aus Health."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Physical Effort records from Health to calculate Heart Points."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa los registros de esfuerzo físico de Salud para calcular los Puntos Cardio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez les données d’effort physique de Santé pour calculer vos points cardio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアに記録された身体的負荷からハートポイントを計算します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 앱의 신체 활동 강도 기록으로 심장 강화 점수를 계산합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用「健康」中的体力消耗记录计算心脏点数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用「健康」中的體力消耗紀錄計算心臟點數。"
+          }
+        }
+      }
+    },
+    "longevity.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Daten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No records"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin registros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune donnée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚無紀錄"
+          }
+        }
+      }
+    },
+    "longevity.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten konnten nicht gelesen werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer los datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire les données"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを読み取れませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터를 읽을 수 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取資料"
+          }
+        }
+      }
+    },
+    "longevity.favorable" : {
+      "comment" : "VoiceOver description following an increase or decrease in a favorable direction.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günstige Entwicklung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorable change"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio favorable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Évolution favorable"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好ましい変化"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "긍정적인 변화"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正向变化"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正向變化"
+          }
+        }
+      }
+    },
+    "longevity.fitnessAge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kardiofitness-Alter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio Fitness Age"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edad aeróbica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âge cardio-respiratoire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心肺機能年齢"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심폐 체력 나이"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心肺适能年龄"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心肺適能年齡"
+          }
+        }
+      }
+    },
+    "longevity.friend" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studie zum FRIEND-Register"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FRIEND registry study"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estudio del registro FRIEND"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étude du registre FRIEND"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FRIENDの登録データを用いた研究"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FRIEND 등록 자료 연구"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FRIEND 登记研究"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FRIEND 登錄研究"
+          }
+        }
+      }
+    },
+    "longevity.heartPoints" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kardiopunkte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart Points"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntos Cardio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Points cardio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハートポイント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심장 강화 점수"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心脏点数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心臟點數"
+          }
+        }
+      }
+    },
+    "longevity.insufficient" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu wenige Daten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos insuficientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données insuffisantes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録が不足しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 부족"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录不足"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紀錄不足"
+          }
+        }
+      }
+    },
+    "longevity.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten der letzten 6 Monate werden gelesen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the last 6 months of data…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo los datos de los últimos 6 meses…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture des données des 6 derniers mois…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去6か月の記録を読み取り中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 6개월의 기록을 읽는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取近 6 个月的记录…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在讀取近 6 個月的紀錄…"
+          }
+        }
+      }
+    },
+    "longevity.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechnung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it works"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Método de cálculo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méthode de calcul"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算方法"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계산 방법"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计算方法"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算方式"
+          }
+        }
+      }
+    },
+    "longevity.missingAccess" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst die Leseberechtigungen für Gesundheitsdaten in den Einstellungen prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can check Health read permissions in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes revisar los permisos de lectura de datos de salud en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez vérifier les autorisations de lecture des données de santé dans Réglages."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「設定」でヘルスケアデータの読み取り権限を確認できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정에서 건강 데이터 읽기 권한을 확인할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在「设置」中检查健康数据的读取权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以在「設定」中查看健康資料的讀取權限。"
+          }
+        }
+      }
+    },
+    "longevity.needFitness" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es sind VO₂max-Werte von mindestens 3 Tagen in den letzten 6 Monaten erforderlich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The estimate needs VO₂ max readings from at least 3 days in the last 6 months."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesitan mediciones de VO₂ máx. de al menos 3 días en los últimos 6 meses."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut des mesures de VO₂ max sur au moins 3 jours au cours des 6 derniers mois."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去6か月間に少なくとも3日分の最大酸素摂取量の記録が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 6개월 동안 최소 3일의 최대 산소 섭취량 기록이 필요합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近 6 个月至少需要 3 天的最大摄氧量记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近 6 個月至少需要 3 天的最大攝氧量紀錄。"
+          }
+        }
+      }
+    },
+    "longevity.older" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älter als dein tatsächliches Alter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older than your actual age"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayor que tu edad real"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supérieur à votre âge réel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実年齢より高い"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 나이보다 높음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高于实际年龄"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高於實際年齡"
+          }
+        }
+      }
+    },
+    "longevity.outsideRange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Personen von 20 bis 89 Jahren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available for ages 20–89"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo para personas de 20 a 89 años"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 20 à 89 ans uniquement"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象年齢は20〜89歳です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20~89세만 해당"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅适用于 20–89 岁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅適用於 20–89 歲"
+          }
+        }
+      }
+    },
+    "longevity.points" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Pkt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ptos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pts"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ポイント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@점"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 分"
+          }
+        }
+      }
+    },
+    "longevity.pointsMethod" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro erfasster Minute erhältst du bei 3 bis unter 6 MET einen Punkt und ab 6 MET zwei Punkte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each recorded minute at 3 to under 6 METs earns 1 point. At 6 METs or more, it earns 2 points."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por cada minuto registrado de 3 a menos de 6 MET se suma 1 punto. A partir de 6 MET se suman 2 puntos por minuto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque minute enregistrée à une intensité de 3 à moins de 6 MET vaut 1 point. À partir de 6 MET, elle vaut 2 points."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録された運動強度が3 MET以上6 MET未満の場合は1分あたり1ポイント、6 MET以上の場合は1分あたり2ポイントです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록된 운동 강도가 3 MET 이상 6 MET 미만이면 1분당 1점, 6 MET 이상이면 1분당 2점이 적립됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按记录的运动强度计分。达到 3 MET 但不足 6 MET 时每分钟计 1 分，达到或超过 6 MET 时每分钟计 2 分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依記錄的運動強度計分。達 3 MET 但未滿 6 MET 時，每分鐘計 1 分。達 6 MET 以上時，每分鐘計 2 分。"
+          }
+        }
+      }
+    },
+    "longevity.pointsSource" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechnung der Kardiopunkte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How Heart Points are scored"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se calculan los Puntos Cardio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul des points cardio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハートポイントの計算方法"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심장 강화 점수 계산 방식"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心脏点数计分规则"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心臟點數計分方式"
+          }
+        }
+      }
+    },
+    "longevity.previous" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 Monate davor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prior 3 months"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 meses anteriores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 mois précédents"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その前の3か月"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 3개월"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此前 3 个月"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前 3 個月"
+          }
+        }
+      }
+    },
+    "longevity.profileButton" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health-Profil verwenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Health profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el perfil de Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le profil Santé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアのプロフィールを使う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 프로필 사용"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用健康资料"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用健康資料"
+          }
+        }
+      }
+    },
+    "longevity.profileMissing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geburtsdatum oder biologisches Geschlecht fehlen oder lassen sich keiner Referenzgruppe zuordnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your date of birth or biological sex is unavailable or doesn’t match a reference group."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta tu fecha de nacimiento o tu sexo biológico, o no hay un grupo de referencia que coincida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre date de naissance ou votre sexe biologique manque ou ne correspond à aucun groupe de référence."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生年月日または生物学的性別が未設定か、参照データに一致する区分がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생년월일 또는 생물학적 성별 정보가 없거나 일치하는 기준 집단이 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少可匹配的出生日期或生理性别。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少可與參考資料比對的出生日期或生理性別。"
+          }
+        }
+      }
+    },
+    "longevity.profilePrompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwende dein Geburtsdatum und dein biologisches Geschlecht aus Health, um dein Kardiofitness-Alter zu schätzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use your date of birth and biological sex from Health to estimate your cardio fitness age."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa tu fecha de nacimiento y tu sexo biológico de Salud para estimar tu edad aeróbica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez votre date de naissance et votre sexe biologique dans Santé pour estimer votre âge cardio-respiratoire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの生年月日と生物学的性別を使って心肺機能年齢を推定します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 앱의 생년월일과 생물학적 성별을 사용해 심폐 체력 나이를 추정합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用「健康」中的出生日期和生理性别，估算你的心肺适能年龄。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用「健康」中的出生日期和生理性別，估算你的心肺適能年齡。"
+          }
+        }
+      }
+    },
+    "longevity.recent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 3 Monate"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 3 months"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 3 meses"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 derniers mois"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近3か月"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 3개월"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近 3 个月"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近 3 個月"
+          }
+        }
+      }
+    },
+    "longevity.regularity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafregelmäßigkeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep regularity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regularidad del sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régularité du sommeil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠の規則性"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면 규칙성"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠规律"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠規律"
+          }
+        }
+      }
+    },
+    "longevity.same" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entspricht deinem tatsächlichen Alter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches your actual age"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincide con tu edad real"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correspond à votre âge réel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実年齢と同じ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 나이와 같음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与实际年龄相当"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與實際年齡相當"
+          }
+        }
+      }
+    },
+    "longevity.trendGuide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Pfeile zeigen, ob der Wert steigt oder sinkt. Grün steht für eine günstige Entwicklung, Orange für eine Veränderung, die du im Blick behalten solltest. Grau ist neutral. Günstig sind mehr Kardiopunkte, eine höhere VO₂max, ein niedrigerer Ruhepuls oder geringere Verschiebungen der Schlafmitte. Beim Hauptschlaf zählt, ob die durchschnittliche Dauer dem empfohlenen Bereich für dein Alter näher kommt. Ist dein Alter unbekannt, gilt die Empfehlung für Erwachsene."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrows show whether a value rose or fell. Green marks a favorable change, orange a change to watch, and gray a neutral result. More Heart Points, higher VO₂ max, lower resting heart rate and smaller shifts in sleep midpoint count as favorable. So does an average main sleep duration closer to the recommended range for your age. If your age is unavailable, we use the adult range."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las flechas indican si el valor sube o baja. El verde señala un cambio favorable, el naranja un cambio que conviene observar y el gris un resultado neutro. Se considera favorable que aumenten los Puntos Cardio o el VO₂ máx., que disminuya la frecuencia cardíaca en reposo o que varíe menos el punto medio del sueño. También lo es que la duración media del sueño principal se acerque al intervalo recomendado para tu edad. Si no se conoce tu edad, se usa el intervalo para adultos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les flèches indiquent une hausse ou une baisse. Le vert signale une évolution favorable, l’orange un changement à surveiller et le gris un résultat neutre. Une hausse des Points cardio ou de la VO₂ max, une baisse de la fréquence cardiaque au repos ou un décalage moindre du milieu du sommeil sont considérés comme favorables. Il en va de même si la durée moyenne du sommeil principal se rapproche de la plage recommandée pour votre âge. Si votre âge est inconnu, la plage pour les adultes s’applique."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "矢印は数値の増減を示します。緑は好ましい変化、オレンジは注意したい変化、グレーは中立を示します。ハートポイントや最大酸素摂取量の増加、安静時心拍数の低下、睡眠の中間時刻のずれの減少を好ましい変化としています。主な睡眠の平均時間が年齢別の推奨範囲に近づいた場合も同様です。年齢を取得できない場合は成人の推奨範囲を使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화살표는 수치의 증가와 감소를 나타냅니다. 초록색은 긍정적인 변화, 주황색은 눈여겨볼 변화, 회색은 중립을 뜻합니다. 심장 강화 점수나 최대 산소 섭취량이 늘거나 안정 시 심박수가 낮아지거나 수면 중간 시각의 차이가 줄면 긍정적인 변화로 봅니다. 평균 주 수면 시간이 연령별 권장 범위에 가까워질 때도 마찬가지입니다. 나이를 확인할 수 없으면 성인 기준을 적용합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "箭头表示数值升降。绿色表示正向变化，橙色表示需留意，灰色表示中性。心脏点数或最大摄氧量上升、静息心率下降、睡眠中点时差缩小，均视为正向变化。主睡眠平均时长更接近所在年龄段的建议范围时，也标为绿色。无法获取年龄时采用成人建议范围。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "箭頭代表數值升降。綠色代表正向變化，橘色代表需留意，灰色代表中性。心臟點數或最大攝氧量上升、靜止心率下降、睡眠中點的時間差縮小，均視為正向變化。主要睡眠的平均時長更接近所屬年齡層的建議範圍時，也標為綠色。無法取得年齡時採用成人建議範圍。"
+          }
+        }
+      }
+    },
+    "longevity.trendMethod" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Tage mit Daten zählen. Das Vergleichssymbol erscheint ab 3 erfassten Tagen pro Zeitraum. Die Schlafregelmäßigkeit zeigt, um wie viel sich die Mitte deines Hauptschlafs von Nacht zu Nacht im Schnitt verschiebt. Je kleiner der Wert, desto regelmäßiger dein Schlaf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only days with records count. A comparison symbol appears when each period has at least 3 recorded days. Sleep regularity measures how much the midpoint of your main sleep shifts on average from one night to the next. Smaller shifts mean more regular sleep."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cuentan los días con datos. El símbolo de comparación aparece si hay al menos 3 días con datos en cada periodo. La regularidad del sueño indica cuánto varía de media el punto medio del sueño principal entre noches consecutivas. Cuanto menor sea la variación, más regular es el sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls les jours avec des données comptent. Le symbole de comparaison apparaît à partir de 3 jours de données par période. La régularité du sommeil mesure le décalage moyen du milieu de votre sommeil principal d’une nuit à l’autre. Plus ce décalage est faible, plus votre sommeil est régulier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録のある日だけを集計し、両方の期間にそれぞれ3日以上の記録がある場合に比較記号を表示します。睡眠の規則性は、主な睡眠の中間時刻が前夜と比べて平均でどれだけずれるかを示します。ずれが小さいほど規則的です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록이 있는 날만 집계하며 두 기간에 각각 3일 이상 기록이 있으면 비교 기호를 표시합니다. 수면 규칙성은 주 수면의 중간 시각이 전날 밤과 비교해 평균적으로 얼마나 달라지는지 보여 줍니다. 차이가 작을수록 수면이 규칙적입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅统计有记录的日期。两个时段各有至少 3 天记录时才显示对比符号。睡眠规律显示相邻两晚主睡眠中点的平均时差，时差越小，作息越规律。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只計入有紀錄的日期。兩個時段各有至少 3 天紀錄時才顯示比較符號。睡眠規律顯示連續兩晚主要睡眠中點的平均時間差，差距越小，作息越規律。"
+          }
+        }
+      }
+    },
+    "longevity.trends" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesundheitstrends"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Trends"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendencias de salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendances de santé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康の傾向"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 추세"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康趋势"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康趨勢"
+          }
+        }
+      }
+    },
+    "longevity.unfavorable" : {
+      "comment" : "VoiceOver description following an increase or decrease that merits attention.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Blick behalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change to watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio que conviene observar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changement à surveiller"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注意したい変化"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "눈여겨볼 변화"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需留意"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需留意"
+          }
+        }
+      }
+    },
+    "longevity.younger" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jünger als dein tatsächliches Alter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Younger than your actual age"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menor que tu edad real"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inférieur à votre âge réel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実年齢より若い"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 나이보다 낮음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低于实际年龄"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低於實際年齡"
+          }
+        }
+      }
+    },
+    "longevity.higher" : {
+      "comment" : "VoiceOver description of the change in the daily average from the earlier three months.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestiegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increased"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha aumentado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En hausse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上昇"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "증가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上升"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上升"
+          }
+        }
+      }
+    },
+    "longevity.lower" : {
+      "comment" : "VoiceOver description of the change in the daily average from the earlier three months.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesunken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decreased"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha disminuido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En baisse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低下"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下降"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下降"
+          }
+        }
+      }
+    },
+    "longevity.unchanged" : {
+      "comment" : "VoiceOver description of the change in the daily average from the earlier three months.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unverändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unchanged"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin cambios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stable"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変化なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변화 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持平"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持平"
           }
         }
       }

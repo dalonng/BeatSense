@@ -26,6 +26,11 @@ public extension AppleHealthClient {
     try await source.ageInMonths(asOf: date, timeZone: timeZone)
   }
 
+  /// Only an explicitly available cohort in the reference tables is usable.
+  func referenceSex() async throws -> FitnessReferenceSex? {
+    try await source.referenceSex()
+  }
+
   /// Returns the latest visible heart rate, or nil when no measurement is visible.
   func latestHeartRate() async throws -> HeartRateSample? {
     try await source.latestHeartRate()
@@ -49,6 +54,21 @@ public extension AppleHealthClient {
   /// Observes sample changes for the lifetime of `consume`. Cancellation stops observation.
   func observeSampleChanges(_ consume: @Sendable (Set<HealthChange>) async -> Void) async throws {
     try await source.observeSampleChanges(consume)
+  }
+
+  /// Optional effort updates never trigger a Today or Trends sync.
+  func observePhysicalEffort(_ consume: @Sendable () async -> Void) async throws {
+    try await source.observePhysicalEffort(consume)
+  }
+
+  /// Observed MET intervals, limited to the currently visible window.
+  func physicalEffort(in interval: DateInterval) async throws -> [PhysicalEffortSample] {
+    try await source.physicalEffort(in: interval)
+  }
+
+  /// One main sleep per local wake day in the requested half-open interval.
+  func mainSleeps(in interval: DateInterval, calendar: Calendar) async throws -> [SleepSummary] {
+    try await source.mainSleeps(in: interval, calendar: calendar)
   }
 
   /// Merge requested wake days with the anchored delta before resolving main sleeps.

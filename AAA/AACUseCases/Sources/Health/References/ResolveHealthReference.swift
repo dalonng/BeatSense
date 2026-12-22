@@ -12,23 +12,24 @@ public struct ResolveHealthReference: Sendable {
 
   private static let bundled = HealthReferenceProfile(
     ranges: [
-      load("blood-oxygen") { try $0.measurement(for: .bloodOxygen) },
-      load("respiratory-rate") { try $0.measurement(for: .respiratoryRate) },
-      load("resting-heart-rate") { try $0.measurement(for: .restingHeartRate) },
+      load("blood-oxygen", as: HealthReferenceDocument.self) { try $0.measurement(for: .bloodOxygen) },
+      load("respiratory-rate", as: HealthReferenceDocument.self) { try $0.measurement(for: .respiratoryRate) },
+      load("resting-heart-rate", as: HealthReferenceDocument.self) { try $0.measurement(for: .restingHeartRate) },
     ].compactMap(\.self),
-    sleep: load("sleep-duration") { try $0.sleepRecommendations() }
+    sleep: load("sleep-duration", as: HealthReferenceDocument.self) { try $0.sleepRecommendations() }
   )
 
-  private static func load<Value>(
+  static func load<Document: Decodable, Value>(
     _ name: String,
-    transform: (HealthReferenceDocument) throws -> Value
+    as documentType: Document.Type,
+    transform: (Document) throws -> Value
   ) -> Value? {
     do {
       guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "HealthReferences")
       else {
         throw CocoaError(.fileNoSuchFile)
       }
-      let document = try JSONDecoder().decode(HealthReferenceDocument.self, from: Data(contentsOf: url))
+      let document = try JSONDecoder().decode(documentType, from: Data(contentsOf: url))
       return try transform(document)
     } catch {
       // A broken document disables only its own guidance. No measurements are involved in decoding.

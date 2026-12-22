@@ -74,12 +74,19 @@ final class TodayViewModel {
     measurements[metric]?.state ?? .loading
   }
 
-  var sleepDurationPosition: SleepDurationRecommendation.Position? {
-    // The launch preview can be stale and never carries an age or an assessment.
-    guard case let .session(session) = sleepState, let recommendations = healthReferences.sleep else {
+  var recommendedSleepDuration: SleepDurationRecommendation? {
+    guard let recommendations = healthReferences.sleep else {
       return nil
     }
-    return sleepRecommendation?.recommendation(in: recommendations).position(for: session.summary)
+    return sleepRecommendation?.recommendation(in: recommendations)
+  }
+
+  var sleepDurationPosition: SleepDurationRecommendation.Position? {
+    // The launch preview can be stale and never carries an age or an assessment.
+    guard case let .session(session) = sleepState else {
+      return nil
+    }
+    return recommendedSleepDuration?.position(for: session.summary)
   }
 
   func calendarDidChange() {

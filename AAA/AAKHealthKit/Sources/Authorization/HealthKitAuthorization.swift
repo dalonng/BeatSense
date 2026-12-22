@@ -15,8 +15,10 @@ public actor HealthKitAuthorization {
 
   /// Whether HealthKit would present an authorization sheet for this scope.
   public func needsAuthorizationRequest(for scope: AppleHealthReadScope) async throws -> Bool {
-    // An activation can race a birthday sheet in another window. Sample checks must stay independent.
-    if scope == .dateOfBirth, let activeRequest, activeRequest.types.contains(HealthKitTypes.dateOfBirth) {
+    // An activation can race an optional request in another window. Onboarding checks stay independent.
+    if scope == .dateOfBirth || scope == .longevityProfile || scope == .physicalEffort,
+       let activeRequest, !activeRequest.types.isDisjoint(with: scope.readTypes)
+    {
       _ = await activeRequest.task.result
       try Task.checkCancellation()
     }

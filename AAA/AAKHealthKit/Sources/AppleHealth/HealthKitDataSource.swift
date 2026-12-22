@@ -51,16 +51,31 @@ actor HealthKitDataSource {
   }
 
   func observeSampleChanges(_ consume: @Sendable (Set<HealthChange>) async -> Void) async throws {
+    let metrics = Dictionary(uniqueKeysWithValues: TodayHealthMetric.allCases.map {
+      (HealthKitTypes.quantityType(for: $0) as HKSampleType, $0)
+    })
+    try await observeChanges(for: HealthKitTypes.historySamples) { types in
+      await consume(Set(types.compactMap { type in
+        if type == HealthKitTypes.sleepAnalysis {
+          return .sleep
+        }
+        return metrics[type].map(HealthChange.measurement)
+      }))
+    }
+  }
+
+  func observePhysicalEffort(_ consume: @Sendable () async -> Void) async throws {
+    try await observeChanges(for: [HealthKitTypes.physicalEffort]) { _ in await consume() }
+  }
+
+  private func observeChanges(
+    for types: Set<HKSampleType>, _ consume: @Sendable (Set<HKSampleType>) async -> Void
+  ) async throws {
     let store = try availableSession().store
     let (changes, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
     // Coalesce bursts before waking the consumer. A single buffered event must not evict another type.
-    let pending = Mutex<Set<HealthChange>>([])
-    var types = TodayHealthMetric.allCases.map { (
-      HealthKitTypes.quantityType(for: $0) as HKSampleType,
-      HealthChange.measurement($0)
-    ) }
-    types.append((HealthKitTypes.sleepAnalysis, .sleep))
-    let queries = types.map { type, change in
+    let pending = Mutex<Set<HKSampleType>>([])
+    let queries = types.map { type in
       HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
         defer { completion() }
         if let error {
@@ -68,7 +83,7 @@ actor HealthKitDataSource {
           Self.logger.error("Apple Health observer failed, code \(code, privacy: .public).")
           return
         }
-        pending.withLock { _ = $0.insert(change) }
+        pending.withLock { _ = $0.insert(type) }
         continuation.yield()
       }
     }

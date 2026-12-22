@@ -1,13 +1,35 @@
+import AANModels
 import Foundation
 import HealthKit
 
 extension HealthKitDataSource {
   func ageInMonths(asOf date: Date, timeZone: TimeZone) throws -> Int? {
+    try readCharacteristic { store in
+      try Self.ageInMonths(born: store.dateOfBirthComponents(), asOf: date, timeZone: timeZone)
+    }
+  }
+
+  func referenceSex() throws -> FitnessReferenceSex? {
+    try readCharacteristic { store in
+      try Self.referenceSex(for: store.biologicalSex().biologicalSex)
+    }
+  }
+
+  static func referenceSex(for sex: HKBiologicalSex) -> FitnessReferenceSex? {
+    switch sex {
+    case .male: .male
+    case .female: .female
+    case .notSet, .other: nil
+    @unknown default: nil
+    }
+  }
+
+  private func readCharacteristic<Value>(_ read: (HKHealthStore) throws -> Value?) throws -> Value? {
     let store = try availableSession().store
     do {
-      let birthDate = try store.dateOfBirthComponents()
+      let result = try read(store)
       try Task.checkCancellation()
-      return Self.ageInMonths(born: birthDate, asOf: date, timeZone: timeZone)
+      return result
     } catch {
       try Task.checkCancellation()
       switch (error as? HKError)?.code {

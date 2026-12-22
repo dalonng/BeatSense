@@ -93,6 +93,14 @@ Trends 按本地醒来日绘制主睡眠时长，计入跨夜片段，排除清�
 
 [睡眠时间轴](AAA/AAGComponents/Sources/Today/TodaySleepChart.swift)用分行、阶段名称和时长辅助辨认色块。相接的片段用两端阶段色渐变连接，不透明度为 24%。没有样本的时段保留空白，避免与未分期睡眠混淆。
 
+## 长寿
+
+[长寿页](AAA/AAAFeatures/Sources/Longevity/Screen/LongevityContent.swift)沿用分组背景和内容宽度。[心肺适能年龄卡片](AAA/AAGComponents/Sources/Longevity/FitnessAgeCard.swift)按实际年龄选取白字渐变背景，20–39 岁用蓝紫，40–59 岁用海蓝，60–89 岁用松绿。没有估算结果时用灰蓝。配色参考[中国成人颜色偏好研究](https://doi.org/10.1002/col.22426)和[德国成人颜色偏好研究](https://pubmed.ncbi.nlm.nih.gov/11408728/)，分档和色值由产品定义。心形圆环只作装饰，辅助字号下隐藏。
+
+年龄卡片的比较标签与[健康趋势](AAA/AAAFeatures/Sources/Longevity/Components/LongevityTrendRow.swift)共用[方向和状态色](AAA/AAAFeatures/Sources/Longevity/Components/LongevityComparison.swift)。箭头表示数值升降，等号表示相同。绿色表示正向，橙色表示需留意，灰色表示中性。心肺适能年龄低于实际年龄用绿色下箭头，高于实际年龄用橙色上箭头。≤ 或 ≥ 只表示估算界限，不显示比较标签。
+
+健康趋势沿用睡眠、静息心率和心肺适能的指标色与单位，睡眠规律用靛蓝时钟，心脏点数用粉色闪电心形。每行显示两段三个月的日均值和记录天数，窄屏与大字号下可上下排列。两段各有至少三天记录时才对比显示值。心脏点数和心肺适能上升、静息心率和相邻两晚主睡眠中点时差下降标绿，反向标橙。主睡眠平均时长按整分钟比较与 Today 年龄建议范围的距离，靠近标绿、远离标橙。两段都在范围内、距离相同或建议尚不可用时用灰色。VoiceOver 朗读方向与状态，开启「不用颜色区分」时在箭头旁补充状态文字。
+
 ## 品牌与启动
 
 App Icon 和 LaunchMark 使用同一组心形、心电线与圆弧。以下固定 SVG 填色参考 Today 和 Trends 的动态指标色。圆弧长度保持不变，不表示测量值、达成进度或健康状态。

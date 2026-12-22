@@ -52,6 +52,10 @@ struct HealthReferenceDocument: Decodable {
   private let ageGroups: [AgeGroup]?
 
   private func source() throws -> HealthReferenceSource {
+    try Self.validatedSource(schemaVersion: schemaVersion, version: version, sourceURL: sourceURL)
+  }
+
+  static func validatedSource(schemaVersion: Int, version: Int, sourceURL: URL) throws -> HealthReferenceSource {
     guard schemaVersion == 1, version > 0 else {
       throw ValidationError.unsupportedVersion
     }
