@@ -17,7 +17,7 @@ Today and the two detail pages show a reference range under each blood oxygen an
 
 Today and respiratory rate details show the arithmetic mean of all valid readings ending from local midnight up to the refresh time. Each measurement contributes equally, including readings that the chart omits on dense days. Both pages compare the displayed one-decimal average with the [adult resting reference range](https://medlineplus.gov/ency/article/007198.htm) of 12 to 20 breaths per minute. This comparison does not establish whether the person was at rest. The timeline spans local midnight through the hour of the last reading. Starting with the latest reading, it keeps visible points at least 10 minutes apart. A full hour without readings breaks the line. Tap the chart to see the nearest visible point’s measured value, reference range comparison and local time. Tap the same point again to clear the selection. Neither spacing nor selection changes the daily mean. With no readings today, the card shows an empty state, the chart keeps the full-day axis and the page omits the comparison.
 
-For the other four intraday charts, the time picker defaults to D (the full day). `1H` and `12H` show a window ending at the end of the latest reading’s hour today, or the current hour if there are no readings today. Early in the day the window starts at midnight and extends forward to its selected length. The chart reads the selected interval from SwiftData after a successful refresh has checked the measurements against HealthKit. Windows with more than 193 measurements display the low and high readings from each of 96 time intervals and the latest reading. An empty window keeps its time axis. `mise.toml` pins Just, Tuist, SwiftLint, and SwiftFormat.
+For the other four intraday charts, the time picker defaults to D (the full day). `1H` and `12H` show a window ending at the end of the latest reading’s hour today, or the current hour if there are no readings today. Early in the day the window starts at midnight and extends forward to its selected length. The chart reads the selected interval from SwiftData after a successful refresh has checked the measurements against HealthKit. Windows with more than 193 measurements display the low and high readings from each of 96 time intervals and the latest reading. An empty window keeps its time axis. `mise.toml` pins Just, Tuist, SwiftLint, SwiftFormat, and xcbeautify.
 
 [Health Insights](AAA/AAAFeatures/Sources/HealthInsights) offers six short articles on heart rate, HRV, blood oxygen, sleep, exercise recovery and daily activity. Each opens with a question and includes an example, a practical step, a caution and links to the original sources. The articles ship in all eight app languages and work offline. Only opening a source requires a connection. The tab makes no additional HealthKit requests and stores no reading history.
 
@@ -93,7 +93,7 @@ mise exec -- just audit   # Review committed changes against origin/main
 mise exec -- just audit-wip # Review staged and unstaged changes
 ```
 
-With mise active in your shell, run recipes directly with `just`.
+With mise active in your shell, run recipes directly with `just`. Run `mise install` after changes to `mise.toml`. The build, test, archive, and IPA export steps pipe `xcodebuild` output through `xcbeautify` and propagate failures.
 
 The audit recipes require the `codex` CLI on your `PATH` and run it in a read-only sandbox. Pass a branch to `just audit <branch>` to use its local `origin/<branch>` reference as the base. Both recipes use the [cognitive debt review criteria](docs/prompts/cognitive-debt.md).
 
@@ -214,7 +214,9 @@ Run `mise exec -- just generate` after changing the Team ID. Simulator builds ca
 
 ### TestFlight
 
-Configure [local signing](#local-signing), create the App Store Connect record for `com.mototo.beatsense` and install Apple's Transporter app. Use an App Store Connect team API key with access to the HealthKit-enabled App ID, signing resources and [build uploads](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/). Keep the private key outside the repository. Set these variables in the Git-ignored `.env` at the repository root. Mise loads it before `.env.local`, which holds `TUIST_DEVELOPMENT_TEAM`.
+Configure [local signing](#local-signing), create the App Store Connect record for `com.mototo.beatsense` and install Apple's Transporter app. Sign in to Xcode with an account that can sign the HealthKit-enabled app for the configured team. Both archive and IPA export use Xcode's automatic signing. If the Mac has no local distribution identity, the account needs [cloud signing access](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/).
+
+The App Store Connect team API key is used only to look up builds and [upload the IPA](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/). Keep the private key outside the repository. Set these variables in the Git-ignored `.env` at the repository root. Mise loads it before `.env.local`, which holds `TUIST_DEVELOPMENT_TEAM`.
 
 ```dotenv
 ASC_APP_ID=YOUR_NUMERIC_APPLE_ID

@@ -78,6 +78,60 @@
           }
         }
       }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Explains that BeatSense only reads Apple Health data and never writes to Apple Health.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense liest Daten aus Apple Health, um deine Gesundheitstrends anzuzeigen. BeatSense fügt in Apple Health keine Einträge hinzu und ändert oder löscht auch keine Einträge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense reads Apple Health data to show your health trends. It does not add, change, or delete records in Apple Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense lee datos de la app Salud para mostrar las tendencias de tu salud. No añade, modifica ni elimina registros en Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense lit les données de l’app Santé pour afficher vos tendances de santé. BeatSense n’ajoute, ne modifie et ne supprime aucune donnée dans Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSenseは健康状態の傾向を表示するために、ヘルスケアのデータを読み取ります。ヘルスケアの記録を追加、変更、削除することはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense는 건강 추세를 보여 주기 위해 Apple 건강 앱의 데이터를 읽습니다. 건강 앱의 기록을 추가하거나 변경하거나 삭제하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense 读取 Apple 健康中的数据，用于展示你的健康趋势。BeatSense 不会在 Apple 健康中添加、修改或删除记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeatSense 會讀取 Apple「健康」App 中的資料，以顯示你的健康趨勢。BeatSense 不會在「健康」App 中新增、修改或刪除紀錄。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

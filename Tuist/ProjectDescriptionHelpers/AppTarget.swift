@@ -9,6 +9,11 @@ public enum AppTarget {
       + "data for trends. You can also share your date of birth and biological sex to estimate cardio fitness age "
       + "and Physical Effort to calculate Heart Points."
 
+  /// App Store Connect requires this key even though HealthKitAuthorization requests no write types.
+  private static let healthUpdateUsageDescription =
+    "BeatSense reads Apple Health data to show your health trends. "
+      + "It does not add, change, or delete records in Apple Health."
+
   public static func make() -> Target {
     .target(
       name: AppSettings.projectName,
@@ -21,6 +26,7 @@ public enum AppTarget {
         "CFBundleShortVersionString": .string("$(MARKETING_VERSION)"),
         "CFBundleVersion": .string("$(CURRENT_PROJECT_VERSION)"),
         "NSHealthShareUsageDescription": .string(healthShareUsageDescription),
+        "NSHealthUpdateUsageDescription": .string(healthUpdateUsageDescription),
         "OpenObserveClientToken": .string(Environment.openobserveClientToken.getString(default: "")),
         "UILaunchScreen": .dictionary([
           "UIColorName": .string("LaunchBackground"),

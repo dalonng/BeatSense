@@ -27,7 +27,7 @@ flowchart LR
 
 ### 系统接入
 
-BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、心肺适能（VO₂ Max）、睡眠分析和可选的出生日期。长寿页还可按需读取生理性别和体力消耗。[App target](../../Tuist/ProjectDescriptionHelpers/AppTarget.swift) 配置 HealthKit entitlement 和 `NSHealthShareUsageDescription`。
+BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、心肺适能（VO₂ Max）、睡眠分析和可选的出生日期。长寿页还可按需读取生理性别和体力消耗。[App target](../../Tuist/ProjectDescriptionHelpers/AppTarget.swift) 配置 HealthKit entitlement 和 `NSHealthShareUsageDescription`。App Store Connect 校验此应用时还要求 `NSHealthUpdateUsageDescription`，其文案说明只读用途。授权请求始终传入 `toShare: []`。
 
 需要访问 HealthKit 的仓库通过 `@Dependency(\.appleHealthClient)` 获取 [AAKHealthKit 的 AppleHealthClient](../../AAA/AAKHealthKit/Sources/AppleHealth/AppleHealthClient.swift)。生产环境共用同一个 `HealthKitDataSource` actor，由它按需创建 `HKHealthStore`。
 

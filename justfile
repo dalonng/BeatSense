@@ -19,10 +19,12 @@ open-dev:
 
 # Format sources in place before the unsigned simulator build.
 build: format generate
+    #!/usr/bin/env bash
+    set -euo pipefail
     xcodebuild -workspace "{{app_name}}.xcworkspace" \
         -scheme "{{app_name}}" -configuration Debug \
         -destination 'generic/platform=iOS Simulator' \
-        -derivedDataPath Derived/Build CODE_SIGNING_ALLOWED=NO build
+        -derivedDataPath Derived/Build CODE_SIGNING_ALLOWED=NO build | xcbeautify
 
 # Print the next App Store Connect build number without changing the project.
 set-build:
@@ -31,34 +33,28 @@ set-build:
     build_number=$(./Scripts/next-build.sh)
     echo "CURRENT_PROJECT_VERSION=$build_number"
 
-# Archive Release with the next build number and export a signed IPA.
+# Archive Release and export an IPA using the account signed in to Xcode.
 archive: generate
     #!/usr/bin/env bash
     set -euo pipefail
     : "${TUIST_DEVELOPMENT_TEAM:?Set TUIST_DEVELOPMENT_TEAM in .env.local and run with mise.}"
     build_number=$(./Scripts/next-build.sh)
-    key_path=$(realpath "$ASC_PRIVATE_KEY_PATH")
-    auth_args=(
-        -authenticationKeyPath "$key_path"
-        -authenticationKeyID "$ASC_KEY_ID"
-        -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-    )
     mkdir -p build/TestFlight
     mkdir "{{release_dir}}"
     echo "Archiving Release build $build_number to {{archive_path}}"
-    xcodebuild -quiet -workspace "{{app_name}}.xcworkspace" \
+    xcodebuild -hideShellScriptEnvironment -workspace "{{app_name}}.xcworkspace" \
         -scheme "{{app_name}}" -configuration Release \
         -destination 'generic/platform=iOS' \
-        -archivePath "{{archive_path}}" -allowProvisioningUpdates "${auth_args[@]}" \
-        CURRENT_PROJECT_VERSION="$build_number" archive
+        -archivePath "{{archive_path}}" -allowProvisioningUpdates \
+        CURRENT_PROJECT_VERSION="$build_number" archive | xcbeautify
     archived_build=$(plutil -extract CFBundleVersion raw -o - "{{archive_path}}/Products/Applications/{{app_name}}.app/Info.plist")
     if [[ "$archived_build" != "$build_number" ]]; then
         echo "Expected build $build_number, found $archived_build in the archive." >&2
         exit 1
     fi
-    xcodebuild -quiet -exportArchive -archivePath "{{archive_path}}" \
+    xcodebuild -exportArchive -archivePath "{{archive_path}}" \
         -exportOptionsPlist Scripts/ExportOptions.plist -exportPath "{{export_path}}" \
-        -allowProvisioningUpdates "${auth_args[@]}"
+        -allowProvisioningUpdates | xcbeautify
     test -s "{{export_path}}/{{app_name}}.ipa" || { echo "Missing exported IPA in {{export_path}}" >&2; exit 1; }
 
 _check-transporter:
@@ -99,9 +95,9 @@ test simulator="":
         package_dir=${tests%/Tests}
         scheme=${package_dir##*/}
         echo "Testing $scheme on $device_id"
-        (cd "$package_dir" && xcodebuild -scheme "$scheme" \
+        (cd "$package_dir" && NSUnbufferedIO=YES xcodebuild -scheme "$scheme" \
             -destination "platform=iOS Simulator,id=$device_id" \
-            -parallel-testing-enabled NO STRING_CATALOG_GENERATE_SYMBOLS=YES test)
+            -parallel-testing-enabled NO STRING_CATALOG_GENERATE_SYMBOLS=YES test 2>&1 | xcbeautify)
     done
 
 verify: generate
