@@ -214,11 +214,11 @@ Run `mise exec -- just generate` after changing the Team ID. Simulator builds ca
 
 ### Xcode Cloud
 
-The **Default** workflow builds the shared `BeatSense` scheme in `BeatSense.xcworkspace` for **Any iOS Device** on pushes to `main`. It cancels superseded builds. Use Xcode 27 with the iOS 27 SDK. The app scheme has no test targets. Run the package tests with `mise exec -- just test`. TestFlight distribution remains a separate step.
+The **Default** workflow builds the shared `BeatSense` scheme in `BeatSense.xcworkspace` for **Any iOS Device** on pushes to `main`. It cancels superseded builds. Use Xcode 27 with the iOS 27 SDK. The app scheme has no test targets. Run the package tests with `mise exec -- just test`.
 
 After checkout, [ci_post_clone.sh](ci_scripts/ci_post_clone.sh) installs mise through Homebrew if needed and runs [setup.sh](Scripts/setup.sh) to install the pinned tools and generate the workspace. It compares the workspace's SwiftPM lockfile with the committed [package pins](.package.resolved). When intentionally changing dependencies, regenerate locally and commit the updated pins.
 
-The Build action uses ad hoc signing. It needs no local environment files or App Store Connect credentials. If a future archive workflow requires a development team, set `TUIST_DEVELOPMENT_TEAM` to the 10-character Apple Developer Team ID in that workflow. BeatSense's Cloud environment supplied a UUID in `CI_TEAM_ID`, which is unsuitable for `DEVELOPMENT_TEAM`.
+Keep Xcode Cloud build-only and use [`just upload`](#testflight) as the sole TestFlight release path. Apple's [Cloud build counter](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds) advances independently of uploaded builds. The Build action uses ad hoc signing and needs no local environment files or App Store Connect credentials. Leave `TUIST_DEVELOPMENT_TEAM` unset in Cloud. BeatSense's `CI_TEAM_ID` is a UUID, unsuitable for `DEVELOPMENT_TEAM`.
 
 ### TestFlight
 
@@ -235,11 +235,13 @@ ASC_PRIVATE_KEY_PATH=/absolute/path/to/AuthKey_YOUR_KEY_ID.p8
 
 Relative key paths resolve from the repository root. Run `mise exec -- just upload` to regenerate the workspace without the developer dashboard, archive the current working tree in Release, export a signed IPA and upload it with Transporter. Set `TRANSPORTER_APP_PATH` if Transporter is installed outside `/Applications/Transporter.app`.
 
-After Transporter succeeds, `just upload` checks [Build Uploads](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-apps-_id_-builduploads) every 30 seconds for up to 30 minutes using the archived iOS version and build number. It succeeds when the upload is `COMPLETE` and its linked build is `VALID`. A processing failure, query error or timeout exits nonzero. To resume waiting without uploading again, run `mise exec -- ./Scripts/wait-for-build.sh <version> <build>`. Check TestFlight for compliance prompts and tester distribution.
+Before starting Transporter, `just upload` compares the IPA version and build number with the archive and reruns [the same build number lookup](Scripts/next-build.sh). If the number changed, it keeps the artifacts and stops. Rerun `just upload` to create a fresh archive. It also checks [Build Uploads](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-apps-_id_-builduploads) for the exact iOS version and build number. Only an absent delivery or a [failed upload](https://developer.apple.com/help/app-store-connect/reference/app-uploads/build-upload-statuses/) permits an upload. A query failure stops the release. Run one release at a time because these checks cannot atomically reserve the number.
+
+After Transporter succeeds, `just upload` checks Build Uploads every 30 seconds for up to 30 minutes using the archived iOS version and build number. It succeeds when the upload is `COMPLETE` and its linked build is `VALID`. A processing failure, query error or timeout exits nonzero. To resume waiting without uploading again, run `mise exec -- ./Scripts/wait-for-build.sh <version> <build>`. Check TestFlight for compliance prompts and tester distribution.
 
 [AppTarget.swift](Tuist/ProjectDescriptionHelpers/AppTarget.swift) sets [`ITSAppUsesNonExemptEncryption`](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) to `false` because BeatSense and its dependencies use only Apple’s system encryption, including CryptoKit for the Today snapshot and HTTPS for networking. Reassess this declaration before shipping an app or SDK change that bundles its own encryption implementation.
 
-`just set-build` prints the next build number based on the [latest App Store Connect build](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builds), starting at 1. `just archive` injects it as `CURRENT_PROJECT_VERSION`, verifies the archived build number and saves the archive and IPA under `build/TestFlight/<timestamp>/` without uploading. The lookup does not reserve a number. Wait for the previous upload to appear before running another release.
+`just set-build` prints the next build number based on the [latest App Store Connect build](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builds), starting at 1. `just archive` injects it as `CURRENT_PROJECT_VERSION`, verifies the archived build number and saves the archive and IPA under `build/TestFlight/<timestamp>/` without uploading.
 
 ### OpenObserve configuration
 

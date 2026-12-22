@@ -60,7 +60,7 @@ archive: generate
 _check-transporter:
     @test -d "${TRANSPORTER_APP_PATH:-/Applications/Transporter.app}" || { echo "Install Transporter or set TRANSPORTER_APP_PATH." >&2; exit 1; }
 
-# Upload the IPA with Transporter and wait for TestFlight processing.
+# Recheck the exported build, upload with Transporter and wait for TestFlight processing.
 upload: _check-transporter archive
     #!/usr/bin/env bash
     set -euo pipefail
@@ -73,6 +73,27 @@ upload: _check-transporter archive
     (
         work_dir=$(mktemp -d)
         trap 'rm -rf "$work_dir"' EXIT
+        unzip -p "$ipa" "Payload/{{app_name}}.app/Info.plist" > "$work_dir/Info.plist"
+        ipa_version=$(plutil -extract CFBundleShortVersionString raw -o - "$work_dir/Info.plist")
+        ipa_build=$(plutil -extract CFBundleVersion raw -o - "$work_dir/Info.plist")
+        if [[ "$ipa_version" != "$version" || "$ipa_build" != "$build" ]]; then
+            echo "Exported IPA does not match archive $version ($build). Upload stopped." >&2
+            exit 1
+        fi
+        next_build=$(./Scripts/next-build.sh)
+        if [[ "$build" != "$next_build" ]]; then
+            echo "Build $build is stale. The next build is $next_build. Rerun just upload to re-archive." >&2
+            exit 1
+        fi
+        source ./Scripts/app-store-connect.sh
+        state=$(build_upload_state "$version" "$build")
+        case "$state" in
+            NO_UPLOAD|FAILED) ;;
+            *)
+                echo "Upload stopped. TestFlight $version ($build) already exists ($state). Check Build Uploads." >&2
+                exit 1
+                ;;
+        esac
         mkdir "$work_dir/private_keys"
         ln -s "$key_path" "$work_dir/private_keys/AuthKey_${ASC_KEY_ID}.p8"
         cd "$work_dir"
