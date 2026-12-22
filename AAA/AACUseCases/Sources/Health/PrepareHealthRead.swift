@@ -52,7 +52,7 @@ public struct PrepareHealthRead: Sendable {
       if requestAccess {
         try await authorization.requestReadAuthorization(for: .all)
       }
-      // Existing connections stay usable when only the optional date of birth is outstanding.
+      // Existing connections stay usable when only the profile or Physical Effort request is outstanding.
       if try await authorization.needsAuthorizationRequest(for: .samples) {
         return .blocked(.needsAuthorization)
       }

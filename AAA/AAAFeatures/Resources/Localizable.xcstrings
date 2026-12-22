@@ -272,49 +272,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle in den Einstellungen „Datenschutz & Sicherheit“ › „Health“ › „BeatSense“. Erlaube den Lesezugriff auf Schlafdaten oder eine Messgröße mit vorhandenen Werten. Wenn noch keine Daten vorliegen, kehre nach der ersten Messung zurück."
+            "value" : "Wähle in den Einstellungen „Datenschutz & Sicherheit“ › „Health“ › „BeatSense“. Erlaube den Zugriff auf vorhandene Daten, etwa zu Schlaf oder Herzfrequenz. Profildaten und körperliche Anstrengung allein reichen nicht aus. Wenn noch keine Daten vorliegen, kehre nach der ersten Messung zurück."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From the main Settings screen, go to Privacy & Security › Health › BeatSense. Allow read access to sleep records or at least one type of recorded measurement. If you have no records yet, return after your first measurement."
+            "value" : "From the main Settings screen, go to Privacy & Security › Health › BeatSense. Allow access to existing records such as sleep or heart rate. Sharing only your profile or Physical Effort won’t connect BeatSense. If you have no records yet, return after your first measurement."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En la pantalla principal de Ajustes, ve a Privacidad y seguridad › Salud › BeatSense. Permite la lectura de registros de sueño o de alguna medición con datos. Si aún no hay registros, vuelve después de tu primera medición."
+            "value" : "En la pantalla principal de Ajustes, ve a Privacidad y seguridad › Salud › BeatSense. Permite leer datos ya registrados, como los de sueño o frecuencia cardíaca. No basta con compartir solo tu perfil o el esfuerzo físico. Si aún no hay registros, vuelve después de tu primera medición."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans l’écran principal de Réglages, ouvrez Confidentialité et sécurité › Santé › BeatSense. Autorisez la lecture de vos données de sommeil ou d’une mesure déjà enregistrée. Si vous n’avez pas encore de données, revenez après votre première mesure."
+            "value" : "Dans l’écran principal de Réglages, ouvrez Confidentialité et sécurité › Santé › BeatSense. Autorisez la lecture de données déjà enregistrées, comme le sommeil ou la fréquence cardiaque. Le profil et l’effort physique seuls ne suffisent pas. Si vous n’avez pas encore de données, revenez après votre première mesure."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「設定」のトップ画面で「プライバシーとセキュリティ」›「ヘルスケア」›「BeatSense」を開き、睡眠の記録または測定値がある項目の読み出しを許可してください。まだ記録がない場合は、最初の測定後にお戻りください。"
+            "value" : "「設定」のトップ画面で「プライバシーとセキュリティ」›「ヘルスケア」›「BeatSense」を開き、睡眠や心拍数などの記録の読み出しを許可してください。プロフィールや身体的負荷の共有だけでは接続できません。まだ記録がない場合は、最初の測定後にお戻りください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설정 첫 화면에서 개인정보 보호 및 보안 › 건강 › BeatSense로 이동하세요. 수면 기록이나 측정값이 있는 항목의 읽기를 허용하세요. 아직 기록이 없다면 첫 측정 후 앱으로 돌아오세요."
+            "value" : "설정 첫 화면에서 개인정보 보호 및 보안 › 건강 › BeatSense로 이동하세요. 수면이나 심박수 등 이미 기록된 데이터의 읽기를 허용하세요. 프로필이나 신체 활동 강도만 공유하면 연결할 수 없습니다. 아직 기록이 없다면 첫 측정 후 앱으로 돌아오세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在「设置」主界面打开「隐私与安全性」›「健康」› BeatSense，允许读取睡眠记录或至少一项已有记录的测量数据。如果还没有记录，请在首次测量后返回。"
+            "value" : "请在「设置」主界面打开「隐私与安全性」›「健康」› BeatSense，允许读取已有的睡眠、心率等记录。仅共享健康资料或体力消耗无法完成连接。如果还没有记录，请在首次测量后返回。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請從「設定」主畫面前往「隱私權與安全性」›「健康」› BeatSense，允許讀取睡眠紀錄或至少一項已有紀錄的測量資料。如果還沒有紀錄，請在首次測量後回到 App。"
+            "value" : "請從「設定」主畫面前往「隱私權與安全性」›「健康」› BeatSense，允許讀取已有的睡眠、心率等紀錄。只分享健康資料或體力消耗無法完成連線。如果還沒有紀錄，請在首次測量後回到 App。"
           }
         }
       }
@@ -431,49 +431,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle aus, was BeatSense aus Apple Health lesen darf. Dein Geburtsdatum ist optional und hilft bei altersgerechten Schlafempfehlungen. Wenn du die Schätzung deines Kardiofitness-Alters aktivierst, wird es auch dafür verwendet. Deine Gesundheitsdaten bleiben auf diesem Gerät."
+            "value" : "Wähle, was BeatSense aus Apple Health lesen darf. Dein Geburtsdatum ermöglicht altersgerechte Schlafempfehlungen. Damit und mit deinem biologischen Geschlecht schätzen wir dein Kardiofitness-Alter. Deine Kardiopunkte berechnen wir anhand der körperlichen Anstrengung. Deine Gesundheitsdaten bleiben auf diesem Gerät."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose what BeatSense can read from Apple Health. Sharing your date of birth is optional. It helps match sleep recommendations to your age and estimate cardio fitness age if you enable it. Your health data stays on this device."
+            "value" : "Choose what BeatSense can read from Apple Health. Your date of birth helps tailor sleep advice to your age. Together with your biological sex, it helps estimate your cardio fitness age. We use Physical Effort to calculate Heart Points. Your health data stays on this device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige qué puede leer BeatSense de Salud. Compartir tu fecha de nacimiento es opcional y permite adaptar las recomendaciones de sueño a tu edad. También se usa para estimar tu edad aeróbica si activas esta función. Tus datos de salud se quedan en este dispositivo."
+            "value" : "Elige qué datos puede leer BeatSense de Salud. Usamos tu fecha de nacimiento para adaptar los consejos de sueño a tu edad y, junto con tu sexo biológico, para estimar tu edad aeróbica. El esfuerzo físico sirve para calcular los Puntos Cardio. Tus datos de salud se quedan en este dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez les données que BeatSense peut lire dans Santé. Votre date de naissance est facultative. Elle permet d’adapter les recommandations de sommeil à votre âge et d’estimer votre âge cardio-respiratoire si vous activez cette option. Vos données de santé restent sur cet appareil."
+            "value" : "Choisissez les données que BeatSense peut lire dans Santé. Votre date de naissance permet d’adapter les conseils de sommeil à votre âge et, avec votre sexe biologique, d’estimer votre âge cardio-respiratoire. L’effort physique sert à calculer vos points cardio. Vos données de santé restent sur cet appareil."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSenseがヘルスケアから読み取れる項目を選んでください。生年月日の共有は任意です。年齢に応じた推奨睡眠時間の表示と、心肺機能年齢の推定を有効にした場合に使用します。健康データはこのデバイス内に留まります。"
+            "value" : "BeatSenseがヘルスケアから読み取れる項目を選んでください。生年月日をもとに年齢に応じた推奨睡眠時間を表示し、生物学的性別と組み合わせて心肺機能年齢を推定します。身体的負荷の記録からハートポイントを計算します。健康データはこのデバイス上でのみ処理されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BeatSense가 건강 앱에서 읽을 항목을 선택하세요. 생년월일 공유는 선택 사항이며, 연령별 권장 수면 시간을 표시하는 데 사용됩니다. 심폐 체력 나이 추정을 켜면 이 기능에도 사용됩니다. 건강 데이터는 이 기기에만 보관됩니다."
+            "value" : "BeatSense가 건강 앱에서 읽을 항목을 선택하세요. 생년월일을 바탕으로 연령별 권장 수면 시간을 안내하고, 생년월일과 생물학적 성별로 심폐 체력 나이를 추정합니다. 신체 활동 강도 기록으로 심장 강화 점수를 계산합니다. 건강 데이터는 이 기기에서만 처리됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请选择允许 BeatSense 从 Apple 健康读取的数据。你可以选择分享出生日期，以查看适合你年龄的睡眠建议。启用心肺适能年龄估算后，也会用到出生日期。健康数据仅在本机处理。"
+            "value" : "你可以选择让 BeatSense 从 Apple 健康读取哪些数据。出生日期用于提供适合你年龄的睡眠建议，结合生理性别还可估算心肺适能年龄。体力消耗记录用于计算心脏点数。健康数据仅在本机处理。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請選擇允許 BeatSense 從「健康」App 讀取的資料。你可以選擇分享出生日期，以查看適合你年齡的睡眠建議。啟用心肺適能年齡估算後，也會用到出生日期。健康資料只會在此裝置上處理。"
+            "value" : "你可以選擇讓 BeatSense 從「健康」App 讀取哪些資料。出生日期可用來提供適合你年齡的睡眠建議，搭配生理性別還能估算心肺適能年齡。體力消耗紀錄用來計算心臟點數。健康資料只會在此裝置上處理。"
           }
         }
       }

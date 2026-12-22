@@ -3,21 +3,23 @@ import HealthKit
 import Testing
 
 struct HealthKitTypesTests {
-  @Test func `longevity requests remain separate from onboarding and sample visibility`() {
+  @Test func `onboarding includes longevity reads without expanding the history sample scope`() {
     let measurements: Set<HKObjectType> = [
       HKQuantityType(.heartRate), HKQuantityType(.restingHeartRate), HKQuantityType(.heartRateVariabilitySDNN),
       HKQuantityType(.oxygenSaturation), HKQuantityType(.respiratoryRate), HKQuantityType(.vo2Max),
     ]
     let sleep: Set<HKObjectType> = [HKCategoryType(.sleepAnalysis)]
     let birthDate: Set<HKObjectType> = [HKCharacteristicType(.dateOfBirth)]
+    let profile = birthDate.union([HKCharacteristicType(.biologicalSex)])
+    let effort: Set<HKObjectType> = [HKQuantityType(.physicalEffort)]
     #expect(AppleHealthReadScope.heartRate.readTypes == [HKQuantityType(.heartRate)])
     #expect(AppleHealthReadScope.measurements.readTypes == measurements)
     #expect(AppleHealthReadScope.sleep.readTypes == sleep)
     #expect(AppleHealthReadScope.samples.readTypes == measurements.union(sleep))
     #expect(AppleHealthReadScope.dateOfBirth.readTypes == birthDate)
-    #expect(AppleHealthReadScope.longevityProfile.readTypes == birthDate.union([HKCharacteristicType(.biologicalSex)]))
-    #expect(AppleHealthReadScope.physicalEffort.readTypes == [HKQuantityType(.physicalEffort)])
-    #expect(AppleHealthReadScope.all.readTypes == measurements.union(sleep).union(birthDate))
+    #expect(AppleHealthReadScope.longevityProfile.readTypes == profile)
+    #expect(AppleHealthReadScope.physicalEffort.readTypes == effort)
+    #expect(AppleHealthReadScope.all.readTypes == measurements.union(sleep).union(profile).union(effort))
   }
 
   @Test func `the full catalog also covers the optional longevity types`() {

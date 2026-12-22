@@ -4,12 +4,15 @@
 
 ## User settings
 xcuserdata/
+/.env
 /.env.local
+*.p8
 
 ## Tuist-generated project files
 /BeatSense.xcodeproj/
 /BeatSense.xcworkspace/
 /Derived/
+/build/TestFlight/
 
 ## Obj-C/Swift specific
 *.hmap

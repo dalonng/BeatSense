@@ -8,7 +8,7 @@ public enum AppleHealthReadScope: Sendable {
   case dateOfBirth
   case longevityProfile
   case physicalEffort
-  /// Onboarding only. The two Longevity requests each require a separate user action.
+  /// Onboarding includes optional Longevity reads. Only `samples` determines access to the tabs.
   case all
 
   /// Types for the authorization sheet, including optional characteristics.
@@ -21,7 +21,10 @@ public enum AppleHealthReadScope: Sendable {
     case .dateOfBirth: [HealthKitTypes.dateOfBirth]
     case .longevityProfile: [HealthKitTypes.dateOfBirth, HealthKitTypes.biologicalSex]
     case .physicalEffort: [HealthKitTypes.physicalEffort]
-    case .all: Self.samples.readTypes.union(Self.dateOfBirth.readTypes)
+    case .all:
+      Self.samples.readTypes
+        .union(Self.longevityProfile.readTypes)
+        .union(Self.physicalEffort.readTypes)
     }
   }
 }

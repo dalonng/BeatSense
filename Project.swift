@@ -21,6 +21,7 @@ let project = Project(
     "Tuist.swift",
     "Tuist/ProjectDescriptionHelpers/**",
     "Tuist/SwiftCheckConfigs.xcfilelist",
+    "Scripts/**",
     ".swiftformat",
     ".swiftlint.yml",
     "justfile",

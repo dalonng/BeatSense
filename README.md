@@ -21,9 +21,9 @@ For the other four intraday charts, the time picker defaults to D (the full day)
 
 [Health Insights](AAA/AAAFeatures/Sources/HealthInsights) offers six short articles on heart rate, HRV, blood oxygen, sleep, exercise recovery and daily activity. Each opens with a question and includes an example, a practical step, a caution and links to the original sources. The articles ship in all eight app languages and work offline. Only opening a source requires a connection. The tab makes no additional HealthKit requests and stores no reading history.
 
-Tap **Continue** on the welcome screen to request read access to the six measurements, Sleep and an optional date of birth. Before showing any tab, BeatSense checks for a limited read grant or one visible sample of any age across the seven sample types. An upgrade with an outstanding cardio fitness request returns to onboarding for an explicit **Continue** tap. Date of birth alone cannot open the tabs. [HealthKit keeps denial and full access private](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data), so even full access with no records can leave the app on this screen.
+Tap **Continue** on the welcome screen to request read access to the six measurements and Sleep. The same sheet offers optional access to Date of Birth, Biological Sex and Physical Effort. Before showing any tab, BeatSense checks for a limited read grant or one visible sample of any age across the six measurements and Sleep. An upgrade with an outstanding cardio fitness request returns to onboarding for an explicit **Continue** tap. Pending optional requests do not block an existing connection. [HealthKit keeps denial and full access private](https://developer.apple.com/documentation/healthkit/authorizing-access-to-health-data), so even full access with no records can leave the app on this screen.
 
-If no data is visible, tap **Open Settings**. From the main Settings screen, go to **Privacy & Security → Health → BeatSense** and allow access to a category with data. iOS opens Settings via [the app settings URL](https://developer.apple.com/documentation/uikit/uiapplication/opensettingsurlstring) and provides no public link directly to these Health controls. BeatSense checks again automatically when you return. If you have no records yet, return after the first measurement.
+If no data is visible, tap **Open Settings**. From the main Settings screen, go to **Privacy & Security → Health → BeatSense** and allow access to existing records such as sleep or heart rate. Sharing only the profile or Physical Effort cannot open the tabs. iOS opens Settings via [the app settings URL](https://developer.apple.com/documentation/uikit/uiapplication/opensettingsurlstring) and provides no public link directly to these Health controls. BeatSense checks again automatically when you return. If you have no records yet, return after the first measurement.
 
 Once access is verified, BeatSense first syncs the last 90 local dates, including today. Each type has its own HealthKit anchor in SwiftData. Missing days are valid. On the next day, a valid anchor lets the app check for changes without importing all 90 days again.
 
@@ -84,6 +84,7 @@ Run these commands from the repository root.
 mise exec -- just open    # Generate the workspace and open it in Xcode
 mise exec -- just open-dev # Generate and open the workspace with AABDevelop enabled
 mise exec -- just build   # Format Swift files and build for iOS Simulator
+mise exec -- just upload  # Archive Release, export the IPA and upload to TestFlight
 mise exec -- just verify  # Check the generated project file
 mise exec -- just test    # Run all package tests on an existing iOS simulator
 mise exec -- just lint    # Check Swift code for lint violations
@@ -115,7 +116,7 @@ The package name prefixes define the architecture order below.
 - `AAJServices.SleepSummaryRepository.synchronizeHistory()` syncs the most recent 90 wake dates, including the preceding night for the first date, then schedules older pages. Each interval has a separate anchor and sample UUID index for deletions. Corrections recheck affected dates and adjacent nights. `today()` reads the committed `SleepSession?` from SwiftData.
 - `AAJServices.LongevityRepository` provides [ReadLongevity](AAA/AACUseCases/Sources/Longevity/ReadLongevity.swift) with current HealthKit data for the requested section. These reads respect each type’s visibility window and leave history, anchors and the launch preview unchanged.
 - `AAKHealthKit` provides its read-only client through `DependencyValues.appleHealthClient`. Authorization, observation, and sample queries across windows and repositories use the same live HealthKit store. The client computes the main sleep session from visible samples and expands quantity series into individual measurements. See the [Apple Health service boundary](docs/adr/0001-apple-health-service-boundary.md).
-- `AAKHealthKit.HealthKitTypes.heartRateTypes` groups heart rate, resting heart rate, walking heart rate average, HRV (SDNN), and one-minute heart rate recovery. Onboarding requests seven sample types and one characteristic. The separate Longevity scopes cover date of birth and biological sex for the profile, and Physical Effort for Heart Points.
+- `AAKHealthKit.HealthKitTypes.heartRateTypes` groups heart rate, resting heart rate, walking heart rate average, HRV (SDNN), and one-minute heart rate recovery. `AppleHealthReadScope.all` combines the seven history sample types with the Longevity profile and Physical Effort scopes for onboarding.
 - `AALObservability` reads the OpenObserve client token and RUM application ID from the app bundle. With a configured token and tracking consent, app launch enables Logs for the `default` organization using `openobserve-production-f2389cc3.up.railway.app` over HTTPS. `Observability.logger` exposes a SwiftLog logger for OpenObserve. Explicitly call `Observability.start()` on the main actor to enable RUM and make `Observability.metrics` and `Observability.events` available. Keep health data and personal identifiers out of telemetry messages, metadata, errors, and event names.
 - `AAMStorages` exposes a dedicated store for each domain. The history stores share one protected on-device SwiftData database, excluded from backup. `TodaySnapshotStore` manages the disposable preview separately. Each domain owns its queries, validation and reconciliation. The internal `HealthDataStore` opens the database lazily and `HealthDatabase` serializes reads and transactions.
 - `SleepSummaryStore.shared` commits summaries, today’s resolved stages, the index and anchor together via `apply(_:timeZone:scope:today:)`. Older pages never overwrite recent wake dates. `session(forWakeDayContaining:timeZone:)` checks the wake day and time zone. The next recent sync clears obsolete stages after a day or time zone change or deletion.
@@ -139,7 +140,7 @@ Update the bounds, unit and source URL together and increment `version` when rev
 
 ### Longevity
 
-Once at least three days have VO₂ Max readings, **Use Health profile** requests date of birth and biological sex for cardio fitness age. **Read Physical Effort** requests [Physical Effort](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/physicaleffort) separately for Heart Points. Both actions are optional. Neither changes the seven sample types that determine access to the tabs. Each window keeps the results in memory and clears them when suspended or when the local day or time zone changes.
+Onboarding includes date of birth and biological sex for cardio fitness age and [Physical Effort](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/physicaleffort) for Heart Points. If a request is still outstanding after an upgrade, Longevity offers **Use Health profile** or **Read Physical Effort** for that section. The fitness age section checks the profile only once there are VO₂ Max readings on at least three dates. Each window keeps the results in memory and clears them when suspended or when the local day or time zone changes.
 
 **Cardio Fitness Age** requires a matching reference group, age 20–89 and VO₂ Max readings on at least three dates in the last six months. BeatSense takes the median of each day’s last valid reading and linearly interpolates between the centers of the corresponding sex’s ten-year age groups in the [FRIEND treadmill reference, Table 3](https://www.sciencedirect.com/science/article/pii/S0025619621006455). The [bundled table](AAA/AACUseCases/Resources/HealthReferences/fitness-age.json) contains laboratory VO₂ peak medians. [Apple Watch estimates](https://support.apple.com/en-us/108790) can differ. BeatSense defines the interpolation, the three-day minimum and the displayed bounds of ≤24 and ≥85. The result cannot establish a diagnosis, cardiovascular risk or a rate of aging.
 
@@ -211,17 +212,32 @@ TUIST_DEVELOPMENT_TEAM=YOUR_TEAM_ID
 
 Run `mise exec -- just generate` after changing the Team ID. Simulator builds can run without `.env.local`.
 
+### TestFlight
+
+Configure [local signing](#local-signing), create the App Store Connect record for `com.mototo.beatsense` and install Apple's Transporter app. Use an App Store Connect team API key with access to the HealthKit-enabled App ID, signing resources and [build uploads](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/). Keep the private key outside the repository. Set these variables in the Git-ignored `.env` at the repository root. Mise loads it before `.env.local`, which holds `TUIST_DEVELOPMENT_TEAM`.
+
+```dotenv
+ASC_APP_ID=YOUR_NUMERIC_APPLE_ID
+ASC_ISSUER_ID=YOUR_ISSUER_ID
+ASC_KEY_ID=YOUR_KEY_ID
+ASC_PRIVATE_KEY_PATH=/absolute/path/to/AuthKey_YOUR_KEY_ID.p8
+```
+
+Relative key paths resolve from the repository root. Run `mise exec -- just upload` to regenerate the workspace without the developer dashboard, archive the current working tree in Release, export a signed IPA and upload it with Transporter. Set `TRANSPORTER_APP_PATH` if Transporter is installed outside `/Applications/Transporter.app`. Check TestFlight for processing status, compliance prompts and tester distribution.
+
+`just set-build` prints the next build number based on the [latest App Store Connect build](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builds), starting at 1. `just archive` injects it as `CURRENT_PROJECT_VERSION`, verifies the archived build number and saves the archive and IPA under `build/TestFlight/<timestamp>/` without uploading. The lookup does not reserve a number. Wait for the previous upload to appear before running another release.
+
 ### OpenObserve configuration
 
 Set `TUIST_OPENOBSERVE_CLIENT_TOKEN` to the OpenObserve RUM client token in the Git-ignored `.env.local` file. Run `mise exec -- just generate` to include it in the app's `Info.plist` as `OpenObserveClientToken`. Builds without a token can run with telemetry disabled.
 
 ### Verify Apple Health on a device
 
-Use a provisioning profile for the BeatSense App ID with HealthKit enabled. On a fresh installation, verify that onboarding has no skip action and that the system sheet appears only after tapping **Continue**. Check that the sheet offers read access to the six quantitative measurements, Sleep and Date of Birth together. Cancel or leave all types off. Confirm that no tab or cached reading appears, including after relaunch. With all types off, verify that **Open Settings** opens Settings and that returning without changes keeps onboarding visible without another sheet.
+Use a provisioning profile for the BeatSense App ID with HealthKit enabled. On a fresh installation, verify that onboarding has no skip action and that the system sheet appears only after tapping **Continue**. Check that the sheet offers read access to the six history measurements, Sleep, Date of Birth, Biological Sex and Physical Effort together. Cancel or leave all types off. Confirm that no tab or cached reading appears, including after relaunch. With all types off, verify that **Open Settings** opens Settings and that returning without changes keeps onboarding visible without another sheet.
 
-Verify that date of birth alone leaves onboarding visible. With readable samples, try an unset or inaccessible birthday, the first birthday, ages 17, 18 and 65, then revoke birthday access. Verify the range, adult fallback, source link and VoiceOver announcement for a short main sleep. Check that an upgrade with all seven sample requests handled still opens the tabs and offers just the new permission from sleep details.
+Verify that sharing only the profile and Physical Effort leaves onboarding visible. Confirm that a readable history sample opens the tabs with all three optional types off. Try an unset or inaccessible birthday, the first birthday, ages 17, 18 and 65, then revoke birthday access. Verify the range, adult fallback, source link and VoiceOver announcement for a short main sleep. Check that an upgrade with readable history still opens the tabs and that sleep details can request an outstanding date of birth.
 
-On a fresh install and an upgrade, open Longevity before older history finishes importing. Verify that each optional sheet appears only after tapping its button and that declining one leaves the other sections usable. Check a missing profile, ages 19, 20, 89 and 90, two and three dates with VO₂ Max, and the FRIEND link. Limit or revoke access in Health and return. Confirm that previously visible estimates and averages clear or update, including records older than 90 days.
+Open Longevity before older history finishes importing. Verify that requests handled during onboarding do not appear again. On an upgrade with outstanding requests, verify that each optional sheet appears only after tapping its button and that declining one leaves the other sections usable. Check a missing profile, ages 19, 20, 89 and 90, two and three dates with VO₂ Max, and the FRIEND link. Limit or revoke access in Health and return. Confirm that previously visible estimates and averages clear or update, including records older than 90 days.
 
 Compare the two periods with Health across missing nights, a three-month boundary and a time zone change. Check that a direction appears only with three recorded days on both sides. Check that overlapping Physical Effort samples and a midnight crossing count once and that edits update the visible section. Verify VoiceOver reads the periods, values and day counts at large text sizes.
 

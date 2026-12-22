@@ -18,6 +18,8 @@ public enum AppTarget {
       deploymentTargets: .iOS(AppSettings.deploymentTarget),
       infoPlist: .extendingDefault(with: [
         "CFBundleLocalizations": .array(AppSettings.localizations.map { .string($0) }),
+        "CFBundleShortVersionString": .string("$(MARKETING_VERSION)"),
+        "CFBundleVersion": .string("$(CURRENT_PROJECT_VERSION)"),
         "NSHealthShareUsageDescription": .string(healthShareUsageDescription),
         "OpenObserveClientToken": .string(Environment.openobserveClientToken.getString(default: "")),
         "UILaunchScreen": .dictionary([
