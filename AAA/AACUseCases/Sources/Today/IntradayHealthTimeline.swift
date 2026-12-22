@@ -5,6 +5,8 @@ import Foundation
 /// Publish the summary and chart together so a refresh never pairs them from different reads.
 public struct IntradayHealthReadings: Equatable, Sendable {
   public let points: [IntradayHealthPoint]
+  /// Keep the repository’s first result for tied timestamps, as on Today. Chart points sort ties by value.
+  public let latest: IntradayHealthPoint?
   public let respiratoryRateAverage: Double?
 }
 
@@ -60,7 +62,7 @@ struct IntradayHealthTimeline: Sendable {
   }
 
   var readings: IntradayHealthReadings {
-    IntradayHealthReadings(points: points, respiratoryRateAverage: respiratoryRateMean.value)
+    IntradayHealthReadings(points: points, latest: latest, respiratoryRateAverage: respiratoryRateMean.value)
   }
 
   var points: [IntradayHealthPoint] {

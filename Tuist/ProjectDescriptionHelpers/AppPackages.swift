@@ -18,7 +18,7 @@ public enum AppPackages {
 
   public static var projectPackages: [Package.Dependency] {
     packageNames.map { name in
-      if AppSettings.isDevelopEnabled, name == "AAAFeatures" {
+      if AppSettings.isDevelopEnabled {
         return .package(path: "AAA/\(name)", traits: ["AABDEVELOP"])
       }
       return .package(path: "AAA/\(name)")

@@ -29,10 +29,10 @@ struct TodayHealthMetricRow: View {
       case let .heartRate(summary):
         TodayHeartRateSummary(summary: summary)
       case let .sample(value, _):
-        TodayMetricValue(metric: metric.valueMetric, value: value, style: .prominent)
+        TodayReferenceReading(metric: metric.valueMetric, value: value)
       case let .respiratoryRateAverage(average):
         if average.day == today?.start {
-          TodayMetricValue(metric: metric.valueMetric, value: average.value, style: .prominent)
+          TodayReferenceReading(metric: .respiratoryRate, value: average.value)
         } else {
           // The previous day's verified cards may still be mounted while a date change refreshes.
           ProgressView(.todayHealthLoading)

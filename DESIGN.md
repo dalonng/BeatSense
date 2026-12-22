@@ -11,7 +11,7 @@
 | App Icon、启动标志 | BeatSense 品牌 | [图标图层](BeatSense/Resources/BeatSense.icon/Assets) 和 [LaunchMark](BeatSense/Resources/Launch.xcassets/LaunchMark.imageset/LaunchMark.svg) |
 | 根 Tab、通用操作、链接 | 当前选项和可用操作 | [AppColors](AAA/AAODesignSystem/Sources/AppColors.swift) 的 `tint` 为系统蓝，`link` 为系统链接色 |
 | Today、详情、Trends | 正在查看哪个指标 | [TodayHealthMetric.tintColor](AAA/AAGComponents/Sources/Health/Extensions/TodayHealthMetric+Appearance.swift) |
-| Today 个人基线 | 今天的读数落在个人常见范围的什么位置 | [基线状态图标](AAA/AAGComponents/Sources/Health/Extensions/TodayBaselineAssessment+Position.swift)使用系统绿、橙 |
+| Today 个人基线与参考范围 | 读数在相应范围内、偏低或偏高 | [基线状态图标](AAA/AAGComponents/Sources/Health/Extensions/TodayBaselineAssessment+Position.swift)和[参考范围](AAA/AAGComponents/Sources/Today/TodayReferenceReading.swift)使用系统绿、橙 |
 | 睡眠分期 | 一段时间属于哪个阶段 | [SleepSample.State.color](AAA/AAGComponents/Sources/Today/TodaySleepStages.swift) |
 | 操作反馈 | 操作成功、需要注意或失败 | `AppColors.success / warning / error` 对应系统绿、橙、红，配合文字或符号使用 |
 
@@ -46,7 +46,13 @@ Trends 各卡片默认显示近 7 天或 30 天的平均值，并标明该指标
 | [基线与图例](AAA/AAGComponents/Sources/Trends/HealthTrendBaselineLegend.swift) | 静息心率、睡眠心率和 HRV 有基线时，常用范围 P10–P90 用指标色 14% 不透明度，中位数用次要色虚线 | 用面积、线型和文字区分范围、中位数与测量值 |
 | [呼吸日内图](AAA/AAGComponents/Sources/Today/RespiratoryRate/TodayRespiratoryRateChart.swift) | 连线用次要色 40% 不透明度。数据点和选中竖线用系统蓝。选中点放大，标签用白字，背景为系统蓝混入 15% 黑色 | 选中时仍能从大小、位置、时间和数值识别数据点 |
 
-[呼吸详情](AAA/AAGComponents/Sources/Today/RespiratoryRate/TodayRespiratoryRateReadings.swift)的肺部符号仍用青绿，底色为同色 16% 不透明度。平均值下的参考说明用系统蓝。
+[呼吸详情](AAA/AAGComponents/Sources/Today/RespiratoryRate/TodayRespiratoryRateReadings.swift)的肺部符号仍用青绿，底色为同色 16% 不透明度。
+
+Today 首页和详情在读数下方用次要文字标出[参考范围](AAA/AAGComponents/Sources/Today/TodayReferenceReading.swift)。血氧为 95%–100%，首页比较最近一次读数，详情比较所选时段的最新读数并显示时间。呼吸频率为成人静息时每分钟 12–20 次，首页和详情比较今日均值，选中图表上的点时单独比较该次读数。
+
+判断以显示精度为准，包含两个端点。范围内显示绿色「正常」与对勾，范围外显示橙色「低于参考范围」或「高于参考范围」与感叹号。状态与个人基线共用[靠右布局](AAA/AAGComponents/Sources/Health/Modifiers/View+TodayReadingStatus.swift)，没有读数时不显示状态。呼吸图选中标签保留蓝底白字。这里的「正常」仅表示符合对应参考范围。
+
+[静息心率、睡眠心率、HRV、血氧和呼吸频率详情](AAA/AAGComponents/Sources/Today/TodayMetricAbout.swift)与睡眠详情共用[说明卡片](AAA/AAGComponents/Sources/Health/HealthAboutCard.swift)。卡片上方的文档图标沿用指标色，标题与页面名称一致。正文下方提供原文链接。说明独立于图表的加载状态，无读数时也可查看。
 
 ### Today 个人基线
 
@@ -76,7 +82,7 @@ Trends 按本地醒来日绘制主睡眠时长，计入跨夜片段，排除清�
 
 已核对的主睡眠时长低于 [NSF 每日建议范围](https://www.thensf.org/sleep-duration-recommendations/)下限时，时长胶囊改用橙色和 `exclamationmark.circle.fill`，VoiceOver 朗读「主睡眠时长低于建议范围」。比较使用实际睡着秒数，显示时舍去不足一分钟的尾数。冷启动预览、无样本和读取失败时不显示不足提示。
 
-[睡眠详情](AAA/AAGComponents/Sources/Today/TodaySleepAbout.swift)与呼吸详情共用[说明卡片](AAA/AAGComponents/Sources/Health/HealthAboutCard.swift)。青绿文档图标和标题位于卡片上方，卡片内显示当前年龄段的建议区间和主睡眠对照结果。年龄不可用时明确标明默认成人范围。展开年龄表可查看全部九档，当前参考行加粗。说明区交代主睡眠不含单独的小睡，并提供 NSF 原文链接。
+[睡眠详情](AAA/AAGComponents/Sources/Today/TodaySleepAbout.swift)的说明卡片显示当前年龄段的建议区间和主睡眠对照结果。年龄不可用时明确标明默认成人范围。展开年龄表可查看全部九档，当前参考行加粗。说明区交代主睡眠不含单独的小睡，并提供 NSF 原文链接。
 
 | 阶段 | 清醒 | 未分期睡眠 | REM | 核心睡眠 | 深度睡眠 |
 | --- | --- | --- | --- | --- | --- |

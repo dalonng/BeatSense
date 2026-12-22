@@ -25,11 +25,7 @@ struct TodayMetricDetailScreen: View {
         } else {
           readError
         }
-        if metric == .heartRate {
-          TodayHeartRateAbout()
-        } else if metric == .respiratoryRate {
-          TodayRespiratoryRateAbout(title: metric.localizedTitle)
-        }
+        TodayMetricAbout(metric: .measurement(metric), title: metric.localizedTitle)
       }
       .healthPageContent()
     }
@@ -108,6 +104,20 @@ struct TodayMetricDetailScreen: View {
         .foregroundStyle(AppColors.secondaryText)
       }
       readings(in: interval) { readings in
+        if metric == .bloodOxygen, let latest = readings.latest {
+          VStack(alignment: .leading, spacing: AppSpacing.tiny) {
+            HStack(alignment: .firstTextBaseline, spacing: AppSpacing.small) {
+              Text(.todayHealthLatestReading)
+              Text(latest.date, format: .dateTime.hour().minute())
+                .monospacedDigit()
+            }
+            .font(.subheadline)
+            .foregroundStyle(AppColors.secondaryText)
+            TodayReferenceReading(metric: metric, value: latest.value)
+          }
+          .fontDesign(.rounded)
+          .accessibilityElement(children: .combine)
+        }
         TodayMetricDayChart(
           metric: metric, interval: interval, showsFullDay: period == .day, points: readings.points,
           emptyLabel: .todayHealthPeriodEmpty

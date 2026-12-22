@@ -36,12 +36,7 @@ public struct TodayRespiratoryRateReadings: View {
       if let average {
         card {
           heading(title)
-          TodayMetricValue(metric: .respiratoryRate, value: average, style: .prominent)
-            .fixedSize(horizontal: false, vertical: true)
-          Text(Self.referenceLabel(for: average))
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(AppColors.tint)
-            .fixedSize(horizontal: false, vertical: true)
+          TodayReferenceReading(metric: .respiratoryRate, value: average)
         }
         .accessibilityElement(children: .combine)
       }
@@ -55,15 +50,6 @@ public struct TodayRespiratoryRateReadings: View {
       }
     }
     .fontDesign(.rounded)
-  }
-
-  nonisolated static func referenceLabel(for value: Double, compact: Bool = false) -> LocalizedStringResource {
-    // Match the displayed precision. Measurements do not establish whether the person was at rest.
-    switch (value * 10).rounded(.toNearestOrEven) / 10 {
-    case ..<12: compact ? .todayRespiratoryRatePointBelowRange : .todayRespiratoryRateBelowRange
-    case 12 ... 20: compact ? .todayRespiratoryRatePointWithinRange : .todayRespiratoryRateWithinRange
-    default: compact ? .todayRespiratoryRatePointAboveRange : .todayRespiratoryRateAboveRange
-    }
   }
 
   private var localCalendar: Calendar {
@@ -89,24 +75,5 @@ public struct TodayRespiratoryRateReadings: View {
   private func card(@ViewBuilder content: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: AppSpacing.small, content: content)
       .healthCardContent()
-  }
-}
-
-public struct TodayRespiratoryRateAbout: View {
-  private let title: LocalizedStringResource
-
-  public init(title: LocalizedStringResource) {
-    self.title = title
-  }
-
-  public var body: some View {
-    HealthAboutCard(
-      title: title,
-      source: URL(string: "https://medlineplus.gov/ency/article/007198.htm"),
-      sourceTitle: .todayRespiratoryRateAboutSource
-    ) {
-      Text(.todayRespiratoryRateAboutBody)
-        .fixedSize(horizontal: false, vertical: true)
-    }
   }
 }

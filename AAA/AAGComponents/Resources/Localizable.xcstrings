@@ -1063,6 +1063,166 @@
         }
       }
     },
+    "today.bloodOxygen.aboutBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sauerstoffsättigung (SpO₂) gibt an, wie viel Prozent des Hämoglobins im Blut Sauerstoff gebunden hat. Bei den meisten gesunden Menschen liegt sie zwischen 95 % und 100 %. In höheren Lagen kann sie niedriger sein.\n\nKalte Haut oder eine schlechte Durchblutung können die Messung verfälschen. Ein einzelner Messwert reicht nicht aus, um einen Sauerstoffmangel festzustellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blood oxygen saturation (SpO₂) is the percentage of hemoglobin in your blood that’s carrying oxygen. It’s usually between 95% and 100% in healthy people and may be lower at high altitudes.\n\nCold skin or poor circulation can affect accuracy. A single reading can’t tell you whether your blood oxygen is too low."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saturación de oxígeno en sangre (SpO₂) indica qué porcentaje de la hemoglobina transporta oxígeno. En la mayoría de las personas sanas oscila entre el 95 % y el 100 %. Puede ser menor a gran altitud.\n\nLa piel fría o la mala circulación pueden afectar a la precisión de la medición. Una sola lectura no basta para diagnosticar un nivel bajo de oxígeno en sangre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saturation en oxygène du sang (SpO₂) indique le pourcentage d’hémoglobine qui transporte de l’oxygène. Chez la plupart des personnes en bonne santé, elle se situe entre 95 % et 100 %. Elle peut être plus basse en altitude.\n\nUne peau froide ou une mauvaise circulation peuvent fausser la mesure. Une seule mesure ne suffit pas pour diagnostiquer un manque d’oxygène dans le sang."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血中酸素飽和度（SpO₂）は、血液中のヘモグロビンのうち、酸素と結合しているものの割合です。健康な人の多くは95〜100%ですが、標高が高い場所では低くなることがあります。\n\n皮膚が冷えていたり、血行が悪かったりすると、測定精度が下がることがあります。1回の測定だけでは低酸素血症と診断できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혈중 산소 포화도(SpO₂)는 혈액 속 헤모글로빈 중 산소와 결합한 비율입니다. 대부분의 건강한 사람은 95~100%이며 고도가 높은 곳에서는 더 낮을 수 있습니다.\n\n피부가 차갑거나 혈액 순환이 원활하지 않으면 측정 정확도가 떨어질 수 있습니다. 한 번의 측정만으로는 저산소혈증을 진단할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血氧饱和度（SpO₂）表示血液中与氧结合的血红蛋白所占的比例。大多数健康人的血氧饱和度为 95% 至 100%，在高海拔地区可能较低。\n\n皮肤温度过低或血液循环不佳都可能影响测量准确性。仅凭一次读数无法诊断低氧血症。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血氧飽和度（SpO₂）是血液中與氧氣結合的血紅素所占的比例。多數健康人的血氧飽和度為 95% 到 100%，在高海拔地區可能較低。\n\n皮膚溫度過低或血液循環不佳都可能影響測量的準確性。無法單憑一次測量結果診斷低血氧症。"
+          }
+        }
+      }
+    },
+    "today.bloodOxygen.aboutSource" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U.S. Food and Drug Administration (FDA)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U.S. Food and Drug Administration (FDA)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administración de Alimentos y Medicamentos de EE. UU. (FDA)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food and Drug Administration des États-Unis (FDA)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "米国食品医薬品局（FDA）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 식품의약국(FDA)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美国食品药品监督管理局（FDA）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美國食品藥物管理局（FDA）"
+          }
+        }
+      }
+    },
+    "today.bloodOxygen.referenceRange" : {
+      "comment" : "Lower and upper bounds of the usual blood oxygen saturation range, expressed as percentages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referenzbereich %lld %%–%lld %%"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference range %lld%%–%lld%%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalo de referencia del %lld %% al %lld %%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage de référence de %lld %% à %lld %%"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目安の範囲 %lld%%〜%lld%%"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고 범위 %lld%%~%lld%%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参考范围 %lld%%–%lld%%"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "參考範圍 %lld%%–%lld%%"
+          }
+        }
+      }
+    },
     "today.dayChart.beatsPerMinute" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2388,6 +2548,272 @@
         }
       }
     },
+    "today.heartRateVariability.aboutBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenzvariabilität (HRV) beschreibt, wie stark die Zeitabstände zwischen Herzschlägen schwanken. Jeder Punkt zeigt die Standardabweichung der Abstände zwischen normalen Herzschlägen (SDNN) in Millisekunden für eine Messung.\n\nDie HRV ist individuell. Stress und Schlafmangel können sie senken. Vergleiche deine eigenen Messwerte unter ähnlichen Bedingungen, um Veränderungen im Laufe der Zeit zu erkennen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate variability (HRV) describes how much the time between heartbeats varies. Each point shows the standard deviation of the intervals between normal beats (SDNN) for one recording, in milliseconds.\n\nHRV varies from person to person. Stress and lack of sleep can lower it. To spot trends, compare your own readings taken under similar conditions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La variabilidad de la frecuencia cardíaca (VFC) indica cuánto varía el tiempo entre latidos. Cada punto muestra la desviación estándar de los intervalos entre latidos normales (SDNN) de una medición, en milisegundos.\n\nLa VFC varía de una persona a otra. El estrés y la falta de sueño pueden reducirla. Para ver cómo evoluciona, compara tus propias mediciones en condiciones similares."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La variabilité de la fréquence cardiaque (VFC) décrit les variations du temps qui sépare deux battements. Chaque point indique, pour une mesure, l’écart-type des intervalles entre les battements normaux (SDNN), en millisecondes.\n\nLa VFC varie d’une personne à l’autre. Le stress et le manque de sommeil peuvent la réduire. Pour suivre son évolution, comparez vos propres mesures prises dans des conditions similaires."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍変動（HRV）は、心拍の間隔がどのくらい変動するかを示します。グラフの各点は、1回の測定で得られた正常な心拍の間隔の標準偏差（SDNN）をミリ秒で示します。\n\nHRVには個人差があり、ストレスや睡眠不足で低下することがあります。似た条件で測った自分の記録を比べると、変化の傾向がわかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박 변이도(HRV)는 심장 박동 사이의 시간 간격이 얼마나 달라지는지를 나타냅니다. 그래프의 각 점은 한 번의 측정에서 얻은 정상 심박 간격의 표준 편차(SDNN)를 밀리초 단위로 표시합니다.\n\nHRV는 사람마다 다르며 스트레스나 수면 부족으로 낮아질 수 있습니다. 변화 추이를 보려면 비슷한 조건에서 측정한 자신의 기록을 비교하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率变异性（HRV）反映心跳间隔的变化程度。图中每个点表示一次测量中正常心跳间隔的标准差（SDNN），单位为毫秒。\n\nHRV 因人而异，压力和睡眠不足都可能使它降低。比较自己在相似条件下的读数，更容易看出变化趋势。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率變異性（HRV）反映心跳間隔的變化程度。圖中每個點代表一次測量中正常心跳間隔的標準差（SDNN），單位為毫秒。\n\nHRV 因人而異，壓力和睡眠不足都可能使它降低。比較自己在相似條件下的測量值，更容易看出變化趨勢。"
+          }
+        }
+      }
+    },
+    "today.heartRateVariability.aboutSource" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleveland Clinic"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleveland Clinic"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleveland Clinic"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleveland Clinic"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリーブランド・クリニック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클리블랜드 클리닉"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "克利夫兰诊所"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "克里夫蘭診所"
+          }
+        }
+      }
+    },
+    "today.reference.aboveRange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über dem Bereich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above range"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima del rango"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au-dessus de la plage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準範囲より高い"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고 범위보다 높음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高于参考范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高於參考範圍"
+          }
+        }
+      }
+    },
+    "today.reference.belowRange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dem Bereich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below range"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por debajo del rango"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En dessous de la plage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基準範囲より低い"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고 범위보다 낮음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低于参考范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低於參考範圍"
+          }
+        }
+      }
+    },
+    "today.reference.normal" : {
+      "comment" : "Indicates that the displayed measurement falls within the population reference range.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정상"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
+        }
+      }
+    },
     "today.respiratoryRate.aboutBody" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2494,267 +2920,56 @@
         }
       }
     },
-    "today.respiratoryRate.aboveRange" : {
+    "today.respiratoryRate.referenceRange" : {
+      "comment" : "Reference range for adults at rest in breaths per minute, with both limits included.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über dem Referenzbereich für Erwachsene in Ruhe"
+            "value" : "Ruhebereich für Erwachsene %lld–%lld Atemzüge/min"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Above the resting range for adults"
+            "value" : "Adults at rest %lld–%lld breaths/min"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por encima del rango habitual en adultos en reposo"
+            "value" : "Adultos en reposo de %lld a %lld respiraciones/min"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Au-dessus de la plage habituelle chez l’adulte au repos"
+            "value" : "Adulte au repos, de %lld à %lld respirations/min"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "成人の安静時の基準範囲より高い"
+            "value" : "成人の安静時の目安 %lld〜%lld回/分"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "성인의 안정 시 참고 범위보다 높음"
+            "value" : "성인 안정 시 참고 범위 분당 %lld~%lld회"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "高于成人静息参考范围"
+            "value" : "成人静息参考范围 %lld–%lld 次/分"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "高於成人休息時的參考範圍"
-          }
-        }
-      }
-    },
-    "today.respiratoryRate.belowRange" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unter dem Referenzbereich für Erwachsene in Ruhe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Below the resting range for adults"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por debajo del rango habitual en adultos en reposo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En dessous de la plage habituelle chez l’adulte au repos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成人の安静時の基準範囲より低い"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "성인의 안정 시 참고 범위보다 낮음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "低于成人静息参考范围"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "低於成人休息時的參考範圍"
-          }
-        }
-      }
-    },
-    "today.respiratoryRate.pointAboveRange" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Über dem Bereich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Above range"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por encima del rango"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Au-dessus de la plage"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基準範囲より高い"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "참고 범위보다 높음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "高于参考范围"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "高於參考範圍"
-          }
-        }
-      }
-    },
-    "today.respiratoryRate.pointBelowRange" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unter dem Bereich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Below range"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por debajo del rango"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En dessous de la plage"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基準範囲より低い"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "참고 범위보다 낮음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "低于参考范围"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "低於參考範圍"
-          }
-        }
-      }
-    },
-    "today.respiratoryRate.pointWithinRange" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im Bereich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In range"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dentro del rango"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans la plage"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基準範囲内"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "참고 범위 내"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "参考范围内"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在參考範圍內"
+            "value" : "成人休息時的參考範圍 %lld–%lld 次/分"
           }
         }
       }
@@ -2812,55 +3027,108 @@
         }
       }
     },
-    "today.respiratoryRate.withinRange" : {
+    "today.restingHeartRate.aboutBody" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Im Referenzbereich für Erwachsene in Ruhe"
+            "value" : "Die Ruheherzfrequenz gibt an, wie oft das Herz in Ruhe pro Minute schlägt. Bei den meisten Erwachsenen sind es 60 bis 100 Schläge pro Minute. Wer regelmäßig trainiert, kann auch niedrigere Werte haben.\n\nStress und manche Medikamente können die Ruheherzfrequenz beeinflussen. Dein persönlicher Basiswert beruht auf früheren Messungen und kann außerhalb dieses Bereichs liegen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Within the resting range for adults"
+            "value" : "Resting heart rate is how often your heart beats per minute while you’re at rest. For most adults, it’s 60 to 100 beats per minute. People who exercise regularly may have a lower rate.\n\nStress and some medications can affect your resting heart rate. Your personal baseline comes from your past readings and may fall outside this range."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dentro del rango habitual en adultos en reposo"
+            "value" : "La frecuencia cardíaca en reposo indica cuántas veces late el corazón por minuto cuando estás en reposo. En la mayoría de los adultos oscila entre 60 y 100 latidos por minuto. Puede ser menor si haces ejercicio con regularidad.\n\nEl estrés y algunos medicamentos pueden influir en ella. Tu valor de referencia personal se calcula a partir de mediciones anteriores y puede quedar fuera de este intervalo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans la plage habituelle chez l’adulte au repos"
+            "value" : "La fréquence cardiaque au repos indique le nombre de battements du cœur par minute au repos. Chez la plupart des adultes, elle se situe entre 60 et 100 battements par minute. Elle peut être plus basse chez les personnes qui font régulièrement du sport.\n\nLe stress et certains médicaments peuvent la modifier. Votre valeur de référence personnelle est calculée à partir de vos mesures passées et peut se situer en dehors de cette plage."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "成人の安静時の基準範囲内"
+            "value" : "安静時心拍数は、体を休めているときに心臓が1分間に拍動する回数です。成人の多くは1分間に60〜100回ですが、日頃から運動をしている人ではこれより少ないこともあります。\n\nストレスや一部の薬も安静時心拍数に影響します。過去の測定値から算出する個人の基準値は、この範囲から外れることがあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "성인의 안정 시 참고 범위 내"
+            "value" : "안정 시 심박수는 편안히 쉬고 있을 때 1분 동안 심장이 뛰는 횟수입니다. 대부분의 성인은 분당 60~100회이며, 규칙적으로 운동하는 사람은 이보다 낮을 수 있습니다.\n\n스트레스와 일부 약물도 안정 시 심박수에 영향을 줄 수 있습니다. 과거 측정값으로 계산한 개인 기준선은 이 범위를 벗어날 수 있습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在成人静息参考范围内"
+            "value" : "静息心率是安静休息时心脏每分钟跳动的次数。大多数成年人的静息心率为每分钟 60 至 100 次，经常锻炼的人可能更低。\n\n压力和某些药物也会影响静息心率。你的个人基线根据以往的读数计算，可能落在这个范围之外。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在成人休息時的參考範圍內"
+            "value" : "靜止心率是安靜休息時心臟每分鐘跳動的次數。多數成人的靜止心率為每分鐘 60 到 100 次，規律運動的人可能更低。\n\n壓力和某些藥物也會影響靜止心率。你的個人基準值是根據過去的測量值計算，可能落在這個範圍之外。"
+          }
+        }
+      }
+    },
+    "today.restingHeartRate.aboutSource" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Heart Association"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Heart Association"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Heart Association"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Heart Association"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "米国心臓協会（AHA）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국심장협회(AHA)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美国心脏协会（AHA）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美國心臟協會（AHA）"
           }
         }
       }
@@ -4098,6 +4366,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ – %@"
+          }
+        }
+      }
+    },
+    "today.sleepHeartRate.aboutBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenz ändert sich mit der Schlafphase. Im Non-REM-Schlaf sinkt sie meist. Im REM-Schlaf kann sie wieder auf das Niveau ansteigen, das du im entspannten Wachzustand hast.\n\nJeder Punkt zeigt den Median deiner Herzfrequenz während des Hauptschlafs am jeweiligen Aufwachdatum. Wachphasen und separate Nickerchen zählen nicht mit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your heart rate changes with each stage of sleep. It usually slows during non-REM sleep. During REM sleep, it can rise to the rate you’d have when awake and relaxed.\n\nEach point shows your median heart rate during your main sleep, plotted on the date you woke up. Awake periods and separate naps are excluded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca cambia según la fase del sueño. Suele bajar durante el sueño no REM. En la fase REM puede volver al nivel habitual de cuando estás despierto y en reposo.\n\nCada punto muestra la mediana de tu frecuencia cardiaca durante el sueño principal y se sitúa en la fecha en que despertaste. Se excluyen los periodos de vigilia y las siestas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fréquence cardiaque varie selon la phase du sommeil. Elle diminue généralement pendant le sommeil lent. Pendant le sommeil paradoxal, elle peut remonter à son niveau habituel au repos, à l’éveil.\n\nChaque point indique la médiane de votre fréquence cardiaque pendant votre sommeil principal, à la date du réveil. Les périodes d’éveil et les siestes sont exclues."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍数は睡眠の段階によって変化します。ノンレム睡眠中は通常、心拍数が下がります。レム睡眠中は、起きてリラックスしているときと同じくらいまで上がることがあります。\n\nグラフの各点は、主な睡眠中の心拍数の中央値を目覚めた日付に表示したものです。途中で目が覚めていた時間や、別にとった昼寝は含みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박수는 수면 단계에 따라 달라집니다. 비렘수면 중에는 대체로 낮아지고, 렘수면 중에는 깨어서 편안히 쉴 때와 비슷한 수준까지 다시 높아질 수 있습니다.\n\n그래프의 각 점은 주 수면 중 심박수의 중앙값을 기상일에 표시한 것입니다. 중간에 깨어 있던 시간과 별도로 잔 낮잠은 제외합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率会随睡眠阶段变化。进入非快速眼动睡眠后，心率通常会减慢。进入快速眼动（REM）睡眠时，心率可能回升到清醒且放松时的水平。\n\n图中每个点代表一次主睡眠期间的心率中位数，按醒来日期显示。计算时排除中途清醒的时段和单独的小睡。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率會隨睡眠階段變化。進入非快速動眼睡眠後，心率通常會減慢。進入快速動眼（REM）睡眠時，心率可能回升到清醒且放鬆時的水平。\n\n圖中每個點代表一次主要睡眠期間的心率中位數，依醒來日期顯示。計算時排除中途清醒的時段和另外的小睡。"
+          }
+        }
+      }
+    },
+    "today.sleepHeartRate.aboutSource" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Heart, Lung, and Blood Institute (NHLBI)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Heart, Lung, and Blood Institute (NHLBI)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instituto Nacional del Corazón, los Pulmones y la Sangre (NHLBI)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Heart, Lung, and Blood Institute (NHLBI)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "米国国立心肺血液研究所（NHLBI）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 국립심장폐혈액연구소(NHLBI)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美国国家心肺血液研究所（NHLBI）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美國國家心肺血液研究所（NHLBI）"
           }
         }
       }

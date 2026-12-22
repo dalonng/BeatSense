@@ -4,6 +4,34 @@ import Foundation
 import Testing
 
 struct IntradayHealthTimelineTests {
+  @Test func `blood oxygen keeps the same latest reading as Today when timestamps tie`() throws {
+    let now = try Date("2026-11-20T12:00:00Z", strategy: .iso8601)
+    let today = try #require(ReadTodayHealth(now: now, calendar: Calendar(identifier: .gregorian)))
+    let hour = DateInterval(start: now.addingTimeInterval(-3600), end: now)
+    let latest = now.addingTimeInterval(-60)
+    let samples = [
+      measurement(.bloodOxygen, value: 0.94, date: latest),
+      measurement(.bloodOxygen, value: 0.98, date: latest),
+      measurement(.bloodOxygen, value: 0.96, date: hour.start),
+    ]
+    var timeline = IntradayHealthTimeline(interval: hour)
+    for sample in samples {
+      timeline.add(sample)
+    }
+    let detail = timeline.readings
+    #expect(detail.points.last?.value == 0.98)
+    #expect(detail.latest == IntradayHealthPoint(date: latest, value: 0.94))
+    #expect(today(.bloodOxygen, from: samples).reading == .bloodOxygen(.init(saturation: 0.94, date: latest)))
+  }
+
+  @Test func `empty blood oxygen windows do not reuse a nearby reading`() {
+    let hour = DateInterval(start: Date(timeIntervalSinceReferenceDate: 0), duration: 3600)
+    var timeline = IntradayHealthTimeline(interval: hour)
+    timeline.add(measurement(.bloodOxygen, value: 0.98, date: hour.start.addingTimeInterval(-1)))
+    timeline.add(measurement(.bloodOxygen, value: 0.97, date: hour.end))
+    #expect(timeline.readings.latest == nil)
+  }
+
   @Test func `all three respiratory averages use original measurements before chart downsampling`() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "Asia/Kathmandu"))
@@ -104,12 +132,14 @@ struct IntradayHealthTimelineTests {
       timeline.add(measurement(.heartRate, value: 90, date: bucket.addingTimeInterval(1)))
       timeline.add(measurement(.heartRate, value: 50, date: bucket))
     }
-    let points = timeline.points
+    let detail = timeline.readings
+    let points = detail.points
     #expect(points.count == 193)
     #expect(points.map(\.date) == points.map(\.date).sorted())
     #expect(points.filter { $0.value == 50 }.count == 96)
     #expect(points.filter { $0.value == 90 }.count == 96)
     #expect(points.last == IntradayHealthPoint(date: start.addingTimeInterval(95 * 900 + 2), value: 70))
+    #expect(detail.latest == points.last)
   }
 
   @Test func `reads the hour from original measurements even when the day has been downsampled`() throws {

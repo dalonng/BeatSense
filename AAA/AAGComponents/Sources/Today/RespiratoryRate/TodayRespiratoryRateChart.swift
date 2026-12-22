@@ -119,7 +119,7 @@ struct TodayRespiratoryRateChart<Heading: View>: View {
     }
     .chartXScale(domain: interval.start ... interval.end)
     .chartYScale(domain: .automatic(includesZero: true, dataType: Double.self) { domain in
-      domain.append(20)
+      domain.append(Double(TodayReferenceComparison.respiratoryRate.upperBound))
     })
     .chartXAxis {
       AxisMarks(values: axisTimes) { mark in
@@ -187,7 +187,9 @@ struct TodayRespiratoryRateChart<Heading: View>: View {
     VStack(spacing: 0) {
       TodayMetricValue.label(metric: .respiratoryRate, value: reading.value, locale: locale)
         .fontWeight(.semibold)
-      Text(TodayRespiratoryRateReadings.referenceLabel(for: reading.value, compact: true))
+      if let comparison = TodayReferenceComparison(metric: .respiratoryRate, value: reading.value) {
+        Text(comparison.status.label)
+      }
     }
     .font(.caption2.monospacedDigit())
     .multilineTextAlignment(.center)

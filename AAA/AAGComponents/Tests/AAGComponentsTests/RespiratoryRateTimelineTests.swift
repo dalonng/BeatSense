@@ -50,26 +50,17 @@ struct RespiratoryRateTimelineTests {
   }
 
   @Test func `the point callout compares the measured value independently of the daily average`() {
-    #expect(TodayRespiratoryRateReadings
-      .referenceLabel(for: 11.9, compact: true) == .todayRespiratoryRatePointBelowRange)
-    #expect(TodayRespiratoryRateReadings
-      .referenceLabel(for: 16, compact: true) == .todayRespiratoryRatePointWithinRange)
-    #expect(TodayRespiratoryRateReadings
-      .referenceLabel(for: 20.1, compact: true) == .todayRespiratoryRatePointAboveRange)
-  }
-
-  @Test func `the reference label compares the displayed daily average at both limits`() {
-    let cases: [(Double, LocalizedStringResource)] = [
-      (11.9, .todayRespiratoryRateBelowRange),
-      (11.99, .todayRespiratoryRateWithinRange),
-      (12, .todayRespiratoryRateWithinRange),
-      (20, .todayRespiratoryRateWithinRange),
-      (20.01, .todayRespiratoryRateWithinRange),
-      (20.1, .todayRespiratoryRateAboveRange),
-    ]
-    for (value, label) in cases {
-      #expect(TodayRespiratoryRateReadings.referenceLabel(for: value) == label)
+    let day = DateInterval(start: Date(timeIntervalSinceReferenceDate: 0), duration: 86400)
+    let points = [10.0, 16, 22].enumerated().map { index, value in
+      IntradayHealthPoint(date: day.start.addingTimeInterval(Double(index * 600)), value: value)
     }
+    let timeline = RespiratoryRateTimeline(day: day, points: points, calendar: .current)
+    let labels = points.map { point in
+      timeline.nearestReading(to: point.date).flatMap {
+        TodayReferenceComparison(metric: .respiratoryRate, value: $0.value)?.status.label
+      }
+    }
+    #expect(labels == [.todayReferenceBelowRange, .todayReferenceNormal, .todayReferenceAboveRange])
   }
 
   @Test func `both occurrences of a repeated local hour connect but a missing hour breaks the line`() throws {

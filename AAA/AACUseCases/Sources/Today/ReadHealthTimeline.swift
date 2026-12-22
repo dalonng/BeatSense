@@ -15,7 +15,7 @@ public struct ReadHealthTimeline: Sendable {
   ) async throws -> IntradayHealthReadings {
     let end = min(interval.end, .now)
     guard interval.start < end else {
-      return IntradayHealthReadings(points: [], respiratoryRateAverage: nil)
+      return IntradayHealthReadings(points: [], latest: nil, respiratoryRateAverage: nil)
     }
     let samples = try await repository.measurements(for: metric, in: DateInterval(start: interval.start, end: end))
     try Task.checkCancellation()

@@ -50,31 +50,8 @@ public struct TodayBaselineStatusView: View {
   }
 
   private func comparison(value: Double, difference: Double, position: TodayBaselineAssessment.Position) -> some View {
-    let reading = comparisonReading(value, difference: Difference(difference, locale: locale))
-    let indicator = position.indicator(for: metric, colorScheme: colorScheme)
-    let status = HStack(alignment: .lastTextBaseline, spacing: AppSpacing.tiny) {
-      Text(position.localizedLabel)
-        .multilineTextAlignment(.trailing)
-        .fixedSize(horizontal: false, vertical: true)
-      if let indicator {
-        Image(systemName: indicator.systemImage)
-          .imageScale(.large)
-          .accessibilityHidden(true)
-      }
-    }
-    .foregroundStyle(indicator?.color ?? AppColors.primaryText)
-    .font(.footnote.weight(.medium))
-    return ViewThatFits(in: .horizontal) {
-      HStack(spacing: 0) {
-        reading
-        Spacer(minLength: AppSpacing.small)
-        status
-      }
-      VStack(alignment: .leading, spacing: AppSpacing.tiny) {
-        reading
-        status.frame(maxWidth: .infinity, alignment: .trailing)
-      }
-    }
+    comparisonReading(value, difference: Difference(difference, locale: locale))
+      .todayReadingStatus(position.localizedLabel, indicator: position.indicator(for: metric, colorScheme: colorScheme))
   }
 
   private func comparisonReading(_ reading: Double, difference: Difference) -> some View {

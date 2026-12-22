@@ -10,6 +10,7 @@ struct TodaySleepHeartRateDetailScreen: View {
   let today: DateInterval?
 
   var body: some View {
+    let metric = HealthCardMetric.sleepHeartRate
     ScrollView {
       VStack(alignment: .leading, spacing: AppSpacing.regular) {
         if model.phase != .ready {
@@ -25,6 +26,8 @@ struct TodaySleepHeartRateDetailScreen: View {
           Text(.todayHealthReadFailedAutoRetry)
             .foregroundStyle(AppColors.secondaryText)
         }
+        TodayMetricAbout(metric: metric, title: metric.localizedTitle)
+          .tint(metric.tintColor)
       }
       .healthPageContent()
     }
@@ -33,7 +36,7 @@ struct TodaySleepHeartRateDetailScreen: View {
       TrendsPeriodPicker(period: $period)
     }
     .background(AppColors.groupedBackground)
-    .navigationTitle(Text(.todayHealthSleepHeartRate))
+    .navigationTitle(Text(metric.localizedTitle))
     .navigationBarTitleDisplayMode(.inline)
   }
 }
