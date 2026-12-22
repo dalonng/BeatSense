@@ -2,7 +2,6 @@
 set -euo pipefail
 
 cd -- "${CI_PRIMARY_REPOSITORY_PATH:?Missing Xcode Cloud checkout path}"
-export TUIST_DEVELOPMENT_TEAM="${CI_TEAM_ID:?Missing Xcode Cloud team ID}"
 
 # The app's build phase also runs mise, in a separate shell.
 export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"

@@ -216,7 +216,9 @@ Run `mise exec -- just generate` after changing the Team ID. Simulator builds ca
 
 The **Default** workflow builds the shared `BeatSense` scheme in `BeatSense.xcworkspace` for **Any iOS Device** on pushes to `main`. It cancels superseded builds. Use Xcode 27 with the iOS 27 SDK. The app scheme has no test targets. Run the package tests with `mise exec -- just test`. TestFlight distribution remains a separate step.
 
-After checkout, [ci_post_clone.sh](ci_scripts/ci_post_clone.sh) maps `CI_TEAM_ID` to `TUIST_DEVELOPMENT_TEAM`, installs mise through Homebrew if needed and runs [setup.sh](Scripts/setup.sh) to install the pinned tools and generate the workspace. It compares the workspace's SwiftPM lockfile with the committed [package pins](.package.resolved). When intentionally changing dependencies, regenerate locally and commit the updated pins. Keep generated projects, local environment files and App Store Connect credentials out of Git and the workflow.
+After checkout, [ci_post_clone.sh](ci_scripts/ci_post_clone.sh) installs mise through Homebrew if needed and runs [setup.sh](Scripts/setup.sh) to install the pinned tools and generate the workspace. It compares the workspace's SwiftPM lockfile with the committed [package pins](.package.resolved). When intentionally changing dependencies, regenerate locally and commit the updated pins.
+
+The Build action uses ad hoc signing. It needs no local environment files or App Store Connect credentials. If a future archive workflow requires a development team, set `TUIST_DEVELOPMENT_TEAM` to the 10-character Apple Developer Team ID in that workflow. BeatSense's Cloud environment supplied a UUID in `CI_TEAM_ID`, which is unsuitable for `DEVELOPMENT_TEAM`.
 
 ### TestFlight
 
