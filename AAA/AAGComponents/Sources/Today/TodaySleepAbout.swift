@@ -3,17 +3,20 @@ import AAODesignSystem
 import SwiftUI
 
 public struct TodaySleepAbout<Access: View>: View {
+  private let recommendations: SleepDurationRecommendations
   private let recommendation: SleepDurationRecommendation
   private let usesAdultDefault: Bool
   private let position: SleepDurationRecommendation.Position?
   private let access: Access
 
   public init(
+    recommendations: SleepDurationRecommendations,
     recommendation: SleepDurationRecommendation,
     usesAdultDefault: Bool,
     position: SleepDurationRecommendation.Position?,
     @ViewBuilder access: () -> Access
   ) {
+    self.recommendations = recommendations
     self.recommendation = recommendation
     self.usesAdultDefault = usesAdultDefault
     self.position = position
@@ -23,7 +26,7 @@ public struct TodaySleepAbout<Access: View>: View {
   public var body: some View {
     HealthAboutCard(
       title: .todaySleepRecommendationTitle,
-      source: URL(string: "https://www.thensf.org/sleep-duration-recommendations/"),
+      source: recommendations.source.url,
       sourceTitle: .todaySleepRecommendationSource
     ) {
       VStack(alignment: .leading, spacing: AppSpacing.medium) {
@@ -47,7 +50,7 @@ public struct TodaySleepAbout<Access: View>: View {
         Text(.todaySleepRecommendationSummary)
           .font(.subheadline)
         DisclosureGroup {
-          ForEach(SleepDurationRecommendation.all, id: \.self) { range in
+          ForEach(recommendations.all, id: \.self) { range in
             ageRow(range)
           }
           .font(.subheadline.monospacedDigit())

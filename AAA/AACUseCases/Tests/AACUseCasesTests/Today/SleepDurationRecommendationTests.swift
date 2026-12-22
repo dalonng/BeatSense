@@ -17,31 +17,34 @@ struct SleepDurationRecommendationTests {
   ])
   func `both ends of each age bracket match the published daily hours`(
     months: ClosedRange<Int>, hours: ClosedRange<Int>
-  ) throws {
-    let first = try #require(SleepDurationRecommendation.matching(ageInMonths: months.lowerBound))
-    let last = try #require(SleepDurationRecommendation.matching(ageInMonths: months.upperBound))
+  ) async throws {
+    let table = try #require(await ResolveHealthReference()().sleep)
+    let first = try #require(table.matching(ageInMonths: months.lowerBound))
+    let last = try #require(table.matching(ageInMonths: months.upperBound))
     #expect(first == last)
     #expect(first.hours == hours)
+    checkDurationBoundaries(for: first)
   }
 
-  @Test func `adult defaults do not claim to know an age group`() throws {
+  @Test func `adult defaults do not claim to know an age group`() async throws {
+    let table = try #require(await ResolveHealthReference()().sleep)
     typealias Result = ReadSleepRecommendation.Result
     for result in [Result.needsAuthorization, .ageUnavailable, .failed] {
-      #expect(result.recommendation.hours == 7 ... 9)
+      #expect(result.recommendation(in: table) == table.adult)
       #expect(result.usesAdultDefault)
     }
-    let adult = try #require(SleepDurationRecommendation.matching(ageInMonths: 26 * 12))
-    #expect(adult == .adult)
+    let adult = try #require(table.matching(ageInMonths: 26 * 12))
+    #expect(adult == table.adult)
+    #expect(adult.age == .years(26 ... 64))
     #expect(!Result.matched(adult).usesAdultDefault)
-    #expect(SleepDurationRecommendation.matching(ageInMonths: -1) == nil)
-    #expect(SleepDurationRecommendation.all.count == 9)
-    #expect(SleepDurationRecommendation.matching(ageInMonths: 25 * 12) != adult)
+    #expect(table.matching(ageInMonths: -1) == nil)
+    #expect(table.all.count == 9)
+    #expect(table.matching(ageInMonths: 25 * 12) != adult)
+    #expect(table.matching(ageInMonths: Int.max)?.age == .yearsAndOlder(65))
+    #expect(table.source.url.host() == "www.thensf.org")
   }
 
-  @Test(arguments: SleepDurationRecommendation.all)
-  func `comparison includes both endpoints and never rounds a short night up`(
-    range: SleepDurationRecommendation
-  ) {
+  private func checkDurationBoundaries(for range: SleepDurationRecommendation) {
     let lower = Double(range.hours.lowerBound * 3600)
     let upper = Double(range.hours.upperBound * 3600)
     func position(_ seconds: TimeInterval) -> SleepDurationRecommendation.Position {

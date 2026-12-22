@@ -42,5 +42,6 @@ struct TodayScreen: View {
           }
         }
     }
+    .environment(\.healthReferences, model.healthReferences)
   }
 }

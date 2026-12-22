@@ -1224,54 +1224,55 @@
       }
     },
     "today.bloodOxygen.aboutBody" : {
+      "comment" : "The two numbers give the lower and upper reference limits for blood oxygen saturation in percent.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Sauerstoffsättigung (SpO₂) gibt an, wie viel Prozent des Hämoglobins im Blut Sauerstoff gebunden hat. Bei den meisten gesunden Menschen liegt sie zwischen 95 % und 100 %. In höheren Lagen kann sie niedriger sein.\n\nKalte Haut oder eine schlechte Durchblutung können die Messung verfälschen. Ein einzelner Messwert reicht nicht aus, um einen Sauerstoffmangel festzustellen."
+            "value" : "Die Sauerstoffsättigung (SpO₂) gibt an, wie viel Prozent des Hämoglobins im Blut Sauerstoff gebunden hat. Bei den meisten gesunden Menschen liegt sie zwischen %lld %% und %lld %%. In höheren Lagen kann sie niedriger sein.\n\nKalte Haut oder eine schlechte Durchblutung können die Messung verfälschen. Ein einzelner Messwert reicht nicht aus, um einen Sauerstoffmangel festzustellen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blood oxygen saturation (SpO₂) is the percentage of hemoglobin in your blood that’s carrying oxygen. It’s usually between 95% and 100% in healthy people and may be lower at high altitudes.\n\nCold skin or poor circulation can affect accuracy. A single reading can’t tell you whether your blood oxygen is too low."
+            "value" : "Blood oxygen saturation (SpO₂) is the percentage of hemoglobin in your blood that’s carrying oxygen. It’s usually between %lld%% and %lld%% in healthy people and may be lower at high altitudes.\n\nCold skin or poor circulation can affect accuracy. A single reading can’t tell you whether your blood oxygen is too low."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La saturación de oxígeno en sangre (SpO₂) indica qué porcentaje de la hemoglobina transporta oxígeno. En la mayoría de las personas sanas oscila entre el 95 % y el 100 %. Puede ser menor a gran altitud.\n\nLa piel fría o la mala circulación pueden afectar a la precisión de la medición. Una sola lectura no basta para diagnosticar un nivel bajo de oxígeno en sangre."
+            "value" : "La saturación de oxígeno en sangre (SpO₂) indica qué porcentaje de la hemoglobina transporta oxígeno. En la mayoría de las personas sanas oscila entre el %lld %% y el %lld %%. Puede ser menor a gran altitud.\n\nLa piel fría o la mala circulación pueden afectar a la precisión de la medición. Una sola lectura no basta para diagnosticar un nivel bajo de oxígeno en sangre."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La saturation en oxygène du sang (SpO₂) indique le pourcentage d’hémoglobine qui transporte de l’oxygène. Chez la plupart des personnes en bonne santé, elle se situe entre 95 % et 100 %. Elle peut être plus basse en altitude.\n\nUne peau froide ou une mauvaise circulation peuvent fausser la mesure. Une seule mesure ne suffit pas pour diagnostiquer un manque d’oxygène dans le sang."
+            "value" : "La saturation en oxygène du sang (SpO₂) indique le pourcentage d’hémoglobine qui transporte de l’oxygène. Chez la plupart des personnes en bonne santé, elle se situe entre %lld %% et %lld %%. Elle peut être plus basse en altitude.\n\nUne peau froide ou une mauvaise circulation peuvent fausser la mesure. Une seule mesure ne suffit pas pour diagnostiquer un manque d’oxygène dans le sang."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "血中酸素飽和度（SpO₂）は、血液中のヘモグロビンのうち、酸素と結合しているものの割合です。健康な人の多くは95〜100%ですが、標高が高い場所では低くなることがあります。\n\n皮膚が冷えていたり、血行が悪かったりすると、測定精度が下がることがあります。1回の測定だけでは低酸素血症と診断できません。"
+            "value" : "血中酸素飽和度（SpO₂）は、血液中のヘモグロビンのうち、酸素と結合しているものの割合です。健康な人の多くは%lld〜%lld%%ですが、標高が高い場所では低くなることがあります。\n\n皮膚が冷えていたり、血行が悪かったりすると、測定精度が下がることがあります。1回の測定だけでは低酸素血症と診断できません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "혈중 산소 포화도(SpO₂)는 혈액 속 헤모글로빈 중 산소와 결합한 비율입니다. 대부분의 건강한 사람은 95~100%이며 고도가 높은 곳에서는 더 낮을 수 있습니다.\n\n피부가 차갑거나 혈액 순환이 원활하지 않으면 측정 정확도가 떨어질 수 있습니다. 한 번의 측정만으로는 저산소혈증을 진단할 수 없습니다."
+            "value" : "혈중 산소 포화도(SpO₂)는 혈액 속 헤모글로빈 중 산소와 결합한 비율입니다. 대부분의 건강한 사람은 %lld~%lld%%이며 고도가 높은 곳에서는 더 낮을 수 있습니다.\n\n피부가 차갑거나 혈액 순환이 원활하지 않으면 측정 정확도가 떨어질 수 있습니다. 한 번의 측정만으로는 저산소혈증을 진단할 수 없습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "血氧饱和度（SpO₂）表示血液中与氧结合的血红蛋白所占的比例。大多数健康人的血氧饱和度为 95% 至 100%，在高海拔地区可能较低。\n\n皮肤温度过低或血液循环不佳都可能影响测量准确性。仅凭一次读数无法诊断低氧血症。"
+            "value" : "血氧饱和度（SpO₂）表示血液中与氧结合的血红蛋白所占的比例。大多数健康人的血氧饱和度为 %lld%% 至 %lld%%，在高海拔地区可能较低。\n\n皮肤温度过低或血液循环不佳都可能影响测量准确性。仅凭一次读数无法诊断低氧血症。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "血氧飽和度（SpO₂）是血液中與氧氣結合的血紅素所占的比例。多數健康人的血氧飽和度為 95% 到 100%，在高海拔地區可能較低。\n\n皮膚溫度過低或血液循環不佳都可能影響測量的準確性。無法單憑一次測量結果診斷低血氧症。"
+            "value" : "血氧飽和度（SpO₂）是血液中與氧氣結合的血紅素所占的比例。多數健康人的血氧飽和度為 %lld%% 到 %lld%%，在高海拔地區可能較低。\n\n皮膚溫度過低或血液循環不佳都可能影響測量的準確性。無法單憑一次測量結果診斷低血氧症。"
           }
         }
       }
@@ -3242,54 +3243,55 @@
       }
     },
     "today.respiratoryRate.aboutBody" : {
+      "comment" : "The two numbers give the lower and upper limits for adults at rest in breaths per minute.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Atemfrequenz gibt an, wie oft man pro Minute atmet. Bei Erwachsenen in Ruhe sind 12 bis 20 Atemzüge pro Minute üblich.\n\nDer heutige Durchschnitt berücksichtigt alle Messwerte seit Mitternacht. Angst, Asthma oder eine Lungenentzündung können die Atemfrequenz verändern. Aus dem Durchschnitt allein lässt sich keine Diagnose ableiten."
+            "value" : "Die Atemfrequenz gibt an, wie oft man pro Minute atmet. Bei Erwachsenen in Ruhe sind %lld bis %lld Atemzüge pro Minute üblich.\n\nDer heutige Durchschnitt berücksichtigt alle Messwerte seit Mitternacht. Angst, Asthma oder eine Lungenentzündung können die Atemfrequenz verändern. Aus dem Durchschnitt allein lässt sich keine Diagnose ableiten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respiratory rate is the number of breaths you take per minute. Adults at rest typically take 12 to 20 breaths per minute.\n\nToday’s average includes all readings since midnight. Anxiety, asthma, and pneumonia can affect breathing. The average alone can’t establish a diagnosis."
+            "value" : "Respiratory rate is the number of breaths you take per minute. Adults at rest typically take %lld to %lld breaths per minute.\n\nToday’s average includes all readings since midnight. Anxiety, asthma, and pneumonia can affect breathing. The average alone can’t establish a diagnosis."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La frecuencia respiratoria indica cuántas veces respiras por minuto. En adultos en reposo, lo habitual es de 12 a 20 respiraciones por minuto.\n\nLa media de hoy incluye todas las mediciones desde la medianoche. La ansiedad, el asma y la neumonía pueden afectar a la frecuencia respiratoria. La media por sí sola no basta para hacer un diagnóstico."
+            "value" : "La frecuencia respiratoria indica cuántas veces respiras por minuto. En adultos en reposo, lo habitual es de %lld a %lld respiraciones por minuto.\n\nLa media de hoy incluye todas las mediciones desde la medianoche. La ansiedad, el asma y la neumonía pueden afectar a la frecuencia respiratoria. La media por sí sola no basta para hacer un diagnóstico."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence respiratoire indique le nombre de respirations par minute. Chez l’adulte au repos, elle se situe généralement entre 12 et 20 respirations par minute.\n\nLa moyenne du jour tient compte de toutes les mesures depuis minuit. L’anxiété, l’asthme et la pneumonie peuvent modifier la fréquence respiratoire. La moyenne seule ne suffit pas pour poser un diagnostic."
+            "value" : "La fréquence respiratoire indique le nombre de respirations par minute. Chez l’adulte au repos, elle se situe généralement entre %lld et %lld respirations par minute.\n\nLa moyenne du jour tient compte de toutes les mesures depuis minuit. L’anxiété, l’asthme et la pneumonie peuvent modifier la fréquence respiratoire. La moyenne seule ne suffit pas pour poser un diagnostic."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "呼吸数は、1分間に呼吸する回数です。成人の安静時の呼吸数は、通常1分間に12〜20回です。\n\n今日の平均は、午前0時からのすべての測定値をもとに計算します。不安や喘息、肺炎などで呼吸数が変わることがあります。平均値だけでは診断できません。"
+            "value" : "呼吸数は、1分間に呼吸する回数です。成人の安静時の呼吸数は、通常1分間に%lld〜%lld回です。\n\n今日の平均は、午前0時からのすべての測定値をもとに計算します。不安や喘息、肺炎などで呼吸数が変わることがあります。平均値だけでは診断できません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "호흡수는 1분 동안 숨을 쉬는 횟수입니다. 성인의 안정 시 호흡수는 일반적으로 분당 12~20회입니다.\n\n오늘의 평균은 자정 이후의 모든 유효한 측정값으로 계산합니다. 불안, 천식, 폐렴 등이 호흡에 영향을 줄 수 있습니다. 평균값만으로는 진단을 내릴 수 없습니다."
+            "value" : "호흡수는 1분 동안 숨을 쉬는 횟수입니다. 성인의 안정 시 호흡수는 일반적으로 분당 %lld~%lld회입니다.\n\n오늘의 평균은 자정 이후의 모든 유효한 측정값으로 계산합니다. 불안, 천식, 폐렴 등이 호흡에 영향을 줄 수 있습니다. 평균값만으로는 진단을 내릴 수 없습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "呼吸频率是指每分钟呼吸的次数。成年人在静息状态下通常每分钟呼吸 12 至 20 次。\n\n今日平均值按本地时间零点以来的所有有效读数计算。焦虑、哮喘、肺炎等都可能影响呼吸频率。仅凭平均值无法作出诊断。"
+            "value" : "呼吸频率是指每分钟呼吸的次数。成年人在静息状态下通常每分钟呼吸 %lld 至 %lld 次。\n\n今日平均值按本地时间零点以来的所有有效读数计算。焦虑、哮喘、肺炎等都可能影响呼吸频率。仅凭平均值无法作出诊断。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "呼吸速率是每分鐘呼吸的次數。成人在休息時通常每分鐘呼吸 12 到 20 次。\n\n今日平均值是以當地時間午夜零時以來的所有有效測量值計算。焦慮、氣喘和肺炎等都可能影響呼吸速率。無法單憑平均值做出診斷。"
+            "value" : "呼吸速率是每分鐘呼吸的次數。成人在休息時通常每分鐘呼吸 %lld 到 %lld 次。\n\n今日平均值是以當地時間午夜零時以來的所有有效測量值計算。焦慮、氣喘和肺炎等都可能影響呼吸速率。無法單憑平均值做出診斷。"
           }
         }
       }
@@ -3455,54 +3457,55 @@
       }
     },
     "today.restingHeartRate.aboutBody" : {
+      "comment" : "The two numbers give the lower and upper resting heart rate limits for most adults in beats per minute.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Ruheherzfrequenz gibt an, wie oft das Herz in Ruhe pro Minute schlägt. Bei den meisten Erwachsenen sind es 60 bis 100 Schläge pro Minute. Wer regelmäßig trainiert, kann auch niedrigere Werte haben.\n\nStress und manche Medikamente können die Ruheherzfrequenz beeinflussen. Dein persönlicher Basiswert beruht auf früheren Messungen und kann außerhalb dieses Bereichs liegen."
+            "value" : "Die Ruheherzfrequenz gibt an, wie oft das Herz in Ruhe pro Minute schlägt. Bei den meisten Erwachsenen sind es %lld bis %lld Schläge pro Minute. Wer regelmäßig trainiert, kann auch niedrigere Werte haben.\n\nStress und manche Medikamente können die Ruheherzfrequenz beeinflussen. Dein persönlicher Basiswert beruht auf früheren Messungen und kann außerhalb dieses Bereichs liegen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resting heart rate is how often your heart beats per minute while you’re at rest. For most adults, it’s 60 to 100 beats per minute. People who exercise regularly may have a lower rate.\n\nStress and some medications can affect your resting heart rate. Your personal baseline comes from your past readings and may fall outside this range."
+            "value" : "Resting heart rate is how often your heart beats per minute while you’re at rest. For most adults, it’s %lld to %lld beats per minute. People who exercise regularly may have a lower rate.\n\nStress and some medications can affect your resting heart rate. Your personal baseline comes from your past readings and may fall outside this range."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La frecuencia cardíaca en reposo indica cuántas veces late el corazón por minuto cuando estás en reposo. En la mayoría de los adultos oscila entre 60 y 100 latidos por minuto. Puede ser menor si haces ejercicio con regularidad.\n\nEl estrés y algunos medicamentos pueden influir en ella. Tu valor de referencia personal se calcula a partir de mediciones anteriores y puede quedar fuera de este intervalo."
+            "value" : "La frecuencia cardíaca en reposo indica cuántas veces late el corazón por minuto cuando estás en reposo. En la mayoría de los adultos oscila entre %lld y %lld latidos por minuto. Puede ser menor si haces ejercicio con regularidad.\n\nEl estrés y algunos medicamentos pueden influir en ella. Tu valor de referencia personal se calcula a partir de mediciones anteriores y puede quedar fuera de este intervalo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence cardiaque au repos indique le nombre de battements du cœur par minute au repos. Chez la plupart des adultes, elle se situe entre 60 et 100 battements par minute. Elle peut être plus basse chez les personnes qui font régulièrement du sport.\n\nLe stress et certains médicaments peuvent la modifier. Votre valeur de référence personnelle est calculée à partir de vos mesures passées et peut se situer en dehors de cette plage."
+            "value" : "La fréquence cardiaque au repos indique le nombre de battements du cœur par minute au repos. Chez la plupart des adultes, elle se situe entre %lld et %lld battements par minute. Elle peut être plus basse chez les personnes qui font régulièrement du sport.\n\nLe stress et certains médicaments peuvent la modifier. Votre valeur de référence personnelle est calculée à partir de vos mesures passées et peut se situer en dehors de cette plage."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安静時心拍数は、体を休めているときに心臓が1分間に拍動する回数です。成人の多くは1分間に60〜100回ですが、日頃から運動をしている人ではこれより少ないこともあります。\n\nストレスや一部の薬も安静時心拍数に影響します。過去の測定値から算出する個人の基準値は、この範囲から外れることがあります。"
+            "value" : "安静時心拍数は、体を休めているときに心臓が1分間に拍動する回数です。成人の多くは1分間に%lld〜%lld回ですが、日頃から運動をしている人ではこれより少ないこともあります。\n\nストレスや一部の薬も安静時心拍数に影響します。過去の測定値から算出する個人の基準値は、この範囲から外れることがあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "안정 시 심박수는 편안히 쉬고 있을 때 1분 동안 심장이 뛰는 횟수입니다. 대부분의 성인은 분당 60~100회이며, 규칙적으로 운동하는 사람은 이보다 낮을 수 있습니다.\n\n스트레스와 일부 약물도 안정 시 심박수에 영향을 줄 수 있습니다. 과거 측정값으로 계산한 개인 기준선은 이 범위를 벗어날 수 있습니다."
+            "value" : "안정 시 심박수는 편안히 쉬고 있을 때 1분 동안 심장이 뛰는 횟수입니다. 대부분의 성인은 분당 %lld~%lld회이며, 규칙적으로 운동하는 사람은 이보다 낮을 수 있습니다.\n\n스트레스와 일부 약물도 안정 시 심박수에 영향을 줄 수 있습니다. 과거 측정값으로 계산한 개인 기준선은 이 범위를 벗어날 수 있습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静息心率是安静休息时心脏每分钟跳动的次数。大多数成年人的静息心率为每分钟 60 至 100 次，经常锻炼的人可能更低。\n\n压力和某些药物也会影响静息心率。你的个人基线根据以往的读数计算，可能落在这个范围之外。"
+            "value" : "静息心率是安静休息时心脏每分钟跳动的次数。大多数成年人的静息心率为每分钟 %lld 至 %lld 次，经常锻炼的人可能更低。\n\n压力和某些药物也会影响静息心率。你的个人基线根据以往的读数计算，可能落在这个范围之外。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "靜止心率是安靜休息時心臟每分鐘跳動的次數。多數成人的靜止心率為每分鐘 60 到 100 次，規律運動的人可能更低。\n\n壓力和某些藥物也會影響靜止心率。你的個人基準值是根據過去的測量值計算，可能落在這個範圍之外。"
+            "value" : "靜止心率是安靜休息時心臟每分鐘跳動的次數。多數成人的靜止心率為每分鐘 %lld 到 %lld 次，規律運動的人可能更低。\n\n壓力和某些藥物也會影響靜止心率。你的個人基準值是根據過去的測量值計算，可能落在這個範圍之外。"
           }
         }
       }

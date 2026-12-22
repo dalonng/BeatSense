@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "metric": "sleepDuration",
+  "unit": "hours",
+  "sourceURL": "https://www.thensf.org/sleep-duration-recommendations/",
+  "ageGroups": [
+    { "ageUnit": "months", "minAge": 0, "maxAge": 3, "hours": { "lower": 14, "upper": 17 } },
+    { "ageUnit": "months", "minAge": 4, "maxAge": 11, "hours": { "lower": 12, "upper": 15 } },
+    { "ageUnit": "years", "minAge": 1, "maxAge": 2, "hours": { "lower": 11, "upper": 14 } },
+    { "ageUnit": "years", "minAge": 3, "maxAge": 5, "hours": { "lower": 10, "upper": 13 } },
+    { "ageUnit": "years", "minAge": 6, "maxAge": 13, "hours": { "lower": 9, "upper": 11 } },
+    { "ageUnit": "years", "minAge": 14, "maxAge": 17, "hours": { "lower": 8, "upper": 10 } },
+    { "ageUnit": "years", "minAge": 18, "maxAge": 25, "hours": { "lower": 7, "upper": 9 } },
+    { "ageUnit": "years", "minAge": 26, "maxAge": 64, "hours": { "lower": 7, "upper": 9 }, "adultDefault": true },
+    { "ageUnit": "years", "minAge": 65, "hours": { "lower": 7, "upper": 8 } }
+  ]
+}

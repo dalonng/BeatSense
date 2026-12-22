@@ -12,10 +12,10 @@ public struct ReadSleepRecommendation: Sendable {
     case needsAuthorization
     case failed
 
-    public var recommendation: SleepDurationRecommendation {
+    public func recommendation(in recommendations: SleepDurationRecommendations) -> SleepDurationRecommendation {
       switch self {
       case let .matched(range): range
-      case .ageUnavailable, .needsAuthorization, .failed: .adult
+      case .ageUnavailable, .needsAuthorization, .failed: recommendations.adult
       }
     }
 
@@ -32,7 +32,9 @@ public struct ReadSleepRecommendation: Sendable {
 
   public init() {}
 
-  public func callAsFunction(requestAccess: Bool = false) async -> Result {
+  public func callAsFunction(
+    recommendations: SleepDurationRecommendations, requestAccess: Bool = false
+  ) async -> Result {
     do {
       if requestAccess {
         try await authorization.requestReadAuthorization(for: .dateOfBirth)
@@ -41,7 +43,7 @@ public struct ReadSleepRecommendation: Sendable {
         return .needsAuthorization
       }
       guard let months = try await sleep.ageInMonths(asOf: .now, timeZone: .current),
-            let range = SleepDurationRecommendation.matching(ageInMonths: months)
+            let range = recommendations.matching(ageInMonths: months)
       else {
         return .ageUnavailable
       }

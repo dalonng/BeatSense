@@ -126,6 +126,14 @@ The project excludes the legacy recording, playback, and translation services, O
 
 The packages require Swift tools 6.4. The application modules are local Swift packages. The root `.package.resolved` records the versions of `swift-log`, `swift-dependencies`, `swift-syntax`, `openobserve-sdk-ios`, and their transitive dependencies.
 
+### Static reference ranges
+
+[HealthReferences](AAA/AACUseCases/Resources/HealthReferences) contains one bundled JSON file per reference. Blood oxygen and respiratory rate use the same bounds in Today, details and explanatory text. Resting heart rate uses its static range only in the explanation. Sleep uses an ordered table of age groups with one `adultDefault` row for unavailable age information.
+
+Update the bounds, unit and source URL together and increment `version` when revising a reference. `schemaVersion` identifies the file format. Keep the localized wording and source titles in `AAGComponents`. Run `mise exec -- just test` to check the bundled data, age boundaries, comparisons and translated placeholders.
+
+`ResolveHealthReference` validates each file once per process. A missing or invalid file hides only the affected guidance. Measurements and personal baselines remain available. A reference update ships with the app and requires no SwiftData migration, snapshot reset or HealthKit resync.
+
 ### App launch
 
 iOS displays the centered BeatSense mark on a light or dark background using `UILaunchScreen`. Each window checks access before mounting the tabs. A slow check replaces the mark with a progress indicator after one second. After 15 seconds a passive check times out and offers a retry. The system authorization sheet has no app-imposed deadline. A completed check that cannot confirm access returns to onboarding and discards the disposable preview. When returning to the foreground, the window hides previous readings until the check succeeds. A successful check preserves the selected tab and navigation stack.

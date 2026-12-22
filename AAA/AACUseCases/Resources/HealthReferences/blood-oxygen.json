@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "metric": "bloodOxygen",
+  "unit": "percent",
+  "sourceURL": "https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics",
+  "range": { "lower": 95, "upper": 100 }
+}

@@ -47,6 +47,7 @@ final class TodayViewModel {
   }
 
   private(set) var phase = Phase.loading
+  private(set) var healthReferences = HealthReferenceProfile()
   private(set) var sleepState = SleepState.loading
   private(set) var sleepRecommendation: ReadSleepRecommendation.Result?
   @ObservationIgnored private var recommendationReadID: UUID?
@@ -62,6 +63,7 @@ final class TodayViewModel {
 
   private let readHealthTimeline = ReadHealthTimeline()
   private let healthTrends = RefreshHealthTrends()
+  private let resolveHealthReference = ResolveHealthReference()
   private let readSleepRecommendation = ReadSleepRecommendation()
 
   init(refresh: HealthRefreshCoordinator) {
@@ -74,10 +76,10 @@ final class TodayViewModel {
 
   var sleepDurationPosition: SleepDurationRecommendation.Position? {
     // The launch preview can be stale and never carries an age or an assessment.
-    guard case let .session(session) = sleepState else {
+    guard case let .session(session) = sleepState, let recommendations = healthReferences.sleep else {
       return nil
     }
-    return sleepRecommendation?.recommendation.position(for: session.summary)
+    return sleepRecommendation?.recommendation(in: recommendations).position(for: session.summary)
   }
 
   func calendarDidChange() {
@@ -89,14 +91,21 @@ final class TodayViewModel {
     measurements[.vo2Max]?.refreshID = nil
   }
 
+  func loadHealthReferences() async {
+    let references = await resolveHealthReference()
+    if !Task.isCancelled, healthReferences != references {
+      healthReferences = references
+    }
+  }
+
   func loadSleepRecommendation(requestAccess: Bool = false) async {
-    guard !Task.isCancelled else {
+    guard !Task.isCancelled, let recommendations = healthReferences.sleep else {
       return
     }
     // Returning from the optional permission sheet can overlap the foreground recheck.
     let id = UUID()
     recommendationReadID = id
-    let result = await readSleepRecommendation(requestAccess: requestAccess)
+    let result = await readSleepRecommendation(recommendations: recommendations, requestAccess: requestAccess)
     guard !Task.isCancelled, id == recommendationReadID else {
       return
     }

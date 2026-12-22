@@ -97,6 +97,7 @@ public struct AppScreen: View {
     }
     .task(id: active ? model.currentDay : nil) {
       if active {
+        await model.today.loadHealthReferences()
         await model.today.loadSleepRecommendation()
       }
     }

@@ -22,7 +22,10 @@ let package = Package(
         "AAJServices", "AANModels", "AARFoundation",
         .product(name: "Dependencies", package: "swift-dependencies"),
       ],
-      path: "Sources"
+      path: ".",
+      exclude: ["Tests"],
+      sources: ["Sources"],
+      resources: [.copy("Resources/HealthReferences")]
     ),
     .testTarget(
       name: "AACUseCasesTests",

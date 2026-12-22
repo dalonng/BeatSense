@@ -49,7 +49,8 @@ struct RespiratoryRateTimelineTests {
     #expect(timeline.interval == DateInterval(start: day.start, duration: 2 * 3600))
   }
 
-  @Test func `the point callout compares the measured value independently of the daily average`() {
+  @Test func `the point callout compares the measured value independently of the daily average`() throws {
+    let reference = try referenceRange(.respiratoryRate, 14 ... 18)
     let day = DateInterval(start: Date(timeIntervalSinceReferenceDate: 0), duration: 86400)
     let points = [10.0, 16, 22].enumerated().map { index, value in
       IntradayHealthPoint(date: day.start.addingTimeInterval(Double(index * 600)), value: value)
@@ -57,7 +58,7 @@ struct RespiratoryRateTimelineTests {
     let timeline = RespiratoryRateTimeline(day: day, points: points, calendar: .current)
     let labels = points.map { point in
       timeline.nearestReading(to: point.date).flatMap {
-        TodayReferenceComparison(metric: .respiratoryRate, value: $0.value)?.status.label
+        TodayReferenceComparison(metric: .respiratoryRate, value: $0.value, reference: reference)?.status.label
       }
     }
     #expect(labels == [.todayReferenceBelowRange, .todayReferenceNormal, .todayReferenceAboveRange])

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "metric": "respiratoryRate",
+  "unit": "breathsPerMinute",
+  "sourceURL": "https://medlineplus.gov/ency/article/007198.htm",
+  "range": { "lower": 12, "upper": 20 }
+}

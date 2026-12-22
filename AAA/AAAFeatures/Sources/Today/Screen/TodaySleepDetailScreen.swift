@@ -18,9 +18,10 @@ struct TodaySleepDetailScreen: View {
           TodayLoadStatusView(phase: model.phase)
         } else {
           sleepContent
-          if let result = model.sleepRecommendation {
+          if let recommendations = model.healthReferences.sleep, let result = model.sleepRecommendation {
             TodaySleepAbout(
-              recommendation: result.recommendation,
+              recommendations: recommendations,
+              recommendation: result.recommendation(in: recommendations),
               usesAdultDefault: result.usesAdultDefault,
               position: model.sleepDurationPosition
             ) {

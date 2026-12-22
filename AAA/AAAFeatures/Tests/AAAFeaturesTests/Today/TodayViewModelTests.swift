@@ -179,16 +179,6 @@ struct TodayViewModelTests {
     #expect(model.sleepDurationPosition == nil)
   }
 
-  @Test func `a cancelled age lookup cannot publish a fallback or change the sleep state`() async {
-    let model = makeModel()
-    await withTaskGroup(of: Void.self) { group in
-      group.cancelAll()
-      group.addTask { await model.loadSleepRecommendation() }
-    }
-    #expect(model.sleepRecommendation == nil)
-    #expect(model.sleepState == .loading)
-  }
-
   @Test func `revalidation keeps visible readings while advancing the detail refresh identity`() {
     let model = makeModel()
     let reading = RefreshHealthHistory.Update.measurement(
@@ -268,5 +258,33 @@ struct TodayViewModelTests {
     #expect(app.today.sleepSummary == nil)
     #expect(app.today.sleepHeartRateMeasurement == .loading)
     #expect(app.today.measurement(for: .heartRate) == .loading)
+  }
+}
+
+extension TodayViewModelTests {
+  @Test func `static references leave a preview and its personal baseline untouched`() async {
+    let model = makeModel()
+    let date = Date.now
+    let assessment = TodayBaselineAssessment(todayValue: 54, status: .building, window: nil)
+    let reading = TodayHealthReading.restingHeartRate(.init(beatsPerMinute: 54, date: date), assessment: assessment)
+    model.apply(.snapshot(.init(readings: [.restingHeartRate: reading], sleep: nil)))
+    await model.loadHealthReferences()
+    #expect(model.healthReferences[.restingHeartRate]?.bounds == 60 ... 100)
+    #expect(model.healthReferences[.restingHeartRate]?.position(for: 54) == nil)
+    #expect(model.measurement(for: .restingHeartRate) == .baselineSample(value: 54, date: date, assessment: assessment))
+    #expect(model.refreshID(for: .restingHeartRate) == nil)
+    #expect(model.sleepRecommendation == nil)
+  }
+
+  @Test func `a cancelled age lookup cannot publish a fallback or change the sleep state`() async {
+    let model = makeModel()
+    await model.loadHealthReferences()
+    #expect(model.healthReferences.sleep != nil)
+    await withTaskGroup(of: Void.self) { group in
+      group.cancelAll()
+      group.addTask { await model.loadSleepRecommendation() }
+    }
+    #expect(model.sleepRecommendation == nil)
+    #expect(model.sleepState == .loading)
   }
 }

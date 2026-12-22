@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "metric": "restingHeartRate",
+  "unit": "beatsPerMinute",
+  "sourceURL": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/target-heart-rates",
+  "range": { "lower": 60, "upper": 100 }
+}

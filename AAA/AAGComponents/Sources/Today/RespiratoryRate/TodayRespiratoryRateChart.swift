@@ -49,6 +49,7 @@ struct RespiratoryRateTimeline {
 
 struct TodayRespiratoryRateChart<Heading: View>: View {
   @Environment(\.calendar) private var calendar
+  @Environment(\.healthReferences) private var healthReferences
   @Environment(\.locale) private var locale
   @Environment(\.timeZone) private var timeZone
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -67,17 +68,18 @@ struct TodayRespiratoryRateChart<Heading: View>: View {
     let readingTime = clockRepeats ? minutes.timeZone() : minutes
     let points = timeline.points
     let selection = points.first { $0.id == selectedDate }?.reading
+    let reference = healthReferences[.respiratoryRate]
 
     if let selection {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: AppSpacing.small) {
           heading
           Spacer(minLength: 0)
-          selectionLabel(for: selection, time: readingTime)
+          selectionLabel(for: selection, time: readingTime, reference: reference)
         }
         VStack(alignment: .leading, spacing: AppSpacing.small) {
           heading
-          selectionLabel(for: selection, time: readingTime)
+          selectionLabel(for: selection, time: readingTime, reference: reference)
         }
       }
     } else {
@@ -119,7 +121,9 @@ struct TodayRespiratoryRateChart<Heading: View>: View {
     }
     .chartXScale(domain: interval.start ... interval.end)
     .chartYScale(domain: .automatic(includesZero: true, dataType: Double.self) { domain in
-      domain.append(Double(TodayReferenceComparison.respiratoryRate.upperBound))
+      if let reference {
+        domain.append(Double(reference.bounds.upperBound))
+      }
     })
     .chartXAxis {
       AxisMarks(values: axisTimes) { mark in
@@ -183,11 +187,19 @@ struct TodayRespiratoryRateChart<Heading: View>: View {
     }
   }
 
-  private func selectionLabel(for reading: IntradayHealthPoint, time: Date.FormatStyle) -> some View {
+  private func selectionLabel(
+    for reading: IntradayHealthPoint,
+    time: Date.FormatStyle,
+    reference: HealthReferenceRange?
+  ) -> some View {
     VStack(spacing: 0) {
       TodayMetricValue.label(metric: .respiratoryRate, value: reading.value, locale: locale)
         .fontWeight(.semibold)
-      if let comparison = TodayReferenceComparison(metric: .respiratoryRate, value: reading.value) {
+      if let comparison = TodayReferenceComparison(
+        metric: .respiratoryRate,
+        value: reading.value,
+        reference: reference
+      ) {
         Text(comparison.status.label)
       }
     }
