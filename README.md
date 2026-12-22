@@ -218,7 +218,23 @@ The **Default** workflow builds the shared `BeatSense` scheme in `BeatSense.xcwo
 
 After checkout, [ci_post_clone.sh](ci_scripts/ci_post_clone.sh) installs mise through Homebrew if needed and runs [setup.sh](Scripts/setup.sh) to install the pinned tools and generate the workspace. It compares the workspace's SwiftPM lockfile with the committed [package pins](.package.resolved). When intentionally changing dependencies, regenerate locally and commit the updated pins.
 
-Keep Xcode Cloud build-only and use [`just upload`](#testflight) as the sole TestFlight release path. Apple's [Cloud build counter](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds) advances independently of uploaded builds. The Build action uses ad hoc signing and needs no local environment files or App Store Connect credentials. Leave `TUIST_DEVELOPMENT_TEAM` unset in Cloud. BeatSense's `CI_TEAM_ID` is a UUID, unsuitable for `DEVELOPMENT_TEAM`.
+Keep Xcode Cloud build-only and use [`just upload`](#testflight) as the sole TestFlight release path. The Build action uses ad hoc signing. Leave `TUIST_DEVELOPMENT_TEAM` unset in Cloud because BeatSense's `CI_TEAM_ID` is a UUID, unsuitable for `DEVELOPMENT_TEAM`.
+
+Before generating the workspace, Cloud runs the same [next-build.sh](Scripts/next-build.sh) as `just upload`. Tuist reads the result from `TUIST_BUILD_NUMBER` and writes it to `CURRENT_PROJECT_VERSION` for the app's `CFBundleVersion`. Multiple builds can use the same number until the next upload. Apple's [Cloud run number](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds) advances independently. Local development builds default to `1`.
+
+#### Read-only build lookup
+
+Before pushing the hook, configure the workflow for trusted branches only, including manual starts. Workflow scripts can read secrets. Set these variables in the Xcode Cloud environment and keep the App Store Connect private key on the trusted issuer.
+
+| Variable | Value |
+| --- | --- |
+| `ASC_APP_ID` | Numeric App Store Connect Apple ID for BeatSense |
+| `ASC_BUILD_TOKEN_URL` | HTTPS token endpoint without credentials, query or fragment |
+| `ASC_BUILD_TOKEN_SECRET` | Bearer credential for this endpoint only. Mark it **Secret**. |
+
+[build-token.sh](ci_scripts/build-token.sh) sends an empty `POST` with `Authorization: Bearer <ASC_BUILD_TOKEN_SECRET>`. The issuer must bind the credential to BeatSense and return HTTP 200 with JSON `{"token":"<JWT>"}`. Sign with ES256, use audience `appstoreconnect-v1`, and set numeric `iat` and `exp` at most 20 minutes apart. The [JWT scope](https://developer.apple.com/documentation/appstoreconnectapi/generating-tokens-for-api-requests) must contain exactly one entry, `GET /v1/builds?filter[app]=<ASC_APP_ID>`, with the numeric ID substituted. The issuer chooses this scope server-side. Apple verifies the signature on the builds request.
+
+Missing settings, a rejected token or a failed lookup stop generation. An empty build history starts at `1`.
 
 ### TestFlight
 

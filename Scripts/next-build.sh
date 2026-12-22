@@ -3,15 +3,17 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-for name in ASC_APP_ID ASC_ISSUER_ID ASC_KEY_ID ASC_PRIVATE_KEY_PATH; do
-  [[ -n "${!name:-}" ]] && continue
-  # A direct invocation may be outside an activated mise shell. Load the project environment once.
-  if [[ "${1:-}" != --with-mise && ( -f .env || -f .env.local ) ]]; then
-    exec mise exec -- ./Scripts/next-build.sh --with-mise
-  fi
-  echo "Set $name in .env." >&2
-  exit 1
-done
+if [[ "${CI_XCODE_CLOUD:-}" != TRUE ]]; then
+  for name in ASC_APP_ID ASC_ISSUER_ID ASC_KEY_ID ASC_PRIVATE_KEY_PATH; do
+    [[ -n "${!name:-}" ]] && continue
+    # A direct invocation may be outside an activated mise shell. Load the project environment once.
+    if [[ "${1:-}" != --with-mise && ( -f .env || -f .env.local ) ]]; then
+      exec mise exec -- ./Scripts/next-build.sh --with-mise
+    fi
+    echo "Set $name in .env." >&2
+    exit 1
+  done
+fi
 
 source ./Scripts/app-store-connect.sh
 
