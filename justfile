@@ -60,20 +60,26 @@ archive: generate
 _check-transporter:
     @test -d "${TRANSPORTER_APP_PATH:-/Applications/Transporter.app}" || { echo "Install Transporter or set TRANSPORTER_APP_PATH." >&2; exit 1; }
 
-# Archive, export and upload the IPA to TestFlight with Transporter.
+# Upload the IPA with Transporter and wait for TestFlight processing.
 upload: _check-transporter archive
     #!/usr/bin/env bash
     set -euo pipefail
     ipa="$PWD/{{export_path}}/{{app_name}}.ipa"
+    plist="{{archive_path}}/Products/Applications/{{app_name}}.app/Info.plist"
+    version=$(plutil -extract CFBundleShortVersionString raw -o - "$plist")
+    build=$(plutil -extract CFBundleVersion raw -o - "$plist")
     key_path=$(realpath "$ASC_PRIVATE_KEY_PATH")
     transporter=$(realpath "${TRANSPORTER_APP_PATH:-/Applications/Transporter.app}")
-    work_dir=$(mktemp -d)
-    trap 'rm -rf "$work_dir"' EXIT
-    mkdir "$work_dir/private_keys"
-    ln -s "$key_path" "$work_dir/private_keys/AuthKey_${ASC_KEY_ID}.p8"
-    cd "$work_dir"
-    xcrun iTMSTransporter -TransporterAppPath "$transporter" \
-        -m upload -assetFile "$ipa" -apiKey "$ASC_KEY_ID" -apiIssuer "$ASC_ISSUER_ID"
+    (
+        work_dir=$(mktemp -d)
+        trap 'rm -rf "$work_dir"' EXIT
+        mkdir "$work_dir/private_keys"
+        ln -s "$key_path" "$work_dir/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+        cd "$work_dir"
+        xcrun iTMSTransporter -TransporterAppPath "$transporter" \
+            -m upload -assetFile "$ipa" -apiKey "$ASC_KEY_ID" -apiIssuer "$ASC_ISSUER_ID"
+    )
+    ./Scripts/wait-for-build.sh "$version" "$build"
 
 # Prefer a booted simulator unless a UDID is supplied.
 test simulator="":

@@ -84,7 +84,7 @@ Run these commands from the repository root.
 mise exec -- just open    # Generate the workspace and open it in Xcode
 mise exec -- just open-dev # Generate and open the workspace with AABDevelop enabled
 mise exec -- just build   # Format Swift files and build for iOS Simulator
-mise exec -- just upload  # Archive Release, export the IPA and upload to TestFlight
+mise exec -- just upload  # Archive Release, upload the IPA and wait for TestFlight processing
 mise exec -- just verify  # Check the generated project file
 mise exec -- just test    # Run all package tests on an existing iOS simulator
 mise exec -- just lint    # Check Swift code for lint violations
@@ -225,7 +225,11 @@ ASC_KEY_ID=YOUR_KEY_ID
 ASC_PRIVATE_KEY_PATH=/absolute/path/to/AuthKey_YOUR_KEY_ID.p8
 ```
 
-Relative key paths resolve from the repository root. Run `mise exec -- just upload` to regenerate the workspace without the developer dashboard, archive the current working tree in Release, export a signed IPA and upload it with Transporter. Set `TRANSPORTER_APP_PATH` if Transporter is installed outside `/Applications/Transporter.app`. Check TestFlight for processing status, compliance prompts and tester distribution.
+Relative key paths resolve from the repository root. Run `mise exec -- just upload` to regenerate the workspace without the developer dashboard, archive the current working tree in Release, export a signed IPA and upload it with Transporter. Set `TRANSPORTER_APP_PATH` if Transporter is installed outside `/Applications/Transporter.app`.
+
+After Transporter succeeds, `just upload` checks [Build Uploads](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-apps-_id_-builduploads) every 30 seconds for up to 30 minutes using the archived iOS version and build number. It succeeds when the upload is `COMPLETE` and its linked build is `VALID`. A processing failure, query error or timeout exits nonzero. To resume waiting without uploading again, run `mise exec -- ./Scripts/wait-for-build.sh <version> <build>`. Check TestFlight for compliance prompts and tester distribution.
+
+[AppTarget.swift](Tuist/ProjectDescriptionHelpers/AppTarget.swift) sets [`ITSAppUsesNonExemptEncryption`](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) to `false` because BeatSense and its dependencies use only Apple’s system encryption, including CryptoKit for the Today snapshot and HTTPS for networking. Reassess this declaration before shipping an app or SDK change that bundles its own encryption implementation.
 
 `just set-build` prints the next build number based on the [latest App Store Connect build](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builds), starting at 1. `just archive` injects it as `CURRENT_PROJECT_VERSION`, verifies the archived build number and saves the archive and IPA under `build/TestFlight/<timestamp>/` without uploading. The lookup does not reserve a number. Wait for the previous upload to appear before running another release.
 

@@ -25,6 +25,7 @@ public enum AppTarget {
         "CFBundleLocalizations": .array(AppSettings.localizations.map { .string($0) }),
         "CFBundleShortVersionString": .string("$(MARKETING_VERSION)"),
         "CFBundleVersion": .string("$(CURRENT_PROJECT_VERSION)"),
+        "ITSAppUsesNonExemptEncryption": false,
         "NSHealthShareUsageDescription": .string(healthShareUsageDescription),
         "NSHealthUpdateUsageDescription": .string(healthUpdateUsageDescription),
         "OpenObserveClientToken": .string(Environment.openobserveClientToken.getString(default: "")),
