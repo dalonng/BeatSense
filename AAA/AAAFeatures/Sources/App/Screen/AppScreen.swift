@@ -120,7 +120,7 @@ public struct AppScreen: View {
       }
 
       Tab(.tabHealthInsights, systemImage: "text.book.closed.fill") {
-        Color.clear
+        HealthInsightsScreen()
       }
     }
   }

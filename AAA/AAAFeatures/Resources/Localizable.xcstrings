@@ -4833,6 +4833,2338 @@
           }
         }
       }
+    },
+    "insights.readings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messwerte verstehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Understanding Your Numbers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiende tus datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprendre vos mesures"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測定値の見方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "측정값 이해하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读懂指标"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看懂健康數據"
+          }
+        }
+      }
+    },
+    "insights.sleepAndActivity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf und Bewegung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep and Activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueño y actividad física"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil et activité physique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠と運動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면과 운동"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠与运动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠與運動"
+          }
+        }
+      }
+    },
+    "insights.tip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das kannst du tun"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you can do"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué puedes hacer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous pouvez faire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "できること"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이렇게 해 보세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以这样做"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以這樣做"
+          }
+        }
+      }
+    },
+    "insights.caution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worauf du achten solltest"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to watch for"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En qué fijarte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Points à surveiller"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気をつけたいこと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유의할 점"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要留意"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留意事項"
+          }
+        }
+      }
+    },
+    "insights.sources" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参考資料"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고 자료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参考资料"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "參考資料"
+          }
+        }
+      }
+    },
+    "insights.recovery.topic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupération"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運動後の回復"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "운동 후 회복"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运动恢复"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運動後恢復"
+          }
+        }
+      }
+    },
+    "insights.activity.topic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewegung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Physical Activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad física"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité physique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身体活動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신체 활동"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常活动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常活動"
+          }
+        }
+      }
+    },
+    "insights.heart.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Heart Association – Herzfrequenz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Heart Association · Heart rate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Heart Association · Frecuencia cardíaca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Heart Association · Fréquence cardiaque"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "米国心臓協会 · 心拍数について"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국심장협회 · 심박수 이해하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美国心脏协会 · 了解心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美國心臟協會 · 認識心率"
+          }
+        }
+      }
+    },
+    "insights.hrv.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleveland Clinic – Herzfrequenzvariabilität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleveland Clinic · Heart rate variability"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleveland Clinic · Variabilidad de la frecuencia cardíaca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleveland Clinic · Variabilité de la fréquence cardiaque"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリーブランド・クリニック · 心拍変動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클리블랜드 클리닉 · 심박 변이도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "克利夫兰诊所 · 心率变异性"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "克里夫蘭診所 · 心率變異性"
+          }
+        }
+      }
+    },
+    "insights.oxygen.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDA – Grundlagen der Pulsoximetrie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDA · Pulse oximeter basics"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDA · Fundamentos de la pulsioximetría"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDA · Comprendre l’oxymètre de pouls"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "米国食品医薬品局（FDA） · パルスオキシメータの基礎"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 식품의약국 · 맥박 산소 측정기 기초"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美国食品药品监督管理局 · 血氧仪基础知识"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美國食品藥物管理局 · 血氧機基本知識"
+          }
+        }
+      }
+    },
+    "insights.breathlessness.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NHS – Atemnot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NHS · Shortness of breath"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NHS · Dificultad para respirar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NHS · Essoufflement"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英国国民保健サービス（NHS） · 息切れ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영국 국민보건서비스 · 숨 가쁨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英国国家医疗服务体系 · 气短"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英國國民保健署 · 呼吸急促"
+          }
+        }
+      }
+    },
+    "insights.sleep.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CDC – Gesunder Schlaf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CDC · About sleep"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CDC · Acerca del sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CDC · Le sommeil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "米国疾病予防管理センター（CDC） · 睡眠について"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 질병통제예방센터 · 수면에 대하여"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美国疾控中心 · 认识睡眠"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美國疾病管制與預防中心 · 認識睡眠"
+          }
+        }
+      }
+    },
+    "insights.recovery.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus – Zu viel Training?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus · Are you getting too much exercise?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus · ¿Haces demasiado ejercicio?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus · Faites-vous trop d’exercice ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus · 運動のしすぎを見分けるには"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus · 운동을 너무 많이 하고 있나요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus · 运动量过大了吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MedlinePlus · 運動過量了嗎？"
+          }
+        }
+      }
+    },
+    "insights.activity.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CDC – Was zählt als körperliche Aktivität?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CDC · What counts as physical activity for adults?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CDC · Qué cuenta como actividad física en adultos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CDC · Quelles activités physiques comptent pour les adultes ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "米国疾病予防管理センター（CDC） · 成人の身体活動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국 질병통제예방센터 · 성인의 신체 활동 기준"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美国疾控中心 · 哪些活动算作成人身体活动？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美國疾病管制與預防中心 · 成人的身體活動有哪些？"
+          }
+        }
+      }
+    },
+    "insights.heart.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum schwankt der Puls im Tagesverlauf?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why does heart rate change throughout the day?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué cambia la frecuencia cardíaca a lo largo del día?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi la fréquence cardiaque varie-t-elle au fil de la journée ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍数はなぜ一日の中で変わるの？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 동안 심박수가 왜 달라질까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一天里，心率为什么会变？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一天當中，心率為什麼會變？"
+          }
+        }
+      }
+    },
+    "insights.heart.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treppensteigen oder Aufregung können deinen Puls erhöhen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Climbing stairs or feeling nervous can speed up your pulse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subir escaleras o sentir nervios puede acelerar el pulso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monter des escaliers ou ressentir du stress peut accélérer le pouls."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "階段を上ったときや緊張したときは、脈が速くなることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계단을 오르거나 긴장하면 맥박이 빨라질 수 있어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "爬楼或紧张时，心跳可能加快。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "爬樓梯或緊張時，心跳可能加快。"
+          }
+        }
+      }
+    },
+    "insights.heart.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenz gibt an, wie oft dein Herz pro Minute schlägt. Wenn du zum Bus eilst, brauchen deine Muskeln mehr Sauerstoff. Dein Herz schlägt schneller und pumpt mehr Blut zu den Muskeln. Wenn du dann sitzt, dauert es etwas, bis dein Puls wieder sinkt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate tells you how many times your heart beats in a minute. When you walk briskly to catch a bus, your muscles need more oxygen. Your heart beats faster to pump more blood to them. Once you sit down, it takes time for your pulse to settle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardíaca indica cuántas veces late tu corazón por minuto. Cuando caminas deprisa para alcanzar el autobús, los músculos necesitan más oxígeno. El corazón late más rápido para enviarles más sangre. Al sentarte, el pulso tarda un poco en volver a su ritmo de reposo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fréquence cardiaque indique combien de fois votre cœur bat en une minute. Quand vous pressez le pas pour attraper un bus, vos muscles ont besoin de plus d’oxygène. Votre cœur bat plus vite pour leur envoyer davantage de sang. Une fois dans le bus, votre pouls met un peu de temps à redescendre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍数は、心臓が1分間に打つ回数です。バスに間に合うように早足で歩くと、筋肉はより多くの酸素を必要とします。心臓は筋肉に多くの血液を送るために速く打ちます。席に座ってからも、脈が落ち着くまでには少し時間がかかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박수는 1분 동안 심장이 뛰는 횟수예요. 버스를 타려고 빠르게 걸으면 근육에 산소가 더 많이 필요해요. 심장은 근육에 더 많은 혈액을 보내려고 빨리 뛰죠. 자리에 앉아도 맥박이 가라앉기까지는 시간이 조금 걸려요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率是心脏每分钟跳动的次数。快步赶公交时，肌肉需要更多氧气，心脏就会加快跳动，把更多血液送到肌肉。上车坐下后，心率也要过一会儿才会回落到静息水平。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率是心臟每分鐘跳動的次數。快步趕公車時，肌肉需要更多氧氣，心臟就會加快跳動，把更多血液送到肌肉。上車坐下後，心率也要過一會兒才會回到休息時的水準。"
+          }
+        }
+      }
+    },
+    "insights.heart.tip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne unter „Heute“ das Diagramm deiner Herzfrequenz. Schau auf die Uhrzeit eines höheren Werts. Warst du zu Fuß unterwegs, bist du Treppen gestiegen oder saßt du ruhig da?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the heart rate chart in Today. Find a higher reading and check the time. Were you walking, climbing stairs or sitting quietly?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la gráfica de frecuencia cardíaca en Hoy. Busca una lectura más alta y fíjate en la hora. ¿Ibas caminando, subías escaleras o estabas en reposo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Aujourd’hui, ouvrez le graphique de fréquence cardiaque. Repérez une valeur plus élevée et regardez l’heure. Étiez-vous en train de marcher, de monter des escaliers ou de vous reposer ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日」で心拍数のグラフを開き、高めの値が記録された時刻を確認してみましょう。その頃は歩いていましたか？ 階段を上っていましたか？ それとも座って休んでいましたか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘오늘’에서 심박수 차트를 열고 수치가 높았던 시각을 확인해 보세요. 그때 걷고 있었나요, 계단을 오르고 있었나요, 아니면 편히 앉아 있었나요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「今天」打开心率图，找一个较高的读数，看看测量时间。回想一下，当时你在走路、爬楼梯，还是安静地坐着？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「今天」打開心率圖，找一筆較高的數值，看看測量時間。回想一下，當時你在走路、爬樓梯，還是安靜地坐著？"
+          }
+        }
+      }
+    },
+    "insights.heart.caution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt dein Herz plötzlich viel schneller oder langsamer als sonst, ruf sofort den örtlichen Notruf, besonders bei Brustschmerzen oder Atemnot."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your heart suddenly beats much faster or slower than usual, call your local emergency number right away, especially if you have chest pain or trouble breathing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el corazón te late de repente mucho más rápido o más lento de lo habitual, llama de inmediato al número local de emergencias, sobre todo si tienes dolor en el pecho o te cuesta respirar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si votre cœur bat soudain beaucoup plus vite ou plus lentement que d’habitude, appelez immédiatement les secours, surtout en cas de douleur thoracique ou de difficulté à respirer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍が突然いつもより極端に速くなったり遅くなったりしたら、すぐに救急車を呼んでください。特に胸の痛みや息苦しさを伴う場合は急いでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심장이 갑자기 평소보다 훨씬 빠르거나 느리게 뛰면 즉시 지역 응급 번호로 전화하세요. 특히 가슴이 아프거나 숨이 차면 지체하지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果心跳突然比平时快得多或慢得多，尤其是伴有胸痛或呼吸困难时，请立即拨打当地急救电话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果心跳突然比平常快得多或慢得多，尤其是伴隨胸痛或呼吸困難時，請立即撥打當地緊急救護電話。"
+          }
+        }
+      }
+    },
+    "insights.hrv.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Womit vergleiche ich meine HRV?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What should I compare my HRV with?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Con qué comparo mi VFC?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À quoi comparer ma VFC ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRVは何と比べるといいの？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV는 무엇과 비교하면 좋을까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV 怎么比才有意义？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV 怎麼比才有意義？"
+          }
+        }
+      }
+    },
+    "insights.hrv.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Messwerte unter ähnlichen Bedingungen geben dir Orientierung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own readings under similar conditions are a useful guide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa como referencia tus mediciones en condiciones similares."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos mesures passées prises dans des conditions similaires sont un bon repère."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "似た条件で測った自分の過去の値が目安になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비슷한 조건에서 측정한 내 이전 기록을 기준으로 삼아 보세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先和自己前几晚的读数比一比。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先和自己前幾晚的數值比一比。"
+          }
+        }
+      }
+    },
+    "insights.hrv.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei zwei Menschen mit gleichem Puls können die Abstände zwischen den Herzschlägen unterschiedlich stark schwanken. Die Herzfrequenzvariabilität (HRV) beschreibt diese Schwankungen. Was üblich ist, hängt von der Person ab. Stress und Schlafmangel können die HRV senken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Even when two people have the same heart rate, the gaps between their heartbeats can vary by different amounts. Heart rate variability (HRV) measures that variation. What’s typical varies from person to person. Stress and too little sleep can both lower HRV."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos personas con la misma frecuencia cardíaca pueden tener intervalos entre latidos que varían en distinta medida. La variabilidad de la frecuencia cardíaca (VFC) mide esas diferencias. Los valores habituales son personales. El estrés y la falta de sueño pueden reducir la VFC."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À fréquence cardiaque égale, le temps entre deux battements peut fluctuer davantage chez une personne que chez une autre. La variabilité de la fréquence cardiaque (VFC) mesure ces fluctuations. Les valeurs habituelles sont propres à chacun. Le stress et le manque de sommeil peuvent faire baisser la VFC."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍数が同じ人同士でも、心拍と心拍の間隔がどれくらい揺らぐかは異なります。この揺らぎの大きさを示すのが心拍変動（HRV）です。普段の値には個人差があり、ストレスや睡眠不足で低くなることもあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박수가 같아도 심장 박동 사이의 간격이 변하는 폭은 사람마다 달라요. 심박 변이도(HRV)는 이 간격이 얼마나 변하는지를 나타내요. 스트레스를 받거나 잠이 부족하면 평소보다 낮아질 수 있어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即使两个人每分钟的心跳次数相同，心跳间隔的变化幅度也可能不同。心率变异性（HRV）衡量的就是这种变化幅度。平时的 HRV 因人而异，压力大或睡眠不足时可能降低。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩個人每分鐘的心跳次數相同，心跳間隔的變化幅度卻可能不同。心率變異性（HRV）衡量的就是這種變化幅度。平常的 HRV 因人而異，壓力大或睡眠不足時可能降低。"
+          }
+        }
+      }
+    },
+    "insights.hrv.tip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schau dir unter „Trends“ deine HRV über mehrere Nächte an. Jeder Punkt zeigt den Median der Messwerte im Hauptschlaf. Wie lange hast du in Nächten mit niedrigeren Werten geschlafen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Trends, look at your HRV over several nights. Each dot shows the median of readings during your main sleep. On nights with lower values, how long did you sleep?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Tendencias, mira la VFC de varias noches. Cada punto indica la mediana de las mediciones durante tu período principal de sueño. ¿Cuánto dormiste las noches con valores más bajos?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Tendances, observez votre VFC sur plusieurs nuits. Chaque point indique la médiane des mesures de votre période de sommeil principale. Combien de temps avez-vous dormi les nuits où la VFC était plus basse ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「トレンド」で数日分のHRVを見てみましょう。各点は主な睡眠中の測定値の中央値です。値が低めだった夜は、どれくらい眠れましたか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘추세’에서 며칠간의 HRV를 살펴보세요. 각 점은 주 수면 중에 측정한 값의 중앙값이에요. 수치가 낮았던 날에는 얼마나 잤나요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「趋势」里看几晚的 HRV。每个点代表那次主睡眠期间的读数中位数。数值偏低的那几晚，你睡了多久？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「趨勢」裡看看幾晚的 HRV。每個點代表那次主要睡眠期間測量值的中位數。數值偏低的那幾晚，你睡了多久？"
+          }
+        }
+      }
+    },
+    "insights.hrv.caution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensoren am Handgelenk können ungenau messen. Ein einzelner niedriger HRV-Wert verrät dir die Ursache nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrist sensors can be imprecise. A single low HRV reading can’t tell you what caused it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los sensores de muñeca pueden ser imprecisos. Una sola lectura baja de VFC no permite saber la causa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les capteurs au poignet peuvent manquer de précision. Une seule mesure basse de VFC ne permet pas d’en connaître la cause."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手首での測定には誤差があります。HRVが一度低く出ただけでは、その原因はわかりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손목 센서로 측정하면 오차가 생길 수 있어요. HRV가 한 번 낮게 나온 것만으로는 원인을 알 수 없어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腕部传感器可能有误差，单次 HRV 偏低无法说明具体原因。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手腕上的感測器可能有誤差，單次 HRV 偏低無法說明具體原因。"
+          }
+        }
+      }
+    },
+    "insights.oxygen.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atemnot trotz normaler Sauerstoffsättigung?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breathless with normal blood oxygen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Y si me falta el aire pero la saturación es normal?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essoufflement malgré une saturation normale ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血中酸素が正常でも息苦しいときは？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혈중 산소 수치가 정상인데도 숨이 차면 어떻게 하죠?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血氧显示正常，气短怎么办？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血氧顯示正常，卻覺得喘怎麼辦？"
+          }
+        }
+      }
+    },
+    "insights.oxygen.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol dir bei ungewohnter Atemnot umgehend ärztlichen Rat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seek prompt medical advice for unusual breathlessness."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si te falta el aire más de lo habitual, busca atención médica cuanto antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cas d’essoufflement inhabituel, consultez rapidement."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもと違う息苦しさがあれば、速やかに医療機関に相談してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소와 다르게 숨이 차면 신속히 진료를 받으세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出现异常气短，请及时就医。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出現異常喘促，請儘快就醫。"
+          }
+        }
+      }
+    },
+    "insights.oxygen.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Messwert gibt an, wie hoch die Sauerstoffsättigung zum Zeitpunkt der Messung ungefähr war. Hauttemperatur, Hautfarbe und Durchblutung können die Genauigkeit beeinflussen. „Normal“ bedeutet in BeatSense, dass der Wert im Referenzbereich liegt. Die Ursache der Atemnot lässt sich daraus nicht ablesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A blood oxygen reading estimates oxygen saturation at the time of measurement. Skin temperature, skin tone and circulation can affect accuracy. In BeatSense, “Normal” means the reading falls within the reference range. It can’t tell you why you’re short of breath."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lectura estima la saturación de oxígeno en el momento de la medición. La temperatura y el tono de la piel y la circulación pueden afectar la precisión. En BeatSense, «Normal» indica que el valor está dentro del intervalo de referencia. No explica por qué te falta el aire."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mesure estime la saturation en oxygène à un instant donné. La température et la pigmentation de la peau, ainsi que la circulation sanguine, peuvent influencer sa précision. Dans BeatSense, la mention « Normal » indique que la valeur se situe dans la plage de référence. Elle ne permet pas d’expliquer votre essoufflement."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血中酸素の値は、測定した時点の酸素飽和度の推定値です。皮膚の温度や色、血流によって精度が変わることがあります。BeatSenseの「正常」は測定値が基準範囲内にあるという意味で、息苦しさの原因まではわかりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혈중 산소 수치는 측정 당시의 산소포화도를 추정한 값이에요. 피부 온도와 색, 혈액 순환에 따라 정확도가 달라질 수 있어요. BeatSense에서 ‘정상’은 측정값이 참고 범위 안에 있다는 뜻이에요. 이 값만으로는 숨이 찬 원인을 알 수 없어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血氧读数是测量当时血氧饱和度的估计值。皮肤温度、肤色和血液循环都可能影响测量精度。BeatSense 显示“正常”只表示这次读数在参考范围内，无法说明气短的原因。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血氧讀數是測量當時血氧飽和度的估計值。皮膚溫度、膚色和血液循環都可能影響測量的準確度。BeatSense 顯示「正常」只代表這次讀數在參考範圍內，無法說明為什麼會喘。"
+          }
+        }
+      }
+    },
+    "insights.oxygen.tip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag beim Arztgespräch, wann die Atemnot begonnen hat und ob sie zunimmt. Wenn du Messwerte zur Hand hast, gib sie zusammen mit den Messzeiten weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell the clinician when the breathlessness started and whether it’s getting worse. If you have readings handy, share them along with the times they were taken."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuéntale al personal médico cuándo empezaste a sentir que te faltaba el aire y si ha empeorado. Si tienes las lecturas a mano, indica también a qué hora se tomaron."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indiquez au médecin quand l’essoufflement a commencé et s’il s’aggrave. Si vous avez vos relevés sous la main, précisez aussi l’heure des mesures."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受診時には、いつから息苦しいか、症状が悪化しているかを伝えましょう。記録が手元にあれば、測定値と測定時刻も伝えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진료를 받을 때 언제부터 숨이 찼는지, 증상이 심해지고 있는지 알려 주세요. 기록이 있다면 측정값과 측정 시각도 함께 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就诊时，先告诉医生气短是从什么时候开始的、有没有加重。如果手边有记录，可以一并提供血氧读数和测量时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就醫時，先告訴醫師從什麼時候開始覺得喘、症狀有沒有加重。如果手邊有紀錄，可以一併提供血氧讀數和測量時間。"
+          }
+        }
+      }
+    },
+    "insights.oxygen.caution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du vor Atemnot nicht sprechen kannst oder deine Lippen blau werden, ruf sofort den örtlichen Notruf. Warte nicht auf eine weitere Messung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you’re too breathless to speak or your lips turn blue, call local emergency services immediately. Don’t wait for another reading."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si te falta tanto el aire que no puedes hablar o se te ponen los labios azulados, llama de inmediato al número local de emergencias. No esperes a otra medición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si le souffle vous manque au point de ne plus pouvoir parler ou si vos lèvres bleuissent, appelez immédiatement les secours. N’attendez pas une nouvelle mesure."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "息苦しくて話せない、または唇が青くなった場合は、再測定を待たずに、すぐに地域の救急番号に電話してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨이 차서 말을 할 수 없거나 입술이 파래지면 다시 측정할 때까지 기다리지 말고 즉시 현지 응급 번호로 전화하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果喘得说不出话或嘴唇发青，请立即拨打当地急救电话，不要等复测结果。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果喘到說不出話或嘴唇發紫，請立即撥打當地緊急救護電話，不要等再次測量的結果。"
+          }
+        }
+      }
+    },
+    "insights.sleep.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum bin ich trotz ausreichend Schlaf müde?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why am I sleepy even after enough sleep?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué tengo sueño si he dormido lo suficiente?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi ai-je encore sommeil après une nuit complète ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "十分に寝たのに眠いのはなぜ？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충분히 잤는데도 왜 졸릴까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明明睡够了，为什么还会困？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明明睡夠了，為什麼還是想睡？"
+          }
+        }
+      }
+    },
+    "insights.sleep.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer nachts oft aufwacht, kann am nächsten Tag müde sein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waking often at night can leave you tired the next day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despertarte a menudo por la noche puede dejarte sin energía al día siguiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des réveils fréquents la nuit peuvent vous fatiguer le lendemain."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜中に何度も目が覚めると、翌日に眠気が残ることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밤에 자주 깨면 다음 날에도 피곤할 수 있어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜里频繁醒来，白天也容易困。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜裡常醒來，白天也容易想睡。"
+          }
+        }
+      }
+    },
+    "insights.sleep.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Nächte können in „Trends“ ähnlich aussehen, auch wenn du nur in einer durchgeschlafen hast. Jeder Punkt im Schlafdiagramm zeigt die Zeit, die du laut Aufzeichnung während deines Hauptschlafs geschlafen hast. Wachphasen und separate Nickerchen zählen nicht mit."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two nights can look much the same in Trends even if you slept through one and woke several times during the other. Each point on the sleep chart counts time recorded as asleep during your main sleep. It leaves out time awake and separate naps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos noches pueden parecer iguales en Tendencias aunque en una hayas dormido de un tirón y en la otra te hayas despertado varias veces. Cada punto del gráfico suma el tiempo de sueño registrado en tu descanso principal. Se excluyen los periodos de vigilia y las siestas por separado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Tendances, deux nuits peuvent se ressembler même si vous avez dormi d’une traite la première et connu plusieurs réveils la seconde. Chaque point indique le temps de sommeil enregistré pendant votre période de sommeil principale. Les moments d’éveil et les siestes séparées sont exclus."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一晩ぐっすり眠れた日と、途中で何度も目が覚めた日でも、「トレンド」では睡眠時間がほぼ同じに見えることがあります。グラフの各点は、主な睡眠のうち眠っていたと記録された時間を示します。途中で起きていた時間や別にとった昼寝は含みません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밤새 푹 잔 날과 자다가 여러 번 깬 날도 ‘추세’에서는 수면 시간이 비슷해 보일 수 있어요. 수면 그래프의 각 점은 주 수면 중 잠든 것으로 기록된 시간만 보여 줘요. 중간에 깨어 있던 시간과 따로 잔 낮잠은 제외돼요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一晚睡得安稳，另一晚醒了好几次，两晚在「趋势」里显示的睡眠时长却可能差不多。睡眠图上的每个点只统计主睡眠中记录为睡着的时间，不含清醒时段和单独的小睡。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一晚睡得安穩，另一晚醒了好幾次，兩晚在「趨勢」裡顯示的睡眠時間卻可能差不多。睡眠圖上的每個點只計入主要睡眠中記錄為睡著的時間，不含清醒時段和另外的小睡。"
+          }
+        }
+      }
+    },
+    "insights.sleep.tip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führe ein paar Tage lang ein Schlaftagebuch. Notiere, wann du ins Bett gehst, nachts aufwachst und aufstehst. Wenn du tagsüber besonders müde bist, schau dir die Einträge der letzten Nacht an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep a sleep diary for a few days. Note when you go to bed, wake during the night and get up. See how those nights line up with the days you feel especially sleepy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lleva un diario de sueño unos días. Anota cuándo te acuestas, a qué horas te despiertas por la noche y cuándo te levantas. Fíjate en cómo dormiste antes de los días en que sentiste más sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant quelques jours, notez vos heures de coucher, de réveil nocturne et de lever. Les jours où vous avez particulièrement sommeil, regardez comment s’est passée la nuit précédente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数日間、寝床に入った時刻、夜中に目が覚めた時刻、朝起きた時刻をメモしてみましょう。日中の眠気が強かった日の前夜に、共通点があるか振り返ってみてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "며칠 동안 잠자리에 든 시각, 밤중에 깬 시각, 아침에 일어난 시각을 적어 보세요. 낮에 유난히 졸렸던 날에는 전날 밤에 어떻게 잤는지 돌아보세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试着连写几天睡眠日记，记下上床、夜里醒来和起床的时间。再看看白天特别困的那几天，前一晚睡得怎么样。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試著連續幾天寫睡眠日記，記下上床、夜裡醒來和起床的時間。再看看白天特別想睡的那幾天，前一晚睡得怎麼樣。"
+          }
+        }
+      }
+    },
+    "insights.sleep.caution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du oft schlecht einschläfst, nachts immer wieder aufwachst oder tagsüber sehr müde bist, hole dir ärztlichen Rat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you often struggle to fall asleep, wake repeatedly or feel very sleepy during the day, talk to a healthcare professional."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si a menudo te cuesta dormirte, te despiertas varias veces por la noche o tienes mucho sueño durante el día, consulta a un profesional de la salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous avez souvent du mal à vous endormir, si vos réveils nocturnes se répètent ou si vous somnolez beaucoup en journée, parlez-en à votre médecin."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寝つきが悪い、夜中に何度も目が覚める、日中の眠気が強いといった状態が続くときは、医師に相談してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠들기 어렵거나 밤에 자주 깨거나 낮에 심하게 졸린 일이 잦다면 의사와 상담하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果经常难以入睡、夜里反复醒来或白天困得厉害，建议咨询医生。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果經常難以入睡、夜裡反覆醒來或白天很想睡，建議諮詢醫師。"
+          }
+        }
+      }
+    },
+    "insights.recovery.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bin ich nach dem Training schon erholt?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How can I tell if I’ve recovered from exercise?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo sé si me he recuperado del ejercicio?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment savoir si j’ai bien récupéré après l’effort ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運動後の回復はどう見極める？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "운동 후 회복 상태를 어떻게 알 수 있을까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运动后，身体恢复好了吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運動後，身體恢復了嗎？"
+          }
+        }
+      }
+    },
+    "insights.recovery.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achte darauf, ob Energie, Schlaf und Leistung wieder wie gewohnt sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See if your energy, sleep and performance are back to usual."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fíjate en si tu energía, tu sueño y tu rendimiento vuelven a la normalidad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observez votre énergie, votre sommeil et vos performances au fil des jours."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体力や睡眠、運動の調子がいつも通りに戻ったかが目安です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기운과 수면, 운동 능력이 평소 수준으로 돌아왔는지 살펴보세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留意精力、睡眠和运动表现。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留意體力、睡眠和運動表現。"
+          }
+        }
+      }
+    },
+    "insights.recovery.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast zuletzt mehr trainiert und deine gewohnte Laufrunde fällt dir plötzlich viel schwerer. Wenn sich dazu deine Beine schwer anfühlen oder du schlecht schläfst, brauchst du zwischen den Einheiten vielleicht mehr Erholung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say you’ve been training more and your usual running route now feels much harder. If your legs also feel heavy or you’re having trouble sleeping, you may need more rest between workouts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagina que has aumentado el entrenamiento y que ahora te cuesta mucho más correr tu ruta habitual. Si además sientes las piernas pesadas o te cuesta dormir, quizá necesites más descanso entre sesiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez augmenté votre rythme d’entraînement et votre parcours de course habituel vous semble beaucoup plus difficile. Si vous avez aussi les jambes lourdes ou du mal à dormir, vous avez peut-être besoin de plus de repos entre les séances."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "練習量を増やしてから、いつものランニングコースがずいぶんきつく感じられることがあります。脚の重さや寝つきの悪さも感じるなら、次の練習までにもう少し休養が必要かもしれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 운동량을 늘린 뒤 늘 달리던 코스가 부쩍 힘들게 느껴질 수 있어요. 다리까지 무겁거나 잠도 잘 오지 않는다면 다음 운동까지 휴식이 더 필요할 수 있어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近加大了训练量，跑同一条路线却比往常吃力得多。要是还觉得双腿发沉，或是夜里睡不好，身体可能需要更长的休息时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近增加了訓練量，跑同一條路線卻比平常吃力得多。如果還覺得雙腿沉重，或是晚上睡不好，身體可能需要更長的休息時間。"
+          }
+        }
+      }
+    },
+    "insights.recovery.tip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du nach einer intensiven Trainingsphase ungewöhnlich müde bist, leg einen Ruhetag ein. Achte vor dem nächsten Training darauf, wie sich deine Beine anfühlen und wie gut du geschlafen hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you’re unusually tired after a stretch of hard training, take a rest day. Before your next workout, check how your legs feel and how well you slept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si notas más cansancio de lo habitual tras varios entrenamientos intensos, tómate un día de descanso. Antes de la siguiente sesión, fíjate en cómo sientes las piernas y cómo has dormido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous ressentez une fatigue inhabituelle après plusieurs séances intenses, prenez une journée de repos. Avant la prochaine séance, faites le point sur l’état de vos jambes et la qualité de votre sommeil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハードな練習が続いていつもより疲れていたら、休養日を設けましょう。次の練習の前に、脚の重さや前夜の眠りを振り返ってみてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한동안 강도 높게 운동한 뒤 평소보다 많이 피곤하다면 하루 쉬어 보세요. 다음 운동 전에 다리는 가벼워졌는지, 전날 밤에 잘 잤는지 살펴보세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续几次高强度训练后，如果特别疲惫，可以安排一个休息日。下次训练前，先感受双腿是否轻松了些，再回想昨晚睡得如何。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續幾次高強度訓練後，如果特別疲憊，可以安排一天休息。下次訓練前，先感受雙腿是否輕鬆了些，再回想昨晚睡得如何。"
+          }
+        }
+      }
+    },
+    "insights.recovery.caution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält die Erschöpfung trotz einer Pause an, lass dich ärztlich beraten, wann und wie du das Training wieder aufnehmen kannst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If fatigue persists despite rest, talk to a healthcare professional about when and how to return to training."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el cansancio persiste pese al descanso, consulta a un profesional de la salud para decidir cuándo y cómo retomar el entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la fatigue persiste malgré le repos, demandez à votre médecin quand et comment reprendre l’entraînement."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休養をとっても疲れが続く場合は、練習を再開する時期や方法を医師に相談してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쉬어도 피로가 계속되면 언제, 어떻게 운동을 다시 시작할지 의사와 상담하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果休息后疲劳仍持续，建议咨询医生，了解何时、如何恢复训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果休息後仍持續感到疲倦，建議諮詢醫師，瞭解何時、如何恢復訓練。"
+          }
+        }
+      }
+    },
+    "insights.activity.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zählt auch ein kurzer Spaziergang als Sport?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Does a short walk count as exercise?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Caminar unos minutos cuenta como ejercicio?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcher quelques minutes, ça compte ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数分歩くだけでも運動になる？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "몇 분만 걸어도 운동이 될까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走几分钟也算运动吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走幾分鐘也算運動嗎？"
+          }
+        }
+      }
+    },
+    "insights.activity.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch kurze Strecken in zügigem Tempo summieren sich über den Tag."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short, brisk walks throughout the day add up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las caminatas cortas a paso ligero se suman a lo largo del día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les courtes marches d’un bon pas s’additionnent au fil de la journée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短い早歩きも、1日のうちに何度か重ねれば運動量が増えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루에 몇 번씩 짧게라도 빠르게 걸으면 운동량이 쌓여요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分几次快走，时间也能累加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分幾次快走，時間也能累計。"
+          }
+        }
+      }
+    },
+    "insights.activity.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achte beim Gehen darauf, wie leicht dir das Sprechen fällt. Kannst du dich unterhalten, aber kaum noch singen, bewegst du dich wahrscheinlich mit mäßiger Intensität. Für Erwachsene zählen auch kurze Strecken in diesem Tempo zum wöchentlichen Ausdauertraining."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice how it feels to talk as you walk. If you can chat with a friend but would struggle to sing, you’re probably moving at a moderate intensity. For adults, even short walks at this pace count toward the weekly aerobic activity goal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fíjate en cómo te sientes al hablar mientras caminas. Si puedes conversar pero te cuesta cantar, la intensidad probablemente sea moderada. En adultos, incluso los paseos cortos a ese ritmo cuentan para la meta semanal de actividad aeróbica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En marchant, observez si vous pouvez parler facilement. Si vous arrivez à discuter mais que chanter vous demande un effort, l’intensité est sans doute modérée. Chez l’adulte, même de courtes marches à ce rythme comptent dans le temps d’activité d’endurance recommandé par semaine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩きながら、どれくらい楽に話せるか意識してみましょう。会話はできても歌うのは難しいくらいが、中程度の運動の目安です。大人の場合、このペースなら短い時間でも週の有酸素運動に含められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "걸으면서 말하기가 얼마나 편한지 살펴보세요. 대화는 할 수 있지만 노래를 부르기는 벅차다면 대체로 중간 강도의 운동이에요. 성인은 이 속도로 짧게 걸은 시간도 일주일 유산소 운동량에 포함할 수 있어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走路时，留意一下说话费不费力。如果能和同伴聊天，唱歌却有些吃力，通常就达到了中等强度。对成年人来说，按这个速度走上几分钟，也能计入每周的有氧活动量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "走路時，留意一下說話會不會費力。如果能和同伴聊天，唱歌卻有些吃力，通常就達到了中等強度。對成人來說，照這個速度走幾分鐘，也能算進每週的有氧活動量。"
+          }
+        }
+      }
+    },
+    "insights.activity.tip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geh nach dem Mittagessen fünf Minuten auf einer vertrauten Strecke. Mit weiteren fünf Minuten am Abend kommst du schon auf zehn."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a familiar route and walk for five minutes after lunch. Another five minutes in the evening brings your total to ten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una ruta conocida y camina cinco minutos después de comer. Con otros cinco por la tarde ya sumas diez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après le déjeuner, marchez cinq minutes sur un trajet familier. Avec cinq minutes de plus le soir, vous arrivez déjà à dix."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昼食後に歩き慣れた道を5分歩いてみましょう。夕方にも5分歩けば、合わせて10分になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "점심을 먹고 익숙한 길을 5분 동안 걸어 보세요. 저녁에 5분을 더 걸으면 모두 10분이 돼요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午饭后，选一条熟悉的路走五分钟。傍晚回家时再走五分钟，加起来就是十分钟的步行时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午餐後，選一條熟悉的路走五分鐘。傍晚回家時再走五分鐘，加起來就是十分鐘的步行時間。"
+          }
+        }
+      }
+    },
+    "insights.activity.caution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dasselbe Tempo kann für andere leichter oder anstrengender sein als für dich. Wähle ein Tempo, das du gut bewältigen kannst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same pace can feel easy to one person and hard to another. Adjust your speed to what feels manageable for you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un mismo ritmo puede resultar fácil para una persona y exigente para otra. Adapta el paso a lo que te resulte cómodo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une même allure peut sembler facile à une personne et difficile à une autre. Adaptez votre rythme à vos capacités."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ速さでも、体にかかる負担は人それぞれです。自分の体力に合わせて、無理のないペースで歩きましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 속도라도 힘들게 느끼는 정도는 사람마다 달라요. 체력에 맞게 걷는 속도를 조절하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同样的步速，有人觉得轻松，有人觉得吃力。按自己的体力调整步速就好。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同樣的步速，有人覺得輕鬆，有人覺得吃力。依自己的體力調整步速就好。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
