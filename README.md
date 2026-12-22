@@ -212,6 +212,12 @@ TUIST_DEVELOPMENT_TEAM=YOUR_TEAM_ID
 
 Run `mise exec -- just generate` after changing the Team ID. Simulator builds can run without `.env.local`.
 
+### Xcode Cloud
+
+The **Default** workflow builds the shared `BeatSense` scheme in `BeatSense.xcworkspace` for **Any iOS Device** on pushes to `main`. It cancels superseded builds. Use Xcode 27 with the iOS 27 SDK. The app scheme has no test targets. Run the package tests with `mise exec -- just test`. TestFlight distribution remains a separate step.
+
+After checkout, [ci_post_clone.sh](ci_scripts/ci_post_clone.sh) maps `CI_TEAM_ID` to `TUIST_DEVELOPMENT_TEAM`, installs mise through Homebrew if needed and runs [setup.sh](Scripts/setup.sh) to install the pinned tools and generate the workspace. It compares the workspace's SwiftPM lockfile with the committed [package pins](.package.resolved). When intentionally changing dependencies, regenerate locally and commit the updated pins. Keep generated projects, local environment files and App Store Connect credentials out of Git and the workflow.
+
 ### TestFlight
 
 Configure [local signing](#local-signing), create the App Store Connect record for `com.mototo.beatsense` and install Apple's Transporter app. Sign in to Xcode with an account that can sign the HealthKit-enabled app for the configured team. Both archive and IPA export use Xcode's automatic signing. If the Mac has no local distribution identity, the account needs [cloud signing access](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/).
