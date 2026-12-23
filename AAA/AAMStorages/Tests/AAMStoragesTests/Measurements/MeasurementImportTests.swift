@@ -199,6 +199,72 @@ struct MeasurementImportTests {
     #expect(try await store.cursor(for: metric) == cursor(1))
   }
 
+  @Test func `traced imports distinguish unordered projection from ordered reads and empty reuse`() async throws {
+    let store = open()
+    let early = sample(day: 80)
+    let late = sample(day: 82)
+    let trace = MeasurementSyncTrace()
+    let changes = HealthMeasurementChanges(scope: .fullWindow, measurements: [early, late], cursor: cursor(1))
+    try await store.apply(changes, for: metric, in: window, requiresNewestFirst: false, trace: trace) { samples in
+      #expect(samples == [early, late])
+      return HealthTrend(readings: [], baseline: nil)
+    }
+    let first = trace.snapshot
+    #expect(first.fullWindow && first.skippedSort)
+    #expect(first.durations[.sort] == nil)
+    #expect(first.mergedCount == 2)
+    #expect(try await store.measurements(for: metric, in: window) == [late, early])
+
+    let delta = MeasurementSyncTrace()
+    let added = sample(day: 81)
+    let update = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: [added.healthKitUUID]), measurements: [added], cursor: cursor(2)
+    )
+    try await store.apply(update, for: metric, in: window, trace: delta) { samples in
+      #expect(samples == [late, added, early])
+      return HealthTrend(readings: [], baseline: nil)
+    }
+    let result = delta.snapshot
+    #expect(!result.fullWindow && !result.skippedSort)
+    #expect(result.deltaCount == 1 && result.mergedCount == 3 && result.fetchedCount == 2)
+    for phase in MeasurementSyncTrace.Phase.allCases where phase != .decode {
+      #expect(result.durations[phase] != nil)
+    }
+
+    let empty = MeasurementSyncTrace()
+    let noChange = HealthMeasurementChanges(
+      scope: .incremental(replacedParents: []), measurements: [], cursor: cursor(3)
+    )
+    let changed = try await store.apply(noChange, for: metric, in: window, trace: empty) { _ in
+      Issue.record("A reusable empty delta should not project")
+      return HealthTrend(readings: [], baseline: nil)
+    }
+    #expect(!changed)
+    #expect(empty.snapshot.durations[.reconciliation] == nil)
+    #expect(empty.snapshot.durations[.save] != nil)
+  }
+
+  @Test func `paged diagnostics count the final input once`() async throws {
+    let store = open()
+    let trace = MeasurementSyncTrace()
+    let last = sample(day: 82)
+    let pages = [
+      HealthMeasurementChanges(scope: .fullWindow, measurements: [sample(day: 80)], cursor: cursor(1), hasMore: true),
+      HealthMeasurementChanges(
+        scope: .incremental(replacedParents: [last.healthKitUUID]), measurements: [last], cursor: cursor(2)
+      ),
+    ]
+    for page in pages {
+      try await store.apply(page, for: metric, in: window, trace: trace) { _ in
+        HealthTrend(readings: [], baseline: nil)
+      }
+    }
+    let result = trace.snapshot
+    #expect(result.pages == 2 && result.fullWindow)
+    #expect(result.deltaCount == 2 && result.mergedCount == 2)
+    #expect(result.durations[.decode] != nil)
+  }
+
   private func open() -> HealthMeasurementStore {
     HealthMeasurementStore(storage: .init(directory: directory.url))
   }

@@ -10,7 +10,17 @@ struct DevelopDashboardScreen: View {
         NavigationLink {
           TodayLoadScreen(history: history)
         } label: {
-          Label(.dashboardTodayLoadTitle, systemImage: "stopwatch")
+          VStack(alignment: .leading, spacing: 4) {
+            Label(.dashboardTodayLoadTitle, systemImage: "stopwatch")
+            if let ratio = history.reports.first?.databaseWaitRatio {
+              LabeledContent(
+                .dashboardTodayLoadWaitRatio,
+                value: ratio.formatted(.percent.precision(.fractionLength(1)))
+              )
+              .font(.caption)
+              .foregroundStyle(.secondary)
+            }
+          }
         }
         NavigationLink {
           HealthStorageOverviewScreen()

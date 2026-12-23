@@ -10,7 +10,11 @@ enum MeasurementReconciliation {
   }
 
   static func apply(
-    _ changes: HealthMeasurementChanges, in window: MeasurementWindow, projectingFrom start: Date, context: ModelContext
+    _ changes: HealthMeasurementChanges,
+    in window: MeasurementWindow,
+    projectingFrom start: Date,
+    context: ModelContext,
+    trace: MeasurementSyncTrace? = nil
   ) throws -> [HealthMeasurement] {
     try Task.checkCancellation()
     var incoming: [EntryID: HealthMeasurement] = [:]
@@ -25,9 +29,12 @@ enum MeasurementReconciliation {
     }
 
     // A delta only needs the chart window and the older series it actually modifies.
+    let fetching = trace?.now()
     let rows = try context.fetch(FetchDescriptor(predicate: MeasurementQuery.predicate(
       for: window, scope: changes.scope, projectingFrom: start
     )))
+    trace?.finish(.fetch, since: fetching)
+    trace?.fetched(rows.count)
     // Most samples are unchanged between foreground refreshes. Avoid rewriting those rows.
     for row in rows {
       try Task.checkCancellation()

@@ -23,6 +23,9 @@ struct TodayLoadScreen: View {
                 LabeledContent(.dashboardTodayLoadOutcome, value: status)
               }
               timings(section.timings)
+              if let database = section.database {
+                databaseDetails(database)
+              }
             } header: {
               Text(verbatim: section.name)
                 .textCase(nil)
@@ -61,6 +64,39 @@ struct TodayLoadScreen: View {
       .font(.headline)
     } footer: {
       Text(.dashboardTodayLoadExplanation)
+    }
+  }
+
+  private func databaseDetails(_ database: TodayLoadTrace.Database) -> some View {
+    DisclosureGroup {
+      timings(database.timings)
+      if database.skippedSort {
+        LabeledContent {
+          Text(.dashboardTodayLoadSkipped)
+        } label: {
+          Text(verbatim: "sort")
+        }
+      }
+      LabeledContent(.dashboardTodayLoadPages, value: database.pages.formatted())
+      if database.reconciled {
+        LabeledContent(.dashboardTodayLoadInput, value: database.deltaCount.formatted())
+        LabeledContent(.dashboardTodayLoadFetched, value: database.fetchedCount.formatted())
+        LabeledContent(.dashboardTodayLoadMerged, value: database.mergedCount.formatted())
+        if let factor = database.amplification {
+          LabeledContent(
+            .dashboardTodayLoadAmplification,
+            value: factor.formatted(.number.precision(.fractionLength(1))) + "×"
+          )
+        }
+      }
+      Text(.dashboardTodayLoadDatabaseNote)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    } label: {
+      LabeledContent(
+        .dashboardTodayLoadWaitRatio,
+        value: database.waitRatio?.formatted(.percent.precision(.fractionLength(1))) ?? "—"
+      )
     }
   }
 

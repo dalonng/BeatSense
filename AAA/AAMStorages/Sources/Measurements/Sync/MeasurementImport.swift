@@ -47,7 +47,8 @@ enum MeasurementImport {
 
   /// Replaying a later page supersedes a previous series, including a deletion with no replacement.
   static func finish(
-    _ changes: HealthMeasurementChanges, in window: MeasurementWindow, context: ModelContext
+    _ changes: HealthMeasurementChanges, in window: MeasurementWindow, context: ModelContext,
+    trace: MeasurementSyncTrace? = nil
   ) throws -> HealthMeasurementChanges {
     let pages = try context.fetch(descriptor(for: window.metric))
     guard !pages.isEmpty else {
@@ -69,7 +70,9 @@ enum MeasurementImport {
       else {
         throw HealthMeasurementStore.StoreError.invalidCursor
       }
+      let decoding = trace?.now()
       let batch = try PropertyListDecoder().decode(Batch.self, from: page.payload)
+      trace?.finish(.decode, since: decoding)
       if let ids = batch.replaced {
         for id in ids {
           entries[id] = nil

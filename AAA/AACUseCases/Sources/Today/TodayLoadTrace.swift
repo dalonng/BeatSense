@@ -1,3 +1,4 @@
+import AAJServices
 import AANModels
 import Foundation
 import Synchronization
@@ -11,6 +12,47 @@ public final class TodayLoadTrace: Sendable {
     public let name: String
     public let status: String?
     public let timings: [Timing]
+    public let database: Database?
+  }
+
+  public struct Database: Sendable {
+    public let timings: [Timing]
+    public let wait: Duration
+    public let execution: Duration
+    public let pages: Int
+    public let deltaCount: Int
+    public let fetchedCount: Int
+    public let mergedCount: Int
+    private let fullWindow: Bool
+    public let reconciled: Bool
+    public let skippedSort: Bool
+
+    public var waitRatio: Double? {
+      let total = wait + execution
+      return total > .zero ? wait / total : nil
+    }
+
+    public var amplification: Double? {
+      guard reconciled, !fullWindow, deltaCount > 0 else {
+        return nil
+      }
+      return Double(mergedCount) / Double(deltaCount)
+    }
+
+    init(_ snapshot: HealthMeasurementRepository.ImportTrace.Snapshot) {
+      timings = HealthMeasurementRepository.ImportTrace.Phase.allCases.compactMap { phase -> Timing? in
+        snapshot.durations[phase].map { (phase.rawValue, $0) }
+      }
+      wait = snapshot.durations[.databaseWait] ?? .zero
+      execution = snapshot.durations[.databaseExecution] ?? .zero
+      pages = snapshot.pages
+      deltaCount = snapshot.deltaCount
+      fetchedCount = snapshot.fetchedCount
+      mergedCount = snapshot.mergedCount
+      fullWindow = snapshot.fullWindow
+      reconciled = snapshot.durations[.reconciliation] != nil
+      skippedSort = snapshot.skippedSort
+    }
   }
 
   @TaskLocal public static var current: TodayLoadTrace?
@@ -48,6 +90,7 @@ public final class TodayLoadTrace: Sendable {
   private struct Measurements {
     var durations: [Step: Duration] = [:]
     var status: String?
+    var database: Database?
   }
 
   private let measurements = Mutex<[Scope: Measurements]>([:])
@@ -61,6 +104,15 @@ public final class TodayLoadTrace: Sendable {
         values[scope]?.status = status
       }
     }
+  }
+
+  func recordDatabase(_ scope: Scope, _ snapshot: HealthMeasurementRepository.ImportTrace.Snapshot) {
+    // Joined imports have no local commits. Do not attribute another window’s work to this trace.
+    guard snapshot.pages > 0 else {
+      return
+    }
+    let database = Database(snapshot)
+    measurements.withLock { $0[scope, default: Measurements()].database = database }
   }
 
   /// Optional chaining at the call site skips the clock read when no trace is installed.
@@ -89,7 +141,7 @@ public final class TodayLoadTrace: Sendable {
       let timings = Step.allCases.compactMap { step in
         value.durations[step].map { (step.rawValue, $0) }
       }
-      return .init(name: scope.name, status: value.status, timings: timings)
+      return .init(name: scope.name, status: value.status, timings: timings, database: value.database)
     }
   }
 }

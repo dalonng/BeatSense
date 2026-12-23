@@ -30,7 +30,14 @@ struct ReadDailyHealthTrend: Sendable {
     DateInterval(start: queryInterval(for: metric).start, end: interval.end)
   }
 
-  /// The merged window supplies measurements newest first, including a stable ordering for equal end dates.
+  /// Daily means consume every usable sample. Other projections retain deterministic latest-first ties.
+  static func requiresNewestFirst(_ metric: TodayHealthMetric) -> Bool {
+    switch metric {
+    case .heartRate, .respiratoryRate: false
+    case .heartRateVariability, .restingHeartRate, .bloodOxygen, .vo2Max: true
+    }
+  }
+
   func callAsFunction(
     _ metric: TodayHealthMetric,
     from measurements: [HealthMeasurement],

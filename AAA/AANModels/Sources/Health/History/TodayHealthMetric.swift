@@ -1,3 +1,5 @@
+import Foundation
+
 public enum TodayHealthMetric: String, CaseIterable, Sendable {
   case heartRate
   case bloodOxygen

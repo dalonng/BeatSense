@@ -7,6 +7,8 @@ import Foundation
 
 /// Shares overlapping imports for the same metric. Different metrics can sync independently.
 public actor HealthMeasurementRepository {
+  public typealias ImportTrace = MeasurementSyncTrace
+
   public struct SyncTiming: Sendable, Equatable {
     public let acquire: Duration
     public let cursor: Duration
@@ -23,8 +25,15 @@ public actor HealthMeasurementRepository {
     let timeZone: TimeZone
     let sleepRevision: UUID?
     let start: Date
+    let requiresNewestFirst: Bool
 
-    init(window: DateInterval, timeZone: TimeZone, sleep: SleepSummaryRepository.RecentSleep?) {
+    init(
+      window: DateInterval,
+      timeZone: TimeZone,
+      sleep: SleepSummaryRepository.RecentSleep?,
+      requiresNewestFirst: Bool
+    ) {
+      self.requiresNewestFirst = requiresNewestFirst
       self.window = window
       self.timeZone = timeZone
       sleepRevision = sleep?.revision
@@ -65,6 +74,8 @@ public actor HealthMeasurementRepository {
     in interval: DateInterval,
     calendar: Calendar,
     sleep: SleepSummaryRepository.RecentSleep? = nil,
+    requiresNewestFirst: Bool = true,
+    trace: ImportTrace? = nil,
     project: @escaping @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> SyncTiming {
     try Task.checkCancellation()
@@ -74,7 +85,9 @@ public actor HealthMeasurementRepository {
     else {
       throw AppleHealthError.queryFailed
     }
-    let projection = Projection(window: interval, timeZone: calendar.timeZone, sleep: sleep)
+    let projection = Projection(
+      window: interval, timeZone: calendar.timeZone, sleep: sleep, requiresNewestFirst: requiresNewestFirst
+    )
     let acquireStart = ContinuousClock.now
     return try await sync.run(
       .measurement(metric),
@@ -84,7 +97,7 @@ public actor HealthMeasurementRepository {
     ) {
       let acquireDuration = acquireStart.duration(to: .now)
       let timing = try await self.importMeasurements(
-        metric, in: history, projection: projection, project: project
+        metric, in: history, projection: projection, trace: trace, project: project
       )
       return SyncTiming(
         acquire: acquireDuration, cursor: timing.cursor, healthKit: timing.healthKit, commit: timing.commit,
@@ -95,9 +108,12 @@ public actor HealthMeasurementRepository {
 
   private func importMeasurements(
     _ metric: TodayHealthMetric, in history: DateInterval, projection: Projection,
+    trace: ImportTrace?,
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> SyncTiming {
-    let timing = try await syncPages(metric, in: history, projection: projection, project: project)
+    let timing = try await syncPages(
+      metric, in: history, projection: projection, trace: trace, project: project
+    )
     verified[metric] = VerifiedMeasurement(history: history, projection: projection, revision: timing.revision)
     await scheduleBackfill(for: metric, before: history.start, timeZone: projection.timeZone)
     return timing
@@ -117,6 +133,7 @@ public actor HealthMeasurementRepository {
     _ metric: TodayHealthMetric,
     in history: DateInterval,
     projection: Projection,
+    trace: ImportTrace?,
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> SyncTiming {
     try Task.checkCancellation()
@@ -155,6 +172,8 @@ public actor HealthMeasurementRepository {
         timeZone: projection.timeZone,
         projectingFrom: projection.start,
         allowProjectionReuse: allowProjectionReuse,
+        requiresNewestFirst: projection.requiresNewestFirst,
+        trace: trace,
         project: project
       )
       didChange = didChange || pageChanged

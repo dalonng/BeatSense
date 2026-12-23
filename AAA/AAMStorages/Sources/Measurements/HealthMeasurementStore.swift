@@ -40,7 +40,10 @@ public struct HealthMeasurementStore: Sendable {
   /// Commit a page of older series immediately. The chart and baseline are owned
   /// exclusively by the recent sync, so no archive-wide staging or projection is needed.
   public func applyOlderPage(
-    _ changes: HealthMeasurementChanges, for metric: TodayHealthMetric, before cutoff: Date, timeZone: TimeZone
+    _ changes: HealthMeasurementChanges,
+    for metric: TodayHealthMetric,
+    before cutoff: Date,
+    timeZone: TimeZone
   ) async throws {
     guard let cursor = changes.cursor, !cursor.anchor.isEmpty, cursor.window.end == cutoff,
           cursor.window.start < cutoff, cursor.predicateStart == cursor.window.start,
@@ -74,6 +77,7 @@ public struct HealthMeasurementStore: Sendable {
 
   /// The published cursor advances only when the final page and the projections commit together.
   /// Disable projection reuse when an empty delta must still apply a new aggregation to saved measurements.
+  /// Keep newest-first ordering unless the projection explicitly accepts arbitrary input order.
   /// Returns `false` when an empty delta reuses the existing local projection without modifying measurements.
   @discardableResult
   public func apply(
@@ -83,6 +87,8 @@ public struct HealthMeasurementStore: Sendable {
     timeZone: TimeZone = .current,
     projectingFrom firstDay: Date? = nil,
     allowProjectionReuse: Bool = true,
+    requiresNewestFirst: Bool = true,
+    trace: MeasurementSyncTrace? = nil,
     project: @Sendable ([HealthMeasurement]) -> HealthTrend
   ) async throws -> Bool {
     let window = try MeasurementWindow(metric: metric, interval: interval)
@@ -95,13 +101,18 @@ public struct HealthMeasurementStore: Sendable {
     guard start >= interval.start, start <= interval.end else {
       throw StoreError.invalidInterval
     }
-    return try await storage.open().commit { context in
+    let database = try await storage.open()
+    // Exclude opening the container from the hop to the database executor.
+    let queuedAt = trace?.now()
+    return try await database.commit(trace: trace, queuedAt: queuedAt) { context in
+      trace?.page()
       try Task.checkCancellation()
       if changes.hasMore {
         try MeasurementImport.stage(changes, in: window, context: context)
         return true
       }
-      let complete = try MeasurementImport.finish(changes, in: window, context: context)
+      let complete = try MeasurementImport.finish(changes, in: window, context: context, trace: trace)
+      trace?.input(complete)
       // An empty delta leaves every local day unchanged. A new day or time zone still needs regrouping.
       if allowProjectionReuse, case let .incremental(parents) = complete.scope,
          parents.isEmpty, complete.measurements.isEmpty,
@@ -111,9 +122,22 @@ public struct HealthMeasurementStore: Sendable {
         try Task.checkCancellation()
         return false
       }
-      let merged = try MeasurementReconciliation.apply(complete, in: window, projectingFrom: start, context: context)
+      let reconciling = trace?.now()
+      let merged = try MeasurementReconciliation.apply(
+        complete, in: window, projectingFrom: start, context: context, trace: trace
+      )
+      trace?.finish(.reconciliation, since: reconciling)
       try Task.checkCancellation()
-      let trend = project(merged.sorted(using: HealthMeasurement.newestFirst))
+      trace?.projected(merged.count, skippedSort: !requiresNewestFirst)
+      let trend: HealthTrend
+      if requiresNewestFirst {
+        let sorting = trace?.now()
+        let ordered = merged.sorted(using: HealthMeasurement.newestFirst)
+        trace?.finish(.sort, since: sorting)
+        trend = project(ordered)
+      } else {
+        trend = project(merged)
+      }
       if let baseline = trend.baseline {
         try BaselineValidation.validate(baseline, for: window, measurementCount: merged.count)
       }

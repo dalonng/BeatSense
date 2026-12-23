@@ -4,6 +4,38 @@ import Foundation
 import Testing
 
 struct ReadDailyHealthTrendTests {
+  @Test func `only arithmetic means opt out of newest first ordering`() {
+    let unordered = TodayHealthMetric.allCases.filter { !ReadDailyHealthTrend.requiresNewestFirst($0) }
+    #expect(Set(unordered) == Set([TodayHealthMetric.heartRate, .respiratoryRate]))
+  }
+
+  @Test(arguments: [TodayHealthMetric.heartRate, .respiratoryRate])
+  func `unordered means preserve days and values across midnight`(metric: TodayHealthMetric) throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    let now = try Date("2026-03-20T12:00:00Z", strategy: .iso8601)
+    let trend = try #require(ReadDailyHealthTrend(now: now, calendar: calendar))
+    let day = calendar.startOfDay(for: now)
+    let base = metric == .heartRate ? 70.0 : 16.0
+    let samples = [60, -60, 0, 120, 43200].map { offset in
+      let date = day.addingTimeInterval(Double(offset))
+      return HealthMeasurement(
+        metric: metric, healthKitUUID: UUID(), ordinal: 0, startDate: date, endDate: date,
+        value: base + Double(offset) / 600, sourceIdentifier: "test", deviceIdentifier: nil
+      )
+    }
+    let ordered = trend(metric, from: samples.sorted(using: HealthMeasurement.newestFirst)).readings
+    let actual = trend(metric, from: samples).readings
+    #expect(actual.map(\.day) == [day.addingTimeInterval(-86400), day])
+    #expect(ordered.count == actual.count)
+    for (left, right) in zip(ordered, actual) {
+      #expect(left.day == right.day)
+      #expect(abs(left.value - right.value) < 1e-10)
+    }
+    let latest = try #require(actual.last)
+    #expect(abs(latest.value - (base + 0.1)) < 1e-10)
+  }
+
   @Test func `sleep duration matches Today across midnight, an awakening and the spring clock change`() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))

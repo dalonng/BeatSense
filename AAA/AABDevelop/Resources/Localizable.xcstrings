@@ -643,6 +643,110 @@
         }
       }
     },
+    "dashboard.todayLoad.amplification" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Verarbeitungsfaktor"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Processing amplification"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Factor de procesamiento"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Facteur de traitement"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "処理倍率"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "처리 배율"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "计算放大倍数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "計算放大倍數"}}
+      }
+    },
+    "dashboard.todayLoad.databaseNote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Nur Messwert-Transaktionen. Die Wartezeit umfasst die Planung. Der Abgleich enthält die Abfrage. Faktor = verarbeitete Werte / eingehende Deltawerte."}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Measurement commits only. Wait includes scheduling. Reconciliation includes fetch. Amplification divides projected samples by incoming delta samples."}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Solo escrituras de mediciones. La espera incluye la planificación. La conciliación incluye la consulta. Factor = muestras procesadas / muestras incrementales recibidas."}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Écritures des mesures uniquement. L’attente inclut la planification. Le rapprochement inclut la lecture. Facteur = mesures traitées / mesures incrémentales reçues."}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "測定データの書き込みのみ。待ち時間にはスケジューリング、照合には取得を含みます。倍率は集計対象数を差分サンプル数で割った値です。"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "측정값 저장만 포함합니다. 대기 시간에는 스케줄링이, 대조에는 조회가 포함됩니다. 배율은 집계 샘플 수를 입력 증분 샘플 수로 나눈 값입니다."}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "仅统计测量数据提交。等待含调度时间，对账耗时包含读取。放大倍数为参与计算的样本数除以增量输入样本数。"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "僅統計測量資料提交。等待含排程時間，核對耗時包含讀取。放大倍數為參與計算的樣本數除以增量輸入樣本數。"}}
+      }
+    },
+    "dashboard.todayLoad.fetched" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Gelesene Zeilen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Rows fetched"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Filas leídas"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Lignes lues"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "取得した行数"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "조회한 행 수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "读取行数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "讀取列數"}}
+      }
+    },
+    "dashboard.todayLoad.input" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Eingangswerte"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Input samples"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Muestras de entrada"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Mesures reçues"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "入力サンプル数"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "입력 샘플 수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "输入样本数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "輸入樣本數"}}
+      }
+    },
+    "dashboard.todayLoad.merged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Verarbeitete Werte"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Projected samples"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Muestras procesadas"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Mesures traitées"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "集計対象数"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "집계 샘플 수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "参与计算的样本数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "參與計算的樣本數"}}
+      }
+    },
+    "dashboard.todayLoad.pages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Seiten"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Pages"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Páginas"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Pages"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "ページ数"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "페이지 수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "本次页数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "本次頁數"}}
+      }
+    },
+    "dashboard.todayLoad.skipped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Übersprungen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Skipped"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Omitido"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Ignoré"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "スキップ"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "건너뜀"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "已跳过"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "已略過"}}
+      }
+    },
+    "dashboard.todayLoad.waitRatio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "DB-Warteanteil"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Database wait share"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Espera de la base de datos"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Part d’attente de la base"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "DB 待ち時間の割合"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "DB 대기 시간 비율"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "数据库等待占比"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "資料庫等待占比"}}
+      }
+    },
     "dashboard.todayLoad.empty" : {
       "extractionState" : "manual",
       "localizations" : {

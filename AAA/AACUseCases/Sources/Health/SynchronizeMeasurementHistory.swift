@@ -14,9 +14,16 @@ struct SynchronizeMeasurementHistory: Sendable {
     let trace = TodayLoadTrace.current
     let scope = TodayLoadTrace.Scope.measurement(metric)
     let interval = trace?.start(scope, .sync)
-    defer { interval?.finish() }
+    let database = trace.map { _ in HealthMeasurementRepository.ImportTrace() }
+    defer {
+      interval?.finish()
+      if let database {
+        trace?.recordDatabase(scope, database.snapshot)
+      }
+    }
     let timing = try await repository.synchronize(
-      metric, in: trend.queryInterval(for: metric), calendar: trend.calendar, sleep: sleep
+      metric, in: trend.queryInterval(for: metric), calendar: trend.calendar, sleep: sleep,
+      requiresNewestFirst: ReadDailyHealthTrend.requiresNewestFirst(metric), trace: database
     ) { samples in
       trend(metric, from: samples, asleepByWakeDay: sleep?.asleepByWakeDay ?? [:])
     }
