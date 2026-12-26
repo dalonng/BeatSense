@@ -95,7 +95,7 @@ Run these commands from the repository root.
 mise exec -- just open    # Generate the workspace and open it in Xcode
 mise exec -- just open-dev # Generate and open the workspace with AABDevelop enabled
 mise exec -- just build   # Format and lint all Swift files, then build for iOS Simulator
-mise exec -- just upload  # Archive Release, upload the IPA and wait for TestFlight processing
+mise exec -- just upload  # Upload Release to TestFlight and push its Git tag after validation
 mise exec -- just verify  # Check the generated project file
 mise exec -- just test    # Run all package tests on an existing iOS simulator
 mise exec -- just lint    # Check Swift code for lint violations
@@ -253,7 +253,7 @@ Run `mise exec -- just generate` after changing the Team ID. Simulator builds ca
 
 ### TestFlight
 
-Use `mise exec -- just upload` from the repository root to release BeatSense. It regenerates the workspace without the developer dashboard, archives the working tree in Release, exports a signed IPA, uploads it with Transporter and waits for TestFlight processing.
+Use `mise exec -- just upload` from the repository root to release BeatSense. Start with a clean Git working tree and a writable `origin`. The recipe records the current commit, regenerates the workspace without the developer dashboard, archives Release and exports a signed IPA. If HEAD or the working tree changed during the archive, it stops before starting Transporter. Use `just archive` to export local changes without uploading or tagging.
 
 Configure [local signing](#local-signing), create the App Store Connect record for `com.mototo.beatsense` and install Apple's Transporter app. Sign in to Xcode with an account that can sign the HealthKit-enabled app for the configured team. Both archive and IPA export use Xcode's automatic signing. If the Mac has no local distribution identity, the account needs [cloud signing access](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/).
 
@@ -272,7 +272,9 @@ Before starting Transporter, `just upload` compares the IPA version and build nu
 
 Xcode can create an `AWAITING_UPLOAD` record while exporting the IPA. Transporter can create a separate delivery for the same build. The script checks all matching iOS [Build Uploads](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-apps-_id_-builduploads) for that version and build number. It proceeds if there are no records or only `AWAITING_UPLOAD` and `FAILED` records. A processing or completed delivery blocks another upload, even if an export record remains. An incomplete or failed lookup stops the release. Run one release at a time because the checks cannot reserve the number.
 
-After Transporter succeeds, `just upload` checks Build Uploads every 30 seconds for up to 30 minutes. It ignores failed delivery IDs seen before this attempt and succeeds when a matching upload is `COMPLETE` and its linked build is `VALID`. A new processing failure, query error or timeout exits nonzero. To resume waiting without uploading again, run `mise exec -- ./Scripts/wait-for-build.sh <version> <build>`. The standalone command checks the full history for that build. Check TestFlight for compliance prompts and tester distribution.
+After Transporter succeeds, `just upload` checks Build Uploads every 30 seconds for up to 30 minutes. It ignores failed delivery IDs seen before this attempt. Once a matching upload is `COMPLETE` and its linked build is `VALID`, it creates an annotated tag such as `v1.0-14` on the recorded commit and pushes only that tag to `origin`. Existing tags are never overwritten. Check TestFlight for compliance prompts and tester distribution.
+
+A processing failure, query error or timeout stops the release before tagging. To resume waiting and publish the tag without uploading again, run `mise exec -- ./Scripts/finish-upload.sh <version> <build> <commit>` with the commit printed when the upload started. For a read-only check, run `mise exec -- ./Scripts/wait-for-build.sh <version> <build>`. If only the tag push failed, the tag remains local. Resolve the Git error and retry the printed push command.
 
 [AppTarget.swift](Tuist/ProjectDescriptionHelpers/AppTarget.swift) sets [`ITSAppUsesNonExemptEncryption`](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) to `false` because BeatSense and its dependencies use only Apple’s system encryption, including CryptoKit for the Today snapshot and HTTPS for networking. Reassess this declaration before shipping an app or SDK change that bundles its own encryption implementation.
 

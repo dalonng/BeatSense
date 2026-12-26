@@ -8,11 +8,14 @@ version=${1:?Expected CFBundleShortVersionString}
 build=${2:?Expected CFBundleVersion}
 previous_failures=${3:-[]}
 
-deadline=$((SECONDS + 1800))
-while (( SECONDS < deadline )); do
+started_at=$SECONDS
+deadline=$((started_at + 1800))
+for ((attempt = 1; SECONDS < deadline; attempt++)); do
   state=$(build_upload_status "$version" "$build" "$previous_failures" | jq -er '.state')
 
-  echo "TestFlight $version ($build): $state"
+  elapsed=$((SECONDS - started_at))
+  printf '[%s] TestFlight %s (%s): %s  [#%d | elapsed %02d:%02d]\n' \
+    "$(date '+%H:%M:%S')" "$version" "$build" "$state" "$attempt" "$((elapsed / 60))" "$((elapsed % 60))"
   case "$state" in
     VALID) exit 0 ;;
     FAILED|INVALID)

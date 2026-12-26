@@ -56,7 +56,7 @@ mise exec -- just generate  # 生成工程，不自动打开 Xcode
 mise exec -- just open      # 生成并打开 BeatSense.xcworkspace
 mise exec -- just verify    # 确认 project.xcproj 存在且 Xcode 可读取工程
 mise exec -- just build     # 先格式化、全仓 lint，再生成并构建无签名 Simulator Debug 版本
-mise exec -- just upload    # 本地归档、导出并上传到 TestFlight，等待处理完成
+mise exec -- just upload    # 从干净工作区归档并上传，TestFlight 验证通过后仅推送本次发布标签到 origin
 mise exec -- just test      # 复用已有 iOS 模拟器运行所有本地包测试，可传入模拟器 UDID
 mise exec -- just lint      # 使用 .swiftlint.yml 检查
 mise exec -- just format    # 原地格式化应用、AAA 本地包与 Tuist 配置

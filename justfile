@@ -57,13 +57,31 @@ archive: generate
         -allowProvisioningUpdates | xcbeautify
     test -s "{{export_path}}/{{app_name}}.ipa" || { echo "Missing exported IPA in {{export_path}}" >&2; exit 1; }
 
-_check-transporter:
-    @test -d "${TRANSPORTER_APP_PATH:-/Applications/Transporter.app}" || { echo "Install Transporter or set TRANSPORTER_APP_PATH." >&2; exit 1; }
-
-# Recheck the exported build, upload with Transporter and wait for TestFlight processing.
-upload: _check-transporter archive
+_check-upload:
     #!/usr/bin/env bash
     set -euo pipefail
+    test -d "${TRANSPORTER_APP_PATH:-/Applications/Transporter.app}" || { echo "Install Transporter or set TRANSPORTER_APP_PATH." >&2; exit 1; }
+    git remote get-url --push origin >/dev/null
+    changes=$(git status --porcelain --untracked-files=normal)
+    if [[ -n "$changes" ]]; then
+        echo "Commit or stash changes before just upload so the release tag matches the archive." >&2
+        exit 1
+    fi
+
+# Upload to TestFlight and push the release tag once the build is valid.
+upload: (_upload `git rev-parse --verify HEAD`)
+
+# Capture the commit before generation and archiving, even if HEAD moves while Apple processes the build.
+_upload commit: _check-upload archive
+    #!/usr/bin/env bash
+    set -euo pipefail
+    commit={{quote(commit)}}
+    head=$(git rev-parse --verify HEAD)
+    changes=$(git status --porcelain --untracked-files=normal)
+    if [[ "$head" != "$commit" || -n "$changes" ]]; then
+        echo "Source changed during archive. Upload stopped. Check git status and rerun just upload." >&2
+        exit 1
+    fi
     ipa="$PWD/{{export_path}}/{{app_name}}.ipa"
     plist="{{archive_path}}/Products/Applications/{{app_name}}.app/Info.plist"
     version=$(plutil -extract CFBundleShortVersionString raw -o - "$plist")
@@ -99,10 +117,11 @@ upload: _check-transporter archive
         mkdir "$work_dir/private_keys"
         ln -s "$key_path" "$work_dir/private_keys/AuthKey_${ASC_KEY_ID}.p8"
         cd "$work_dir"
+        echo "Uploading TestFlight $version ($build) from $commit"
         xcrun iTMSTransporter -TransporterAppPath "$transporter" \
             -m upload -assetFile "$ipa" -apiKey "$ASC_KEY_ID" -apiIssuer "$ASC_ISSUER_ID"
     )
-    ./Scripts/wait-for-build.sh "$version" "$build" "$previous_failures"
+    ./Scripts/finish-upload.sh "$version" "$build" "$commit" "$previous_failures"
 
 # Prefer a booted simulator unless a UDID is supplied.
 test simulator="":
