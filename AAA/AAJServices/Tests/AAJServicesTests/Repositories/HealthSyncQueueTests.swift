@@ -77,10 +77,34 @@ struct HealthSyncQueueTests {
     #expect(try await second.value == 2)
   }
 
+  @Test(arguments: [
+    HealthSyncQueue<Int>.Source.longevity(.heartPoints), .longevity(.restingHeartRate), .longevity(.vo2Max),
+    .longevitySleep,
+  ])
+  func `a longevity notification after another window cutoff checks the newly committed anchor`(
+    source: HealthSyncQueue<Int>.Source
+  ) async throws {
+    let queue = HealthSyncQueue<Int>()
+    let (gate, release) = AsyncStream.makeStream(of: Void.self)
+    let committed = Mutex(false)
+    let initial = await queue.start(source, at: midnight, calendar: calendar) {
+      for await _ in gate {}
+      committed.withLock { $0 = true }
+      return 1
+    }
+    let update = await queue.start(source, at: midnight + 30, calendar: calendar) {
+      #expect(committed.withLock { $0 })
+      return 2
+    }
+    release.finish()
+    #expect(try await initial.value == 1)
+    #expect(try await update.value == 2)
+  }
+
   @Test func `a sleep correction cannot join an HRV projection for the previous revision`() async throws {
     let queue = HealthSyncQueue<Int>()
     let (gate, release) = AsyncStream.makeStream(of: Void.self)
-    let type = HealthChange.measurement(.heartRateVariability)
+    let type = HealthSyncQueue<Int>.Source.measurement(.heartRateVariability)
     let first = await queue.start(type, at: midnight, calendar: calendar, sleepRevision: UUID()) {
       for await _ in gate {}
       return 1
@@ -110,7 +134,7 @@ struct HealthSyncQueueTests {
 private extension HealthSyncQueue where Value == Int {
   /// Start on the queue's actor so run has registered its consumer before this handle is returned.
   func start(
-    _ type: HealthChange, at date: Date, calendar: Calendar, sleepRevision: UUID? = nil,
+    _ type: Source, at date: Date, calendar: Calendar, sleepRevision: UUID? = nil,
     operation: @escaping @Sendable () async throws -> Int
   ) -> Task<Int, any Error> {
     Task.immediate { try await run(

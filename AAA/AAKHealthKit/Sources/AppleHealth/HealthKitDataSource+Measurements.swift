@@ -3,53 +3,6 @@ import Foundation
 import HealthKit
 
 extension HealthKitDataSource {
-  func physicalEffort(in interval: DateInterval) async throws -> [PhysicalEffortSample] {
-    try Task.checkCancellation()
-    guard interval.start.timeIntervalSinceReferenceDate.isFinite, interval.end.timeIntervalSinceReferenceDate.isFinite,
-          interval.duration.isFinite
-    else {
-      throw AppleHealthError.queryFailed
-    }
-    guard interval.duration > 0 else {
-      return []
-    }
-    let store = try availableSession().store
-    let type = HealthKitTypes.physicalEffort
-    do {
-      guard let window = try await queryWindow(for: type, in: interval, store: store) else {
-        return []
-      }
-      var result: [PhysicalEffortSample] = []
-      var start = window.visible.start
-      // Bound temporary HealthKit objects by elapsed time. The use case handles local day boundaries.
-      let pageDuration: TimeInterval = 7 * 24 * 3600
-      while start < window.visible.end {
-        try Task.checkCancellation()
-        let end = min(start.addingTimeInterval(pageDuration), window.visible.end)
-        guard end > start else {
-          throw AppleHealthError.queryFailed
-        }
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
-        let query = HKSampleQueryDescriptor(
-          predicates: [.quantitySample(type: type, predicate: predicate)], sortDescriptors: []
-        )
-        do {
-          let samples = try await query.result(for: store)
-          let page = DateInterval(start: start, end: end)
-          result += try await Self.physicalEffort(samples: samples, in: page, store: store)
-        } catch let error as HKError where error.code == .errorNoData {
-          // Missing weeks do not invalidate adjacent pages.
-          try Task.checkCancellation()
-        }
-        start = end
-      }
-      try Task.checkCancellation()
-      return result
-    } catch {
-      throw Self.serviceError(for: error, fallback: .queryFailed)
-    }
-  }
-
   func measurements(for metric: TodayHealthMetric, in interval: DateInterval) async throws -> [HealthMeasurement] {
     try Task.checkCancellation()
     guard interval.start.timeIntervalSinceReferenceDate.isFinite, interval.end.timeIntervalSinceReferenceDate.isFinite,

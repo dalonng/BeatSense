@@ -49,6 +49,70 @@ struct AppleHealthLongevityTests {
     #expect(result.isEmpty)
   }
 
+  @Test func `a changed quantity belongs to its local end day and only adjacent days are read together`() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    let days = try (6 ... 11).map { day in
+      try #require(calendar.date(from: .init(year: 2026, month: 3, day: day)))
+    }
+    let readings = [days[2], days[1] + 30, days[2] + 60, days[4]].map { end in
+      HealthMeasurement(
+        metric: .restingHeartRate, healthKitUUID: UUID(), ordinal: 0, startDate: end - 90, endDate: end,
+        value: 60, sourceIdentifier: "watch", deviceIdentifier: nil
+      )
+    }
+    let batch = HealthKitDataSource.MeasurementBatch(
+      changes: .init(
+        scope: .incremental(replacedParents: Set(readings.map(\.healthKitUUID))), measurements: readings, cursor: nil
+      ),
+      hasDeletions: false
+    )
+    let scope = batch.longevityScope(calendar: calendar)
+    #expect(scope == .incremental(days: [days[1], days[2], days[4]]))
+    guard case let .incremental(changed) = scope else {
+      return
+    }
+    let interval = DateInterval(start: days[0], end: days[5] - 180)
+    #expect(try HealthKitDataSource.dailyIntervals(for: changed, in: interval, calendar: calendar) == [
+      DateInterval(start: days[1], end: days[3]), DateInterval(start: days[4], end: interval.end),
+    ])
+  }
+
+  @Test func `only a deletion requires replay when an incremental page has no visible measurements`() {
+    typealias Batch = HealthKitDataSource.MeasurementBatch
+    for parents in [Set<UUID>(), Set([UUID()])] {
+      let changes = HealthMeasurementChanges(
+        scope: .incremental(replacedParents: parents),
+        measurements: [],
+        cursor: nil
+      )
+      let unchanged = Batch(changes: changes, hasDeletions: false)
+      #expect(unchanged.longevityScope(calendar: .current) == .incremental(days: []))
+      let deleted = Batch(changes: changes, hasDeletions: true)
+      #expect(deleted.longevityScope(calendar: .current) == .fullWindow)
+    }
+    #expect(Batch.empty.longevityScope(calendar: .current) == .fullWindow)
+    #expect(Batch.empty.changes.cursor == nil)
+  }
+
+  @Test func `unsupported metrics and other sleep time zones cannot preview cache entries`() async throws {
+    let client = AppleHealthClient()
+    let interval = DateInterval(start: start, duration: 60)
+    let query = HealthMeasurementCursor(anchor: Data(), predicateStart: start, window: interval)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    let sleep = try SleepHistoryCursor(
+      query: query,
+      timeZone: #require(TimeZone(identifier: "Asia/Tokyo")),
+      sampleDays: [:]
+    )
+    #expect(try await !client.canPreviewLongevitySleep(in: interval, calendar: calendar, since: sleep))
+    #expect(try await !client.canPreviewLongevityMeasurements(for: .heartRate, in: interval, since: query))
+    await #expect(throws: AppleHealthError.queryFailed) {
+      try await client.longevityMeasurementChanges(for: .heartRate, in: interval, calendar: calendar, since: nil)
+    }
+  }
+
   @Test func `cancelled longevity requests stop before querying or registering observers`() async {
     await withTaskGroup(of: Void.self) { group in
       group.cancelAll()
@@ -56,8 +120,23 @@ struct AppleHealthLongevityTests {
         let client = AppleHealthClient()
         let interval = DateInterval(start: start, duration: 60)
         await #expect(throws: CancellationError.self) { try await client.referenceSex() }
-        await #expect(throws: CancellationError.self) { try await client.physicalEffort(in: interval) }
-        await #expect(throws: CancellationError.self) { try await client.mainSleeps(in: interval, calendar: .current) }
+        let cursor = HealthMeasurementCursor(anchor: Data(), predicateStart: start, window: interval)
+        await #expect(throws: CancellationError.self) {
+          try await client.canPreviewPhysicalEffort(in: interval, since: cursor)
+        }
+        await #expect(throws: CancellationError.self) {
+          try await client.physicalEffortChanges(in: interval, calendar: .current, since: cursor)
+        }
+        let sleep = SleepHistoryCursor(query: cursor, timeZone: .current, sampleDays: [:])
+        await #expect(throws: CancellationError.self) {
+          try await client.canPreviewLongevitySleep(in: interval, calendar: .current, since: sleep)
+        }
+        await #expect(throws: CancellationError.self) {
+          try await client.canPreviewLongevityMeasurements(for: .vo2Max, in: interval, since: cursor)
+        }
+        await #expect(throws: CancellationError.self) {
+          try await client.longevityMeasurementChanges(for: .vo2Max, in: interval, calendar: .current, since: cursor)
+        }
         await #expect(throws: CancellationError.self) { try await client.observePhysicalEffort {} }
       }
     }

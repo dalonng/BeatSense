@@ -33,15 +33,6 @@ public struct HealthTrendChart: View {
     }
   }
 
-  private struct Point: Identifiable {
-    let reading: DailyHealthValue
-    let segment: Int
-
-    var id: Date {
-      reading.day
-    }
-  }
-
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.locale) private var locale
   @ScaledMetric(relativeTo: .caption) private var chartHeight = 144.0
@@ -56,6 +47,7 @@ public struct HealthTrendChart: View {
   private let calendar: Calendar
   private let defaultSummary: DefaultSummary
   private let baseline: Baseline?
+  let segments: [LineSegment]
 
   public init(
     metric: Metric,
@@ -65,6 +57,7 @@ public struct HealthTrendChart: View {
     interval: DateInterval,
     calendar: Calendar,
     defaultSummary: DefaultSummary,
+    connectsGaps: Bool = false,
     baseline: Baseline?
   ) {
     self.metric = metric
@@ -79,6 +72,7 @@ public struct HealthTrendChart: View {
     self.calendar = calendar
     self.defaultSummary = defaultSummary
     self.baseline = baseline
+    segments = metric.connectsPoints ? Self.lineSegments(readings, calendar: calendar, connectsGaps: connectsGaps) : []
   }
 
   public var body: some View {
@@ -102,6 +96,16 @@ public struct HealthTrendChart: View {
       // Even a day shared by both ranges must give way to the new period's summary.
       if periodDays != nil {
         selectedDay = nil
+      }
+    }
+
+    if segments.contains(where: \.isGap) {
+      HStack(spacing: AppSpacing.small) {
+        Self.legendLine(Self.gapStroke)
+          .foregroundStyle(.tint)
+        Text(.trendsChartGap)
+          .font(.caption)
+          .foregroundStyle(AppColors.secondaryText)
       }
     }
 
@@ -129,19 +133,17 @@ public struct HealthTrendChart: View {
           .accessibilityHidden(true)
       }
 
-      ForEach(points) { point in
-        let day = PlottableValue.value(.trendsChartDate, point.reading.day, unit: .day, calendar: calendar)
-        let value = PlottableValue.value(Text(title), axisValue(point.reading.value))
-        if metric.connectsPoints {
-          LineMark(x: day, y: value, series: .value(Text(title), point.segment))
-            .foregroundStyle(.tint)
-            .accessibilityHidden(true)
-        }
-        PointMark(x: day, y: value)
-          .foregroundStyle(.tint)
-          .symbolSize(18)
-          .accessibilityLabel(Text(point.reading.day, format: dateFormat))
-          .accessibilityValue(spokenValue(point.reading.value))
+      lines
+
+      ForEach(readings) { reading in
+        PointMark(
+          x: .value(.trendsChartDate, reading.day, unit: .day, calendar: calendar),
+          y: .value(Text(title), axisValue(reading.value))
+        )
+        .foregroundStyle(.tint)
+        .symbolSize(18)
+        .accessibilityLabel(Text(reading.day, format: dateFormat))
+        .accessibilityValue(spokenValue(reading.value))
       }
 
       if let selection {
@@ -268,18 +270,6 @@ public struct HealthTrendChart: View {
       calendar.startOfDay(for: interval.end - 1),
     ]
   }
-
-  private var points: [Point] {
-    var previousDay: Date?
-    var segment = 0
-    return readings.map { reading in
-      if let previousDay, calendar.dateInterval(of: .day, for: previousDay)?.end != reading.day {
-        segment += 1
-      }
-      previousDay = reading.day
-      return Point(reading: reading, segment: segment)
-    }
-  }
 }
 
 extension HealthTrendChart {
@@ -311,5 +301,73 @@ extension HealthTrendChart {
     case .latest:
       return .day(latest.day, value: latest.value)
     }
+  }
+}
+
+extension HealthTrendChart {
+  struct LineSegment: Identifiable {
+    let readings: ArraySlice<DailyHealthValue>
+    let isGap: Bool
+
+    /// Each series starts at a distinct edge, even when two gaps share a single reading.
+    var id: Int {
+      readings.startIndex
+    }
+  }
+
+  private static let gapStroke = StrokeStyle(lineWidth: 2, dash: [3, 3])
+
+  @ChartContentBuilder
+  private var lines: some ChartContent {
+    ForEach(segments) { segment in
+      ForEach(segment.readings) { reading in
+        LineMark(
+          x: .value(.trendsChartDate, reading.day, unit: .day, calendar: calendar),
+          y: .value(Text(title), axisValue(reading.value)),
+          series: .value(Text(title), segment.id)
+        )
+        .foregroundStyle(.tint)
+        .lineStyle(segment.isGap ? Self.gapStroke : StrokeStyle(lineWidth: 2))
+        .accessibilityHidden(true)
+      }
+    }
+  }
+
+  static func legendLine(_ stroke: StrokeStyle) -> some View {
+    Path { path in
+      path.move(to: CGPoint(x: 0, y: 4))
+      path.addLine(to: CGPoint(x: 16, y: 4))
+    }
+    .stroke(style: stroke)
+    .frame(width: 16, height: 8)
+    .accessibilityHidden(true)
+  }
+
+  private static func lineSegments(
+    _ readings: [DailyHealthValue], calendar: Calendar, connectsGaps: Bool
+  ) -> [LineSegment] {
+    var segments: [LineSegment] = []
+    var start = readings.startIndex
+
+    func appendRun(until end: Int) {
+      if end - start >= 2 {
+        segments.append(LineSegment(readings: readings[start ..< end], isGap: false))
+      }
+    }
+
+    for index in readings.indices.dropFirst() {
+      let previous = index - 1
+      let nextDay = calendar.dateInterval(of: .day, for: readings[previous].day)?.end
+      guard nextDay != readings[index].day else {
+        continue
+      }
+      appendRun(until: index)
+      if connectsGaps, let nextDay, nextDay < readings[index].day {
+        segments.append(LineSegment(readings: readings[previous ... index], isGap: true))
+      }
+      start = index
+    }
+    appendRun(until: readings.endIndex)
+    return segments
   }
 }

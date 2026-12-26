@@ -4,27 +4,31 @@ import SwiftUI
 public struct AppScreen: View {
   @Environment(\.scenePhase) private var scenePhase
   @State private var access = HealthAccessViewModel()
-  @State private var launchTimedOut = false
+  @State private var hasShownOnboarding = false
 
   public init() {}
 
   public var body: some View {
     let check = access.check
+    let covered = showsPrivacyCover
     ZStack {
       switch access.phase {
       case .checking:
-        if launchTimedOut {
-          ProgressView(.onboardingChecking)
-        } else {
-          launchScreen
+        if !covered {
+          LaunchScreen()
         }
       case let .onboarding(reason):
         HealthOnboardingScreen(reason: reason, isChecking: check != nil, proceed: access.continueOnboarding)
-          .onAppear { launchTimedOut = true }
+          .onAppear { hasShownOnboarding = true }
       case let .connected(model):
-        tabs(model)
+        tabs(model, active: !covered)
+      }
+      if covered {
+        LaunchScreen()
       }
     }
+    .allowsHitTesting(!covered)
+    .accessibilityHidden(covered)
     .tint(AppColors.tint)
     .task(id: check) {
       if let check {
@@ -56,22 +60,28 @@ public struct AppScreen: View {
     }
   }
 
-  private func tabs(_ model: AppViewModel) -> some View {
-    let active = scenePhase == .active && !model.isSuspended && access.check == nil
+  private var showsPrivacyCover: Bool {
+    guard scenePhase == .active else {
+      return true
+    }
+    guard case let .connected(model) = access.phase else {
+      return false
+    }
+    // Keep the tabs mounted but concealed until foreground revalidation finishes.
+    return model.isSuspended || access.check != nil
+  }
+
+  private func tabs(_ model: AppViewModel, active: Bool) -> some View {
     let loadID = active ? model.history.loadID : nil
     let changeID = active ? model.history.healthChangeID : nil
-    let showLaunch = !launchTimedOut && model.showsLaunchScreen
+    let showLaunch = active && !hasShownOnboarding && model.showsLaunchScreen
     return tabContent(model, active: active)
       .background(AppColors.background.ignoresSafeArea())
-      .allowsHitTesting(active && !showLaunch)
-      .accessibilityHidden(!active || showLaunch)
+      .allowsHitTesting(!showLaunch)
+      .accessibilityHidden(showLaunch)
       .overlay {
         if showLaunch {
-          launchScreen
-        } else if !active {
-          // Preserve navigation while concealing prior readings until revalidation finishes.
-          AppColors.background.ignoresSafeArea()
-            .overlay { ProgressView(.onboardingChecking) }
+          LaunchScreen()
         }
       }
       .task(id: loadID) {
@@ -123,21 +133,5 @@ public struct AppScreen: View {
         HealthInsightsScreen()
       }
     }
-  }
-
-  private var launchScreen: some View {
-    Color("LaunchBackground", bundle: .main)
-      .overlay { Image(decorative: "LaunchMark", bundle: .main) }
-      .ignoresSafeArea()
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(Text(.onboardingChecking))
-      .task {
-        do {
-          try await Task.sleep(for: .seconds(1))
-          launchTimedOut = true
-        } catch {
-          // The window has a result to display.
-        }
-      }
   }
 }

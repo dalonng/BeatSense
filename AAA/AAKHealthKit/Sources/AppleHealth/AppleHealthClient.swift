@@ -61,14 +61,35 @@ public extension AppleHealthClient {
     try await source.observePhysicalEffort(consume)
   }
 
-  /// Observed MET intervals, limited to the currently visible window.
-  func physicalEffort(in interval: DateInterval) async throws -> [PhysicalEffortSample] {
-    try await source.physicalEffort(in: interval)
+  /// Require visible effort and a resumable read boundary before showing cached daily points.
+  func canPreviewPhysicalEffort(in interval: DateInterval, since cursor: HealthMeasurementCursor) async throws -> Bool {
+    try await source.canPreviewPhysicalEffort(in: interval, since: cursor)
   }
 
-  /// One main sleep per local wake day in the requested half-open interval.
-  func mainSleeps(in interval: DateInterval, calendar: Calendar) async throws -> [SleepSummary] {
-    try await source.mainSleeps(in: interval, calendar: calendar)
+  /// Reconcile complete local days so overlapping intensities are counted only once.
+  func physicalEffortChanges(
+    in interval: DateInterval, calendar: Calendar, since cursor: HealthMeasurementCursor?
+  ) async throws -> PhysicalEffortChanges {
+    try await source.physicalEffortChanges(in: interval, calendar: calendar, since: cursor)
+  }
+
+  func canPreviewLongevityMeasurements(
+    for metric: TodayHealthMetric, in interval: DateInterval, since cursor: HealthMeasurementCursor
+  ) async throws -> Bool {
+    try await source.canPreviewLongevityMeasurements(for: metric, in: interval, since: cursor)
+  }
+
+  func canPreviewLongevitySleep(
+    in interval: DateInterval, calendar: Calendar, since cursor: SleepHistoryCursor
+  ) async throws -> Bool {
+    try await source.canPreviewLongevitySleep(in: interval, calendar: calendar, since: cursor)
+  }
+
+  /// Only resting heart rate and cardio fitness use daily last readings on the Longevity tab.
+  func longevityMeasurementChanges(
+    for metric: TodayHealthMetric, in interval: DateInterval, calendar: Calendar, since cursor: HealthMeasurementCursor?
+  ) async throws -> LongevityMeasurementChanges {
+    try await source.longevityMeasurementChanges(for: metric, in: interval, calendar: calendar, since: cursor)
   }
 
   /// Merge requested wake days with the anchored delta before resolving main sleeps.

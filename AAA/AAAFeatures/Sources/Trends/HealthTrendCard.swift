@@ -24,6 +24,7 @@ struct HealthTrendCard: View {
   let interval: DateInterval
   let calendar: Calendar
   var defaultSummary = HealthTrendChart.DefaultSummary.periodAverage
+  var connectsGaps = false
   var isLoading = false
   var retryRead: (@MainActor () -> Void)?
 
@@ -83,6 +84,7 @@ struct HealthTrendCard: View {
         interval: interval,
         calendar: calendar,
         defaultSummary: defaultSummary,
+        connectsGaps: connectsGaps,
         baseline: baseline.map {
           .init(
             range: $0.range,

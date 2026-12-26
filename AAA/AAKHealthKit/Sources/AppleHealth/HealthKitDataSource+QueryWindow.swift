@@ -26,4 +26,26 @@ extension HealthKitDataSource {
     try Task.checkCancellation()
     return QueryWindow(in: requested, earliestAuthorized: earliest)
   }
+
+  /// Reconcile entire local days, merging adjacent dates without crossing gaps or visibility limits.
+  static func dailyIntervals(
+    for days: Set<Date>,
+    in visible: DateInterval,
+    calendar: Calendar
+  ) throws -> [DateInterval] {
+    var intervals: [DateInterval] = []
+    for day in days.sorted() {
+      guard let fullDay = calendar.dateInterval(of: .day, for: day),
+            let range = fullDay.intersection(with: visible), range.duration > 0
+      else {
+        throw AppleHealthError.queryFailed
+      }
+      if let last = intervals.last, last.end == range.start {
+        intervals[intervals.count - 1] = DateInterval(start: last.start, end: range.end)
+      } else {
+        intervals.append(range)
+      }
+    }
+    return intervals
+  }
 }

@@ -2,18 +2,25 @@ import AANModels
 import Foundation
 import Synchronization
 
-/// Windows share an in-flight import for the same type and local day. A different window
-/// of dates must wait for the last transaction before reading the persisted anchor.
+/// Windows with a different cutoff must wait for the last commit before reading the persisted anchor.
 actor HealthSyncQueue<Value: Sendable> {
+  /// Longevity has separate six-month anchors, even for sources shared with Today and Trends.
+  enum Source: Hashable, Sendable {
+    case measurement(TodayHealthMetric)
+    case sleep
+    case longevity(LongevityDailyMetric)
+    case longevitySleep
+  }
+
   private final class Import: Sendable {
-    let day: Date
+    let cutoff: Date
     let calendar: Calendar
     let sleepRevision: UUID?
     let task: Task<Value, any Error>
     private let consumers = Mutex(1)
 
-    init(day: Date, calendar: Calendar, sleepRevision: UUID?, task: Task<Value, any Error>) {
-      self.day = day
+    init(cutoff: Date, calendar: Calendar, sleepRevision: UUID?, task: Task<Value, any Error>) {
+      self.cutoff = cutoff
       self.calendar = calendar
       self.sleepRevision = sleepRevision
       self.task = task
@@ -40,16 +47,20 @@ actor HealthSyncQueue<Value: Sendable> {
     }
   }
 
-  private var imports: [HealthChange: Import] = [:]
+  private var imports: [Source: Import] = [:]
 
   func run(
-    _ type: HealthChange, at date: Date, calendar: Calendar, sleepRevision: UUID? = nil,
+    _ type: Source, at date: Date, calendar: Calendar, sleepRevision: UUID? = nil,
     operation: @escaping @Sendable () async throws -> Value
   ) async throws -> Value {
     try Task.checkCancellation()
-    let day = calendar.startOfDay(for: date)
+    // A second scene's Longevity notification can refer to samples after the first query cutoff.
+    let cutoff = switch type {
+    case .measurement, .sleep: calendar.startOfDay(for: date)
+    case .longevity, .longevitySleep: date
+    }
     let current: Import
-    if let active = imports[type], active.day == day, active.calendar == calendar,
+    if let active = imports[type], active.cutoff == cutoff, active.calendar == calendar,
        active.sleepRevision == sleepRevision, active.join()
     {
       current = active
@@ -62,7 +73,7 @@ actor HealthSyncQueue<Value: Sendable> {
         try Task.checkCancellation()
         return try await operation()
       }
-      current = Import(day: day, calendar: calendar, sleepRevision: sleepRevision, task: task)
+      current = Import(cutoff: cutoff, calendar: calendar, sleepRevision: sleepRevision, task: task)
       imports[type] = current
     }
     let result = await withTaskCancellationHandler {

@@ -6,6 +6,37 @@ import Testing
 
 @MainActor
 struct CardioFitnessLayoutTests {
+  @Test(arguments: ["zh-Hans", "fr"])
+  func `the Trends gap legend fits alongside the cardio fitness baseline`(language: String) throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    let end = try Date("2026-11-12T00:00:00Z", strategy: .iso8601)
+    let interval = try #require(TrendsPeriod.sevenDays.interval(endingAt: end, calendar: calendar))
+    let baseline = try #require(HealthBaselineRange(lowerBound: 39.2, median: 40.5, upperBound: 41.3))
+    let readings = try [(7, 40.2), (6, 41.1), (4, 39.5), (1, 42.6)].map { offset, value in
+      let day = try #require(calendar.date(byAdding: .day, value: -offset, to: end))
+      return DailyHealthValue(day: day, value: value)
+    }
+    let content = HealthTrendCard.Content.measurement(
+      .vo2Max, series: .readings(readings), baseline: .init(range: baseline, window: .ninetyDays)
+    )
+    for (width, size) in [(320.0, DynamicTypeSize.large), (560.0, .accessibility2)] {
+      func render(connectsGaps: Bool) throws -> UIImage {
+        let card = HealthTrendCard(content: content, interval: interval, calendar: calendar, connectsGaps: connectsGaps)
+          .environment(\.locale, Locale(identifier: language))
+          .environment(\.dynamicTypeSize, size)
+        let renderer = ImageRenderer(content: card)
+        renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+        return try #require(renderer.uiImage)
+      }
+      let image = try render(connectsGaps: true)
+      let baselineOnlyLegend = try render(connectsGaps: false)
+      #expect(image.size.width <= width)
+      #expect(image.size.height > baselineOnlyLegend.size.height)
+      try Attachment.record(#require(image.pngData()), named: "fitness-gaps-\(language)-\(Int(width)).png")
+    }
+  }
+
   @Test(arguments: ["zh-Hans", "zh-Hant", "en", "de", "fr", "es", "ja", "ko"])
   func `an older estimate with a comparison fits narrow and accessibility layouts`(language: String) throws {
     var calendar = Calendar(identifier: .gregorian)

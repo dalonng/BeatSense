@@ -3,11 +3,22 @@ import Foundation
 import HealthKit
 
 extension HealthKitDataSource {
-  private static let emptyWindow = HealthMeasurementChanges(scope: .fullWindow, measurements: [], cursor: nil)
+  struct MeasurementBatch {
+    let changes: HealthMeasurementChanges
+    let hasDeletions: Bool
+
+    static let empty = Self(
+      changes: .init(scope: .fullWindow, measurements: [], cursor: nil), hasDeletions: false
+    )
+  }
 
   func measurementChanges(
     for metric: TodayHealthMetric, in window: DateInterval, since cursor: HealthMeasurementCursor?
   ) async throws -> HealthMeasurementChanges {
+    try await measurementBatch(for: metric, in: window, since: cursor, allPages: false).changes
+  }
+
+  func visibleMeasurementWindow(for metric: TodayHealthMetric, in window: DateInterval) async throws -> QueryWindow? {
     try Task.checkCancellation()
     guard window.start.timeIntervalSinceReferenceDate.isFinite, window.end.timeIntervalSinceReferenceDate.isFinite,
           window.duration.isFinite, window.duration > 0
@@ -18,29 +29,42 @@ extension HealthKitDataSource {
     let type = HealthKitTypes.quantityType(for: metric)
     do {
       guard let access = try await queryWindow(for: type, in: window, store: store) else {
-        return Self.emptyWindow
+        return nil
       }
-      let visible = access.visible
-      // An empty scope only needs a visibility probe, even on launches without a saved anchor.
-      let probe = Self.measurementPredicate(for: metric, in: visible)
-      guard try await hasVisibleSamples(matching: [probe], store: store) else {
-        return Self.emptyWindow
-      }
+      let probe = Self.measurementPredicate(for: metric, in: access.visible)
+      return try await hasVisibleSamples(matching: [probe], store: store) ? access : nil
+    } catch let error as HKError where error.code == .errorNoData {
+      try Task.checkCancellation()
+      return nil
+    } catch {
+      throw Self.serviceError(for: error, fallback: .queryFailed)
+    }
+  }
+
+  func measurementBatch(
+    for metric: TodayHealthMetric, in window: DateInterval, since cursor: HealthMeasurementCursor?, allPages: Bool
+  ) async throws -> MeasurementBatch {
+    guard let access = try await visibleMeasurementWindow(for: metric, in: window) else {
+      return .empty
+    }
+    do {
       if let anchor = MeasurementAnchor.resume(
         cursor, in: window, earliest: access.earliestAuthorized, recentMetric: metric
       ) {
         do {
-          return try await anchoredChanges(for: metric, in: window, visible: visible, after: anchor, store: store)
+          return try await anchoredChanges(
+            for: metric, in: window, visible: access.visible, after: anchor, allPages: allPages
+          )
         } catch let error as HKError where error.code == .errorInvalidArgument {
           // The store can reject an anchor after a restore. Retry once without it.
           try Task.checkCancellation()
         }
       }
-      return try await anchoredChanges(for: metric, in: window, visible: visible, after: nil, store: store)
+      return try await anchoredChanges(for: metric, in: window, visible: access.visible, after: nil, allPages: allPages)
     } catch where Task.isCancelled {
       throw CancellationError()
     } catch let error as HKError where error.code == .errorNoData {
-      return Self.emptyWindow
+      return .empty
     } catch {
       throw Self.serviceError(for: error, fallback: .queryFailed)
     }
@@ -48,25 +72,25 @@ extension HealthKitDataSource {
 
   private func anchoredChanges(
     for metric: TodayHealthMetric, in window: DateInterval, visible: DateInterval,
-    after previous: MeasurementAnchor?, store: HKHealthStore
-  ) async throws -> HealthMeasurementChanges {
+    after previous: MeasurementAnchor?, allPages: Bool
+  ) async throws -> MeasurementBatch {
+    let store = try availableSession().store
     let start = previous?.start ?? visible.start
     let limit = 512
-    var query = Self.anchoredQuery(for: metric, start: start, anchor: previous?.value, limit: limit)
+    let type = HealthKitTypes.quantityType(for: metric)
+    var query = Self.anchoredQuery(for: type, start: start, anchor: previous?.value, limit: limit)
     var replaced: Set<UUID> = []
     var entries: [UUID: [HealthMeasurement]] = [:]
     var next = previous
     var hasFutureEntries = false
     var hasMore = false
+    var hasDeletions = false
     while true {
       try Task.checkCancellation()
       guard let page = try await Self.page(for: query, store: store) else {
         break
       }
       let count = page.addedSamples.count + page.deletedObjects.count
-      guard count == 0 || page.newAnchor != query.anchor else {
-        throw AppleHealthError.queryFailed
-      }
       let parents = page.addedSamples.filter { $0.endDate >= visible.start }
       let readings = try await Self.measurements(for: metric, samples: parents, in: visible, store: store)
       let grouped = Dictionary(grouping: readings, by: \.healthKitUUID)
@@ -75,6 +99,7 @@ extension HealthKitDataSource {
         entries[parent.uuid] = grouped[parent.uuid]
       }
       for deleted in page.deletedObjects {
+        hasDeletions = true
         replaced.insert(deleted.uuid)
         entries[deleted.uuid] = nil
       }
@@ -89,35 +114,40 @@ extension HealthKitDataSource {
       }
       // Once a future parent is encountered we cannot persist a later anchor. Finish that tail
       // in memory and replay it on the next refresh, as advancing would skip future entries.
-      if !hasFutureEntries {
+      if !allPages, !hasFutureEntries {
         hasMore = true
         break
       }
       query.anchor = page.newAnchor
     }
     try Task.checkCancellation()
-    return try HealthMeasurementChanges(
+    let changes = try HealthMeasurementChanges(
       scope: previous == nil ? .fullWindow : .incremental(replacedParents: replaced),
       measurements: entries.values.flatMap(\.self), cursor: next?.cursor(in: window, recentMetric: metric),
       hasMore: hasMore
     )
+    return MeasurementBatch(changes: changes, hasDeletions: hasDeletions)
   }
 
-  private static func anchoredQuery(
-    for metric: TodayHealthMetric, start: Date, anchor: HKQueryAnchor?, limit: Int
+  static func anchoredQuery(
+    for type: HKQuantityType, start: Date, anchor: HKQueryAnchor?, limit: Int
   ) -> HKAnchoredObjectQueryDescriptor<HKQuantitySample> {
     let predicate = HKQuery.predicateForSamples(withStart: start, end: nil)
-    let type = HealthKitTypes.quantityType(for: metric)
     return HKAnchoredObjectQueryDescriptor(
       predicates: [.quantitySample(type: type, predicate: predicate)], anchor: anchor, limit: limit
     )
   }
 
-  private static func page(
+  static func page(
     for query: HKAnchoredObjectQueryDescriptor<HKQuantitySample>, store: HKHealthStore
   ) async throws -> HKAnchoredObjectQueryDescriptor<HKQuantitySample>.Result? {
     do {
-      return try await query.result(for: store)
+      let page = try await query.result(for: store)
+      try Task.checkCancellation()
+      guard page.newAnchor != query.anchor || (page.addedSamples.isEmpty && page.deletedObjects.isEmpty) else {
+        throw AppleHealthError.queryFailed
+      }
+      return page
     } catch let error as HKError where error.code == .errorNoData {
       // The end of the change stream must not erase previous pages or an unchanged visible window.
       return nil

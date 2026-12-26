@@ -35,32 +35,37 @@ struct LongevityWindow {
     return daily
   }
 
-  func sleep(_ nights: [SleepSummary]) -> (duration: ReadLongevity.Trend, regularity: ReadLongevity.Trend) {
-    var duration: [Date: Double] = [:]
-    var midpoints: [Date: TimeInterval] = [:]
+  func sleepDays(from nights: [SleepSummary]) -> [Date: LongevitySleepDay] {
+    var daily: [Date: LongevitySleepDay] = [:]
     for night in nights where night.endDate >= interval.start && night.endDate < interval.end
       && night.startDate < night.endDate && night.asleepDuration > 0 && night.asleepDuration.isFinite
     {
       let day = calendar.startOfDay(for: night.endDate)
-      duration[day] = night.asleepDuration
       let midpoint = night.startDate.addingTimeInterval(night.endDate.timeIntervalSince(night.startDate) / 2)
       // Compare local clock readings, including nights that cross midnight or a DST offset change.
       let parts = calendar.dateComponents([.hour, .minute, .second], from: midpoint)
       if let hour = parts.hour, let minute = parts.minute, let second = parts.second {
-        midpoints[day] = Double(hour * 3600 + minute * 60 + second)
+        daily[day] = LongevitySleepDay(
+          duration: night.asleepDuration, midpoint: Double(hour * 3600 + minute * 60 + second)
+        )
       }
     }
+    return daily
+  }
+
+  /// Derive both sides of a corrected night from the merged wake days. Never bridge a missing night.
+  func sleep(_ daily: [Date: LongevitySleepDay]) -> (duration: ReadLongevity.Trend, regularity: ReadLongevity.Trend) {
     var shifts: [Date: Double] = [:]
-    for (day, midpoint) in midpoints {
+    for (day, night) in daily {
       guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day),
-            let previous = midpoints[calendar.startOfDay(for: yesterday)]
+            let previous = daily[calendar.startOfDay(for: yesterday)]
       else {
         continue
       }
-      let delta = abs(midpoint - previous)
+      let delta = abs(night.midpoint - previous.midpoint)
       shifts[day] = min(delta, 24 * 3600 - delta)
     }
-    return (trend(duration), trend(shifts))
+    return (trend(daily.mapValues(\.duration)), trend(shifts))
   }
 
   func trend(_ daily: [Date: Double]) -> ReadLongevity.Trend {

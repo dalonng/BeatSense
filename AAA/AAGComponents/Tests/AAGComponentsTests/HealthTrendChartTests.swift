@@ -40,11 +40,49 @@ struct HealthTrendChartTests {
     ]
     let chart = HealthTrendChart(
       metric: metric, title: "Trend", noReadingLabel: "No reading",
-      readings: readings, interval: interval, calendar: calendar, defaultSummary: .periodAverage, baseline: nil
+      readings: readings, interval: interval, calendar: calendar, defaultSummary: .periodAverage,
+      connectsGaps: true, baseline: nil
     )
+    switch metric {
+    case .reading(.sleepHeartRate), .reading(.measurement(.heartRateVariability)):
+      #expect(chart.segments.isEmpty)
+    default:
+      #expect(chart.segments.map(\.isGap) == [true])
+      #expect(chart.segments.first?.readings == readings[...])
+    }
     #expect(chart.summary(for: nil) == .periodAverage(value: expected, days: days))
     #expect(chart.summary(for: last) == .day(last, value: values[1]))
     #expect(chart.summary(for: missing) == .day(missing, value: nil))
+  }
+
+  @Test func `continuous runs and gaps share only their recorded endpoints across a DST shift`() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    let start = try #require(calendar.date(from: .init(year: 2026, month: 3, day: 6)))
+    let end = try #require(calendar.date(byAdding: .day, value: 30, to: start))
+    // March 8 is 23 hours long. The isolated March 11 reading borders two gaps.
+    let readings = try [1, 2, 3, 5, 9, 10].map { offset in
+      let day = try #require(calendar.date(byAdding: .day, value: offset, to: start))
+      return DailyHealthValue(day: day, value: 40 + Double(offset))
+    }
+    let interval = DateInterval(start: start, end: end)
+    let trends = HealthTrendChart(
+      metric: .reading(.measurement(.vo2Max)), title: "Cardio Fitness", noReadingLabel: "No reading",
+      readings: readings, interval: interval, calendar: calendar, defaultSummary: .periodAverage,
+      connectsGaps: true, baseline: nil
+    )
+    #expect(trends.segments.map(\.isGap) == [false, true, true, false])
+    #expect(trends.segments.map(\.readings) == [
+      readings[0 ... 2], readings[2 ... 3], readings[3 ... 4], readings[4 ... 5],
+    ])
+    #expect(Set(trends.segments.map(\.id)).count == 4)
+
+    let detail = HealthTrendChart(
+      metric: .reading(.measurement(.vo2Max)), title: "Cardio Fitness", noReadingLabel: "No reading",
+      readings: readings, interval: interval, calendar: calendar, defaultSummary: .latest, baseline: nil
+    )
+    #expect(detail.segments.map(\.readings) == [readings[0 ... 2], readings[4 ... 5]])
+    #expect(detail.segments.allSatisfy { !$0.isGap })
   }
 
   @Test func `a baseline alone never supplies a period average`() throws {
@@ -52,10 +90,11 @@ struct HealthTrendChartTests {
     let interval = DateInterval(start: Date(timeIntervalSince1970: 0), duration: 7 * 86400)
     let empty = HealthTrendChart(
       metric: .reading(.measurement(.restingHeartRate)), title: "Resting heart rate", noReadingLabel: "No reading",
-      readings: [], interval: interval, calendar: .current, defaultSummary: .periodAverage,
+      readings: [], interval: interval, calendar: .current, defaultSummary: .periodAverage, connectsGaps: true,
       baseline: .init(range: range, medianLabel: "Median", usualRangeLabel: "Range")
     )
     #expect(empty.summary(for: nil) == nil)
+    #expect(empty.segments.isEmpty)
   }
 
   @Test func `the sleep heart rate detail in Today defaults to the latest night`() {

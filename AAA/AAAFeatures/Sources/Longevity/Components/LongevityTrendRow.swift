@@ -82,6 +82,7 @@ struct LongevityTrendRow: View {
 
   let metric: Metric
   let trend: ReadLongevity.Trend?
+  let isCheckingCache: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: AppSpacing.small) {
@@ -117,7 +118,10 @@ struct LongevityTrendRow: View {
         }
       case .failed: secondary(.longevityFailed)
       case .needsAuthorization: secondary(.longevityEffortPrompt)
-      case nil: ProgressView(.longevityLoading).font(.subheadline)
+      case nil:
+        LongevityLoading(isCheckingCache: isCheckingCache)
+          .font(.subheadline)
+          .foregroundStyle(AppColors.secondaryText)
       }
     }
     .accessibilityElement(children: .combine)

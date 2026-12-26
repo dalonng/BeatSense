@@ -78,6 +78,85 @@ struct LongevityTests {
     #expect(model.pending.count == 4)
   }
 
+  @Test func `each section shows a preview without completing the refresh or replacing a newer reading`() throws {
+    let model = LongevityViewModel()
+    let pending = model.pending
+    let previews: [ReadLongevity.Section: ReadLongevity.Update] = [
+      .heartPoints: .heartPoints(trend(10, 14)),
+      .sleep: .sleep(trend(21600, 21800), regularity: trend(100, 200)),
+      .fitness: .fitness(trend(39, 41), age: .estimate(.years(36), actual: 39), source: FitnessAge.source),
+      .restingHeartRate: .restingHeartRate(trend(60, 62)),
+    ]
+    for (section, preview) in previews {
+      try model.applyPreview(preview, for: section, id: #require(pending[section]))
+    }
+    #expect(model.checkingCache.isEmpty && model.pending == pending)
+    #expect(model.heartPoints == trend(10, 14))
+    #expect(model.sleep == trend(21600, 21800) && model.regularity == trend(100, 200))
+    #expect(model.fitness == trend(39, 41) && model.age == .estimate(.years(36), actual: 39))
+    #expect(model.source == FitnessAge.source)
+    #expect(model.restingHeartRate == trend(60, 62))
+
+    try populate(model)
+    #expect(model.pending.isEmpty)
+    model.invalidate([.sleep, .measurement(.vo2Max), .measurement(.restingHeartRate)])
+    model.retry(.heartPoints)
+    for (section, preview) in previews {
+      try model.applyPreview(preview, for: section, id: #require(model.pending[section]))
+    }
+    #expect(model.heartPoints == trend(3.4, 9.2))
+    #expect(model.sleep == trend(388 * 60, 381 * 60) && model.regularity == trend(68 * 60, 66 * 60))
+    #expect(model.fitness == trend(38.7, 38.7) && model.age == .estimate(.years(37), actual: 39))
+    #expect(model.restingHeartRate == trend(59, 63))
+  }
+
+  @Test(arguments: ReadLongevity.Section.allCases)
+  func `only a current cache miss shows the corresponding loader`(section: ReadLongevity.Section) async throws {
+    let model = LongevityViewModel()
+    let old = try #require(model.pending[section])
+    model.reset()
+    let current = try #require(model.pending[section])
+    model.applyPreview(nil, for: section, id: old)
+    #expect(model.checkingCache.contains(section))
+    let task = Task {
+      model.applyPreview(nil, for: section, id: current)
+    }
+    task.cancel()
+    await task.value
+    #expect(model.checkingCache.contains(section))
+    model.applyPreview(nil, for: section, id: current)
+    #expect(model.checkingCache == Set(ReadLongevity.Section.allCases).subtracting([section]))
+    #expect(model.pending[section] == current)
+  }
+
+  @Test func `effort changes schedule an immediate refresh and coalesce a burst into one follow up`() throws {
+    let model = LongevityViewModel()
+    try populate(model)
+    model.receiveEffortChange()
+    let current = try #require(model.pending[.heartPoints])
+    #expect(model.heartPoints == trend(3.4, 9.2))
+    model.receiveEffortChange()
+    model.receiveEffortChange()
+    #expect(model.pending[.heartPoints] == current)
+    model.apply(.heartPoints(trend(6, 9.2)), id: current)
+    let next = try #require(model.pending[.heartPoints])
+    #expect(next != current && model.heartPoints == trend(6, 9.2))
+    model.apply(.heartPoints(trend(7, 9.2)), id: next)
+    #expect(model.pending.isEmpty && model.heartPoints == trend(7, 9.2))
+  }
+
+  @Test func `an empty read failure or authorization request replaces the heart points preview`() throws {
+    let empty = ReadLongevity.Trend.comparison(recent: nil, previous: nil)
+    for result in [empty, .failed, .needsAuthorization] {
+      let model = LongevityViewModel()
+      let id = try #require(model.pending[.heartPoints])
+      model.applyPreview(.heartPoints(trend(8, 5)), for: .heartPoints, id: id)
+      model.apply(.heartPoints(result), id: id)
+      #expect(model.heartPoints == result)
+      #expect(model.pending[.heartPoints] == nil)
+    }
+  }
+
   @Test func `an empty period can coexist with optional requests and a retryable failure`() throws {
     let model = LongevityViewModel()
     let empty = ReadLongevity.Trend.comparison(recent: nil, previous: nil)

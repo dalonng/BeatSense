@@ -3,31 +3,27 @@ import Foundation
 import HealthKit
 
 extension HealthKitDataSource {
-  func mainSleeps(in interval: DateInterval, calendar: Calendar) async throws -> [SleepSummary] {
+  func canPreviewLongevitySleep(
+    in interval: DateInterval, calendar: Calendar, since cursor: SleepHistoryCursor
+  ) async throws -> Bool {
     try Task.checkCancellation()
-    guard interval.start.timeIntervalSinceReferenceDate.isFinite, interval.end.timeIntervalSinceReferenceDate.isFinite,
-          interval.duration.isFinite, interval.duration > 0
+    guard cursor.timeZone == calendar.timeZone, interval.duration > 0, interval.duration.isFinite,
+          interval.start.timeIntervalSinceReferenceDate.isFinite, interval.end.timeIntervalSinceReferenceDate.isFinite
     else {
-      throw AppleHealthError.queryFailed
+      return false
     }
-    let store = try availableSession().store
-    // Include the preceding local night, but never extend a limited read grant.
-    let history = RecentSleepWindow(history: interval, calendar: calendar, requiredWakeDays: [])
+    // The anchor includes the preceding night so the first wake day is complete.
+    let window = RecentSleepWindow(history: interval, calendar: calendar, requiredWakeDays: []).query
     do {
-      guard let window = try await queryWindow(for: HealthKitTypes.sleepAnalysis, in: history.query, store: store)
+      guard let access = try await visibleSleepWindow(in: window, store: availableSession().store),
+            cursor.query.window.end > access.visible.start
       else {
-        return []
+        return false
       }
-      let samples = try await SleepSampleQuery(in: window.visible).result(for: store)
-      try Task.checkCancellation()
-      let nights = MainSleepSession.sessions(
-        from: samples, in: window.visible, wakingSince: interval.start, calendar: calendar
-      )
-      try Task.checkCancellation()
-      return nights.compactMap { $0.summary.endDate < interval.end ? $0.summary : nil }
+      return MeasurementAnchor.resume(cursor.query, in: window, earliest: access.earliestAuthorized) != nil
     } catch let error as HKError where error.code == .errorNoData {
       try Task.checkCancellation()
-      return []
+      return false
     } catch {
       throw Self.serviceError(for: error, fallback: .queryFailed)
     }

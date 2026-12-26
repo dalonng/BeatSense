@@ -69,7 +69,7 @@ extension HealthKitDataSource {
     }
   }
 
-  private func visibleSleepWindow(in window: DateInterval, store: HKHealthStore) async throws -> QueryWindow? {
+  func visibleSleepWindow(in window: DateInterval, store: HKHealthStore) async throws -> QueryWindow? {
     let type = HealthKitTypes.sleepAnalysis
     guard let access = try await queryWindow(for: type, in: window, store: store) else {
       return nil

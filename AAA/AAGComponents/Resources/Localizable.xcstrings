@@ -4960,6 +4960,60 @@
         }
       }
     },
+    "trends.chart.gap" : {
+      "comment" : "Legend for dashed lines between recorded days separated by one or more days without data.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestrichelte Linien verbinden nur Tage mit Daten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashed lines connect only days with data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las líneas discontinuas solo unen días con datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pointillés relient uniquement les jours avec des données"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "破線は記録のある日だけを結びます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "점선은 기록이 있는 날만 연결합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "虚线仅连接有记录的日期"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "虛線僅連接有記錄的日期"
+          }
+        }
+      }
+    },
     "trends.chart.periodAverage" : {
       "comment" : "Below a trend card’s average. The first number is the selected range in days (7 or 30). The second is the number of days with a reading for this metric.",
       "extractionState" : "manual",

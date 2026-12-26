@@ -49,9 +49,11 @@ struct SleepTrendLayoutTests {
       (.sevenDays, 560.0, .accessibility2),
     ] {
       let interval = try #require(period.interval(endingAt: end, calendar: calendar))
-      let card = HealthTrendCard(content: .sleepDuration(.readings(readings)), interval: interval, calendar: calendar)
-        .environment(\.locale, Locale(identifier: language))
-        .environment(\.dynamicTypeSize, size)
+      let card = HealthTrendCard(
+        content: .sleepDuration(.readings(readings)), interval: interval, calendar: calendar, connectsGaps: true
+      )
+      .environment(\.locale, Locale(identifier: language))
+      .environment(\.dynamicTypeSize, size)
       let renderer = ImageRenderer(content: card)
       renderer.proposedSize = ProposedViewSize(width: width, height: nil)
       let image = try #require(renderer.uiImage)

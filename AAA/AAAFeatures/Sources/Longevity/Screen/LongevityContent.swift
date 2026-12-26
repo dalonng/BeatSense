@@ -34,7 +34,9 @@ struct LongevityContent: View {
           Divider()
           row(.sleep(recommendedHours: recommendedSleepHours), model.sleep, section: .sleep)
           Divider()
-          LongevityTrendRow(metric: .regularity, trend: model.regularity)
+          LongevityTrendRow(
+            metric: .regularity, trend: model.regularity, isCheckingCache: model.checkingCache.contains(.sleep)
+          )
           Divider()
           row(.points, model.heartPoints, section: .heartPoints)
           Divider()
@@ -90,7 +92,7 @@ struct LongevityContent: View {
   @ViewBuilder private var ageContent: some View {
     switch model.age {
     case nil:
-      ProgressView(.longevityLoading)
+      LongevityLoading(isCheckingCache: model.checkingCache.contains(.fitness))
     case .needsAuthorization:
       Text(.longevityProfilePrompt)
         .font(.subheadline)
@@ -142,7 +144,7 @@ struct LongevityContent: View {
     _ metric: LongevityTrendRow.Metric, _ trend: ReadLongevity.Trend?, section: ReadLongevity.Section
   ) -> some View {
     VStack(alignment: .leading, spacing: AppSpacing.small) {
-      LongevityTrendRow(metric: metric, trend: trend)
+      LongevityTrendRow(metric: metric, trend: trend, isCheckingCache: model.checkingCache.contains(section))
       if trend == .needsAuthorization {
         accessButton(.effort, title: .longevityEffortButton)
       } else if trend == .failed {
@@ -161,7 +163,7 @@ struct LongevityContent: View {
         .frame(minHeight: 30)
     }
     .buttonStyle(.bordered)
-    .disabled(requesting != nil)
+    .disabled(requesting != nil || model.pending[access == .profile ? .fitness : .heartPoints] != nil)
   }
 
   private func retryButton(_ section: ReadLongevity.Section) -> some View {
@@ -206,5 +208,18 @@ struct LongevityContent: View {
         .foregroundStyle(AppColors.link)
     }
     .font(.subheadline)
+  }
+}
+
+struct LongevityLoading: View {
+  let isCheckingCache: Bool
+
+  var body: some View {
+    if isCheckingCache {
+      Text(verbatim: "—")
+        .accessibilityLabel(Text(.longevityLoading))
+    } else {
+      ProgressView(.longevityLoading)
+    }
   }
 }

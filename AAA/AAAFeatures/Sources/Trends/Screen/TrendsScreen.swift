@@ -30,7 +30,8 @@ struct TrendsScreen: View {
             HealthTrendCard(
               content: .sleepDuration(model.sleepDuration),
               interval: interval,
-              calendar: snapshot.calendar
+              calendar: snapshot.calendar,
+              connectsGaps: true
             )
             ForEach(HealthCardMetric.trendOrder, id: \.self) { card in
               switch card {
@@ -41,6 +42,7 @@ struct TrendsScreen: View {
                   ),
                   interval: interval,
                   calendar: snapshot.calendar,
+                  connectsGaps: true,
                   isLoading: model.isLoading,
                   retryRead: model.synchronized.contains(metric) ? model.retryRead : nil
                 )

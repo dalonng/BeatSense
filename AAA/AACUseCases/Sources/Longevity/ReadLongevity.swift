@@ -38,6 +38,8 @@ public struct ReadLongevity: Sendable {
     case heartPoints(Trend)
   }
 
+  public typealias Preview = @MainActor @Sendable (Update?) -> Void
+
   @Dependency(\.healthAuthorizationRepository) private var authorization
   private let repository = LongevityRepository()
 
@@ -63,43 +65,77 @@ public struct ReadLongevity: Sendable {
     }
   }
 
-  @concurrent public func callAsFunction(_ section: Section) async throws -> Update {
+  @concurrent public func callAsFunction(_ section: Section, onPreview: Preview? = nil) async throws -> Update {
     try Task.checkCancellation()
     guard let window = LongevityWindow(now: .now, calendar: .current) else {
       throw LoadError.invalidCalendar
     }
     switch section {
     case .fitness:
-      return try await fitness(in: window)
+      return try await fitness(in: window, onPreview: onPreview)
     case .sleep:
-      let nights = try await repository.mainSleeps(in: window.interval, calendar: window.calendar)
-      let trends = window.sleep(nights)
-      return .sleep(trends.duration, regularity: trends.regularity)
+      if let onPreview {
+        let cached = try await repository.cachedSleep(in: window.interval, calendar: window.calendar)
+        await onPreview(cached.map { sleepUpdate($0, in: window) })
+      }
+      let daily = try await repository.synchronizeSleep(
+        in: window.interval, calendar: window.calendar, project: window.sleepDays
+      )
+      return sleepUpdate(daily, in: window)
     case .restingHeartRate:
-      let samples = try await repository.measurements(for: .restingHeartRate, in: window.interval)
-      return .restingHeartRate(window.trend(window.daily(.restingHeartRate, from: samples)))
+      if let onPreview {
+        let cached = try await repository.cachedDaily(
+          for: .restingHeartRate, in: window.interval, calendar: window.calendar
+        )
+        await onPreview(cached.map { .restingHeartRate(window.trend($0)) })
+      }
+      let daily = try await repository.synchronizeMeasurements(
+        for: .restingHeartRate, in: window.interval, calendar: window.calendar, project: window.daily
+      )
+      return .restingHeartRate(window.trend(daily))
     case .heartPoints:
       if try await authorization.needsAuthorizationRequest(for: .physicalEffort) {
         return .heartPoints(.needsAuthorization)
       }
-      let samples = try await repository.physicalEffort(in: window.interval)
-      let daily = try HeartPoints.daily(from: samples, in: window.interval, calendar: window.calendar)
+      if let onPreview {
+        let cached = try await repository.cachedDaily(for: .heartPoints, in: window.interval, calendar: window.calendar)
+        await onPreview(cached.map { .heartPoints(window.trend($0)) })
+      }
+      let daily = try await repository.synchronizeHeartPoints(in: window.interval, calendar: window.calendar) {
+        try HeartPoints.daily(from: $0, in: window.interval, calendar: window.calendar)
+      }
       return .heartPoints(window.trend(daily))
     }
   }
 
-  private func fitness(in window: LongevityWindow) async throws -> Update {
+  private func sleepUpdate(_ daily: [Date: LongevitySleepDay], in window: LongevityWindow) -> Update {
+    let trends = window.sleep(daily)
+    return .sleep(trends.duration, regularity: trends.regularity)
+  }
+
+  private func fitness(in window: LongevityWindow, onPreview: Preview?) async throws -> Update {
     let source = FitnessAge.source
     do {
-      let samples = try await repository.measurements(for: .vo2Max, in: window.interval)
-      let daily = window.daily(.vo2Max, from: samples)
-      let trend = window.trend(daily)
-      // Keep the optional profile private until there are enough distinct days for an estimate.
-      guard daily.count >= FitnessAge.minimumDays else {
-        return .fitness(trend, age: .insufficient, source: source)
+      var preview: (daily: [Date: Double], age: Age)?
+      if let onPreview {
+        if let cached = try await repository.cachedDaily(for: .vo2Max, in: window.interval, calendar: window.calendar) {
+          // Profile access can change independently of VO₂ Max. Only reuse age within this read.
+          let age = try await age(for: cached, in: window)
+          preview = (cached, age)
+          await onPreview(.fitness(window.trend(cached), age: age, source: source))
+        } else {
+          await onPreview(nil)
+        }
       }
-      let age = try await age(for: daily, in: window)
-      return .fitness(trend, age: age, source: source)
+      let daily = try await repository.synchronizeMeasurements(
+        for: .vo2Max, in: window.interval, calendar: window.calendar, project: window.daily
+      )
+      let result = if let preview, preview.daily == daily {
+        preview.age
+      } else {
+        try await age(for: daily, in: window)
+      }
+      return .fitness(window.trend(daily), age: result, source: source)
     } catch {
       try Task.checkCancellation()
       Self.log(error, operation: "read cardio fitness")
@@ -108,6 +144,10 @@ public struct ReadLongevity: Sendable {
   }
 
   private func age(for daily: [Date: Double], in window: LongevityWindow) async throws -> Age {
+    // Keep the optional profile private until there are enough distinct days for an estimate.
+    guard daily.count >= FitnessAge.minimumDays else {
+      return .insufficient
+    }
     do {
       guard try await !authorization.needsAuthorizationRequest(for: .longevityProfile) else {
         return .needsAuthorization

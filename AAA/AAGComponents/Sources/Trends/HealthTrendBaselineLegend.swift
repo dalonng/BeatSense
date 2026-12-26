@@ -14,13 +14,7 @@ struct HealthTrendBaselineLegend: View {
   var body: some View {
     VStack(alignment: .leading, spacing: AppSpacing.tiny) {
       HStack(spacing: AppSpacing.small) {
-        Path { path in
-          path.move(to: CGPoint(x: 0, y: 4))
-          path.addLine(to: CGPoint(x: 16, y: 4))
-        }
-        .stroke(style: Self.medianStroke)
-        .frame(width: 16, height: 8)
-        .accessibilityHidden(true)
+        HealthTrendChart.legendLine(Self.medianStroke)
         Text(baseline.medianLabel)
         TodayMetricValue.label(metric: metric, value: baseline.range.median, locale: locale)
           .accessibilityLabel(TodayMetricValue.label(

@@ -9,8 +9,10 @@ import Observation
 @Observable
 final class LongevityViewModel {
   typealias Section = ReadLongevity.Section
+
   private let read = ReadLongevity()
   private(set) var pending = Dictionary(uniqueKeysWithValues: Section.allCases.map { ($0, UUID()) })
+  private(set) var checkingCache = Set(Section.allCases)
   private(set) var age: ReadLongevity.Age?
   private(set) var source: URL?
   private(set) var sleep: ReadLongevity.Trend?
@@ -20,18 +22,20 @@ final class LongevityViewModel {
   private(set) var fitness: ReadLongevity.Trend?
   private(set) var effortObservationID: UUID?
   @ObservationIgnored private var generation = UUID()
-  @ObservationIgnored private var effortChangedDuringRead = false
+  @ObservationIgnored private var needsEffortFollowUp = false
 
   func reset() {
     generation = UUID()
+    checkingCache = Set(Section.allCases)
     age = nil
+    source = nil
     sleep = nil
     regularity = nil
     heartPoints = nil
     restingHeartRate = nil
     fitness = nil
     effortObservationID = nil
-    effortChangedDuringRead = false
+    needsEffortFollowUp = false
     for section in Section.allCases {
       pending[section] = UUID()
     }
@@ -79,7 +83,9 @@ final class LongevityViewModel {
     }
     switch access {
     case .profile: age = nil
-    case .effort: heartPoints = nil
+    case .effort:
+      heartPoints = nil
+      checkingCache.insert(.heartPoints)
     }
     pending[section] = UUID()
   }
@@ -89,15 +95,19 @@ final class LongevityViewModel {
       guard id == effortObservationID, !Task.isCancelled else {
         return
       }
-      // Finish an in-flight query even during a burst. At most one follow-up read is pending.
-      if pending[.heartPoints] == nil {
-        pending[.heartPoints] = UUID()
-      } else {
-        effortChangedDuringRead = true
-      }
+      receiveEffortChange()
     }
     if effortObservationID == id {
       effortObservationID = nil
+    }
+  }
+
+  func receiveEffortChange() {
+    if pending[.heartPoints] == nil {
+      pending[.heartPoints] = UUID()
+    } else {
+      // Keep the current task alive and coalesce changes into one follow-up read.
+      needsEffortFollowUp = true
     }
   }
 
@@ -105,11 +115,21 @@ final class LongevityViewModel {
     guard pending[section] == id, !Task.isCancelled else {
       return
     }
-    do {
-      if section == .heartPoints {
-        try await prepareEffortRead()
+    if section == .heartPoints {
+      if effortObservationID == nil {
+        effortObservationID = UUID()
       }
-      let result = try await read(section)
+      // This read already covers notifications delivered before the task started.
+      needsEffortFollowUp = false
+    }
+    do {
+      let result = if checkingCache.contains(section) {
+        try await read(section) { [self] preview in
+          applyPreview(preview, for: section, id: id)
+        }
+      } else {
+        try await read(section)
+      }
       apply(result, id: id)
     } catch {
       guard pending[section] == id, !Task.isCancelled else {
@@ -125,55 +145,66 @@ final class LongevityViewModel {
     }
   }
 
-  private func prepareEffortRead() async throws {
-    if effortObservationID == nil {
-      effortObservationID = UUID()
+  func applyPreview(_ preview: ReadLongevity.Update?, for section: Section, id: UUID) {
+    guard !Task.isCancelled, pending[section] == id, checkingCache.contains(section),
+          preview == nil || preview?.section == section
+    else {
+      return
     }
-    // Coalesce the observer's initial delivery with the first read as well as later bursts.
-    try await Task.sleep(for: .milliseconds(500))
-    try Task.checkCancellation()
-    effortChangedDuringRead = false
+    // Leave the task identity intact until HealthKit has reconciled this window.
+    checkingCache.remove(section)
+    if let preview {
+      display(preview)
+    }
   }
 
   func apply(_ update: ReadLongevity.Update, id: UUID) {
-    guard !Task.isCancelled else {
+    let section = update.section
+    guard !Task.isCancelled, pending[section] == id else {
       return
     }
+    checkingCache.remove(section)
+    if case .heartPoints(.needsAuthorization) = update {
+      effortObservationID = nil
+      needsEffortFollowUp = false
+    }
+    if section == .heartPoints, needsEffortFollowUp {
+      needsEffortFollowUp = false
+      pending[section] = UUID()
+    } else {
+      pending[section] = nil
+    }
+    display(update)
+  }
+
+  private func display(_ update: ReadLongevity.Update) {
     switch update {
     case let .fitness(trend, age, source):
-      guard pending[.fitness] == id else {
-        return
-      }
-      pending[.fitness] = nil
       fitness = trend
       self.age = age
       self.source = source
     case let .sleep(duration, regularity):
-      guard pending[.sleep] == id else {
-        return
-      }
-      pending[.sleep] = nil
       sleep = duration
       self.regularity = regularity
     case let .restingHeartRate(trend):
-      guard pending[.restingHeartRate] == id else {
-        return
-      }
-      pending[.restingHeartRate] = nil
       restingHeartRate = trend
     case let .heartPoints(trend):
-      guard pending[.heartPoints] == id else {
-        return
-      }
-      if trend == .needsAuthorization {
-        effortObservationID = nil
-      }
-      pending[.heartPoints] = effortChangedDuringRead ? UUID() : nil
       heartPoints = trend
     }
   }
 
   private func logFailure(_ error: any Error) {
     AppLogging.logger(category: "Longevity").error("Read failed, code \((error as NSError).code).")
+  }
+}
+
+private extension ReadLongevity.Update {
+  var section: ReadLongevity.Section {
+    switch self {
+    case .fitness: .fitness
+    case .sleep: .sleep
+    case .restingHeartRate: .restingHeartRate
+    case .heartPoints: .heartPoints
+    }
   }
 }

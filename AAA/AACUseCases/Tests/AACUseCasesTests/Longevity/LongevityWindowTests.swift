@@ -33,7 +33,7 @@ struct LongevityWindowTests {
         stageDurations: [.core: 7 * 3600, .awake: 3600]
       )
     }
-    let sleep = window.sleep(nights)
+    let sleep = window.sleep(window.sleepDays(from: nights))
     #expect(sleep.duration == .comparison(recent: nil, previous: .init(value: 7 * 3600, days: 3)))
     #expect(sleep.regularity == .comparison(recent: nil, previous: .init(value: 20 * 60, days: 1)))
   }
@@ -53,6 +53,24 @@ struct LongevityWindowTests {
     for months in [20 * 12 - 1, 90 * 12] {
       #expect(LongevityWindow.fitnessAge(daily: threeDays, months: months, sex: .male) == .outsideRange)
     }
+  }
+
+  @Test func `correcting one cached midpoint changes both adjacent shifts across the period split`() throws {
+    let window = try windowEndingJune30()
+    let first = window.recentStart - 86400
+    let second = window.recentStart
+    let third = window.recentStart + 86400
+    let night = LongevitySleepDay(duration: 7 * 3600, midpoint: 23 * 3600)
+    var daily = [first: night, second: night, third: night]
+    #expect(window.sleep(daily).regularity == .comparison(recent: .init(value: 0, days: 2), previous: nil))
+    daily[second] = .init(duration: 8 * 3600, midpoint: 3600)
+    let corrected = window.sleep(daily)
+    #expect(corrected.regularity == .comparison(recent: .init(value: 7200, days: 2), previous: nil))
+    #expect(corrected.duration == .comparison(
+      recent: .init(value: 7.5 * 3600, days: 2), previous: .init(value: 7 * 3600, days: 1)
+    ))
+    daily[second] = nil
+    #expect(window.sleep(daily).regularity == .comparison(recent: nil, previous: nil))
   }
 
   private func windowEndingJune30() throws -> LongevityWindow {
