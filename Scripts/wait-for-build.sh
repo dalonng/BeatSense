@@ -6,10 +6,11 @@ source ./Scripts/app-store-connect.sh
 
 version=${1:?Expected CFBundleShortVersionString}
 build=${2:?Expected CFBundleVersion}
+previous_failures=${3:-[]}
 
 deadline=$((SECONDS + 1800))
 while (( SECONDS < deadline )); do
-  state=$(build_upload_state "$version" "$build")
+  state=$(build_upload_status "$version" "$build" "$previous_failures" | jq -er '.state')
 
   echo "TestFlight $version ($build): $state"
   case "$state" in

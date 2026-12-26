@@ -70,6 +70,22 @@ upload: _check-transporter archive
     build=$(plutil -extract CFBundleVersion raw -o - "$plist")
     key_path=$(realpath "$ASC_PRIVATE_KEY_PATH")
     transporter=$(realpath "${TRANSPORTER_APP_PATH:-/Applications/Transporter.app}")
+    next_build=$(./Scripts/next-build.sh)
+    if [[ "$build" != "$next_build" ]]; then
+        echo "Build $build is stale. The next build is $next_build. Rerun just upload to re-archive." >&2
+        exit 1
+    fi
+    source ./Scripts/app-store-connect.sh
+    status=$(build_upload_status "$version" "$build")
+    state=$(jq -er '.state' <<< "$status")
+    case "$state" in
+        NO_UPLOAD|AWAITING_UPLOAD|FAILED) ;;
+        *)
+            echo "Upload stopped. TestFlight $version ($build) already exists ($state). Check Build Uploads." >&2
+            exit 1
+            ;;
+    esac
+    previous_failures=$(jq -ce '.failedIDs' <<< "$status")
     (
         work_dir=$(mktemp -d)
         trap 'rm -rf "$work_dir"' EXIT
@@ -80,27 +96,13 @@ upload: _check-transporter archive
             echo "Exported IPA does not match archive $version ($build). Upload stopped." >&2
             exit 1
         fi
-        next_build=$(./Scripts/next-build.sh)
-        if [[ "$build" != "$next_build" ]]; then
-            echo "Build $build is stale. The next build is $next_build. Rerun just upload to re-archive." >&2
-            exit 1
-        fi
-        source ./Scripts/app-store-connect.sh
-        state=$(build_upload_state "$version" "$build")
-        case "$state" in
-            NO_UPLOAD|FAILED) ;;
-            *)
-                echo "Upload stopped. TestFlight $version ($build) already exists ($state). Check Build Uploads." >&2
-                exit 1
-                ;;
-        esac
         mkdir "$work_dir/private_keys"
         ln -s "$key_path" "$work_dir/private_keys/AuthKey_${ASC_KEY_ID}.p8"
         cd "$work_dir"
         xcrun iTMSTransporter -TransporterAppPath "$transporter" \
             -m upload -assetFile "$ipa" -apiKey "$ASC_KEY_ID" -apiIssuer "$ASC_ISSUER_ID"
     )
-    ./Scripts/wait-for-build.sh "$version" "$build"
+    ./Scripts/wait-for-build.sh "$version" "$build" "$previous_failures"
 
 # Prefer a booted simulator unless a UDID is supplied.
 test simulator="":

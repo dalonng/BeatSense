@@ -251,31 +251,9 @@ TUIST_DEVELOPMENT_TEAM=YOUR_TEAM_ID
 
 Run `mise exec -- just generate` after changing the Team ID. Simulator builds can run without `.env.local`.
 
-### Xcode Cloud
-
-The **Default** workflow builds the shared `BeatSense` scheme in `BeatSense.xcworkspace` for **Any iOS Device** on pushes to `main`. It cancels superseded builds. Use Xcode 27 with the iOS 27 SDK. The app scheme has no test targets. Run the package tests with `mise exec -- just test`.
-
-After checkout, [ci_post_clone.sh](ci_scripts/ci_post_clone.sh) installs mise through Homebrew if needed and runs [setup.sh](Scripts/setup.sh) to install the pinned tools and generate the workspace. It compares the workspace's SwiftPM lockfile with the committed [package pins](.package.resolved), then runs `mise exec -- just lint` across the repository. Either failure stops the workflow before compilation. When intentionally changing dependencies, regenerate locally and commit the updated pins.
-
-Keep Xcode Cloud build-only and use [`just upload`](#testflight) as the sole TestFlight release path. The Build action uses ad hoc signing. Leave `TUIST_DEVELOPMENT_TEAM` unset in Cloud because BeatSense's `CI_TEAM_ID` is a UUID, unsuitable for `DEVELOPMENT_TEAM`.
-
-Before generating the workspace, Cloud runs the same [next-build.sh](Scripts/next-build.sh) as `just upload`. Tuist reads the result from `TUIST_BUILD_NUMBER` and writes it to `CURRENT_PROJECT_VERSION` for the app's `CFBundleVersion`. Multiple builds can use the same number until the next upload. Apple's [Cloud run number](https://developer.apple.com/documentation/xcode/setting-the-next-build-number-for-xcode-cloud-builds) advances independently. Local development builds default to `1`.
-
-#### Read-only build lookup
-
-Before pushing the hook, configure the workflow for trusted branches only, including manual starts. Workflow scripts can read secrets. Set these variables in the Xcode Cloud environment and keep the App Store Connect private key on the trusted issuer.
-
-| Variable | Value |
-| --- | --- |
-| `ASC_APP_ID` | Numeric App Store Connect Apple ID for BeatSense |
-| `ASC_BUILD_TOKEN_URL` | HTTPS token endpoint without credentials, query or fragment |
-| `ASC_BUILD_TOKEN_SECRET` | Bearer credential for this endpoint only. Mark it **Secret**. |
-
-[build-token.sh](ci_scripts/build-token.sh) sends an empty `POST` with `Authorization: Bearer <ASC_BUILD_TOKEN_SECRET>`. The issuer must bind the credential to BeatSense and return HTTP 200 with JSON `{"token":"<JWT>"}`. Sign with ES256, use audience `appstoreconnect-v1`, and set numeric `iat` and `exp` at most 20 minutes apart. The [JWT scope](https://developer.apple.com/documentation/appstoreconnectapi/generating-tokens-for-api-requests) must contain exactly one entry, `GET /v1/builds?filter[app]=<ASC_APP_ID>`, with the numeric ID substituted. The issuer chooses this scope server-side. Apple verifies the signature on the builds request.
-
-Missing settings, a rejected token or a failed lookup stop generation. An empty build history starts at `1`.
-
 ### TestFlight
+
+Use `mise exec -- just upload` from the repository root to release BeatSense. It regenerates the workspace without the developer dashboard, archives the working tree in Release, exports a signed IPA, uploads it with Transporter and waits for TestFlight processing.
 
 Configure [local signing](#local-signing), create the App Store Connect record for `com.mototo.beatsense` and install Apple's Transporter app. Sign in to Xcode with an account that can sign the HealthKit-enabled app for the configured team. Both archive and IPA export use Xcode's automatic signing. If the Mac has no local distribution identity, the account needs [cloud signing access](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/).
 
@@ -288,15 +266,17 @@ ASC_KEY_ID=YOUR_KEY_ID
 ASC_PRIVATE_KEY_PATH=/absolute/path/to/AuthKey_YOUR_KEY_ID.p8
 ```
 
-Relative key paths resolve from the repository root. Run `mise exec -- just upload` to regenerate the workspace without the developer dashboard, archive the current working tree in Release, export a signed IPA and upload it with Transporter. Set `TRANSPORTER_APP_PATH` if Transporter is installed outside `/Applications/Transporter.app`.
+Relative key paths resolve from the repository root. Set `TRANSPORTER_APP_PATH` if Transporter is installed outside `/Applications/Transporter.app`.
 
-Before starting Transporter, `just upload` compares the IPA version and build number with the archive and reruns [the same build number lookup](Scripts/next-build.sh). If the number changed, it keeps the artifacts and stops. Rerun `just upload` to create a fresh archive. It also checks [Build Uploads](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-apps-_id_-builduploads) for the exact iOS version and build number. Only an absent delivery or a [failed upload](https://developer.apple.com/help/app-store-connect/reference/app-uploads/build-upload-statuses/) permits an upload. A query failure stops the release. Run one release at a time because these checks cannot atomically reserve the number.
+Before starting Transporter, `just upload` compares the IPA version and build number with the archive and repeats the [build number lookup](Scripts/next-build.sh). If the number changed, it keeps the artifacts and stops. Rerun `just upload` to create a fresh archive.
 
-After Transporter succeeds, `just upload` checks Build Uploads every 30 seconds for up to 30 minutes using the archived iOS version and build number. It succeeds when the upload is `COMPLETE` and its linked build is `VALID`. A processing failure, query error or timeout exits nonzero. To resume waiting without uploading again, run `mise exec -- ./Scripts/wait-for-build.sh <version> <build>`. Check TestFlight for compliance prompts and tester distribution.
+Xcode can create an `AWAITING_UPLOAD` record while exporting the IPA. Transporter can create a separate delivery for the same build. The script checks all matching iOS [Build Uploads](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-apps-_id_-builduploads) for that version and build number. It proceeds if there are no records or only `AWAITING_UPLOAD` and `FAILED` records. A processing or completed delivery blocks another upload, even if an export record remains. An incomplete or failed lookup stops the release. Run one release at a time because the checks cannot reserve the number.
+
+After Transporter succeeds, `just upload` checks Build Uploads every 30 seconds for up to 30 minutes. It ignores failed delivery IDs seen before this attempt and succeeds when a matching upload is `COMPLETE` and its linked build is `VALID`. A new processing failure, query error or timeout exits nonzero. To resume waiting without uploading again, run `mise exec -- ./Scripts/wait-for-build.sh <version> <build>`. The standalone command checks the full history for that build. Check TestFlight for compliance prompts and tester distribution.
 
 [AppTarget.swift](Tuist/ProjectDescriptionHelpers/AppTarget.swift) sets [`ITSAppUsesNonExemptEncryption`](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) to `false` because BeatSense and its dependencies use only Apple’s system encryption, including CryptoKit for the Today snapshot and HTTPS for networking. Reassess this declaration before shipping an app or SDK change that bundles its own encryption implementation.
 
-`just set-build` prints the next build number based on the [latest App Store Connect build](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builds), starting at 1. `just archive` injects it as `CURRENT_PROJECT_VERSION`, verifies the archived build number and saves the archive and IPA under `build/TestFlight/<timestamp>/` without uploading.
+Development builds default to `1`. `just set-build` prints the next build number based on the [latest App Store Connect build](https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builds), starting at 1. `just archive` injects it as `CURRENT_PROJECT_VERSION`, verifies the archived build number and saves the archive and IPA under `build/TestFlight/<timestamp>/` without uploading.
 
 ### OpenObserve configuration
 
