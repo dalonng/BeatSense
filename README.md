@@ -148,7 +148,17 @@ Onboarding includes date of birth and biological sex for cardio fitness age and 
 
 The card uses actual age to select a blue-violet (20–39), ocean blue (40–59) or pine green (60–89) gradient. Without an estimate it uses slate. A separate badge compares an exact estimate to actual age. A lower estimate is green, a higher one orange and a match gray. Bounds have no badge.
 
-**Health Trends** compares the last three calendar months through the current time today with the preceding three months. Each period shows its average and recorded day count, even with just one day. A direction or equality symbol appears when both periods have at least three recorded days for that metric. It compares the displayed values. Missing days never count as zero.
+**Health Trends** chooses the longest qualifying pair of adjacent periods for each metric. It tries three calendar months per side, then 30 local days, then 7 local days. The recent period includes today up to the query time. Each row labels the two periods and shows the average and number of recorded days for each. Missing days never count as zero.
+
+Both sides must meet the following [minimum recorded days](AAA/AACUseCases/Sources/Longevity/ReadLongevity.swift). These are product thresholds. Daily metrics require about half the days in each period. Sleep regularity needs adjacent nights, and even the shortest VO₂ Max comparison needs more than one measurement day per side.
+
+| Metric | 3 months | 30 days | 7 days |
+| --- | ---: | ---: | ---: |
+| Sleep duration, resting heart rate, Heart Points | 45 | 15 | 4 |
+| Sleep regularity (days with a midpoint shift) | 30 | 10 | 3 |
+| VO₂ Max | 3 | 2 | 2 |
+
+When no pair qualifies, the row shows any available three-month averages and recorded day counts with an insufficient-data message and no comparison symbol. Empty metrics retain their empty state. The period selection uses the same six-month daily values for previews and refreshes. It leaves the fitness age estimate unchanged.
 
 Arrows follow the numeric change. Green marks higher Heart Points or VO₂ Max, lower resting heart rate or smaller sleep midpoint shifts. Orange marks the opposite changes. For average main sleep duration, moving closer to Today’s age-based recommendation is green and moving farther away is orange. Both periods use the same range, including the adult fallback. Equal values, equal distances (including two averages within range) and sleep duration changes without a reference are neutral gray. These colors describe the comparison only.
 
@@ -281,7 +291,7 @@ Verify that sharing only the profile and Physical Effort leaves onboarding visib
 
 Open Longevity before older history finishes importing. Verify that requests handled during onboarding do not appear again. On an upgrade with outstanding requests, verify that each optional sheet appears only after tapping its button and that declining one leaves the other sections usable. Check a missing profile, ages 19, 20, 89 and 90, two and three dates with VO₂ Max, and the FRIEND link. Limit or revoke access in Health and return. Confirm that previously visible estimates and averages clear or update, including records older than 90 days.
 
-Compare the two periods with Health across missing nights, a three-month boundary and a time zone change. Check that a direction appears only with three recorded days on both sides. Check that overlapping Physical Effort samples and a midnight crossing count once. Verify VoiceOver reads the periods, values and day counts at large text sizes.
+Compare the periods with Health across missing nights, a three-month boundary and a time zone change. Check that adding or deleting records around each threshold updates the period labels, averages and symbols together. Confirm that sparse metrics can show a shorter period or a summary while others retain three months. Check that overlapping Physical Effort samples and a midnight crossing count once. Verify VoiceOver reads the periods, values and day counts at large text sizes.
 
 Reopen Longevity after backgrounding and after a cold launch. Verify that each cached section appears without a spinner. Backdate a resting heart rate reading, delete a VO₂ Max reading and edit the middle night of three consecutive nights. Verify both neighboring sleep shifts update. Revoke access to one type at a time and confirm its previous readings stay hidden. With only profile access revoked, the VO₂ Max trend should remain visible without an age estimate.
 

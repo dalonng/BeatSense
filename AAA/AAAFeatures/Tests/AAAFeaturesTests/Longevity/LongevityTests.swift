@@ -41,15 +41,18 @@ struct LongevityTests {
     #expect(Metric.sleep(recommendedHours: nil).change(in: trend(8 * 3600, 6 * 3600)) == .higher(.neutral))
   }
 
-  @Test func `trend symbols require three days on both sides and respect displayed precision`() {
+  @Test func `only qualified periods show a trend and comparisons respect displayed precision`() {
     let metric = Metric.points
     #expect(metric.change(in: nil) == nil)
     #expect(metric.change(in: .failed) == nil)
     #expect(metric.change(in: .needsAuthorization) == nil)
-    #expect(metric.change(in: .comparison(recent: .init(value: 1, days: 3), previous: nil)) == nil)
-    #expect(metric.change(in: trend(1, 0, days: 2, previousDays: 3)) == nil)
-    #expect(metric.change(in: trend(1, 0, days: 3, previousDays: 2)) == nil)
-    #expect(metric.change(in: trend(1, 0, days: 3, previousDays: 3)) == .higher(.favorable))
+    let recent = ReadLongevity.Average(value: 1, days: 15)
+    let previous = ReadLongevity.Average(value: 0, days: 6)
+    #expect(metric.change(in: .summary(recent: recent, previous: nil)) == nil)
+    #expect(metric.change(in: .summary(recent: nil, previous: previous)) == nil)
+    #expect(metric.change(in: .summary(recent: recent, previous: previous)) == nil)
+    let fitness = trend(41, 39, period: .sevenDays, days: 2, previousDays: 2)
+    #expect(Metric.fitness.change(in: fitness) == .higher(.favorable))
     #expect(metric.change(in: trend(3.25, 3.21)) == .equal)
     #expect(Metric.regularity.change(in: trend(1259, 1200)) == .equal)
   }
@@ -146,7 +149,7 @@ struct LongevityTests {
   }
 
   @Test func `an empty read failure or authorization request replaces the heart points preview`() throws {
-    let empty = ReadLongevity.Trend.comparison(recent: nil, previous: nil)
+    let empty = ReadLongevity.Trend.summary(recent: nil, previous: nil)
     for result in [empty, .failed, .needsAuthorization] {
       let model = LongevityViewModel()
       let id = try #require(model.pending[.heartPoints])
@@ -159,8 +162,8 @@ struct LongevityTests {
 
   @Test func `an empty period can coexist with optional requests and a retryable failure`() throws {
     let model = LongevityViewModel()
-    let empty = ReadLongevity.Trend.comparison(recent: nil, previous: nil)
-    let fitness = ReadLongevity.Trend.comparison(recent: .init(value: 39.1, days: 3), previous: nil)
+    let empty = ReadLongevity.Trend.summary(recent: nil, previous: nil)
+    let fitness = ReadLongevity.Trend.summary(recent: .init(value: 39.1, days: 3), previous: nil)
     try model.apply(.restingHeartRate(empty), id: #require(model.pending[.restingHeartRate]))
     try model.apply(
       .fitness(fitness, age: .needsAuthorization, source: FitnessAge.source), id: #require(model.pending[.fitness])
@@ -179,11 +182,34 @@ struct LongevityTests {
   }
 
   @Test(arguments: ["zh-Hans", "zh-Hant", "de", "en", "es", "fr", "ja", "ko"])
-  func `six month comparisons fit compact widths and accessibility sizes`(language: String) throws {
+  func `mixed periods and insufficient records fit compact widths and accessibility sizes`(language: String) throws {
     let model = LongevityViewModel()
-    try populate(model)
+    try model.apply(
+      .sleep(
+        trend(388 * 60, 381 * 60),
+        regularity: trend(68 * 60, 66 * 60, period: .thirtyDays, days: 17, previousDays: 11)
+      ),
+      id: #require(model.pending[.sleep])
+    )
+    try model.apply(
+      .heartPoints(.summary(recent: .init(value: 3.4, days: 5), previous: nil)),
+      id: #require(model.pending[.heartPoints])
+    )
+    try model.apply(
+      .restingHeartRate(trend(59, 63, period: .sevenDays, days: 6, previousDays: 4)),
+      id: #require(model.pending[.restingHeartRate])
+    )
+    try model.apply(
+      .fitness(
+        .summary(recent: .init(value: 38.7, days: 2), previous: .init(value: 39, days: 1)),
+        age: .estimate(.years(37), actual: 39), source: FitnessAge.source
+      ),
+      id: #require(model.pending[.fitness])
+    )
     try render(model, locale: language, width: 320, typeSize: .large, name: "narrow")
+    try render(model, locale: language, width: 320, typeSize: .accessibility2, name: "narrow-large")
     try render(model, locale: language, width: 560, typeSize: .accessibility2, name: "large")
+    try render(model, locale: language, width: 393, typeSize: .large, name: "light")
     try render(model, locale: language, width: 393, typeSize: .large, name: "dark")
   }
 
@@ -203,9 +229,12 @@ struct LongevityTests {
   }
 
   private func trend(
-    _ recent: Double, _ previous: Double, days: Int = 79, previousDays: Int = 61
+    _ recent: Double, _ previous: Double, period: ReadLongevity.Period = .threeMonths,
+    days: Int = 79, previousDays: Int = 61
   ) -> ReadLongevity.Trend {
-    .comparison(recent: .init(value: recent, days: days), previous: .init(value: previous, days: previousDays))
+    .comparison(
+      period: period, recent: .init(value: recent, days: days), previous: .init(value: previous, days: previousDays)
+    )
   }
 
   private func populate(

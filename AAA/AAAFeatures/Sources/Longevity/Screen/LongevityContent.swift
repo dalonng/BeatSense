@@ -31,6 +31,7 @@ struct LongevityContent: View {
           Text(.longevityComparison)
             .font(.subheadline)
             .foregroundStyle(AppColors.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
           Divider()
           row(.sleep(recommendedHours: recommendedSleepHours), model.sleep, section: .sleep)
           Divider()
@@ -71,7 +72,7 @@ struct LongevityContent: View {
 
   private var needsSettings: Bool {
     model.age == .profileMissing || [model.sleep, model.restingHeartRate, model.fitness, model.heartPoints]
-      .contains(.comparison(recent: nil, previous: nil))
+      .contains(.summary(recent: nil, previous: nil))
   }
 
   private func heading(_ title: LocalizedStringResource, symbol: String, tint: Color) -> some View {
@@ -172,12 +173,21 @@ struct LongevityContent: View {
       .disabled(model.pending[section] != nil)
   }
 
+  private func minimumDays(_ coverage: ReadLongevity.Coverage) -> String {
+    ReadLongevity.Period.allCases.map {
+      coverage.minimumDays(for: $0).formatted(.number.locale(locale))
+    }.joined(separator: "/")
+  }
+
   private var explanation: some View {
     VStack(alignment: .leading, spacing: AppSpacing.small) {
       DisclosureGroup {
         VStack(alignment: .leading, spacing: AppSpacing.small) {
           Text(.longevityAgeMethod)
           Text(.longevityTrendMethod)
+          Text(.longevityMinimumDays(
+            minimumDays(.daily), minimumDays(.sleepRegularity), minimumDays(.cardioFitness)
+          ))
           Text(.longevityTrendGuide)
           Text(.longevityPointsMethod)
           if let url = URL(string: "https://support.google.com/fit/answer/7619539") {

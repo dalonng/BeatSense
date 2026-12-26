@@ -1,11 +1,12 @@
 import AANModels
 import Foundation
 
-/// Two adjacent three-month periods, including today's visible records up to the query instant.
+/// All periods share one six-month read, including today's visible records up to the query instant.
 struct LongevityWindow {
   let interval: DateInterval
   let recentStart: Date
   let calendar: Calendar
+  private let tomorrow: Date
 
   init?(now: Date, calendar: Calendar) {
     guard now.timeIntervalSinceReferenceDate.isFinite,
@@ -17,6 +18,7 @@ struct LongevityWindow {
       return nil
     }
     self.calendar = calendar
+    self.tomorrow = tomorrow
     interval = DateInterval(start: calendar.startOfDay(for: start), end: now)
     recentStart = calendar.startOfDay(for: split)
   }
@@ -65,24 +67,47 @@ struct LongevityWindow {
       let delta = abs(night.midpoint - previous.midpoint)
       shifts[day] = min(delta, 24 * 3600 - delta)
     }
-    return (trend(daily.mapValues(\.duration)), trend(shifts))
+    return (trend(daily.mapValues(\.duration), coverage: .daily), trend(shifts, coverage: .sleepRegularity))
   }
 
-  func trend(_ daily: [Date: Double]) -> ReadLongevity.Trend {
-    func average(_ days: [Date]) -> ReadLongevity.Average? {
+  func trend(_ daily: [Date: Double], coverage: ReadLongevity.Coverage) -> ReadLongevity.Trend {
+    let readings = daily.sorted { $0.key < $1.key }
+    func average(from start: Date, until end: Date) -> ReadLongevity.Average? {
       var mean = MeasurementMean()
-      for day in days {
-        if let value = daily[day] {
-          mean.add(value)
-        }
+      var days = 0
+      for (day, value) in readings where day >= start && day < end {
+        mean.add(value)
+        days += 1
       }
-      return mean.value.map { .init(value: $0, days: days.count) }
+      return mean.value.map { .init(value: $0, days: days) }
     }
-    let keys = daily.keys.sorted()
-    return .comparison(
-      recent: average(keys.filter { $0 >= recentStart }),
-      previous: average(keys.filter { $0 < recentStart })
-    )
+
+    var summary = ReadLongevity.Trend.summary(recent: nil, previous: nil)
+    for period in ReadLongevity.Period.allCases {
+      let minimum = coverage.minimumDays(for: period)
+      let recent: ReadLongevity.Average?
+      let previous: ReadLongevity.Average?
+      if let days = period.dayCount {
+        // Anchor both boundaries to local midnight. A daylight-saving day need not be 24 hours.
+        guard readings.count >= minimum * 2,
+              let start = calendar.date(byAdding: .day, value: -2 * days, to: tomorrow),
+              let split = calendar.date(byAdding: .day, value: -days, to: tomorrow)
+        else {
+          continue
+        }
+        let boundary = calendar.startOfDay(for: split)
+        recent = average(from: boundary, until: interval.end)
+        previous = average(from: calendar.startOfDay(for: start), until: boundary)
+      } else {
+        recent = average(from: recentStart, until: interval.end)
+        previous = average(from: interval.start, until: recentStart)
+        summary = .summary(recent: recent, previous: previous)
+      }
+      if let recent, let previous, recent.days >= minimum, previous.days >= minimum {
+        return .comparison(period: period, recent: recent, previous: previous)
+      }
+    }
+    return summary
   }
 
   static func fitnessAge(

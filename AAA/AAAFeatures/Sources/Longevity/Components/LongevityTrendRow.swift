@@ -47,7 +47,7 @@ struct LongevityTrendRow: View {
     }
 
     func change(in trend: ReadLongevity.Trend?) -> LongevityComparison? {
-      guard case let .comparison(recent?, previous?) = trend, recent.days >= 3, previous.days >= 3 else {
+      guard case let .comparison(_, recent, previous) = trend else {
         return nil
       }
       let current = displayedValue(recent.value)
@@ -97,25 +97,22 @@ struct LongevityTrendRow: View {
         direction
       }
       switch trend {
-      case let .comparison(recent, previous):
-        if recent == nil, previous == nil {
-          secondary(metric == .regularity ? .longevityInsufficient : .longevityEmpty)
-        } else {
-          ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: AppSpacing.regular) {
-              reading(.longevityRecent, recent)
-                .fixedSize(horizontal: true, vertical: false)
-              Spacer(minLength: 0)
-              reading(.longevityPrevious, previous, alignment: .trailing)
-                .fixedSize(horizontal: true, vertical: false)
-            }
-            VStack(alignment: .leading, spacing: AppSpacing.small) {
-              reading(.longevityRecent, recent)
-              reading(.longevityPrevious, previous)
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
+      case let .comparison(period, recent, previous):
+        readings(period, recent: recent, previous: previous)
+      case .summary(nil, nil):
+        secondary(metric == .regularity ? .longevityInsufficient : .longevityEmpty)
+      case let .summary(recent, previous):
+        if let recent, let previous {
+          readings(.threeMonths, recent: recent, previous: previous)
+        } else if let recent {
+          reading(.longevityRecent, recent)
+        } else if let previous {
+          reading(.longevityPrevious, previous)
         }
+        Text(.longevityInsufficientComparison)
+          .font(.footnote)
+          .foregroundStyle(AppColors.secondaryText)
+          .fixedSize(horizontal: false, vertical: true)
       case .failed: secondary(.longevityFailed)
       case .needsAuthorization: secondary(.longevityEffortPrompt)
       case nil:
@@ -149,26 +146,45 @@ struct LongevityTrendRow: View {
     Text(title)
       .font(.subheadline)
       .foregroundStyle(AppColors.secondaryText)
+      .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func readings(
+    _ period: ReadLongevity.Period, recent: ReadLongevity.Average, previous: ReadLongevity.Average
+  ) -> some View {
+    let days = period.dayCount?.formatted(.number.locale(locale))
+    let recentTitle: LocalizedStringResource = days.map { .longevityRecentDays($0) } ?? .longevityRecent
+    let previousTitle: LocalizedStringResource = days.map { .longevityPreviousDays($0) } ?? .longevityPrevious
+    return ViewThatFits(in: .horizontal) {
+      HStack(alignment: .top, spacing: AppSpacing.regular) {
+        reading(recentTitle, recent)
+          .fixedSize(horizontal: true, vertical: false)
+        Spacer(minLength: 0)
+        reading(previousTitle, previous, alignment: .trailing)
+          .fixedSize(horizontal: true, vertical: false)
+      }
+      VStack(alignment: .leading, spacing: AppSpacing.small) {
+        reading(recentTitle, recent)
+        reading(previousTitle, previous)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private func reading(
-    _ title: LocalizedStringResource, _ average: ReadLongevity.Average?, alignment: HorizontalAlignment = .leading
+    _ title: LocalizedStringResource, _ average: ReadLongevity.Average, alignment: HorizontalAlignment = .leading
   ) -> some View {
     VStack(alignment: alignment, spacing: AppSpacing.micro) {
       Text(title)
         .font(.caption)
         .foregroundStyle(AppColors.secondaryText)
-      if let average {
-        let displayed = metric.displayedValue(average.value)
-        value(displayed)
-          .font(.subheadline.weight(.semibold).monospacedDigit())
-          .accessibilityLabel(value(displayed, spoken: true))
-        Text(.longevityDays(average.days.formatted(.number.locale(locale))))
-          .font(.caption2)
-          .foregroundStyle(AppColors.secondaryText)
-      } else {
-        secondary(.longevityEmpty)
-      }
+      let displayed = metric.displayedValue(average.value)
+      value(displayed)
+        .font(.subheadline.weight(.semibold).monospacedDigit())
+        .accessibilityLabel(value(displayed, spoken: true))
+      Text(.longevityDays(average.days.formatted(.number.locale(locale))))
+        .font(.caption2)
+        .foregroundStyle(AppColors.secondaryText)
     }
   }
 
