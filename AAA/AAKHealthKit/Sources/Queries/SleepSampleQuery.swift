@@ -32,6 +32,7 @@ public struct SleepSampleQuery: Sendable {
     )
     let samples: [HKCategorySample]
     do {
+      HealthKitRequest.record(.samples, target: .sleep)
       samples = try await query.result(for: store)
     } catch where Task.isCancelled {
       throw CancellationError()

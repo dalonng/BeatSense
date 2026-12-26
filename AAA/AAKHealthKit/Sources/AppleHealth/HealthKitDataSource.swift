@@ -75,8 +75,9 @@ actor HealthKitDataSource {
     let (changes, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
     // Coalesce bursts before waking the consumer. A single buffered event must not evict another type.
     let pending = Mutex<Set<HKSampleType>>([])
-    let queries = types.map { type in
-      HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
+    var queries: [HKObserverQuery] = []
+    for type in types {
+      let query = HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
         defer { completion() }
         if let error {
           let code = (error as NSError).code
@@ -86,9 +87,11 @@ actor HealthKitDataSource {
         pending.withLock { _ = $0.insert(type) }
         continuation.yield()
       }
+      queries.append(query)
+      HealthKitRequest.record(.observer, target: .init(type))
+      store.execute(query)
     }
 
-    queries.forEach(store.execute)
     defer {
       continuation.finish()
       queries.forEach(store.stop)

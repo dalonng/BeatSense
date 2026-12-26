@@ -10,6 +10,13 @@ struct TodayViewModelTests {
     AppViewModel().today
   }
 
+  private func sleepPreview() -> TodayHealthSnapshot {
+    let date = Date.now
+    let summary = SleepSummary(startDate: date.addingTimeInterval(-600), endDate: date, stageDurations: [.rem: 600])
+    let cached = TodayBaselineAssessment(todayValue: 54, status: .building, window: nil)
+    return TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: summary, sleepHeartRate: cached)
+  }
+
   @Test func `a VO2 Max preview retains the measurement date but cannot open a chart before verification`() {
     let model = makeModel()
     let date = Date.now.addingTimeInterval(-35 * 86400)
@@ -82,7 +89,7 @@ struct TodayViewModelTests {
     #expect(app.today.sleepHeartRateMeasurement == .loading)
   }
 
-  @Test func `sleep heart rate preview expires on calendar change or failed verification`() {
+  @Test func `sleep heart rate preview expires on explicit reset or failed verification`() {
     let cached = TodayBaselineAssessment(todayValue: 54, status: .building, window: nil)
     let preview = RefreshHealthHistory.Update.snapshot(.init(readings: [:], sleep: nil, sleepHeartRate: cached))
     for (result, expected) in [
@@ -164,7 +171,9 @@ struct TodayViewModelTests {
     model.apply(.sleep(nil, durations: []))
     #expect(model.sleepState == .empty)
   }
+}
 
+extension TodayViewModelTests {
   @Test func `a change of local day clears the previous main sleep before assessing the new night`() throws {
     let model = makeModel()
     let interval = DateInterval(start: .now, duration: 3600)
@@ -177,6 +186,53 @@ struct TodayViewModelTests {
     #expect(model.sleepState == .loading)
     #expect(model.sleepSummary == nil)
     #expect(model.sleepDurationPosition == nil)
+  }
+
+  @Test func `a calendar change invalidates baseline comparisons and every verified chart window immediately`() {
+    let model = makeModel()
+    let day = Calendar.current.startOfDay(for: .now)
+    let assessment = TodayBaselineAssessment(
+      todayValue: 50, status: .compared(difference: -2, position: .withinRange), window: .twoWeeks, baselineMedian: 52
+    )
+    model.apply(.readingMeasurements)
+    model.apply(.measurement(.restingHeartRate, .restingHeartRate(
+      .init(beatsPerMinute: 50, date: day), assessment: assessment
+    )))
+    model.apply(.measurement(.heartRateVariability, .heartRateVariability(
+      .init(sdnnMilliseconds: 50, date: day), assessment: assessment
+    )))
+    model.apply(.measurement(.respiratoryRate, .respiratoryRateAverage(.init(day: day, value: 15))))
+    model.apply(.measurement(.bloodOxygen, .bloodOxygen(.init(saturation: 0.97, date: day))))
+    model.apply(.measurement(.heartRate, .empty))
+    model.apply(.measurement(.vo2Max, .empty))
+    for metric in TodayHealthMetric.allCases {
+      #expect(model.refreshID(for: metric) == model.refresh.loadID)
+    }
+
+    model.calendarDidChange()
+    #expect(model.phase == .ready)
+    for metric in TodayHealthMetric.allCases {
+      #expect(model.measurement(for: metric) == .loading)
+      #expect(model.refreshID(for: metric) == nil)
+    }
+  }
+
+  @Test func `a calendar change expires the launch preview but retains bundled references`() async {
+    let model = makeModel()
+    await model.loadHealthReferences()
+    let references = model.healthReferences
+    #expect(references.sleep != nil)
+    let preview = sleepPreview()
+    model.apply(.snapshot(preview))
+    #expect(model.sleepHeartRateMeasurement != .loading)
+    #expect(model.sleepSummary == preview.sleep)
+
+    model.calendarDidChange()
+    model.apply(.snapshot(preview))
+    #expect(model.healthReferences == references)
+    #expect(model.sleepSummary == nil)
+    #expect(model.sleepHeartRateMeasurement == .loading)
+    #expect(model.measurement(for: .heartRate) == .loading)
   }
 
   @Test func `revalidation keeps visible readings while advancing the detail refresh identity`() {
@@ -241,15 +297,14 @@ struct TodayViewModelTests {
     #expect(model.measurement(for: .bloodOxygen) == .empty)
   }
 
-  @Test func `backgrounding preserves the preview while a failed refresh clears it`() {
+  @Test func `backgrounding preserves the preview while a failed refresh clears it`() throws {
     let app = AppViewModel()
-    let summary = SleepSummary(startDate: .now.addingTimeInterval(-600), endDate: .now, stageDurations: [.rem: 600])
-    let cached = TodayBaselineAssessment(todayValue: 54, status: .building, window: nil)
-    let snapshot = TodayHealthSnapshot(readings: [.heartRate: .empty], sleep: summary, sleepHeartRate: cached)
+    let snapshot = sleepPreview()
+    let cached = try #require(snapshot.sleepHeartRate)
     app.today.apply(.snapshot(snapshot))
 
     app.suspend()
-    #expect(app.today.sleepSummary == summary)
+    #expect(app.today.sleepSummary == snapshot.sleep)
     #expect(app.today.sleepHeartRateMeasurement == .baselineSample(value: nil, date: nil, assessment: cached))
     #expect(app.today.measurement(for: .heartRate) == .empty)
 

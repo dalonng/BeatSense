@@ -6,6 +6,8 @@ import Testing
 
 @MainActor
 struct TrendsViewModelTests {
+  private let context = HealthDateContext(now: .now, calendar: .current)
+
   @Test func `verified nights remain visible without a session today or a heart rate reading`() throws {
     let app = AppViewModel()
     let calendar = Calendar.current
@@ -25,7 +27,7 @@ struct TrendsViewModelTests {
   }
 
   @Test func `sleep errors and calendar changes invalidate the previous duration series`() throws {
-    let model = TrendsViewModel()
+    let model = TrendsViewModel(clock: AppClock())
     let calendar = Calendar.current
     let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: .now)))
     let verified = RefreshHealthHistory.Update.sleep(nil, durations: [.init(day: yesterday, value: 28800)])
@@ -52,7 +54,7 @@ struct TrendsViewModelTests {
     #expect(app.trends.sleepHeartRate == app.today.sleepHeartRate)
     #expect(app.trends.loadID == nil)
 
-    app.trends.apply(.synchronized([]))
+    app.trends.apply(.synchronized([], context: context))
     let previous = try #require(app.trends.loadID)
     app.trends.calendarDidChange()
     await app.trends.load(id: previous)
@@ -76,23 +78,46 @@ struct TrendsViewModelTests {
   }
 
   @Test func `only a complete measurement round schedules a local read and sleep is independent`() throws {
-    let model = TrendsViewModel()
+    let model = TrendsViewModel(clock: AppClock())
     model.apply(.readingMeasurements)
     model.apply(.sleepFailed)
     model.apply(.measurement(.heartRate, .empty))
     #expect(model.loadID == nil)
-    model.apply(.synchronized([.heartRate]))
+    model.apply(.synchronized([.heartRate], context: context))
     let loadID = try #require(model.loadID)
     model.apply(.sleep(nil, durations: []))
     #expect(model.loadID == loadID)
     model.apply(.readingMeasurements)
     #expect(model.loadID == nil)
+    #expect(model.synchronized.isEmpty)
+  }
+
+  @Test func `a deferred trend read uses the synchronized local day and preserves it during revalidation`(
+  ) async throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
+    let cutoff = try Date("2024-07-31T14:59:59Z", strategy: .iso8601)
+    let midnight = try Date("2024-07-31T15:00:00Z", strategy: .iso8601)
+    let model = TrendsViewModel(clock: AppClock())
+    model.apply(.synchronized([], context: .init(now: cutoff, calendar: calendar)))
+    let id = try #require(model.loadID)
+    await model.load(id: id)
+    guard case let .ready(snapshot) = model.phase else {
+      Issue.record("Expected a trend snapshot for the synchronized day.")
+      return
+    }
+    #expect(snapshot.calendar == calendar)
+    #expect(snapshot.interval.end == midnight)
+    model.apply(.readingMeasurements)
+    #expect(model.phase == .ready(snapshot))
+    model.calendarDidChange()
+    #expect(model.phase == .loading)
   }
 
   @Test func `a new measurement round ignores an old refresh without clearing ready content`() async throws {
-    let model = TrendsViewModel()
+    let model = TrendsViewModel(clock: AppClock())
     model.apply(.readingMeasurements)
-    model.apply(.synchronized([]))
+    model.apply(.synchronized([], context: context))
     let id = try #require(model.loadID)
     model.apply(.readingMeasurements)
     await model.load(id: id)
@@ -105,9 +130,9 @@ struct TrendsViewModelTests {
   }
 
   @Test func `cancellation leaves a local read pending and failures do not reuse older readings`() async throws {
-    let model = TrendsViewModel()
+    let model = TrendsViewModel(clock: AppClock())
     model.apply(.readingMeasurements)
-    model.apply(.synchronized([]))
+    model.apply(.synchronized([], context: context))
     let id = try #require(model.loadID)
     let load = Task { await model.load(id: id) }
     load.cancel()

@@ -31,6 +31,12 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 
 需要访问 HealthKit 的仓库通过 `@Dependency(\.appleHealthClient)` 获取 [AAKHealthKit 的 AppleHealthClient](../../AAA/AAKHealthKit/Sources/AppleHealth/AppleHealthClient.swift)。生产环境共用同一个 `HealthKitDataSource` actor，由它按需创建 `HKHealthStore`。
 
+### 开发面板的请求统计
+
+开发构建由 `AppBootstrapper` 在窗口创建前安装进程级计数器。窗口、标签页或仓库的调用次数无法反映合并、分页和重试后的实际请求量，因此 [AAKHealthKit](../../AAA/AAKHealthKit/Sources/AppleHealth/HealthKitRequest.swift) 在向系统提交请求前计数。任务局部值传递请求原因，历史回填显式覆盖调度它的前台任务来源。共享查询只在执行方计数，监听仅统计注册。
+
+[开发面板](../../AAA/AABDevelop/Sources/HealthRequests/HealthKitLaunchHistory.swift) 在首轮有效前台同步结束时固定启动次数，后续请求单独累计。同步计数与界面发布、写盘分离，合并通知时保留全部计数。受文件保护的本机缓存最多保存 20 次启动的标识、启动时间和各类调用次数，不记录健康值、权限结果或查询内容。常规构建不安装计数器。详见[统计口径](../../README.md#counting-healthkit-requests)。
+
 ### 跨模块数据传递
 
 - `AAKHealthKit` 负责系统查询、错误映射，以及 `HKQueryAnchor` 的归档与解档。

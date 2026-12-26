@@ -5,13 +5,15 @@ import HealthKit
 extension HealthKitDataSource {
   func ageInMonths(asOf date: Date, timeZone: TimeZone) throws -> Int? {
     try readCharacteristic { store in
-      try Self.ageInMonths(born: store.dateOfBirthComponents(), asOf: date, timeZone: timeZone)
+      HealthKitRequest.record(.dateOfBirth, target: .dateOfBirth)
+      return try Self.ageInMonths(born: store.dateOfBirthComponents(), asOf: date, timeZone: timeZone)
     }
   }
 
   func referenceSex() throws -> FitnessReferenceSex? {
     try readCharacteristic { store in
-      try Self.referenceSex(for: store.biologicalSex().biologicalSex)
+      HealthKitRequest.record(.biologicalSex, target: .biologicalSex)
+      return try Self.referenceSex(for: store.biologicalSex().biologicalSex)
     }
   }
 

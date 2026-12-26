@@ -40,7 +40,7 @@ struct TodayMetricDayReadings<Content: View>: View {
           phase = next
         }
       } catch {
-        guard !Task.isCancelled else {
+        guard !Task.isCancelled, model.refreshID(for: metric) == refreshID else {
           return
         }
         phase = .failed

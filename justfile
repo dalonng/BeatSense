@@ -17,8 +17,8 @@ open: generate
 open-dev:
     TUIST_ENABLE_DEVELOP=true tuist generate --open
 
-# Format sources in place before the unsigned simulator build.
-build: format generate
+# Format in place and lint the full repository before the unsigned simulator build.
+build: format lint generate
     #!/usr/bin/env bash
     set -euo pipefail
     xcodebuild -workspace "{{app_name}}.xcworkspace" \
@@ -131,12 +131,14 @@ verify: generate
     test -f "{{app_name}}.xcodeproj/project.xcproj"
     xcodebuild -list -project "{{app_name}}.xcodeproj"
 
+# Check all Swift files with the same SwiftLint version as the Xcode build phase.
 lint:
-    swiftlint lint --config .swiftlint.yml --cache-path Derived/SwiftLint
+    mise --no-env exec -- swiftlint lint --config .swiftlint.yml --cache-path Derived/SwiftLint
 
+# Format Swift files in place with the same SwiftFormat version as the Xcode build phase.
 format:
     mkdir -p Derived
-    swiftformat "{{app_name}}" AAA Project.swift Tuist.swift Tuist --exclude '**/.build,**/.swiftpm' --config .swiftformat --cache Derived/SwiftFormat.cache
+    mise --no-env exec -- swiftformat "{{app_name}}" AAA Project.swift Tuist.swift Tuist --exclude '**/.build,**/.swiftpm' --config .swiftformat --cache Derived/SwiftFormat.cache
 
 audit base="main":
     ./Scripts/cognitive-audit.sh branch {{quote(base)}}

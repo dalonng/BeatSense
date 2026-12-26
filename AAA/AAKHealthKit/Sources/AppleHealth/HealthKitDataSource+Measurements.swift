@@ -20,6 +20,7 @@ extension HealthKitDataSource {
         return []
       }
       let predicate = Self.measurementPredicate(for: metric, in: window.visible)
+      HealthKitRequest.record(.samples, target: .init(type))
       let samples = try await HKSampleQueryDescriptor(predicates: [predicate], sortDescriptors: []).result(for: store)
       return try await Self.measurements(for: metric, samples: samples, in: window.visible, store: store)
     } catch where Task.isCancelled {
@@ -137,6 +138,7 @@ extension HealthKitDataSource {
     )
     var entries: [UUID: [QuantityEntry]] = [:]
     do {
+      HealthKitRequest.record(.quantitySeries, target: .init(type))
       for try await result in query.results(for: store) {
         guard let parent = result.sample, ids.contains(parent.uuid) else {
           throw AppleHealthError.queryFailed

@@ -9,18 +9,21 @@ struct HealthRefreshPlanTests {
   func `only HRV notifications also require sleep reconciliation`(
     metric: TodayHealthMetric
   ) {
-    let now = Date.now
-    let calendar = Calendar.current
-    let sleep = SleepSummary(startDate: now.addingTimeInterval(-60), endDate: now, stageDurations: [.core: 60])
+    let context = HealthDateContext(now: .now, calendar: .current)
+    let sleep = SleepSummary(
+      startDate: context.now.addingTimeInterval(-60),
+      endDate: context.now,
+      stageDurations: [.core: 60]
+    )
     let live = HealthRefreshState(
-      day: calendar.startOfDay(for: now), timeZone: calendar.timeZone,
+      context: context,
       measurements: Dictionary(uniqueKeysWithValues: TodayHealthMetric.allCases.map {
         ($0, .init(reading: .empty, revision: UUID()))
       }),
       sleep: sleep
     )
     let plan = HealthRefreshPlan(
-      request: .changes([.measurement(metric)]), previous: live, now: now, calendar: calendar
+      request: .changes([.measurement(metric)]), previous: live, context: context
     )
     #expect(plan.metrics == [metric])
     #expect(plan.includesSleep == (metric == .heartRateVariability))
@@ -31,14 +34,17 @@ struct HealthRefreshPlanTests {
   }
 
   @Test func `sleep observation also refreshes HRV and preserves unrelated cards`() {
-    let now = Date.now
-    let calendar = Calendar.current
+    let context = HealthDateContext(now: .now, calendar: .current)
     let live = HealthRefreshState(
-      day: calendar.startOfDay(for: now), timeZone: calendar.timeZone,
+      context: context,
       measurements: [.bloodOxygen: .init(reading: .empty, revision: UUID())],
-      sleep: SleepSummary(startDate: now.addingTimeInterval(-60), endDate: now, stageDurations: [.core: 60])
+      sleep: SleepSummary(
+        startDate: context.now.addingTimeInterval(-60),
+        endDate: context.now,
+        stageDurations: [.core: 60]
+      )
     )
-    let sleepOnly = HealthRefreshPlan(request: .changes([.sleep]), previous: live, now: now, calendar: calendar)
+    let sleepOnly = HealthRefreshPlan(request: .changes([.sleep]), previous: live, context: context)
     #expect(sleepOnly.metrics == [.heartRateVariability])
     #expect(sleepOnly.includesSleep)
     #expect(sleepOnly.includesSleepHeartRate)
@@ -48,22 +54,21 @@ struct HealthRefreshPlanTests {
   }
 
   @Test func `reusing sleep heart rate requires both verified revisions in the same local window`() {
-    let now = Date.now
-    let calendar = Calendar.current
+    let context = HealthDateContext(now: .now, calendar: .current)
     let heart = UUID()
     let sleep = SleepSummaryRepository.RecentSleep()
     let assessment = TodayBaselineAssessment(todayValue: 62, status: .building, window: nil)
     let ready = SleepHeartRate.ready(
       assessment: assessment,
-      readings: [.init(day: calendar.startOfDay(for: now), value: 62)], baseline: nil
+      readings: [.init(day: context.calendar.startOfDay(for: context.now), value: 62)], baseline: nil
     )
     var state = HealthRefreshState(
-      day: calendar.startOfDay(for: now), timeZone: calendar.timeZone,
+      context: context,
       measurements: [.heartRate: .init(reading: .empty, revision: heart)],
       sleepHistory: .verified(sleep), sleepHeartRate: ready
     )
     let plan = HealthRefreshPlan(
-      request: .changes([.measurement(.heartRate)]), previous: state, now: now, calendar: calendar
+      request: .changes([.measurement(.heartRate)]), previous: state, context: context
     )
     #expect(plan.retained.sleepHistory.recent?.revision == sleep.revision)
     #expect(plan.retained.sleepHeartRate == .loading)
@@ -72,27 +77,29 @@ struct HealthRefreshPlanTests {
     #expect(plan.reusableSleepHeartRate(heartRevision: UUID(), sleepRevision: sleep.revision) == nil)
     #expect(plan.reusableSleepHeartRate(heartRevision: heart, sleepRevision: UUID()) == nil)
     let unrelated = HealthRefreshPlan(
-      request: .changes([.measurement(.bloodOxygen)]), previous: state, now: now, calendar: calendar
+      request: .changes([.measurement(.bloodOxygen)]), previous: state, context: context
     )
     #expect(unrelated.retained.sleepHeartRate == ready)
     #expect(unrelated.retained.snapshot.sleepHeartRate == assessment)
     let tomorrow = HealthRefreshPlan(
-      request: .automatic, previous: state, now: now.addingTimeInterval(90000), calendar: calendar
+      request: .automatic, previous: state, context: .init(
+        now: context.now.addingTimeInterval(90000),
+        calendar: context.calendar
+      )
     )
     #expect(tomorrow.reusableSleepHeartRate(heartRevision: heart, sleepRevision: sleep.revision) == nil)
     state.sleepHeartRate = .failed
     #expect(state.snapshot.sleepHeartRate == nil)
-    let retry = HealthRefreshPlan(request: .automatic, previous: state, now: now, calendar: calendar)
+    let retry = HealthRefreshPlan(request: .automatic, previous: state, context: context)
     #expect(retry.reusableSleepHeartRate(heartRevision: heart, sleepRevision: sleep.revision) == nil)
   }
 
   @Test func `partial updates catch up a shared input only if another scene advanced its revision`() {
-    let now = Date.now
-    let calendar = Calendar.current
+    let context = HealthDateContext(now: .now, calendar: .current)
     let heart = UUID()
     let sleep = SleepSummaryRepository.RecentSleep()
     let state = HealthRefreshState(
-      day: calendar.startOfDay(for: now), timeZone: calendar.timeZone,
+      context: context,
       measurements: [
         .heartRate: .init(reading: .empty, revision: heart),
         .heartRateVariability: .init(reading: .empty, revision: UUID()),
@@ -100,7 +107,7 @@ struct HealthRefreshPlanTests {
       ],
       sleepHistory: .verified(sleep)
     )
-    var sleepOnly = HealthRefreshPlan(request: .changes([.sleep]), previous: state, now: now, calendar: calendar)
+    var sleepOnly = HealthRefreshPlan(request: .changes([.sleep]), previous: state, context: context)
     sleepOnly.reconcileRetainedHeartRate(with: heart)
     #expect(sleepOnly.metrics == [.heartRateVariability])
     sleepOnly.reconcileRetainedHeartRate(with: UUID())
@@ -108,7 +115,7 @@ struct HealthRefreshPlanTests {
     #expect(sleepOnly.retained.synchronized == [.restingHeartRate])
 
     var heartOnly = HealthRefreshPlan(
-      request: .changes([.measurement(.heartRate)]), previous: state, now: now, calendar: calendar
+      request: .changes([.measurement(.heartRate)]), previous: state, context: context
     )
     heartOnly.reconcileRetainedSleep(with: sleep.revision)
     #expect(!heartOnly.includesSleep)
@@ -120,46 +127,78 @@ struct HealthRefreshPlanTests {
     #expect(heartOnly.retained.synchronized == [.restingHeartRate])
   }
 
-  @Test func `a new day, time zone or cold launch requires a complete catch up even for a single notification`() {
-    let now = Date.now
-    let calendar = Calendar.current
+  @Test func `a cold launch or a change of day, time zone or calendar requires a complete catch up`() throws {
+    let now = try Date("2026-12-17T08:00:00Z", strategy: .iso8601)
+    var tokyo = Calendar(identifier: .gregorian)
+    tokyo.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
+    let context = HealthDateContext(now: now, calendar: tokyo)
+    var seoul = tokyo
+    seoul.timeZone = try #require(TimeZone(identifier: "Asia/Seoul"))
+    var japanese = Calendar(identifier: .japanese)
+    japanese.timeZone = tokyo.timeZone
+    let otherZone = HealthDateContext(now: now, calendar: seoul)
+    let otherCalendar = HealthDateContext(now: now, calendar: japanese)
+    // Equal UTC boundaries must not allow reuse after a calendar or time zone switch.
+    #expect(otherZone.day.interval == context.day.interval)
+    #expect(otherCalendar.day.interval == context.day.interval)
+
+    let yesterday = HealthDateContext(now: now.addingTimeInterval(-86400), calendar: tokyo)
     let revision = UUID()
-    let stale = HealthRefreshState(
-      day: calendar.startOfDay(for: now.addingTimeInterval(-90000)), timeZone: calendar.timeZone,
-      measurements: [.heartRate: .init(reading: .empty, revision: revision)]
-    )
-    let differentZone = HealthRefreshState(
-      day: calendar.startOfDay(for: now),
-      timeZone: TimeZone(secondsFromGMT: calendar.timeZone.secondsFromGMT(for: now) == 0 ? 3600 : 0),
-      measurements: stale.measurements
-    )
-    for previous in [stale, differentZone, HealthRefreshState()] {
-      let plan = HealthRefreshPlan(request: .changes([.sleep]), previous: previous, now: now, calendar: calendar)
+    for prior: HealthDateContext? in [yesterday, otherZone, otherCalendar, nil] {
+      let previous = prior.map {
+        HealthRefreshState(context: $0, measurements: [.heartRate: .init(reading: .empty, revision: revision)])
+      }
+      let plan = HealthRefreshPlan(request: .changes([.sleep]), previous: previous, context: context)
       #expect(plan.metrics == Set(TodayHealthMetric.allCases))
       #expect(plan.includesSleep)
-      #expect(plan.retained.synchronized.isEmpty)
+      #expect(plan.retained.context == context)
       #expect(plan.retained.measurements.isEmpty)
       #expect(plan.reusableReading(for: .heartRate, revision: revision) == nil)
     }
   }
 
-  @Test func `revalidation reuses verified non-failed readings from the same day and time zone`() {
-    let now = Date.now
-    let calendar = Calendar.current
+  @Test func `partial refresh advances the cutoff and a same day rollback discards even unchanged cards`() throws {
+    let now = try Date("2026-12-17T08:00:00Z", strategy: .iso8601)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    let start = HealthDateContext(now: now, calendar: calendar)
+    let later = HealthDateContext(now: now.addingTimeInterval(3600), calendar: calendar)
     let revision = UUID()
-    let sample = BloodOxygenSample(saturation: 0.98, date: now)
+    let state = HealthRefreshState(
+      context: start,
+      measurements: [.heartRate: .init(reading: .empty, revision: revision)]
+    )
+    let update = HealthRefreshPlan(request: .changes([.sleep]), previous: state, context: later)
+    let retained = update.retained
+    #expect(retained.context == later)
+    #expect(retained.synchronized == [.heartRate])
+
+    let rollback = HealthRefreshPlan(request: .changes([.sleep]), previous: retained, context: start)
+    #expect(rollback.metrics == Set(TodayHealthMetric.allCases))
+    #expect(rollback.includesSleep)
+    #expect(rollback.retained.measurements.isEmpty)
+    #expect(rollback.reusableReading(for: .heartRate, revision: revision) == nil)
+  }
+
+  @Test func `revalidation reuses verified non-failed readings from the same day and time zone`() {
+    let context = HealthDateContext(now: .now, calendar: .current)
+    let revision = UUID()
+    let sample = BloodOxygenSample(saturation: 0.98, date: context.now)
     let live = HealthRefreshState(
-      day: calendar.startOfDay(for: now),
-      timeZone: calendar.timeZone,
+      context: context,
       measurements: [
         .bloodOxygen: .init(reading: .bloodOxygen(sample), revision: revision, firstExpiringSample: sample.date),
         .heartRate: .init(reading: .failed, revision: revision),
         .respiratoryRate: .init(reading: .empty, revision: revision),
       ],
-      sleep: SleepSummary(startDate: now.addingTimeInterval(-60), endDate: now, stageDurations: [.core: 60])
+      sleep: SleepSummary(
+        startDate: context.now.addingTimeInterval(-60),
+        endDate: context.now,
+        stageDurations: [.core: 60]
+      )
     )
 
-    let plan = HealthRefreshPlan(request: .automatic, previous: live, now: now, calendar: calendar)
+    let plan = HealthRefreshPlan(request: .automatic, previous: live, context: context)
     #expect(plan.metrics == Set(TodayHealthMetric.allCases))
     #expect(plan.includesSleep)
     #expect(plan.retained.measurements.isEmpty)

@@ -2,6 +2,9 @@ import AACUseCases
 import AANModels
 import Foundation
 import Observation
+#if AABDEVELOP
+  import AABDevelop
+#endif
 
 @MainActor
 @Observable
@@ -57,6 +60,9 @@ final class TodayViewModel {
   /// The card can show a summary while the detail still waits for verified session intervals.
   private(set) var sleepSummary: SleepSummary?
   let refresh: HealthRefreshCoordinator
+  var clock: AppClock {
+    refresh.clock
+  }
 
   /// Each card tracks its own reading independently.
   private let measurements = Dictionary(uniqueKeysWithValues: TodayHealthMetric.allCases.map { ($0, Measurement()) })
@@ -90,12 +96,10 @@ final class TodayViewModel {
   }
 
   func calendarDidChange() {
-    // A new local wake day must not compare yesterday's session with today's age bracket.
-    applySleep(.loading)
-    apply(.sleepHeartRate(.loading))
-    // The fitness card and detail both depend on the same local 90-day boundary.
-    measurements[.vo2Max]?.state = .loading
-    measurements[.vo2Max]?.refreshID = nil
+    // Keep the cards mounted, but never pair a new day with an old assessment or verified chart window.
+    clearReadings()
+    recommendationReadID = nil
+    sleepRecommendation = nil
   }
 
   func loadHealthReferences() async {
@@ -110,9 +114,18 @@ final class TodayViewModel {
       return
     }
     // Returning from the optional permission sheet can overlap the foreground recheck.
+    let context = clock.captureContext()
     let id = UUID()
     recommendationReadID = id
-    let result = await readSleepRecommendation(recommendations: recommendations, requestAccess: requestAccess)
+    func read() async -> ReadSleepRecommendation.Result {
+      await readSleepRecommendation(recommendations: recommendations, context: context, requestAccess: requestAccess)
+    }
+    #if AABDEVELOP
+      let result = await HealthKitLaunchHistory.withReason(.sleepRecommendation) { await read() }
+    #else
+      let result = await read()
+    #endif
+    clock.reconcile()
     guard !Task.isCancelled, id == recommendationReadID else {
       return
     }
@@ -143,21 +156,40 @@ final class TodayViewModel {
     in interval: DateInterval,
     refreshID: UUID
   ) async throws -> IntradayHealthReadings {
-    let readings = try await readHealthTimeline(for: metric, in: interval)
-    guard !Task.isCancelled, self.refreshID(for: metric) == refreshID else {
-      throw CancellationError()
+    try await readDetail(for: metric, refreshID: refreshID) { context in
+      try await readHealthTimeline(for: metric, in: interval, asOf: context.now)
     }
-    return readings
   }
 
   func readCardioFitness(
-    in interval: DateInterval, calendar: Calendar, refreshID: UUID
+    in interval: DateInterval, refreshID: UUID
   ) async throws -> (readings: [DailyHealthValue], baseline: RefreshHealthTrends.Baseline?) {
-    let trend = try await healthTrends.read(for: .vo2Max, in: interval, calendar: calendar)
-    guard !Task.isCancelled, self.refreshID(for: .vo2Max) == refreshID else {
+    try await readDetail(for: .vo2Max, refreshID: refreshID) { context in
+      try await healthTrends.read(for: .vo2Max, in: interval, calendar: context.calendar)
+    }
+  }
+
+  private func readDetail<Value>(
+    for metric: TodayHealthMetric, refreshID: UUID,
+    read: @MainActor (HealthDateContext) async throws -> Value
+  ) async throws -> Value {
+    try Task.checkCancellation()
+    let context = clock.captureContext()
+    guard self.refreshID(for: metric) == refreshID else {
       throw CancellationError()
     }
-    return trend
+    let result: Value
+    do {
+      result = try await read(context)
+    } catch {
+      clock.reconcile()
+      throw error
+    }
+    clock.reconcile()
+    guard !Task.isCancelled, self.refreshID(for: metric) == refreshID else {
+      throw CancellationError()
+    }
+    return result
   }
 
   func apply(_ update: RefreshHealthHistory.Update) {
@@ -191,6 +223,9 @@ private extension TodayViewModel {
         return
       }
       sleepSummary = snapshot.sleep
+      if refresh.isPreviewOnly, snapshot.sleep == nil {
+        sleepState = .empty
+      }
       sleepHeartRatePreview = snapshot.sleepHeartRate
       for (metric, reading) in snapshot.readings {
         // A preview never unlocks detail queries or supplies a refresh identity.

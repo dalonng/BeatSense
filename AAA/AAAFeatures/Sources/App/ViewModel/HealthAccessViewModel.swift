@@ -93,6 +93,7 @@ final class HealthAccessViewModel {
   }
 
   private func close(_ reason: PrepareHealthRead.Reason) {
+    UserDefaults.standard.lastHealthSync = nil
     suspend()
     phase = .onboarding(reason)
   }

@@ -9,6 +9,16 @@ import Foundation
 struct TodayLoadPerformance {
   enum Trigger: String {
     case initial, revalidation, healthChange
+
+    #if AABDEVELOP
+      var requestReason: HealthKitLaunchHistory.Reason {
+        switch self {
+        case .initial: .initialSync
+        case .revalidation: .revalidation
+        case .healthChange: .healthChange
+        }
+      }
+    #endif
   }
 
   private static let logger = AppLogging.logger(category: "TodayPerformance")
@@ -19,11 +29,16 @@ struct TodayLoadPerformance {
   private var firstResult: Duration?
   private var lastResult: Duration?
   private var failed = false
+  private var reused = false
 
   init(id: UUID, trigger: Trigger) {
     self.id = id
     self.trigger = trigger
     Self.logger.info("TodayLoad begin id=\(id) trigger=\(trigger.rawValue)")
+  }
+
+  mutating func recordReuse() {
+    reused = true
   }
 
   mutating func record(_ update: RefreshHealthHistory.Update) {
@@ -99,6 +114,9 @@ struct TodayLoadPerformance {
     guard isCurrent else {
       return "superseded"
     }
+    if reused {
+      return "reused"
+    }
     guard firstResult != nil else {
       return failed ? "failed" : "stopped"
     }
@@ -123,13 +141,20 @@ extension TodayLoadPerformance {
       #if AABDEVELOP
         let startedAt = Date.now
         let trace = TodayLoadTrace()
-        await TodayLoadTrace.$current.withValue(trace) { await operation(&attempt) }
+        await HealthKitLaunchHistory.withReason(trigger.requestReason) {
+          await TodayLoadTrace.$current.withValue(trace) { await operation(&attempt) }
+        }
       #else
         await operation(&attempt)
       #endif
-      let summary = attempt.report(windowStart: start, isCurrent: isCurrent())
+      let current = isCurrent()
+      let summary = attempt.report(windowStart: start, isCurrent: current)
       logger.info("TodayLoad end \(summary.logMessage)")
       #if AABDEVELOP
+        // A superseded first attempt leaves startup open until a window finishes a current refresh.
+        if current, !Task.isCancelled {
+          HealthKitLaunchHistory.shared.finishStartup()
+        }
         history.record(
           attempt: (id, startedAt), result: (trigger.rawValue, summary.outcome),
           total: summary.total, milestones: summary.milestones, trace: trace

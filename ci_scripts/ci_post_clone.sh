@@ -26,3 +26,5 @@ mise trust ./mise.toml
 # Tuist symlinks the workspace lockfile to .package.resolved. Compare with Git
 # so dependency resolution during generation cannot silently change the pins.
 git show HEAD:.package.resolved | cmp - BeatSense.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+mise exec -- just lint

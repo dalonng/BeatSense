@@ -18,8 +18,18 @@ final class TrendsViewModel {
   private(set) var loadID: UUID?
   private(set) var isLoading = true
 
-  private(set) var synchronized: Set<TodayHealthMetric> = []
+  /// Local reads and retries must use the same calendar window as the committed projection.
+  private var projection: (metrics: Set<TodayHealthMetric>, context: HealthDateContext)?
+  private let clock: AppClock
   private let refreshHealthTrends = RefreshHealthTrends()
+
+  init(clock: AppClock) {
+    self.clock = clock
+  }
+
+  var synchronized: Set<TodayHealthMetric> {
+    projection?.metrics ?? []
+  }
 
   /// Publish one local read after all metrics settle. Sleep can finish independently.
   func apply(_ update: RefreshHealthHistory.Update) {
@@ -27,9 +37,9 @@ final class TrendsViewModel {
     case .readingMeasurements:
       loadID = nil
       isLoading = true
-      synchronized = []
-    case let .synchronized(metrics):
-      synchronized = metrics
+      projection = nil
+    case let .synchronized(metrics, context):
+      projection = (metrics, context)
       loadID = UUID()
     case let .sleep(_, durations):
       sleepDuration = .readings(durations)
@@ -50,15 +60,17 @@ final class TrendsViewModel {
   }
 
   func load(id: UUID) async {
-    guard id == loadID, !Task.isCancelled else {
+    clock.reconcile()
+    guard id == loadID, let projection, !Task.isCancelled else {
       return
     }
     let result: Phase
     do {
-      result = try await .ready(refreshHealthTrends(synchronized: synchronized))
+      result = try await .ready(refreshHealthTrends(synchronized: projection.metrics, context: projection.context))
     } catch {
       result = .failed
     }
+    clock.reconcile()
     guard id == loadID, !Task.isCancelled else {
       return
     }
@@ -86,6 +98,6 @@ final class TrendsViewModel {
     sleepDuration = nil
     sleepHeartRate = .loading
     isLoading = phase == .loading
-    synchronized = []
+    projection = nil
   }
 }

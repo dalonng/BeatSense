@@ -22,6 +22,7 @@ extension HealthKitDataSource {
     in requested: DateInterval,
     store: HKHealthStore
   ) async throws -> QueryWindow? {
+    HealthKitRequest.record(.authorizedBoundary, target: .init(type))
     let earliest = try await store.earliestAuthorizedSampleDate(for: [type])[type]
     try Task.checkCancellation()
     return QueryWindow(in: requested, earliestAuthorized: earliest)

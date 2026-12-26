@@ -107,6 +107,513 @@
         }
       }
     },
+    "dashboard.requests.byReason" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Nach Anfragegrund"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "By Request Reason"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Por motivo de la solicitud"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Par motif de requête"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "リクエストの理由別"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "요청 사유별"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "按请求原因"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "依請求原因"}}
+      }
+    },
+    "dashboard.requests.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Noch keine HealthKit-Anfragen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "No HealthKit Requests Yet"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Aún no hay solicitudes a HealthKit"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Aucune requête HealthKit pour le moment"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit リクエストはまだありません"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "아직 HealthKit 요청이 없습니다"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "暂无 HealthKit 请求"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "尚無 HealthKit 請求"}}
+      }
+    },
+    "dashboard.requests.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Die Startphase beginnt mit dem Prozessstart und endet nach der ersten Synchronisierung der Gesundheitsdaten im Vordergrund. Jeder HealthKit-Aufruf zählt einmal. Einzelne Seitenabfragen, Wiederholungen und Beobachterregistrierungen zählen jeweils separat. Nur die Zusammenfassungen der letzten 20 Starts bleiben auf diesem Gerät gespeichert."}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Startup runs from process launch until the first foreground health sync finishes. Each HealthKit call counts once. Each page, retry and observer registration counts separately. Only summaries of the last 20 launches are kept on this device."}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "El inicio abarca desde que arranca el proceso hasta que termina la primera sincronización de datos de salud en primer plano. Cada llamada a HealthKit cuenta una vez. Las consultas por página, los reintentos y los registros de observadores se cuentan por separado. Solo se guardan en este dispositivo los resúmenes de los últimos 20 inicios."}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Le démarrage va du lancement du processus à la fin de la première synchronisation des données de santé au premier plan. Chaque appel à HealthKit compte une fois. Chaque page, nouvelle tentative et inscription d’un observateur est comptée séparément. Seuls les résumés des 20 derniers lancements sont conservés sur cet appareil."}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "起動時の集計はプロセスの起動から、フォアグラウンドでの初回のヘルスケアデータ同期が完了するまでです。HealthKit の呼び出しを 1 回ずつ数えます。ページごとの取得、再試行、変更監視の登録もそれぞれ 1 回と数えます。直近 20 回の起動の集計結果のみをこのデバイスに保存します。"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "시작 단계는 프로세스가 시작된 시점부터 포그라운드에서 첫 건강 데이터 동기화가 끝날 때까지입니다. HealthKit 호출마다 1회로 집계합니다. 페이지별 조회, 재시도, 변경 감지 등록도 각각 1회로 집계합니다. 이 기기에는 최근 20회 실행의 요약만 보관합니다."}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "启动阶段从进程启动到首次前台健康数据同步完成。每次调用 HealthKit 计一次，分页查询、重试和注册监听分别计数。仅在本机保留最近 20 次启动的汇总。"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "啟動階段從程序啟動到首次前景健康資料同步完成。每次呼叫 HealthKit 計一次，分頁查詢、重試和註冊監聽分別計數。僅在此裝置保留最近 20 次啟動的統計摘要。"}}
+      }
+    },
+    "dashboard.requests.launch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Startzeit"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Launch Time"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Hora de inicio"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Heure de lancement"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "起動時刻"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "실행 시각"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "启动时间"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "啟動時間"}}
+      }
+    },
+    "dashboard.requests.operation.anchoredPage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Abfrageseite mit Anker abrufen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Fetch Anchored Query Page"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Consultar una página con anclaje"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Lire une page de requête avec ancre"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "アンカー付きクエリのページ取得"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "앵커 기반 페이지 조회"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "锚点分页查询"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "錨點分頁查詢"}}
+      }
+    },
+    "dashboard.requests.operation.authorizationRequest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Autorisierung anfordern"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Request Authorization"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Solicitar autorización"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Demander l’autorisation"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "承認のリクエスト"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "승인 요청"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "请求授权"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "請求授權"}}
+      }
+    },
+    "dashboard.requests.operation.authorizationStatus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Autorisierungsstatus prüfen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Check Authorization Status"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Comprobar el estado de autorización"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Vérifier l’état de l’autorisation"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "承認状況の確認"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "승인 상태 확인"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "检查授权状态"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "檢查授權狀態"}}
+      }
+    },
+    "dashboard.requests.operation.authorizedBoundary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Freigegebenen Zeitraum lesen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Read Authorized Date Range"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Leer el intervalo de fechas autorizado"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Lire la période autorisée"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "アクセスが許可された期間の取得"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "승인된 기간 조회"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "读取授权时间范围"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "讀取授權時間範圍"}}
+      }
+    },
+    "dashboard.requests.operation.biologicalSex" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Biologisches Geschlecht lesen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Read Biological Sex"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Leer el sexo biológico"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Lire le sexe biologique"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "生物学的性別の読み取り"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "생물학적 성별 읽기"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "读取生理性别"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "讀取生理性別"}}
+      }
+    },
+    "dashboard.requests.operation.dateOfBirth" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Geburtsdatum lesen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Read Date of Birth"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Leer la fecha de nacimiento"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Lire la date de naissance"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "生年月日の読み取り"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "생년월일 읽기"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "读取出生日期"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "讀取出生日期"}}
+      }
+    },
+    "dashboard.requests.operation.latestHeartRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Letzte Herzfrequenz lesen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Read Latest Heart Rate"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Leer la frecuencia cardiaca más reciente"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Lire la dernière fréquence cardiaque"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "最新の心拍数の読み取り"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "최근 심박수 읽기"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "读取最新心率"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "讀取最新心率"}}
+      }
+    },
+    "dashboard.requests.operation.observer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Beobachter registrieren"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Register Observer"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Registrar observador"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Enregistrer un observateur"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "オブザーバーの登録"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "감시자 등록"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "注册监听"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "註冊監聽"}}
+      }
+    },
+    "dashboard.requests.operation.permittedBoundary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Frühestes zulässiges Datum lesen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Read Earliest Date Allowed by System"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Leer la fecha más antigua permitida por el sistema"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Lire la date la plus ancienne autorisée par le système"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "システムが許可する最も早い日付の取得"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "시스템에서 허용하는 가장 이른 날짜 조회"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "读取系统允许的最早日期"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "讀取系統允許的最早日期"}}
+      }
+    },
+    "dashboard.requests.operation.quantitySeries" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Messwertreihe aufschlüsseln"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Expand Quantity Series"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Desglosar serie de cantidades"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Décomposer une série de quantités"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "数量データ系列の展開"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "수량 시리즈 펼치기"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "展开数量序列"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "展開數量序列"}}
+      }
+    },
+    "dashboard.requests.operation.samples" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Proben abfragen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Query Samples"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Consultar muestras"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Interroger les échantillons"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "サンプルの照会"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "샘플 조회"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "样本查询"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "樣本查詢"}}
+      }
+    },
+    "dashboard.requests.operation.visibilityProbe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Auf sichtbare Daten prüfen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Check for Visible Samples"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Buscar muestras visibles"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Rechercher des échantillons visibles"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "読み取り可能なサンプルの確認"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "조회 가능한 샘플 확인"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "检查可见样本"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "檢查可見樣本"}}
+      }
+    },
+    "dashboard.requests.reason.accessCheck" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Zugriff auf Gesundheitsdaten prüfen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Check Health Data Access"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Comprobar el acceso a los datos de salud"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Vérifier l’accès aux données de santé"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "ヘルスケアデータへのアクセス確認"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "건강 데이터 접근 권한 확인"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "检查健康数据访问权限"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "檢查健康資料取用權限"}}
+      }
+    },
+    "dashboard.requests.reason.authorization" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Zugriff anfordern"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Request Access"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Solicitar acceso"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Demander l’accès"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "アクセス権のリクエスト"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "접근 권한 요청"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "申请授权"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "申請授權"}}
+      }
+    },
+    "dashboard.requests.reason.backfill" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Ältere Daten nachladen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Backfill Older History"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Completar el historial anterior"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Compléter l’historique antérieur"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "過去のデータの補完"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "이전 기록 보충"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "补齐较早历史"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "補齊較早的歷史資料"}}
+      }
+    },
+    "dashboard.requests.reason.healthChange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Änderung der Gesundheitsdaten"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Health Data Changes"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Cambios en los datos de salud"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Modification des données de santé"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "ヘルスケアデータの変更"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "건강 데이터 변경"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "健康数据变更"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "健康資料變更"}}
+      }
+    },
+    "dashboard.requests.reason.initialSync" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Erste Synchronisierung"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Initial Sync"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Sincronización inicial"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Synchronisation initiale"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "初回同期"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "최초 동기화"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "首次同步"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "首次同步"}}
+      }
+    },
+    "dashboard.requests.reason.longevity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Tab „Langlebigkeit“"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Longevity Tab"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Pestaña Longevidad"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Onglet Longévité"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "「長寿」タブ"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "장수 탭"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "长寿页面"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "長壽頁面"}}
+      }
+    },
+    "dashboard.requests.reason.observation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Änderungsbeobachter registrieren"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Register Change Observers"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Registrar observadores de cambios"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Enregistrer les observateurs de changements"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "変更監視の登録"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "변경 감지 등록"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "注册变更监听"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "註冊變更監聽"}}
+      }
+    },
+    "dashboard.requests.reason.other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Sonstige Lesezugriffe"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Other Reads"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Otras lecturas"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Autres lectures"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "その他の読み取り"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "기타 읽기"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "其他读取"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "其他讀取"}}
+      }
+    },
+    "dashboard.requests.reason.revalidation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Rückkehr in den Vordergrund oder Datumswechsel"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Return to Foreground or Date Change"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Vuelta a primer plano o cambio de fecha"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Retour au premier plan ou changement de date"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "フォアグラウンドへの復帰または日付の変更"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "포그라운드 복귀 또는 날짜 변경"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "回到前台或日期变化"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "回到前景或日期變更"}}
+      }
+    },
+    "dashboard.requests.reason.sleepRecommendation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Passende Schlafdauer ermitteln"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Match Sleep Duration Recommendation"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Buscar la duración de sueño recomendada"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Déterminer la durée de sommeil recommandée"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "推奨睡眠時間の判定"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "권장 수면 시간 확인"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "匹配睡眠时长建议"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "比對建議睡眠時長"}}
+      }
+    },
+    "dashboard.requests.scope" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Zeitraum"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Time Range"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Intervalo de tiempo"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Période"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "集計範囲"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "집계 범위"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "统计范围"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "統計範圍"}}
+      }
+    },
+    "dashboard.requests.session" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Gesamte Sitzung"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Entire Session"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Sesión completa"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Session entière"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "セッション全体"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "전체 세션"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "整个运行期间"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "整個執行期間"}}
+      }
+    },
+    "dashboard.requests.startup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Startphase"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Startup"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Inicio"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Démarrage"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "起動時"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "시작 단계"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "启动阶段"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "啟動階段"}}
+      }
+    },
+    "dashboard.requests.target.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Alle gelesenen Datentypen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "All Read Types"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Todos los tipos de lectura"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Tous les types de données à lire"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "すべての読み取り対象"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "모든 읽기 유형"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "全部读取类型"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "所有讀取類型"}}
+      }
+    },
+    "dashboard.requests.target.biologicalSex" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Biologisches Geschlecht"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Biological Sex"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Sexo biológico"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Sexe biologique"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "生物学的性別"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "생물학적 성별"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "生理性别"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "生理性別"}}
+      }
+    },
+    "dashboard.requests.target.dateOfBirth" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Geburtsdatum"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Date of Birth"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Fecha de nacimiento"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Date de naissance"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "生年月日"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "생년월일"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "出生日期"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "出生日期"}}
+      }
+    },
+    "dashboard.requests.target.history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Alle Verlaufswerte"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "All History Metrics"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Todas las métricas del historial"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Tous les indicateurs de l’historique"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "すべての履歴指標"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "모든 기록 지표"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "全部历史指标"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "所有歷史指標"}}
+      }
+    },
+    "dashboard.requests.target.longevityProfile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Profil für „Langlebigkeit“"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Longevity Profile"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Perfil de longevidad"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Profil de longévité"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "長寿プロフィール"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "장수 프로필"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "长寿资料"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "長壽資料"}}
+      }
+    },
+    "dashboard.requests.target.measurements" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Alle quantitativen Messwerte"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "All Quantitative Metrics"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Todas las métricas cuantitativas"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Tous les indicateurs quantitatifs"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "すべての定量指標"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "모든 정량 지표"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "全部定量指标"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "所有定量指標"}}
+      }
+    },
+    "dashboard.requests.target.physicalEffort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Körperliche Anstrengung"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Physical Effort"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Esfuerzo físico"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Effort physique"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "身体的負荷"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "신체 활동 강도"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "体力消耗"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "體力消耗"}}
+      }
+    },
+    "dashboard.requests.target.sleep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Schlafanalyse"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Sleep Analysis"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Análisis del sueño"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Analyse du sommeil"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "睡眠分析"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "수면 분석"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "睡眠分析"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "睡眠分析"}}
+      }
+    },
+    "dashboard.requests.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit-Anfragen"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit Requests"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Solicitudes a HealthKit"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Requêtes HealthKit"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit リクエスト"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit 요청"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit 请求"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "HealthKit 請求"}}
+      }
+    },
+    "dashboard.requests.total" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {"stringUnit" : {"state" : "translated", "value" : "Anfragen insgesamt"}},
+        "en" : {"stringUnit" : {"state" : "translated", "value" : "Total Requests"}},
+        "es" : {"stringUnit" : {"state" : "translated", "value" : "Total de solicitudes"}},
+        "fr" : {"stringUnit" : {"state" : "translated", "value" : "Nombre total de requêtes"}},
+        "ja" : {"stringUnit" : {"state" : "translated", "value" : "リクエスト総数"}},
+        "ko" : {"stringUnit" : {"state" : "translated", "value" : "총 요청 수"}},
+        "zh-Hans" : {"stringUnit" : {"state" : "translated", "value" : "请求总数"}},
+        "zh-Hant" : {"stringUnit" : {"state" : "translated", "value" : "請求總數"}}
+      }
+    },
     "dashboard.storage.baselineDays" : {
       "extractionState" : "manual",
       "localizations" : {

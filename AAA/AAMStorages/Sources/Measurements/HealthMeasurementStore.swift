@@ -128,16 +128,7 @@ public struct HealthMeasurementStore: Sendable {
       )
       trace?.finish(.reconciliation, since: reconciling)
       try Task.checkCancellation()
-      trace?.projected(merged.count, skippedSort: !requiresNewestFirst)
-      let trend: HealthTrend
-      if requiresNewestFirst {
-        let sorting = trace?.now()
-        let ordered = merged.sorted(using: HealthMeasurement.newestFirst)
-        trace?.finish(.sort, since: sorting)
-        trend = project(ordered)
-      } else {
-        trend = project(merged)
-      }
+      let trend = project(Self.projectionInput(merged, requiresNewestFirst: requiresNewestFirst, trace: trace))
       if let baseline = trend.baseline {
         try BaselineValidation.validate(baseline, for: window, measurementCount: merged.count)
       }
@@ -147,6 +138,21 @@ public struct HealthMeasurementStore: Sendable {
       try Task.checkCancellation()
       return true
     }
+  }
+
+  private static func projectionInput(
+    _ measurements: [HealthMeasurement],
+    requiresNewestFirst: Bool,
+    trace: MeasurementSyncTrace?
+  ) -> [HealthMeasurement] {
+    trace?.projected(measurements.count, skippedSort: !requiresNewestFirst)
+    guard requiresNewestFirst else {
+      return measurements
+    }
+    let sorting = trace?.now()
+    let ordered = measurements.sorted(using: HealthMeasurement.newestFirst)
+    trace?.finish(.sort, since: sorting)
+    return ordered
   }
 
   public func trend(for metric: TodayHealthMetric) async throws -> HealthTrend {

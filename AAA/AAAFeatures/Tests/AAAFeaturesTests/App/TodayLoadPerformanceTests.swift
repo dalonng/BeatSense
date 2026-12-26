@@ -1,4 +1,5 @@
 @testable import AAAFeatures
+import AACUseCases
 import AANModels
 import Foundation
 import Testing
@@ -22,7 +23,8 @@ struct TodayLoadPerformanceTests {
     for metric in TodayHealthMetric.allCases {
       load.record(.measurement(metric, .empty))
     }
-    load.record(.synchronized(Set(TodayHealthMetric.allCases)))
+    let context = HealthDateContext(now: .now, calendar: .current)
+    load.record(.synchronized(Set(TodayHealthMetric.allCases), context: context))
     try await Task.sleep(for: .milliseconds(3))
     load.record(.sleep(nil, durations: []))
 

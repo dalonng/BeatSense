@@ -15,7 +15,7 @@ public final class RefreshHealthHistory {
     case failed
     case snapshot(TodayHealthSnapshot)
     case readingMeasurements
-    case synchronized(Set<TodayHealthMetric>)
+    case synchronized(Set<TodayHealthMetric>, context: HealthDateContext)
     case sleep(SleepSession?, durations: [DailyHealthValue])
     case sleepFailed
     case sleepHeartRate(SleepHeartRate)
@@ -30,39 +30,31 @@ public final class RefreshHealthHistory {
   private let readTodaySleep = ReadTodaySleep()
 
   /// Scoped to this foreground coordinator. The launch preview never participates in a partial refresh.
-  private var live = HealthRefreshState()
+  private var live: HealthRefreshState?
 
   public init() {}
 
-  /// The window must confirm read access before starting a refresh, including the local launch preview.
+  /// The window must confirm read access before starting a refresh.
+  /// Returns the submitted card snapshot, or nil if the refresh stopped or the preview write failed.
   public func callAsFunction(
     _ request: Request = .automatic,
+    context: HealthDateContext,
     loadID: UUID = UUID(),
-    restoreSnapshot: Bool = false,
     isCurrent: @MainActor () -> Bool,
     onUpdate: @MainActor (Update) -> Void
-  ) async {
+  ) async -> TodayHealthSnapshot? {
     guard !Task.isCancelled, isCurrent() else {
-      return
+      return nil
     }
     let started = ContinuousClock.now
     defer { TodayLoadTrace.current?.record(.refresh, .refresh, started.duration(to: .now)) }
-    if restoreSnapshot, request == .automatic {
-      await previewToday(loadID: loadID, isCurrent: isCurrent, onUpdate: onUpdate)
-      guard !Task.isCancelled, isCurrent() else {
-        return
-      }
-    }
-
-    let now = Date.now
-    let calendar = Calendar.current
-    guard let history = ReadDailyHealthTrend(now: now, calendar: calendar) else {
+    guard let history = ReadDailyHealthTrend(now: context.now, calendar: context.calendar) else {
       onUpdate(.failed)
-      return
+      return nil
     }
-    let plan = await refreshPlan(for: request, now: now, calendar: calendar)
+    let plan = await refreshPlan(for: request, context: context)
     guard !Task.isCancelled, isCurrent() else {
-      return
+      return nil
     }
     if !plan.metrics.isEmpty {
       onUpdate(.readingMeasurements)
@@ -73,17 +65,17 @@ public final class RefreshHealthHistory {
     )
     await HealthHistoryBackfill.shared.endForegroundRefresh()
     guard !Task.isCancelled, isCurrent() else {
-      return
+      return nil
     }
     if !plan.metrics.isEmpty {
-      onUpdate(.synchronized(next.synchronized))
+      onUpdate(.synchronized(next.synchronized, context: context))
     }
     live = next
-    await saveSnapshot(next.snapshot, asOf: now, timeZone: calendar.timeZone, started: started)
+    return await saveSnapshot(next.snapshot, context: context, started: started)
   }
 
-  private func refreshPlan(for request: Request, now: Date, calendar: Calendar) async -> HealthRefreshPlan {
-    var plan = HealthRefreshPlan(request: request, previous: live, now: now, calendar: calendar)
+  private func refreshPlan(for request: Request, context: HealthDateContext) async -> HealthRefreshPlan {
+    var plan = HealthRefreshPlan(request: request, previous: live, context: context)
     if plan.includesSleep, !plan.metrics.contains(.heartRate) {
       @Dependency(\.healthMeasurementRepository) var measurements
       await plan.reconcileRetainedHeartRate(with: measurements.heartRateRevision)
@@ -94,35 +86,31 @@ public final class RefreshHealthHistory {
     return plan
   }
 
-  private func previewToday(
-    loadID: UUID,
-    isCurrent: @MainActor () -> Bool,
-    onUpdate: @MainActor (Update) -> Void
-  ) async {
+  /// Read cards after the window confirms access. The preview never verifies history or updates live state.
+  public func previewToday(context: HealthDateContext, loadID: UUID) async -> TodayHealthSnapshot? {
     do {
-      let (snapshot, elapsed) = try await readSnapshot()
-      guard !Task.isCancelled, isCurrent() else {
-        return
-      }
-      if let snapshot {
-        onUpdate(.snapshot(snapshot))
+      let (snapshot, elapsed) = try await readSnapshot(context: context)
+      guard !Task.isCancelled else {
+        return nil
       }
       Self.performance.info("""
       TodayLoad id=\(loadID) snapshotStore=userDefaultsBinaryPlist \
       snapshotResult=\(snapshot == nil ? "miss" : "hit") snapshotReadMs=\(elapsed.logMilliseconds)
       """)
+      return snapshot
     } catch {
       if !Task.isCancelled {
         Self.logger.error("Today snapshot read failed with code \((error as NSError).code).")
       }
+      return nil
     }
   }
 
   /// Separate repository work from the wait to deliver the preview on the main actor.
-  @concurrent private func readSnapshot() async throws -> (TodayHealthSnapshot?, Duration) {
+  @concurrent private func readSnapshot(context: HealthDateContext) async throws -> (TodayHealthSnapshot?, Duration) {
     let start = ContinuousClock.now
     do {
-      let snapshot = try await snapshots.snapshot()
+      let snapshot = try await snapshots.snapshot(now: context.now, calendar: context.calendar)
       let elapsed = start.duration(to: .now)
       TodayLoadTrace.current?.record(.snapshot, .snapshotRead, elapsed, status: snapshot == nil ? "miss" : "hit")
       return (snapshot, elapsed)
@@ -219,17 +207,19 @@ public final class RefreshHealthHistory {
   }
 
   private func saveSnapshot(
-    _ snapshot: TodayHealthSnapshot, asOf: Date, timeZone: TimeZone, started: ContinuousClock.Instant
-  ) async {
+    _ snapshot: TodayHealthSnapshot, context: HealthDateContext, started: ContinuousClock.Instant
+  ) async -> TodayHealthSnapshot? {
     let interval = TodayLoadTrace.current?.start(.snapshot, .snapshotWrite)
     do {
-      try await snapshots.replace(snapshot, asOf: asOf, timeZone: timeZone, started: started)
+      try await snapshots.replace(snapshot, asOf: context.now, timeZone: context.calendar.timeZone, started: started)
       interval?.finish()
+      return snapshot
     } catch {
       interval?.finish(status: "writeFailed")
       if !Task.isCancelled {
         Self.logger.error("Today snapshot write failed with code \((error as NSError).code).")
       }
+      return nil
     }
   }
 }
@@ -335,11 +325,11 @@ private extension RefreshHealthHistory {
     let update: Update
     let outcome: String
     do {
-      let recent = try await synchronizeSleep(now: plan.now, calendar: plan.calendar)
+      let recent = try await synchronizeSleep(now: plan.context.now, calendar: plan.context.calendar)
       guard !Task.isCancelled, isCurrent() else {
         return (nil, .failed)
       }
-      let session = try await readTodaySleep(now: plan.now, calendar: plan.calendar)
+      let session = try await readTodaySleep(now: plan.context.now, calendar: plan.context.calendar)
       update = .sleep(session, durations: trend.sleepDurations(from: recent.asleepByWakeDay))
       history = .verified(recent)
       outcome = session == nil ? "empty" : "loaded"

@@ -34,6 +34,29 @@ struct HealthSyncQueueTests {
     #expect(try await queue.run(.sleep, at: midnight, calendar: calendar) { 3 } == 3)
   }
 
+  @Test(arguments: [HealthSyncQueue<Int>.Source.sleep, .measurement(.heartRate)])
+  func `a same-day rollback starts a fresh import that later windows can share`(
+    source: HealthSyncQueue<Int>.Source
+  ) async throws {
+    let queue = HealthSyncQueue<Int>()
+    let (gate, release) = AsyncStream.makeStream(of: Void.self)
+    let committed = Mutex(false)
+    let original = await queue.start(source, at: midnight + 3600, calendar: calendar) {
+      for await _ in gate {}
+      committed.withLock { $0 = true }
+      return 1
+    }
+    let rollback = await queue.start(source, at: midnight + 60, calendar: calendar) {
+      #expect(committed.withLock { $0 })
+      return 2
+    }
+    let later = await queue.start(source, at: midnight + 120, calendar: calendar) { 3 }
+    release.finish()
+    #expect(try await original.value == 1)
+    #expect(try await rollback.value == 2)
+    #expect(try await later.value == 2)
+  }
+
   @Test func `cancelling the final window cancels its import and allows a fresh one`() async throws {
     let queue = HealthSyncQueue<Int>()
     let (started, signal) = AsyncStream.makeStream(of: Void.self)

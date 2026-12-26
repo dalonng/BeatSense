@@ -28,11 +28,6 @@ struct LongevityContent: View {
       VStack(alignment: .leading, spacing: AppSpacing.medium) {
         heading(.longevityTrends, symbol: "hourglass", tint: .purple)
         VStack(alignment: .leading, spacing: AppSpacing.regular) {
-          Text(.longevityComparison)
-            .font(.subheadline)
-            .foregroundStyle(AppColors.secondaryText)
-            .fixedSize(horizontal: false, vertical: true)
-          Divider()
           row(.sleep(recommendedHours: recommendedSleepHours), model.sleep, section: .sleep)
           Divider()
           LongevityTrendRow(

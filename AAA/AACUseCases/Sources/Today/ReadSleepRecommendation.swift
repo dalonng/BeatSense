@@ -33,7 +33,7 @@ public struct ReadSleepRecommendation: Sendable {
   public init() {}
 
   public func callAsFunction(
-    recommendations: SleepDurationRecommendations, requestAccess: Bool = false
+    recommendations: SleepDurationRecommendations, context: HealthDateContext, requestAccess: Bool = false
   ) async -> Result {
     do {
       if requestAccess {
@@ -42,7 +42,7 @@ public struct ReadSleepRecommendation: Sendable {
       if try await authorization.needsAuthorizationRequest(for: .dateOfBirth) {
         return .needsAuthorization
       }
-      guard let months = try await sleep.ageInMonths(asOf: .now, timeZone: .current),
+      guard let months = try await sleep.ageInMonths(asOf: context.now, timeZone: context.calendar.timeZone),
             let range = recommendations.matching(ageInMonths: months)
       else {
         return .ageUnavailable

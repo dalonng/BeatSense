@@ -120,12 +120,17 @@ public extension AppleHealthClient {
   func olderMeasurements(
     for metric: TodayHealthMetric, before cutoff: Date, since cursor: HealthMeasurementCursor?, allowRestart: Bool
   ) async throws -> HealthMeasurementChanges? {
-    try await source.olderMeasurements(for: metric, before: cutoff, since: cursor, allowRestart: allowRestart)
+    // The backfill worker inherits the foreground task that first scheduled it.
+    try await HealthKitRequest.$reasonForRead.withValue(.backfill) {
+      try await source.olderMeasurements(for: metric, before: cutoff, since: cursor, allowRestart: allowRestart)
+    }
   }
 
   func olderSleep(
     before cutoff: Date, calendar: Calendar, since cursor: SleepHistoryCursor?, allowRestart: Bool
   ) async throws -> (changes: SleepHistoryChanges, hasMore: Bool)? {
-    try await source.olderSleep(before: cutoff, calendar: calendar, since: cursor, allowRestart: allowRestart)
+    try await HealthKitRequest.$reasonForRead.withValue(.backfill) {
+      try await source.olderSleep(before: cutoff, calendar: calendar, since: cursor, allowRestart: allowRestart)
+    }
   }
 }

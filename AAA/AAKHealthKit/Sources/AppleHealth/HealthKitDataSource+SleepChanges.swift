@@ -84,6 +84,7 @@ extension HealthKitDataSource {
   ) async throws -> HKAnchoredObjectQueryDescriptor<HKCategorySample>.Result {
     try Task.checkCancellation()
     let predicate = HKQuery.predicateForSamples(withStart: start, end: nil)
+    HealthKitRequest.record(.anchoredPage, target: .sleep)
     return try await HKAnchoredObjectQueryDescriptor(
       predicates: [.categorySample(type: HealthKitTypes.sleepAnalysis, predicate: predicate)], anchor: anchor
     ).result(for: store)

@@ -89,7 +89,7 @@ public struct AppScreen: View {
           await access.refresh(id: loadID)
         }
       }
-      .task(id: active ? model.currentDay : nil) {
+      .task(id: active ? model.clock.revision : nil) {
         if active {
           await model.today.loadHealthReferences()
           await model.today.loadSleepRecommendation()
@@ -115,11 +115,14 @@ public struct AppScreen: View {
   private func tabContent(_ model: AppViewModel, active: Bool) -> some View {
     TabView {
       Tab(.tabToday, systemImage: "heart.fill") {
-        TodayScreen(model: model.today, today: model.currentDay)
+        TodayScreen(model: model.today)
+          .environment(\.calendar, model.clock.day.calendar)
+          .environment(\.timeZone, model.clock.day.calendar.timeZone)
       }
 
       Tab(.tabTrends, systemImage: "chart.bar.fill") {
         TrendsScreen(model: model.trends)
+          .onAppear { model.history.requireHistory() }
       }
 
       Tab(.tabLongevity, systemImage: "hourglass") {

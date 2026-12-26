@@ -2921,59 +2921,6 @@
         }
       }
     },
-    "longevity.comparison" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je nach Anzahl der erfassten Tage vergleichen wir die Tagesdurchschnitte pro Messwert über 3 Monate, 30 Tage oder 7 Tage."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We compare daily averages over 3 months, 30 days or 7 days based on the days recorded for each metric."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Según los días con datos de cada indicador, comparamos los promedios diarios de periodos de 3 meses, 30 días o 7 días."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selon le nombre de jours enregistrés pour chaque indicateur, nous comparons les moyennes quotidiennes sur 3 mois, 30 jours ou 7 jours."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "項目ごとの記録日数に応じて、3か月、30日、7日のいずれかの期間で1日平均を比較します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "항목별 기록 일수에 따라 3개월, 30일 또는 7일 단위로 일평균을 비교합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "根据各项指标的记录天数，自动按 3 个月、30 天或 7 天对比日均值。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依各項指標的記錄天數，自動以 3 個月、30 天或 7 天為期，比較每日平均值。"
-          }
-        }
-      }
-    },
     "longevity.days" : {
       "extractionState" : "manual",
       "localizations" : {

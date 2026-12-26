@@ -10,6 +10,7 @@ import Observation
 final class LongevityViewModel {
   typealias Section = ReadLongevity.Section
 
+  private let clock: AppClock
   private let read = ReadLongevity()
   private(set) var pending = Dictionary(uniqueKeysWithValues: Section.allCases.map { ($0, UUID()) })
   private(set) var checkingCache = Set(Section.allCases)
@@ -23,6 +24,10 @@ final class LongevityViewModel {
   private(set) var effortObservationID: UUID?
   @ObservationIgnored private var generation = UUID()
   @ObservationIgnored private var needsEffortFollowUp = false
+
+  init(clock: AppClock) {
+    self.clock = clock
+  }
 
   func reset() {
     generation = UUID()
@@ -112,6 +117,7 @@ final class LongevityViewModel {
   }
 
   func load(_ section: Section, id: UUID) async {
+    let context = clock.captureContext()
     guard pending[section] == id, !Task.isCancelled else {
       return
     }
@@ -124,14 +130,17 @@ final class LongevityViewModel {
     }
     do {
       let result = if checkingCache.contains(section) {
-        try await read(section) { [self] preview in
+        try await read(section, context: context) { [self] preview in
+          clock.reconcile()
           applyPreview(preview, for: section, id: id)
         }
       } else {
-        try await read(section)
+        try await read(section, context: context)
       }
+      clock.reconcile()
       apply(result, id: id)
     } catch {
+      clock.reconcile()
       guard pending[section] == id, !Task.isCancelled else {
         return
       }

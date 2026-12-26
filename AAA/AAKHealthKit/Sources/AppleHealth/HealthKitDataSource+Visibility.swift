@@ -9,6 +9,7 @@ extension HealthKitDataSource {
     let store = try availableSession().store
     do {
       // Only limited grants have a start date. Full access and denial both omit the type.
+      HealthKitRequest.record(.authorizedBoundary, target: .history)
       let limited = try await store.earliestAuthorizedSampleDate(for: HealthKitTypes.historySamples)
       try Task.checkCancellation()
       if !limited.isEmpty {
@@ -27,6 +28,7 @@ extension HealthKitDataSource {
     let probe = HKSampleQueryDescriptor(predicates: predicates, sortDescriptors: [], limit: 1)
     let visible: Bool
     do {
+      HealthKitRequest.record(.visibilityProbe, target: .init(predicates))
       visible = try await !probe.result(for: store).isEmpty
     } catch let error as HKError where error.code == .errorNoData {
       visible = false

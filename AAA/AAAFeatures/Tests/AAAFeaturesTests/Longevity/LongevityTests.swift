@@ -58,7 +58,7 @@ struct LongevityTests {
   }
 
   @Test func `only the changed sections reload and stale results do not replace a new generation`() throws {
-    let model = LongevityViewModel()
+    let model = LongevityViewModel(clock: AppClock())
     try populate(model)
     #expect(model.pending.isEmpty)
     model.invalidate([.measurement(.heartRate), .measurement(.bloodOxygen)])
@@ -82,7 +82,7 @@ struct LongevityTests {
   }
 
   @Test func `each section shows a preview without completing the refresh or replacing a newer reading`() throws {
-    let model = LongevityViewModel()
+    let model = LongevityViewModel(clock: AppClock())
     let pending = model.pending
     let previews: [ReadLongevity.Section: ReadLongevity.Update] = [
       .heartPoints: .heartPoints(trend(10, 14)),
@@ -115,7 +115,7 @@ struct LongevityTests {
 
   @Test(arguments: ReadLongevity.Section.allCases)
   func `only a current cache miss shows the corresponding loader`(section: ReadLongevity.Section) async throws {
-    let model = LongevityViewModel()
+    let model = LongevityViewModel(clock: AppClock())
     let old = try #require(model.pending[section])
     model.reset()
     let current = try #require(model.pending[section])
@@ -133,7 +133,7 @@ struct LongevityTests {
   }
 
   @Test func `effort changes schedule an immediate refresh and coalesce a burst into one follow up`() throws {
-    let model = LongevityViewModel()
+    let model = LongevityViewModel(clock: AppClock())
     try populate(model)
     model.receiveEffortChange()
     let current = try #require(model.pending[.heartPoints])
@@ -151,7 +151,7 @@ struct LongevityTests {
   @Test func `an empty read failure or authorization request replaces the heart points preview`() throws {
     let empty = ReadLongevity.Trend.summary(recent: nil, previous: nil)
     for result in [empty, .failed, .needsAuthorization] {
-      let model = LongevityViewModel()
+      let model = LongevityViewModel(clock: AppClock())
       let id = try #require(model.pending[.heartPoints])
       model.applyPreview(.heartPoints(trend(8, 5)), for: .heartPoints, id: id)
       model.apply(.heartPoints(result), id: id)
@@ -161,7 +161,7 @@ struct LongevityTests {
   }
 
   @Test func `an empty period can coexist with optional requests and a retryable failure`() throws {
-    let model = LongevityViewModel()
+    let model = LongevityViewModel(clock: AppClock())
     let empty = ReadLongevity.Trend.summary(recent: nil, previous: nil)
     let fitness = ReadLongevity.Trend.summary(recent: .init(value: 39.1, days: 3), previous: nil)
     try model.apply(.restingHeartRate(empty), id: #require(model.pending[.restingHeartRate]))
@@ -183,7 +183,7 @@ struct LongevityTests {
 
   @Test(arguments: ["zh-Hans", "zh-Hant", "de", "en", "es", "fr", "ja", "ko"])
   func `mixed periods and insufficient records fit compact widths and accessibility sizes`(language: String) throws {
-    let model = LongevityViewModel()
+    let model = LongevityViewModel(clock: AppClock())
     try model.apply(
       .sleep(
         trend(388 * 60, 381 * 60),
@@ -222,7 +222,7 @@ struct LongevityTests {
       (22, .atMost(24)),
       (89, .atLeast(85)),
     ] {
-      let model = LongevityViewModel()
+      let model = LongevityViewModel(clock: AppClock())
       try populate(model, age: .estimate(estimate, actual: actual))
       try render(model, locale: "zh-Hans", width: 393, typeSize: .large, name: "age-\(actual)")
     }

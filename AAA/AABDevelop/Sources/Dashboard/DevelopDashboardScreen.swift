@@ -3,6 +3,7 @@ import UIKit
 
 struct DevelopDashboardScreen: View {
   let history: TodayLoadHistory
+  private let requests = HealthKitLaunchHistory.shared
 
   var body: some View {
     List {
@@ -19,6 +20,19 @@ struct DevelopDashboardScreen: View {
               )
               .font(.caption)
               .foregroundStyle(.secondary)
+            }
+          }
+        }
+        NavigationLink {
+          HealthKitRequestsScreen(history: requests)
+        } label: {
+          VStack(alignment: .leading, spacing: 4) {
+            Label(.dashboardRequestsTitle, systemImage: "list.number")
+            if let launch = requests.reports.first {
+              LabeledContent(.dashboardRequestsStartup, value: launch.startup.values.reduce(0, +).formatted())
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
             }
           }
         }

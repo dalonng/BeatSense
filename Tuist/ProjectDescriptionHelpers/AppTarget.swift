@@ -14,6 +14,15 @@ public enum AppTarget {
     "BeatSense reads Apple Health data to show your health trends. "
       + "It does not add, change, or delete records in Apple Health."
 
+  /// Include tests, macros and packages that the current configuration does not link.
+  private static let swiftCheckInputs: [FileListGlob] = [
+    "BeatSense/**/*.swift",
+    .glob("AAA/**/*.swift", excluding: ["AAA/*/.build/**", "AAA/*/.swiftpm/**"]),
+    "Project.swift",
+    "Tuist.swift",
+    "Tuist/**/*.swift",
+  ]
+
   public static func make() -> Target {
     .target(
       name: AppSettings.projectName,
@@ -22,6 +31,7 @@ public enum AppTarget {
       bundleId: AppSettings.bundleId,
       deploymentTargets: .iOS(AppSettings.deploymentTarget),
       infoPlist: .extendingDefault(with: [
+        "CFBundleDisplayName": .string(AppSettings.projectName),
         "CFBundleLocalizations": .array(AppSettings.localizations.map { .string($0) }),
         "CFBundleShortVersionString": .string("$(MARKETING_VERSION)"),
         "CFBundleVersion": .string("$(CURRENT_PROJECT_VERSION)"),
@@ -51,7 +61,7 @@ public enum AppTarget {
           touch "$SCRIPT_OUTPUT_FILE_0"
           """,
           name: "Check Swift Formatting and Lint",
-          inputPaths: ["BeatSense/**/*.swift", "Project.swift", "Tuist.swift", "Tuist/**/*.swift"],
+          inputPaths: swiftCheckInputs,
           // SwiftFormat treats every SCRIPT_INPUT_FILE as source, so track configuration separately.
           inputFileListPaths: ["Tuist/SwiftCheckConfigs.xcfilelist"],
           outputPaths: ["$(DERIVED_FILE_DIR)/SwiftChecks.stamp"],

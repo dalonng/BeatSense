@@ -22,8 +22,7 @@ struct HealthRefreshState: Sendable {
     var firstExpiringSample: Date?
   }
 
-  var day: Date?
-  var timeZone: TimeZone?
+  var context: HealthDateContext
   var measurements: [TodayHealthMetric: Measurement] = [:]
   var sleep: SleepSummary?
   var sleepHistory = SleepHistory.failed
@@ -43,8 +42,7 @@ struct HealthRefreshState: Sendable {
 }
 
 struct HealthRefreshPlan: Sendable {
-  let now: Date
-  let calendar: Calendar
+  let context: HealthDateContext
   private(set) var metrics: Set<TodayHealthMetric>
   private(set) var includesSleep: Bool
   private let previousWindow: HealthRefreshState?
@@ -56,8 +54,9 @@ struct HealthRefreshPlan: Sendable {
   /// Derive retained cards from the final plan, including any cross-window invalidations.
   var retained: HealthRefreshState {
     guard var state = previousWindow else {
-      return HealthRefreshState(day: calendar.startOfDay(for: now), timeZone: calendar.timeZone)
+      return HealthRefreshState(context: context)
     }
+    state.context = context
     for metric in metrics {
       state.measurements[metric] = nil
     }
@@ -111,20 +110,23 @@ struct HealthRefreshPlan: Sendable {
     }
     // An unchanged anchor says nothing about samples leaving the rolling seven-day window.
     if let date = previous.firstExpiringSample {
-      guard let start = HealthHistory.recentReadingStart(at: now, calendar: calendar), date >= start else {
+      guard let start = HealthHistory.recentReadingStart(at: context.now, calendar: context.calendar),
+            date >= start
+      else {
         return nil
       }
     }
     return previous
   }
 
-  init(request: RefreshHealthHistory.Request, previous: HealthRefreshState, now: Date, calendar: Calendar) {
-    self.now = now
-    self.calendar = calendar
-    let day = calendar.startOfDay(for: now)
-    let sameWindow = previous.day == day && previous.timeZone == calendar.timeZone
-    previousWindow = sameWindow ? previous : nil
-    guard sameWindow, case let .changes(changes) = request else {
+  init(request: RefreshHealthHistory.Request, previous: HealthRefreshState?, context: HealthDateContext) {
+    self.context = context
+    if let previous, context.canReuseReadings(from: previous.context) {
+      previousWindow = previous
+    } else {
+      previousWindow = nil
+    }
+    guard previousWindow != nil, case let .changes(changes) = request else {
       metrics = Set(TodayHealthMetric.allCases)
       includesSleep = true
       return

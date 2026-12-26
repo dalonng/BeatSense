@@ -112,12 +112,16 @@ struct ReadTodayHealthTests {
       reading: result.reading, revision: revision, firstExpiringSample: result.firstExpiringSample
     )
     let live = HealthRefreshState(
-      day: calendar.startOfDay(for: now), timeZone: calendar.timeZone, measurements: [metric: card]
+      context: .init(now: now, calendar: calendar), measurements: [metric: card]
     )
-    let atBoundary = HealthRefreshPlan(request: .automatic, previous: live, now: boundary, calendar: calendar)
+    let atBoundary = HealthRefreshPlan(
+      request: .automatic,
+      previous: live,
+      context: .init(now: boundary, calendar: calendar)
+    )
     #expect(atBoundary.reusableReading(for: metric, revision: revision)?.reading == result.reading)
     let later = boundary.addingTimeInterval(1)
-    let plan = HealthRefreshPlan(request: .automatic, previous: live, now: later, calendar: calendar)
+    let plan = HealthRefreshPlan(request: .automatic, previous: live, context: .init(now: later, calendar: calendar))
     let next = try #require(ReadTodayHealth(now: later, calendar: calendar))
     let recomputed = next(metric, from: samples).reading
     if metric == .respiratoryRate || metric == .vo2Max {

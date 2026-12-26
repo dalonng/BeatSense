@@ -14,15 +14,15 @@ struct TodayMetricDetailScreen: View {
 
   let metric: TodayHealthMetric
   let model: TodayViewModel
-  let day: DateInterval?
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: AppSpacing.regular) {
         if model.phase != .ready {
           TodayLoadStatusView(phase: model.phase)
-        } else if let day {
+        } else if let day = model.clock.day.interval {
           chart(for: day)
+            .id(model.clock.revision)
         } else {
           readError
         }

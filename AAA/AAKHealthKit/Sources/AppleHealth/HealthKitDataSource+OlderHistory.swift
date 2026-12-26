@@ -114,7 +114,9 @@ extension HealthKitDataSource {
   ) async throws -> OlderPage<Sample>? {
     try Task.checkCancellation()
     let store = try availableSession().store
+    HealthKitRequest.record(.authorizedBoundary, target: .init(type))
     let authorized = try await store.earliestAuthorizedSampleDate(for: [type])[type]
+    HealthKitRequest.record(.permittedBoundary, target: .init(type))
     guard let window = Self.olderHistoryWindow(
       before: cutoff, permitted: store.earliestPermittedSampleDate(), authorized: authorized
     ) else {
@@ -136,12 +138,14 @@ extension HealthKitDataSource {
     let predicate = matching(HKQuery.predicateForSamples(withStart: start, end: nil))
     let result: HKAnchoredObjectQueryDescriptor<Sample>.Result
     do {
+      HealthKitRequest.record(.anchoredPage, target: .init(type))
       result = try await HKAnchoredObjectQueryDescriptor(
         predicates: [predicate], anchor: anchor?.value, limit: limit
       ).result(for: store)
     } catch let error as HKError where error.code == .errorInvalidArgument && anchor != nil && allowRestart {
       try Task.checkCancellation()
       anchor = nil
+      HealthKitRequest.record(.anchoredPage, target: .init(type))
       result = try await HKAnchoredObjectQueryDescriptor(
         predicates: [predicate], anchor: nil, limit: limit
       ).result(for: store)

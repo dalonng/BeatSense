@@ -198,7 +198,9 @@ struct MeasurementImportTests {
     #expect(try await store.trend(for: metric).readings.map(\.day) == [recent.endDate])
     #expect(try await store.cursor(for: metric) == cursor(1))
   }
+}
 
+extension MeasurementImportTests {
   @Test func `traced imports distinguish unordered projection from ordered reads and empty reuse`() async throws {
     let store = open()
     let early = sample(day: 80)
@@ -264,16 +266,18 @@ struct MeasurementImportTests {
     #expect(result.deltaCount == 2 && result.mergedCount == 2)
     #expect(result.durations[.decode] != nil)
   }
+}
 
-  private func open() -> HealthMeasurementStore {
+private extension MeasurementImportTests {
+  func open() -> HealthMeasurementStore {
     HealthMeasurementStore(storage: .init(directory: directory.url))
   }
 
-  private func cursor(_ number: UInt8) -> HealthMeasurementCursor {
+  func cursor(_ number: UInt8) -> HealthMeasurementCursor {
     HealthMeasurementCursor(anchor: Data([number]), predicateStart: window.start, window: window)
   }
 
-  private func sample(day: Int) -> HealthMeasurement {
+  func sample(day: Int) -> HealthMeasurement {
     let date = window.start.addingTimeInterval(Double(day * 86400))
     return HealthMeasurement(
       metric: metric,
@@ -287,7 +291,7 @@ struct MeasurementImportTests {
     )
   }
 
-  private func apply(_ changes: HealthMeasurementChanges, to store: HealthMeasurementStore) async throws {
+  func apply(_ changes: HealthMeasurementChanges, to store: HealthMeasurementStore) async throws {
     try await store.apply(changes, for: metric, in: window, projectingFrom: firstChartDay) { samples in
       #expect(!changes.hasMore)
       return HealthTrend(readings: samples.map { DailyHealthValue(day: $0.endDate, value: $0.value) }, baseline: nil)

@@ -11,9 +11,9 @@ public struct ReadHealthTimeline: Sendable {
   /// Use only the measurements saved by a successful foreground sync.
   @concurrent public func callAsFunction(
     for metric: TodayHealthMetric,
-    in interval: DateInterval
+    in interval: DateInterval, asOf now: Date
   ) async throws -> IntradayHealthReadings {
-    let end = min(interval.end, .now)
+    let end = min(interval.end, now)
     guard interval.start < end else {
       return IntradayHealthReadings(points: [], latest: nil, respiratoryRateAverage: nil)
     }

@@ -26,6 +26,7 @@ public struct LatestHeartRateQuery: Sendable {
     )
     let statistics: HKStatistics?
     do {
+      HealthKitRequest.record(.latestHeartRate, target: .heartRate)
       statistics = try await query.result(for: store)
     } catch where Task.isCancelled {
       throw CancellationError()

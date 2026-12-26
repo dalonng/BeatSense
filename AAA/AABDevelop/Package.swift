@@ -11,12 +11,13 @@ let package = Package(
   ],
   dependencies: [
     .package(path: "../AACUseCases"),
+    .package(path: "../AAKHealthKit"),
     .package(path: "../AANModels"),
   ],
   targets: [
     .target(
       name: "AABDevelop",
-      dependencies: ["AACUseCases", "AANModels"],
+      dependencies: ["AACUseCases", "AAKHealthKit", "AANModels"],
       path: ".",
       exclude: ["Tests"],
       sources: ["Sources"],
@@ -24,7 +25,7 @@ let package = Package(
     ),
     .testTarget(
       name: "AABDevelopTests",
-      dependencies: ["AABDevelop", "AACUseCases"]
+      dependencies: ["AABDevelop", "AACUseCases", "AAKHealthKit"]
     ),
   ]
 )

@@ -2,7 +2,7 @@ import AANModels
 import Foundation
 import Synchronization
 
-/// Windows with a different cutoff must wait for the last commit before reading the persisted anchor.
+/// Incompatible requests wait for the last commit before reading the persisted anchor.
 actor HealthSyncQueue<Value: Sendable> {
   /// Longevity has separate six-month anchors, even for sources shared with Today and Trends.
   enum Source: Hashable, Sendable {
@@ -54,14 +54,15 @@ actor HealthSyncQueue<Value: Sendable> {
     operation: @escaping @Sendable () async throws -> Value
   ) async throws -> Value {
     try Task.checkCancellation()
-    // A second scene's Longevity notification can refer to samples after the first query cutoff.
-    let cutoff = switch type {
+    // Today can share earlier work from this day, but never a future cutoff after a clock rollback.
+    // A Longevity notification may refer to samples after the first query, so its cutoff must match.
+    let earliestCutoff = switch type {
     case .measurement, .sleep: calendar.startOfDay(for: date)
     case .longevity, .longevitySleep: date
     }
     let current: Import
-    if let active = imports[type], active.cutoff == cutoff, active.calendar == calendar,
-       active.sleepRevision == sleepRevision, active.join()
+    if let active = imports[type], active.calendar == calendar, active.sleepRevision == sleepRevision,
+       earliestCutoff <= active.cutoff, active.cutoff <= date, active.join()
     {
       current = active
     } else {
@@ -73,7 +74,7 @@ actor HealthSyncQueue<Value: Sendable> {
         try Task.checkCancellation()
         return try await operation()
       }
-      current = Import(cutoff: cutoff, calendar: calendar, sleepRevision: sleepRevision, task: task)
+      current = Import(cutoff: date, calendar: calendar, sleepRevision: sleepRevision, task: task)
       imports[type] = current
     }
     let result = await withTaskCancellationHandler {

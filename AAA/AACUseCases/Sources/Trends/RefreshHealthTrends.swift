@@ -29,10 +29,13 @@ public struct RefreshHealthTrends: Sendable {
 
   public init() {}
 
-  /// Read only the metrics whose current foreground synchronization succeeded.
-  public func callAsFunction(synchronized metrics: Set<TodayHealthMetric>) async throws -> Snapshot {
+  /// Use the synchronized window even if the local read starts after midnight.
+  public func callAsFunction(
+    synchronized metrics: Set<TodayHealthMetric>,
+    context: HealthDateContext
+  ) async throws -> Snapshot {
     try Task.checkCancellation()
-    guard let history = ReadDailyHealthTrend(now: .now, calendar: .current) else {
+    guard let history = ReadDailyHealthTrend(now: context.now, calendar: context.calendar) else {
       throw LoadError.invalidCalendar
     }
 

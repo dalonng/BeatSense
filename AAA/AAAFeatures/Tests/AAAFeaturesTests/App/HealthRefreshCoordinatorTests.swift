@@ -84,7 +84,7 @@ struct HealthRefreshCoordinatorTests {
   }
 
   @Test func `suspending the scene or a failed refresh discards delayed refreshes`() {
-    let history = HealthRefreshCoordinator()
+    let history = HealthRefreshCoordinator(clock: AppClock())
     history.apply(.readingMeasurements)
     history.receiveHealthChange([.measurement(.heartRate)])
     history.apply(.failed)

@@ -123,6 +123,7 @@ extension HealthKitDataSource {
         predicates: [.quantitySample(type: HealthKitTypes.physicalEffort, predicate: predicate)], sortDescriptors: []
       )
       do {
+        HealthKitRequest.record(.samples, target: .physicalEffort)
         let samples = try await query.result(for: store)
         let page = DateInterval(start: start, end: end)
         result += try await Self.physicalEffort(samples: samples, in: page, store: store)

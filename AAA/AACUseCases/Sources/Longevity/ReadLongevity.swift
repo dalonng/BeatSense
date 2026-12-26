@@ -100,9 +100,11 @@ public struct ReadLongevity: Sendable {
     }
   }
 
-  @concurrent public func callAsFunction(_ section: Section, onPreview: Preview? = nil) async throws -> Update {
+  @concurrent public func callAsFunction(
+    _ section: Section, context: HealthDateContext, onPreview: Preview? = nil
+  ) async throws -> Update {
     try Task.checkCancellation()
-    guard let window = LongevityWindow(now: .now, calendar: .current) else {
+    guard let window = LongevityWindow(now: context.now, calendar: context.calendar) else {
       throw LoadError.invalidCalendar
     }
     switch section {

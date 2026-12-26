@@ -22,6 +22,7 @@ public actor HealthKitAuthorization {
       _ = await activeRequest.task.result
       try Task.checkCancellation()
     }
+    HealthKitRequest.record(.authorizationStatus, target: .init(scope))
     switch try await store.statusForAuthorizationRequest(toShare: [], read: scope.readTypes) {
     case .shouldRequest: return true
     case .unnecessary: return false
@@ -50,6 +51,7 @@ public actor HealthKitAuthorization {
     // The system sheet is shared and can outlive the window that initiated it.
     let task = Task {
       defer { activeRequest = nil }
+      HealthKitRequest.record(.authorizationRequest, target: .init(scope))
       try await store.requestAuthorization(toShare: [], read: types)
     }
     activeRequest = (types, task)

@@ -2,6 +2,9 @@ import AALObservability
 import AARFoundation
 import Foundation
 import UIKit
+#if AABDEVELOP
+  import AABDevelop
+#endif
 
 @MainActor
 public struct AppBootstrapper: SyncLaunchTask {
@@ -14,6 +17,9 @@ public struct AppBootstrapper: SyncLaunchTask {
       return
     }
 
+    #if AABDEVELOP
+      HealthKitLaunchHistory.shared.start()
+    #endif
     let openObserveHandler = Observability.startLogging()
     #if DEBUG
       AppLogging.bootstrap(.init(logLevel: .debug, enableConsole: true, additionalHandlerFactory: openObserveHandler))

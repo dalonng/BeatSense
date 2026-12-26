@@ -142,6 +142,7 @@ extension HealthKitDataSource {
     for query: HKAnchoredObjectQueryDescriptor<HKQuantitySample>, store: HKHealthStore
   ) async throws -> HKAnchoredObjectQueryDescriptor<HKQuantitySample>.Result? {
     do {
+      HealthKitRequest.record(.anchoredPage, target: .init(query.predicates))
       let page = try await query.result(for: store)
       try Task.checkCancellation()
       guard page.newAnchor != query.anchor || (page.addedSamples.isEmpty && page.deletedObjects.isEmpty) else {

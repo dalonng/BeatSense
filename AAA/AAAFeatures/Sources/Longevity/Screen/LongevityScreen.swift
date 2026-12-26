@@ -2,6 +2,9 @@ import AACUseCases
 import AAGComponents
 import AAODesignSystem
 import SwiftUI
+#if AABDEVELOP
+  import AABDevelop
+#endif
 
 struct LongevityScreen: View {
   @State private var request: ReadLongevity.Access?
@@ -40,7 +43,11 @@ private extension View {
     let id = active ? model.pending[section] : nil
     return task(id: id) {
       if let id {
-        await model.load(section, id: id)
+        #if AABDEVELOP
+          await HealthKitLaunchHistory.withReason(.longevity) { await model.load(section, id: id) }
+        #else
+          await model.load(section, id: id)
+        #endif
       }
     }
   }
