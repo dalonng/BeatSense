@@ -162,6 +162,35 @@ public struct HealthMeasurementStore: Sendable {
     }
   }
 
+  /// Read only committed chart data and its cursor together, without loading any raw measurements.
+  public func previewTrends(
+    in interval: DateInterval, calendar: Calendar
+  ) async throws -> [TodayHealthMetric: HealthTrend] {
+    try Task.checkCancellation()
+    guard interval.hasFiniteBounds, interval.duration > 0 else {
+      return [:]
+    }
+    return try await storage.open().read { context in
+      var result: [TodayHealthMetric: HealthTrend] = [:]
+      for metric in TodayHealthMetric.allCases {
+        try Task.checkCancellation()
+        guard let cutoff = try MeasurementCursorPersistence.previewCutoff(
+          for: metric, in: interval, timeZone: calendar.timeZone, context: context
+        ) else {
+          continue
+        }
+        let stored = try DailyTrendPersistence.trend(for: metric, in: context)
+        let readings = stored.readings.filter {
+          $0.day >= interval.start && $0.day < cutoff && calendar.startOfDay(for: $0.day) == $0.day
+        }
+        // Historical days can overlap the new window, but yesterday's baseline belongs to yesterday.
+        let baseline = calendar.isDate(cutoff, inSameDayAs: interval.end) ? stored.baseline : nil
+        result[metric] = HealthTrend(readings: readings, baseline: baseline)
+      }
+      return result
+    }
+  }
+
   /// Returns saved readings ending in [start, end), newest first.
   public func measurements(
     for metric: TodayHealthMetric,

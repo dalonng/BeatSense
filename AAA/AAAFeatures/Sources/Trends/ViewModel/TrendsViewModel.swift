@@ -12,6 +12,11 @@ final class TrendsViewModel {
     case failed
   }
 
+  enum Read: Equatable {
+    case preview(UUID)
+    case verified(UUID)
+  }
+
   private(set) var phase = Phase.loading
   private(set) var sleepDuration: RefreshHealthTrends.Series?
   private(set) var sleepHeartRate = SleepHeartRate.loading
@@ -29,6 +34,36 @@ final class TrendsViewModel {
 
   var synchronized: Set<TodayHealthMetric> {
     projection?.metrics ?? []
+  }
+
+  /// The window starts the local preview before the first tab visit. A committed projection takes priority.
+  var pendingRead: Read? {
+    if let loadID {
+      return .verified(loadID)
+    }
+    return phase == .loading ? .preview(clock.revision) : nil
+  }
+
+  func loadPreview(revision: UUID) async {
+    let context = clock.captureContext()
+    guard !Task.isCancelled, pendingRead == .preview(revision),
+          let preview = await refreshHealthTrends.preview(context: context)
+    else {
+      return
+    }
+    clock.reconcile()
+    applyPreview(preview.snapshot, sleep: preview.sleepDuration, revision: revision)
+  }
+
+  func applyPreview(_ snapshot: RefreshHealthTrends.Snapshot, sleep: RefreshHealthTrends.Series?, revision: UUID) {
+    guard !Task.isCancelled, pendingRead == .preview(revision) else {
+      return
+    }
+    // Live sleep (including an empty result or a read failure) may arrive before the measurement sync.
+    if sleepDuration == nil {
+      sleepDuration = sleep
+    }
+    phase = .ready(snapshot)
   }
 
   /// Publish one local read after all metrics settle. Sleep can finish independently.

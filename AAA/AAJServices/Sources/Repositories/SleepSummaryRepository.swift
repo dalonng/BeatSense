@@ -68,6 +68,11 @@ public actor SleepSummaryRepository {
     try await store.storageSummary()
   }
 
+  /// Preview wake-day totals without restoring or verifying the intervals used by HRV and sleep heart rate.
+  public func previewDurations(in interval: DateInterval, calendar: Calendar) async throws -> [DailyHealthValue]? {
+    try await store.previewDurations(in: interval, calendar: calendar)
+  }
+
   /// Used only for the current sleep recommendation. No part of the profile enters the sleep store.
   public func ageInMonths(asOf date: Date, timeZone: TimeZone) async throws -> Int? {
     try await appleHealth.ageInMonths(asOf: date, timeZone: timeZone)

@@ -29,6 +29,20 @@ enum MeasurementCursorPersistence {
       previous.timeZoneIdentifier == timeZone.identifier
   }
 
+  /// Only a published cursor describes the daily rows. A resumable import may still have pages pending.
+  static func previewCutoff(
+    for metric: TodayHealthMetric, in interval: DateInterval, timeZone: TimeZone, context: ModelContext
+  ) throws -> Date? {
+    guard let row = try row(for: metric, scope: .recent, in: context),
+          row.timeZoneIdentifier == timeZone.identifier, !row.anchor.isEmpty,
+          row.windowStart < row.windowEnd, row.predicateStart < row.windowEnd,
+          row.windowEnd > interval.start, row.windowEnd <= interval.end
+    else {
+      return nil
+    }
+    return row.windowEnd
+  }
+
   static func replace(
     _ cursor: HealthMeasurementCursor?, for metric: TodayHealthMetric, timeZone: TimeZone,
     scope: HistorySyncScope = .recent, in context: ModelContext

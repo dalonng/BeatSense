@@ -73,6 +73,7 @@ public struct AppScreen: View {
 
   private func tabs(_ model: AppViewModel, active: Bool) -> some View {
     let loadID = active ? model.history.loadID : nil
+    let trendsRead = active ? model.trends.pendingRead : nil
     let changeID = active ? model.history.healthChangeID : nil
     let showLaunch = active && !hasShownOnboarding && model.showsLaunchScreen
     return tabContent(model, active: active)
@@ -87,6 +88,13 @@ public struct AppScreen: View {
       .task(id: loadID) {
         if let loadID {
           await access.refresh(id: loadID)
+        }
+      }
+      .task(id: trendsRead) {
+        switch trendsRead {
+        case let .preview(revision): await model.trends.loadPreview(revision: revision)
+        case let .verified(id): await model.trends.load(id: id)
+        case nil: break
         }
       }
       .task(id: active ? model.clock.revision : nil) {

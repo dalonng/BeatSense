@@ -92,14 +92,15 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 
 ### 5. 页面读取
 
-同步成功后，Today 和 Trends 通过用例和仓库读取本地数据。**切换标签页和打开详情都不会触发 HealthKit 同步。**
+Today 和 Trends 通过用例和仓库读取本地数据。若窗口在启动时推迟了同步，首次打开趋势或详情时由窗口补做核对。核对完成后，切换标签页和打开详情复用同步结果。
 
 | 展示位置 | 读取用例 | 数据来源 |
 | --- | --- | --- |
 | Today 定量卡片 | `ReadTodayHealth` | 已核对的本地测量 |
 | Today 睡眠卡与睡眠详情 | `ReadTodaySleep` | 当天同一份 `SleepSession` |
 | 日内指标详情 | `ReadHealthTimeline` | 已核对区间内的测量，按需读取 |
-| Trends 与心肺适能详情 | `RefreshHealthTrends` | 已同步指标的日值与基线 |
+| Trends | `RefreshHealthTrends` | 预读已提交的日值、基线与睡眠摘要，随后应用本轮核对结果 |
+| 心肺适能详情 | `RefreshHealthTrends` | 已核对的日值与基线 |
 | 长寿 | `ReadLongevity` | 通过 `LongevityRepository` 按需查询 HealthKit 当前可见的近六个月记录 |
 
 日期、时区和指标版本匹配且相关读数未过期时，Today 可复用上次成功计算的定量卡片结果。
@@ -118,7 +119,7 @@ BeatSense 只读心率、静息心率、血氧、呼吸频率、HRV（SDNN）、
 
 卡片、趋势与详情共用已核对的本地历史，但首次回填可能延迟首屏显示。`TodaySnapshotStore` 在 `UserDefaults` 中单独保存加密的卡片快照，供冷启动时预览。
 
-快照只在同一日期和时区内使用，可能短暂显示已删除或不再可见的读数。详情和趋势仍需等待同步核对。
+卡片快照只在同一日期和时区内使用。趋势预览从 SwiftData 读取当前图表范围内的历史日值。两者均需通过窗口访问检查，核对前可能短暂显示已删除或不再可见的读数。详情仍需等待同步核对。
 
 ## 相关文档与验证
 

@@ -1,6 +1,8 @@
 @testable import AACUseCases
+import AAJServices
 @testable import AAMStorages
 import AANModels
+import Dependencies
 import Foundation
 import Testing
 
@@ -211,5 +213,76 @@ struct HealthTrendPersistenceTests {
       metric: metric, healthKitUUID: parent, ordinal: ordinal, startDate: date, endDate: date,
       value: value, sourceIdentifier: "test", deviceIdentifier: nil
     )
+  }
+}
+
+extension HealthTrendPersistenceTests {
+  @Test func `cold preview uses committed days without verifying the repository or exposing an unfinished import`(
+  ) async throws {
+    let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { #expect(throws: Never.self) { try FileManager.default.removeItem(at: directory) } }
+    let history = try projection()
+    let window = history.queryInterval
+    let context = HealthDateContext(now: window.end, calendar: history.calendar)
+    let day = window.start + 86400
+    let original = sample(at: day + 30, value: 62)
+    let committed = HealthMeasurementChanges(
+      scope: .fullWindow, measurements: [original], cursor: cursor(1, in: window)
+    )
+    let pending = HealthMeasurementChanges(
+      scope: .fullWindow, measurements: [sample(at: day + 60, value: 90)], cursor: cursor(2, in: window), hasMore: true
+    )
+    do {
+      let store = HealthMeasurementStore(storage: .init(directory: directory))
+      for page in [committed, pending] {
+        try await store.apply(page, for: metric, in: window, timeZone: .gmt) { history(metric, from: $0) }
+      }
+    }
+
+    let storage = HealthDataStore(directory: directory)
+    let store = HealthMeasurementStore(storage: storage)
+    try await withDependencies {
+      $0.healthMeasurementRepository = HealthMeasurementRepository(store: store)
+      $0.sleepSummaryRepository = SleepSummaryRepository(store: SleepSummaryStore(storage: storage))
+    } operation: {
+      let read = RefreshHealthTrends()
+      let preview = try #require(await read.preview(context: context))
+      #expect(preview.snapshot.interval == history.interval)
+      #expect(preview.snapshot.series == [metric: .readings([.init(day: day, value: 62)])])
+      #expect(preview.sleepDuration == nil)
+      #expect(try await store.cursor(for: metric) == committed.cursor)
+      #expect(try await store.resumeCursor(for: metric) == pending.cursor)
+      await #expect(throws: (any Error).self) {
+        _ = try await read.read(for: metric, in: history.interval, calendar: history.calendar)
+      }
+      let rollback = HealthDateContext(now: context.now - 1, calendar: context.calendar)
+      #expect(await read.preview(context: rollback) == nil)
+      var otherZone = context.calendar
+      otherZone.timeZone = try #require(TimeZone(identifier: "Europe/London"))
+      #expect(await read.preview(context: .init(now: context.now, calendar: otherZone)) == nil)
+    }
+  }
+
+  @Test func `a newer day previews overlapping points without carrying forward old baselines`() async throws {
+    let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { #expect(throws: Never.self) { try FileManager.default.removeItem(at: directory) } }
+    let history = try projection()
+    let window = history.queryInterval
+    let metric = TodayHealthMetric.restingHeartRate
+    let store = HealthMeasurementStore(storage: .init(directory: directory))
+    let samples = (0 ... 5).map { sample(metric, at: window.end - Double($0 * 86400 + 60), value: 55) }
+      + [sample(metric, at: window.start, value: 61)]
+    let changes = HealthMeasurementChanges(scope: .fullWindow, measurements: samples, cursor: cursor(1, in: window))
+    try await store.apply(changes, for: metric, in: window, timeZone: .gmt) { history(metric, from: $0) }
+    let sameDay = try await store.previewTrends(in: window, calendar: history.calendar)
+    let cached = try #require(sameDay[metric])
+    #expect(cached.baseline != nil)
+    #expect(cached.readings.first?.day == window.start)
+    let tomorrow = try #require(ReadDailyHealthTrend(now: window.end + 86400, calendar: history.calendar))
+    let shifted = try await store.previewTrends(in: tomorrow.queryInterval, calendar: history.calendar)
+    let next = try #require(shifted[metric])
+    #expect(next.readings == Array(cached.readings.dropFirst()))
+    #expect(next.baseline == nil)
+    #expect(try await store.trend(for: metric) == cached)
   }
 }

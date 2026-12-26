@@ -223,7 +223,14 @@ public actor HealthMeasurementRepository {
     })
   }
 
-  /// The chart reads the persisted projection only after this session has checked its visibility.
+  /// A window with confirmed access may preview daily aggregates. This never verifies detail reads.
+  public func previewTrends(
+    in interval: DateInterval, calendar: Calendar
+  ) async throws -> [TodayHealthMetric: HealthTrend] {
+    try await store.previewTrends(in: interval, calendar: calendar)
+  }
+
+  /// The live chart reads the persisted projection only after this session has checked its visibility.
   public func trend(
     for metric: TodayHealthMetric,
     in interval: DateInterval,

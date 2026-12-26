@@ -1,5 +1,5 @@
 @testable import AAAFeatures
-import AACUseCases
+@testable import AACUseCases
 import AANModels
 import Foundation
 import Testing
@@ -7,6 +7,71 @@ import Testing
 @MainActor
 struct TrendsViewModelTests {
   private let context = HealthDateContext(now: .now, calendar: .current)
+
+  @Test func `the window can show a local chart before first tab selection and replace it after sync`() async throws {
+    let app = AppViewModel()
+    let model = app.trends
+    let revision = app.clock.revision
+    #expect(model.pendingRead == .preview(revision))
+    let preview = try cachedChart()
+    let sleep = RefreshHealthTrends.Series.readings([.init(day: preview.interval.start, value: 24000)])
+    model.applyPreview(preview, sleep: sleep, revision: revision)
+    #expect(model.phase == .ready(preview))
+    #expect(model.sleepDuration == sleep)
+    #expect(model.pendingRead == nil)
+    #expect(model.synchronized.isEmpty)
+    #expect(app.today.refreshID(for: .heartRate) == nil)
+    model.apply(.readingMeasurements)
+    #expect(model.phase == .ready(preview))
+    model.apply(.sleep(nil, durations: []))
+    model.apply(.synchronized([], context: context))
+    let id = try #require(model.loadID)
+    #expect(model.pendingRead == .verified(id))
+    #expect(model.phase == .ready(preview))
+    await model.load(id: id)
+    guard case let .ready(live) = model.phase else {
+      Issue.record("Expected the current local projections.")
+      return
+    }
+    #expect(live.series[.heartRate] == .failed)
+    #expect(model.sleepDuration == .readings([]))
+    #expect(model.pendingRead == nil)
+    model.applyPreview(preview, sleep: sleep, revision: revision)
+    #expect(model.phase == .ready(live))
+    #expect(model.sleepDuration == .readings([]))
+  }
+
+  @Test func `a late preview cannot replace live sleep, a committed read, or an invalidated calendar`() throws {
+    let app = AppViewModel()
+    let model = app.trends
+    let revision = app.clock.revision
+    let preview = try cachedChart()
+    model.apply(.sleepFailed)
+    model.applyPreview(preview, sleep: .readings([]), revision: revision)
+    #expect(model.sleepDuration == .failed)
+    #expect(model.phase == .ready(preview))
+
+    app.clock.reconcile(.init(now: preview.interval.end, calendar: context.calendar))
+    #expect(model.pendingRead == .preview(app.clock.revision))
+    model.applyPreview(preview, sleep: .readings([]), revision: revision)
+    #expect(model.phase == .loading)
+    #expect(model.sleepDuration == nil)
+    model.apply(.synchronized([.heartRate], context: context))
+    model.applyPreview(preview, sleep: .readings([]), revision: app.clock.revision)
+    #expect(model.phase == .loading)
+    #expect(model.sleepDuration == nil)
+    model.apply(.failed)
+    model.applyPreview(preview, sleep: .readings([]), revision: app.clock.revision)
+    #expect(model.phase == .failed)
+  }
+
+  private func cachedChart() throws -> RefreshHealthTrends.Snapshot {
+    let history = try #require(ReadDailyHealthTrend(now: context.now, calendar: context.calendar))
+    return .init(
+      interval: history.interval, calendar: history.calendar,
+      series: [.heartRate: .readings([.init(day: history.interval.start, value: 68)])], baselines: [:]
+    )
+  }
 
   @Test func `verified nights remain visible without a session today or a heart rate reading`() throws {
     let app = AppViewModel()

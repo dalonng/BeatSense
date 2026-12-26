@@ -29,6 +29,49 @@ public struct RefreshHealthTrends: Sendable {
 
   public init() {}
 
+  /// Daily aggregates only. The window checks access first and still reconciles the current anchors.
+  public func preview(context: HealthDateContext) async -> (snapshot: Snapshot, sleepDuration: Series?)? {
+    guard !Task.isCancelled, let history = ReadDailyHealthTrend(now: context.now, calendar: context.calendar) else {
+      return nil
+    }
+    @Dependency(\.sleepSummaryRepository) var sleep
+    var durations: Series?
+    do {
+      durations = try await sleep.previewDurations(in: history.queryInterval, calendar: history.calendar)
+        .map(Series.readings)
+    } catch {
+      guard !Task.isCancelled else {
+        return nil
+      }
+      Self.logger.error("Sleep trend preview failed, code \((error as NSError).code).")
+    }
+
+    var series: [TodayHealthMetric: Series] = [:]
+    var baselines: [TodayHealthMetric: Baseline] = [:]
+    do {
+      let trends = try await repository.previewTrends(in: history.queryInterval, calendar: history.calendar)
+      for (metric, trend) in trends {
+        series[metric] = .readings(trend.readings)
+        baselines[metric] = try trend.baseline.map(Baseline.init)
+      }
+    } catch {
+      guard !Task.isCancelled else {
+        return nil
+      }
+      Self.logger.error("Measurement trend preview failed, code \((error as NSError).code).")
+    }
+    guard !Task.isCancelled, !series.isEmpty || durations != nil else {
+      return nil
+    }
+    let snapshot = Snapshot(
+      interval: history.interval,
+      calendar: history.calendar,
+      series: series,
+      baselines: baselines
+    )
+    return (snapshot, durations)
+  }
+
   /// Use the synchronized window even if the local read starts after midnight.
   public func callAsFunction(
     synchronized metrics: Set<TodayHealthMetric>,

@@ -1,4 +1,5 @@
 import AANModels
+import AARFoundation
 import Foundation
 import SwiftData
 
@@ -24,6 +25,39 @@ public struct SleepSummaryStore: Sendable {
     let day = try SleepSummaryValidation.wakeDay(containing: date, timeZone: timeZone)
     return try await storage.open().read { context in
       try context.fetch(SleepSummaryQuery.day(day)).first?.summary
+    }
+  }
+
+  /// Returns committed seconds asleep by local wake day. A missing or incompatible cursor has no preview.
+  public func previewDurations(in interval: DateInterval, calendar: Calendar) async throws -> [DailyHealthValue]? {
+    try Task.checkCancellation()
+    guard interval.hasFiniteBounds, interval.duration > 0 else {
+      return nil
+    }
+    return try await storage.open().read { context in
+      try Task.checkCancellation()
+      guard let window = try SleepSummaryQuery.previewWindow(in: interval, calendar: calendar, context: context) else {
+        return nil
+      }
+      let zone = calendar.timeZone
+      let first = try SleepSummaryValidation.wakeDay(containing: window.lowerBound, timeZone: zone)
+      let last = try SleepSummaryValidation.wakeDay(containing: window.upperBound, timeZone: zone)
+      let rows = try context.fetch(SleepSummaryQuery.days(from: first, through: last))
+      return try rows.compactMap { row -> DailyHealthValue? in
+        try Task.checkCancellation()
+        guard window.contains(row.endDate),
+              try SleepSummaryValidation.wakeDay(containing: row.endDate, timeZone: zone) == row.wakeDay
+        else {
+          return nil
+        }
+        let summary = row.summary
+        try SleepSummaryValidation.validate(summary)
+        let seconds = summary.asleepDuration
+        guard seconds > 0 else {
+          return nil
+        }
+        return DailyHealthValue(day: calendar.startOfDay(for: summary.endDate), value: seconds)
+      }.sorted { $0.day < $1.day }
     }
   }
 

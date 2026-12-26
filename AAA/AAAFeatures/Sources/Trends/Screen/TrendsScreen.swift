@@ -5,13 +5,11 @@ import SwiftUI
 
 struct TrendsScreen: View {
   @Environment(\.locale) private var locale
-  @Environment(\.scenePhase) private var scenePhase
   @State private var period = TrendsPeriod.thirtyDays
 
   let model: TrendsViewModel
 
   var body: some View {
-    let loadID = scenePhase == .background ? nil : model.loadID
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: AppSpacing.regular) {
@@ -38,7 +36,7 @@ struct TrendsScreen: View {
               case let .measurement(metric):
                 HealthTrendCard(
                   content: .measurement(
-                    metric, series: snapshot.series[metric] ?? .failed, baseline: snapshot.baselines[metric]
+                    metric, series: snapshot.series[metric], baseline: snapshot.baselines[metric]
                   ),
                   interval: interval,
                   calendar: snapshot.calendar,
@@ -64,12 +62,6 @@ struct TrendsScreen: View {
       .background(AppColors.groupedBackground)
       .navigationTitle(Text(.tabTrends))
       .navigationBarTitleDisplayMode(.inline)
-    }
-    .task(id: loadID) {
-      guard let loadID else {
-        return
-      }
-      await model.load(id: loadID)
     }
   }
 

@@ -8,7 +8,7 @@ import SwiftUI
 struct HealthTrendCard: View {
   enum Content {
     case sleepDuration(RefreshHealthTrends.Series?)
-    case measurement(TodayHealthMetric, series: RefreshHealthTrends.Series, baseline: RefreshHealthTrends.Baseline?)
+    case measurement(TodayHealthMetric, series: RefreshHealthTrends.Series?, baseline: RefreshHealthTrends.Baseline?)
     case sleepHeartRate(SleepHeartRate)
 
     var metric: HealthTrendChart.Metric {
@@ -47,7 +47,7 @@ struct HealthTrendCard: View {
         chart(readings: readings, baseline: nil)
       case let .measurement(_, .readings(readings), baseline), let .sleepHeartRate(.ready(_, readings, baseline)):
         chart(readings: readings, baseline: baseline)
-      case .sleepDuration(nil), .sleepHeartRate(.loading):
+      case .sleepDuration(nil), .measurement(_, nil, _), .sleepHeartRate(.loading):
         ProgressView(.todayHealthLoading)
       case .sleepDuration(.failed), .measurement(_, .failed, _), .sleepHeartRate(.failed):
         if let retryRead {
